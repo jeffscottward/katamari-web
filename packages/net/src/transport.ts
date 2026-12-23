@@ -291,11 +291,68 @@ export class DurableObjectTransport implements RoomTransport {
 // ============================================================================
 
 type P2pWireEnvelope =
-  | { kind: 'hello'; peerId: string; nickname: string; characterId: string; localClaimedIds: string[] }
+  | {
+      kind: 'hello';
+      peerId: string;
+      nickname: string;
+      characterId: string;
+      epoch: number;
+      hostId: string;
+      matchState: RoomMatchState;
+      localClaimedIds: string[];
+    }
   | { kind: 'client'; fromPeerId: string; payload: ClientToRoomMessage }
   | { kind: 'room'; fromPeerId: string; payload: RoomToClientMessage }
   | { kind: 'heartbeat'; fromPeerId: string; epoch: number; hostId: string; ts: number }
   | { kind: 'claim_digest'; fromPeerId: string; localClaimedIds: string[] };
+
+const SAFE_HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+function sanitizeRemotePlayer(raw: unknown): RoomPlayerSummary | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const p = raw as Partial<RoomPlayerSummary>;
+  if (typeof p.peerId !== 'string' || p.peerId.length === 0 || p.peerId.length > 64) return null;
+  const nick = sanitizeNickname(String(p.nickname ?? 'Roller'));
+  const colorHex =
+    typeof p.colorHex === 'string' && SAFE_HEX_COLOR_RE.test(p.colorHex) ? p.colorHex : '#22c55e';
+  const spawnSlot =
+    typeof p.spawnSlot === 'number' && Number.isFinite(p.spawnSlot)
+      ? Math.max(0, Math.min(7, Math.floor(p.spawnSlot)))
+      : 0;
+  const colorIndex =
+    typeof p.colorIndex === 'number' && Number.isFinite(p.colorIndex)
+      ? Math.max(0, Math.min(7, Math.floor(p.colorIndex)))
+      : spawnSlot;
+  const joinedAt =
+    typeof p.joinedAt === 'number' && Number.isFinite(p.joinedAt) ? p.joinedAt : Date.now();
+  const basePose = defaultPose(12);
+  const rp = (p.pose && typeof p.pose === 'object' ? p.pose : {}) as Partial<PlayerPose>;
+  const num = (v: unknown, fb: number) => (typeof v === 'number' && Number.isFinite(v) ? v : fb);
+  return {
+    peerId: p.peerId,
+    nickname: nick.ok ? nick.value : 'Roller',
+    characterId: typeof p.characterId === 'string' ? p.characterId.slice(0, 64) : 'starter:cosmic-roller',
+    colorIndex,
+    colorHex,
+    spawnSlot,
+    joinedAt,
+    pose: {
+      x: num(rp.x, basePose.x),
+      y: num(rp.y, basePose.y),
+      z: num(rp.z, basePose.z),
+      qx: num(rp.qx, basePose.qx),
+      qy: num(rp.qy, basePose.qy),
+      qz: num(rp.qz, basePose.qz),
+      qw: num(rp.qw, basePose.qw),
+      facingYaw: num(rp.facingYaw, basePose.facingYaw),
+      diameterCm: Math.max(1, num(rp.diameterCm, basePose.diameterCm)),
+      compositeRadiusM: Math.max(0.04, num(rp.compositeRadiusM, basePose.compositeRadiusM)),
+      points: Math.max(0, Math.round(num(rp.points, 0))),
+      collectedCount: Math.max(0, Math.round(num(rp.collectedCount, 0))),
+      dashActive: Boolean(rp.dashActive),
+    },
+  };
+}
 
 interface WorkerSignalMessage {
   type: 'peers' | 'peer_joined' | 'peer_left' | 'offer' | 'answer' | 'ice' | 'escalate_to_edge';
@@ -507,8 +564,10 @@ export class WebRtcTorrentTransport implements RoomTransport {
     }
   }
 
-  disconnect(): void {
+  disconnect(opts?: { silent?: boolean }): void {
     this.disposed = true;
+    this.peerDiscoveredAtMs = null;
+    this.localClaimedIds.clear();
     if (this.heartbeatTimer !== null) {
       clearInterval(this.heartbeatTimer);
       this.heartbeatTimer = null;
@@ -524,7 +583,7 @@ export class WebRtcTorrentTransport implements RoomTransport {
 
     // Notify peers politely before closing channels so host migration fires in <50ms!
     for (const link of this.peers.values()) {
-      if (link.dc && link.dc.readyState === 'open') {
+      if (!opts?.silent && link.dc && link.dc.readyState === 'open') {
         try {
           link.dc.send(
             JSON.stringify({
@@ -808,6 +867,20 @@ export class WebRtcTorrentTransport implements RoomTransport {
 
   private async announceToTracker(ws: WebSocket): Promise<void> {
     if (this.disposed || ws.readyState !== WebSocket.OPEN) return;
+    // Evict stale unanswered offers (> 45s) so late joiners always receive fresh offers and PCs never leak
+    const nowMs = Date.now();
+    for (const [offerId, pending] of this.pendingOffers.entries()) {
+      if (nowMs - pending.createdAt > 45_000) {
+        try {
+          pending.dc.close();
+          pending.pc.close();
+        } catch {
+          // ignore
+        }
+        this.pendingOffers.delete(offerId);
+      }
+    }
+
     const offers: Array<{ offer_id: string; offer: RTCSessionDescriptionInit }> = [];
 
     // Prepare 3 fresh pre-gathered WebRTC offers for incoming peers
@@ -983,6 +1056,9 @@ export class WebRtcTorrentTransport implements RoomTransport {
         peerId: this.localPeerId,
         nickname: nick.ok ? nick.value : 'Roller',
         characterId: this.opts?.characterId ?? 'starter:cosmic-roller',
+        epoch: this.roomState.epoch,
+        hostId: this.roomState.hostId,
+        matchState: this.roomState.matchState,
         localClaimedIds: Array.from(this.localClaimedIds),
       };
       this.sendEnvelope(link, hello);
@@ -1007,24 +1083,46 @@ export class WebRtcTorrentTransport implements RoomTransport {
 
   private handleP2pEnvelope(link: ActivePeerLink, env: P2pWireEnvelope): void {
     if (env.kind === 'hello') {
+      const nickCheck = sanitizeNickname(String(env.nickname ?? 'Roller'));
       const addRes = this.roomState.addPlayer({
         peerId: env.peerId,
-        nickname: env.nickname,
-        characterId: env.characterId,
+        nickname: nickCheck.ok ? nickCheck.value : 'Roller',
+        characterId: typeof env.characterId === 'string' ? env.characterId.slice(0, 64) : 'starter:cosmic-roller',
       });
       // Reconcile claimed items deterministically
       if (Array.isArray(env.localClaimedIds) && env.localClaimedIds.length > 0) {
         const rec: Record<string, string> = {};
-        for (const id of env.localClaimedIds) rec[id] = env.peerId;
+        for (const id of env.localClaimedIds) {
+          if (typeof id === 'string' && id.length <= 64) rec[id] = env.peerId;
+        }
         this.roomState.mergeClaims(rec);
       }
 
-      // Deterministic lexical host election across connected peers
+      // Converge epoch without non-host drift; active 'playing' host is never preempted by a 'lobby' late joiner
+      const remoteEpoch =
+        typeof env.epoch === 'number' && Number.isFinite(env.epoch) ? Math.max(1, Math.floor(env.epoch)) : 1;
+      const convergedEpoch = Math.max(this.roomState.epoch, remoteEpoch);
       const prevHost = this.roomState.hostId;
-      this.roomState.hostId = '';
-      this.roomState.ensureValidHost(true);
+      const keepActivePlayingHost =
+        this.roomState.matchState === 'playing' && env.matchState === 'lobby';
+      const yieldToRemotePlayingHost =
+        this.roomState.matchState === 'lobby' &&
+        env.matchState === 'playing' &&
+        typeof env.hostId === 'string' &&
+        env.hostId.length > 0;
+
+      if (yieldToRemotePlayingHost) {
+        this.roomState.hostId = env.hostId;
+        this.roomState.epoch = convergedEpoch;
+      } else if (!keepActivePlayingHost) {
+        this.roomState.hostId = '';
+        this.roomState.ensureValidHost(true);
+        this.roomState.epoch = convergedEpoch;
+      } else {
+        this.roomState.epoch = convergedEpoch;
+      }
+
       if (prevHost !== this.roomState.hostId) {
-        this.roomState.epoch += 1;
         this.handlers?.onMessage({
           type: 'host_changed',
           hostId: this.roomState.hostId,
@@ -1042,8 +1140,11 @@ export class WebRtcTorrentTransport implements RoomTransport {
         });
       }
 
-      // If we are the authoritative Browser Host, send full room_sync to the peer
+      // Only the winning Browser Host bumps epoch once and sends authoritative room_sync
       if (this.isHost()) {
+        if (prevHost !== this.roomState.hostId) {
+          this.roomState.epoch += 1;
+        }
         this.sendEnvelope(link, {
           kind: 'room',
           fromPeerId: this.localPeerId,
@@ -1127,34 +1228,82 @@ export class WebRtcTorrentTransport implements RoomTransport {
         this.lastHostSeenMs = performance.now();
       }
 
+      let sanitizedPayload: RoomToClientMessage = payload;
       if (payload.type === 'room_sync') {
-        this.roomState.levelId = payload.levelId;
+        const safePlayers = Array.isArray(payload.players)
+          ? payload.players.map(sanitizeRemotePlayer).filter((p): p is RoomPlayerSummary => p !== null)
+          : [];
+        this.roomState.levelId = String(payload.levelId);
         this.roomState.matchState = payload.matchState;
-        this.roomState.matchStartedAt = payload.matchStartedAt;
-        this.roomState.matchDurationSec = payload.matchDurationSec;
-        this.roomState.mergeClaims(payload.claimedItems);
-        for (const p of payload.players) {
+        this.roomState.matchStartedAt =
+          typeof payload.matchStartedAt === 'number' && Number.isFinite(payload.matchStartedAt)
+            ? payload.matchStartedAt
+            : null;
+        this.roomState.matchDurationSec =
+          typeof payload.matchDurationSec === 'number' && Number.isFinite(payload.matchDurationSec)
+            ? payload.matchDurationSec
+            : 180;
+        if (payload.claimedItems && typeof payload.claimedItems === 'object') {
+          this.roomState.mergeClaims(payload.claimedItems);
+        }
+        for (const p of safePlayers) {
           this.roomState.players.set(p.peerId, p);
         }
+        sanitizedPayload = { ...payload, players: safePlayers };
       } else if (payload.type === 'match_started') {
-        this.roomState.levelId = payload.levelId;
+        const safePlayers = Array.isArray(payload.players)
+          ? payload.players.map(sanitizeRemotePlayer).filter((p): p is RoomPlayerSummary => p !== null)
+          : [];
+        this.roomState.levelId = String(payload.levelId);
         this.roomState.matchState = 'playing';
-        this.roomState.matchStartedAt = payload.startedAt;
-        this.roomState.matchDurationSec = payload.durationSec;
+        this.roomState.matchStartedAt =
+          typeof payload.startedAt === 'number' && Number.isFinite(payload.startedAt)
+            ? payload.startedAt
+            : Date.now();
+        this.roomState.matchDurationSec =
+          typeof payload.durationSec === 'number' && Number.isFinite(payload.durationSec)
+            ? payload.durationSec
+            : 180;
         this.roomState.claimedItems.clear();
         this.localClaimedIds.clear();
-        for (const p of payload.players) {
+        for (const p of safePlayers) {
           this.roomState.players.set(p.peerId, p);
         }
+        sanitizedPayload = { ...payload, players: safePlayers };
       } else if (payload.type === 'item_claimed') {
-        this.roomState.claimedItems.set(payload.instanceId, payload.collectorId);
+        this.roomState.claimedItems.set(String(payload.instanceId), String(payload.collectorId));
       } else if (payload.type === 'match_ended') {
         this.roomState.matchState = 'ended';
+        const safeStandings = Array.isArray(payload.standings)
+          ? payload.standings.map((s, idx) => {
+              const nick = sanitizeNickname(String(s.nickname ?? 'Roller'));
+              const colorHex =
+                typeof s.colorHex === 'string' && SAFE_HEX_COLOR_RE.test(s.colorHex)
+                  ? s.colorHex
+                  : '#22c55e';
+              return {
+                rank: typeof s.rank === 'number' && Number.isFinite(s.rank) ? Math.floor(s.rank) : idx + 1,
+                peerId: typeof s.peerId === 'string' ? s.peerId.slice(0, 64) : `p_${idx}`,
+                nickname: nick.ok ? nick.value : 'Roller',
+                characterId:
+                  typeof s.characterId === 'string' ? s.characterId.slice(0, 64) : 'starter:cosmic-roller',
+                colorHex,
+                diameterCm:
+                  typeof s.diameterCm === 'number' && Number.isFinite(s.diameterCm) ? s.diameterCm : 12,
+                points: typeof s.points === 'number' && Number.isFinite(s.points) ? Math.round(s.points) : 0,
+                collectedCount:
+                  typeof s.collectedCount === 'number' && Number.isFinite(s.collectedCount)
+                    ? Math.round(s.collectedCount)
+                    : 0,
+              };
+            })
+          : [];
+        sanitizedPayload = { ...payload, standings: safeStandings };
       } else if (payload.type === 'level_changed') {
-        this.roomState.levelId = payload.levelId;
+        this.roomState.levelId = String(payload.levelId);
       }
 
-      this.handlers?.onMessage(payload);
+      this.handlers?.onMessage(sanitizedPayload);
     }
   }
 
@@ -1174,7 +1323,11 @@ export class WebRtcTorrentTransport implements RoomTransport {
 
     if ((msg.type === 'start_match' || msg.type === 'rematch') && fromPeerId === this.roomState.hostId) {
       const levelId = msg.levelId ?? this.roomState.levelId;
-      const durationSec = msg.durationSec ?? this.roomState.matchDurationSec;
+      const parsedDur = Number(msg.durationSec);
+      const durationSec =
+        msg.durationSec !== undefined && Number.isFinite(parsedDur)
+          ? parsedDur
+          : this.roomState.matchDurationSec;
       this.localClaimedIds.clear();
       this.roomState.startMatch(levelId, durationSec, Date.now());
       const out: RoomToClientMessage = {
@@ -1220,14 +1373,22 @@ export class WebRtcTorrentTransport implements RoomTransport {
     }
 
     if (msg.type === 'finish_match') {
-      const standings = this.roomState.endMatch();
-      const out: RoomToClientMessage = {
-        type: 'match_ended',
-        standings,
-        hostId: this.roomState.hostId,
-        epoch: this.roomState.epoch,
-      };
-      this.emitAndBroadcast(out);
+      const clockExpired =
+        this.roomState.matchStartedAt !== null &&
+        Date.now() >= this.roomState.matchStartedAt + (this.roomState.matchDurationSec - 2) * 1000;
+      if (
+        this.roomState.matchState === 'playing' &&
+        (fromPeerId === this.roomState.hostId || clockExpired)
+      ) {
+        const standings = this.roomState.endMatch();
+        const out: RoomToClientMessage = {
+          type: 'match_ended',
+          standings,
+          hostId: this.roomState.hostId,
+          epoch: this.roomState.epoch,
+        };
+        this.emitAndBroadcast(out);
+      }
     }
   }
 
@@ -1402,6 +1563,7 @@ export class HybridAutoTransport implements RoomTransport {
   private handlers: RoomTransportHandlers | null = null;
   private fallbackReason: string | null = null;
   private escalating = false;
+  private disposed = false;
 
   constructor(mode: RoomTransportMode = 'auto') {
     this.mode = mode;
@@ -1409,6 +1571,7 @@ export class HybridAutoTransport implements RoomTransport {
 
   async connect(opts: RoomConnectOptions, handlers: RoomTransportHandlers): Promise<void> {
     this.disconnect();
+    this.disposed = false;
     this.opts = opts;
     this.handlers = handlers;
     this.fallbackReason = null;
@@ -1432,15 +1595,30 @@ export class HybridAutoTransport implements RoomTransport {
     // Try WebRTC P2P Browser-as-Server first; fall back seamlessly to Cloudflare Edge DO on failure
     const p2p = new WebRtcTorrentTransport();
     this.active = p2p;
+    const triggerBackgroundEscalation = (reason: string, claims: Record<string, string>) => {
+      void this.escalateToEdge(reason, claims).catch(() => {
+        this.escalating = false;
+        this.handlers?.onStatus?.({
+          mode: this.mode,
+          activeTransport: 'edge-do',
+          status: 'error',
+          rttMs: null,
+          fallbackReason: reason,
+          connectedPeerCount: 0,
+          joinDurationMs: null,
+        });
+      });
+    };
+
     p2p.setOnFallbackNeeded((reason) => {
-      void this.escalateToEdge(reason, p2p.getLocalClaimedRecord());
+      triggerBackgroundEscalation(reason, p2p.getLocalClaimedRecord());
     });
 
     try {
       await p2p.connect(opts, {
         onMessage: (msg) => {
           if (msg.type === 'escalate_to_edge') {
-            void this.escalateToEdge(msg.reason, {
+            triggerBackgroundEscalation(msg.reason, {
               ...p2p.getLocalClaimedRecord(),
               ...msg.claimedItems,
             });
@@ -1461,19 +1639,26 @@ export class HybridAutoTransport implements RoomTransport {
     reason: string,
     claimedItems: Record<string, string>,
   ): Promise<void> {
-    if (this.escalating || !this.opts || !this.handlers) return;
+    if (this.escalating || this.disposed || !this.opts || !this.handlers) return;
     this.escalating = true;
     this.fallbackReason = reason;
 
-    // Signal remaining P2P peers so the whole room transitions together (prevents split-brain!)
+    // Signal remaining P2P peers and allow 100ms for SCTP flush before tearing down without 'leave'
     if (this.active instanceof WebRtcTorrentTransport) {
-      this.active.send({
+      const prevP2p = this.active;
+      prevP2p.setOnFallbackNeeded(null);
+      prevP2p.send({
         type: 'escalate_to_edge',
         reason,
         claimedItems,
       });
-      this.active.setOnFallbackNeeded(null);
-      this.active.disconnect();
+      await new Promise((r) => setTimeout(r, 100));
+      prevP2p.disconnect({ silent: true });
+    }
+
+    if (this.disposed || !this.opts || !this.handlers) {
+      this.escalating = false;
+      return;
     }
 
     this.handlers.onStatus?.({
@@ -1488,21 +1673,28 @@ export class HybridAutoTransport implements RoomTransport {
 
     const edge = new DurableObjectTransport();
     this.active = edge;
-    await edge.connect(
-      {
-        ...this.opts,
-        localClaimedIds: Object.keys(claimedItems),
-      },
-      {
-        onMessage: this.handlers.onMessage,
-        onStatus: (st) =>
-          this.handlers?.onStatus?.({
-            ...st,
-            mode: this.mode,
-            fallbackReason: this.fallbackReason,
-          }),
-      },
-    );
+    try {
+      await edge.connect(
+        {
+          ...this.opts,
+          localClaimedIds: Object.keys(claimedItems),
+        },
+        {
+          onMessage: this.handlers.onMessage,
+          onStatus: (st) =>
+            this.handlers?.onStatus?.({
+              ...st,
+              mode: this.mode,
+              fallbackReason: this.fallbackReason,
+            }),
+        },
+      );
+      if (this.disposed) {
+        edge.disconnect();
+      }
+    } finally {
+      this.escalating = false;
+    }
   }
 
   send(msg: ClientToRoomMessage): void {
@@ -1510,6 +1702,7 @@ export class HybridAutoTransport implements RoomTransport {
   }
 
   disconnect(): void {
+    this.disposed = true;
     this.active?.disconnect();
     this.active = null;
   }

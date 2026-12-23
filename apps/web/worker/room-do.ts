@@ -15,6 +15,8 @@ import { WORKER_CATALOG } from './catalog.js';
 
 interface RoomSocketAttachment {
   role: 'room';
+  roomCode: string;
+  joined: boolean;
   peerId: string;
   nickname: string;
   characterId: string;
@@ -32,6 +34,7 @@ interface SignalSocketAttachment {
 type SocketAttachment = RoomSocketAttachment | SignalSocketAttachment;
 
 const MAX_MSG_PER_SEC = 25;
+const MAX_SIGNAL_OR_JOIN_BYTES = 16 * 1024;
 
 export class RoomDurableObject {
   private readonly ctx: CfDurableObjectState;
@@ -58,11 +61,10 @@ export class RoomDurableObject {
     this.initializedSchema = true;
   }
 
-  private loadOrCreateRoom(roomCode: string): AuthoritativeRoomState {
+  private loadOrCreateRoom(fallbackRoomCode: string): AuthoritativeRoomState {
     this.ensureSchema();
     if (this.room) return this.room;
 
-    const state = new AuthoritativeRoomState(roomCode, 'story:sunbeam-study', 180);
     const metaRows = this.ctx.storage.sql
       .exec<{ v: string }>(`SELECT v FROM kv WHERE k = 'meta'`)
       .toArray();
@@ -77,12 +79,29 @@ export class RoomDurableObject {
       claimed[row.instance_id] = row.collector_id;
     }
 
-    // Rehydrate live players from Hibernation WebSocket attachments
+    let parsedMeta: PersistedRoomMeta | null = null;
+    if (metaRows.length > 0) {
+      try {
+        parsedMeta = JSON.parse(metaRows[0]!.v) as PersistedRoomMeta;
+      } catch {
+        parsedMeta = null;
+      }
+    }
+
+    const effectiveCode = parsedMeta?.roomCode || fallbackRoomCode;
+    const effectiveLevelId = parsedMeta?.levelId || 'story:sunbeam-study';
+    const lvl = WORKER_CATALOG.levels.get(effectiveLevelId);
+    const state = new AuthoritativeRoomState(
+      effectiveCode,
+      effectiveLevelId,
+      parsedMeta?.matchDurationSec ?? lvl?.timeLimitSec ?? 180,
+    );
+
+    // Rehydrate ONLY joined live sockets from Hibernation WebSocket attachments
     const players: RoomPlayerSummary[] = [];
     for (const ws of this.ctx.getWebSockets('room')) {
       const att = ws.deserializeAttachment() as SocketAttachment | null;
-      if (!att || att.role !== 'room' || !att.peerId) continue;
-      const lvl = WORKER_CATALOG.levels.get(state.levelId);
+      if (!att || att.role !== 'room' || !att.joined || !att.peerId) continue;
       players.push({
         peerId: att.peerId,
         nickname: att.nickname,
@@ -95,13 +114,8 @@ export class RoomDurableObject {
       });
     }
 
-    if (metaRows.length > 0) {
-      try {
-        const meta = JSON.parse(metaRows[0]!.v) as PersistedRoomMeta;
-        state.hydrate(meta, claimed, players);
-      } catch {
-        // Fresh room state fallback
-      }
+    if (parsedMeta) {
+      state.hydrate(parsedMeta, claimed, players);
     } else {
       for (const p of players) state.players.set(p.peerId, p);
       state.ensureValidHost();
@@ -174,6 +188,8 @@ export class RoomDurableObject {
       this.ctx.acceptWebSocket(server, ['room']);
       server.serializeAttachment({
         role: 'room',
+        roomCode,
+        joined: false,
         peerId,
         nickname: '',
         characterId: 'starter:cosmic-roller',
@@ -188,9 +204,18 @@ export class RoomDurableObject {
   }
 
   async webSocketMessage(ws: CfWebSocket, message: string | ArrayBuffer): Promise<void> {
-    const raw = typeof message === 'string' ? message : new TextDecoder().decode(message);
-    if (raw.length > MAX_WS_FRAME_BYTES) {
-      this.safeSend(ws, { type: 'error', code: 'FRAME_TOO_LARGE', message: 'Message exceeds 2 KB limit.' });
+    const att = ws.deserializeAttachment() as SocketAttachment | null;
+    if (!att) return;
+
+    // Enforce hard byte cap BEFORE decoding ArrayBuffer; allow 16 KB for SDP signaling & join payloads
+    const byteLen = typeof message === 'string' ? new TextEncoder().encode(message).byteLength : message.byteLength;
+    const initialMax = att.role === 'signal' || !att.joined ? MAX_SIGNAL_OR_JOIN_BYTES : MAX_WS_FRAME_BYTES;
+    if (byteLen > initialMax) {
+      this.safeSend(ws, {
+        type: 'error',
+        code: 'FRAME_TOO_LARGE',
+        message: `Message exceeds ${Math.round(initialMax / 1024)} KB limit.`,
+      });
       return;
     }
 
@@ -204,9 +229,7 @@ export class RoomDurableObject {
       this.socketRateMap.set(ws, { sec: nowSec, count: 1 });
     }
 
-    const att = ws.deserializeAttachment() as SocketAttachment | null;
-    if (!att) return;
-
+    const raw = typeof message === 'string' ? message : new TextDecoder().decode(message);
     let parsed: Record<string, unknown>;
     try {
       parsed = JSON.parse(raw) as Record<string, unknown>;
@@ -219,8 +242,13 @@ export class RoomDurableObject {
       return;
     }
 
-    const room = this.loadOrCreateRoom('ROOM');
     const msg = parsed as unknown as ClientToRoomMessage;
+    if (msg.type !== 'join' && byteLen > MAX_WS_FRAME_BYTES) {
+      this.safeSend(ws, { type: 'error', code: 'FRAME_TOO_LARGE', message: 'Message exceeds 2 KB limit.' });
+      return;
+    }
+
+    const room = this.loadOrCreateRoom(att.roomCode || 'ROOM');
 
     if (msg.type === 'ping') {
       this.safeSend(ws, {
@@ -232,6 +260,24 @@ export class RoomDurableObject {
     }
 
     if (msg.type === 'join') {
+      if (msg.protocolVersion !== PROTOCOL_VERSION) {
+        this.safeSend(ws, {
+          type: 'error',
+          code: 'PROTOCOL_MISMATCH',
+          message: `Protocol version mismatch (expected v${PROTOCOL_VERSION}). Reload the page.`,
+        } satisfies RoomToClientMessage);
+        ws.close(1008, 'protocol_mismatch');
+        return;
+      }
+      if (msg.catalogHash && msg.catalogHash !== WORKER_CATALOG.catalogHash) {
+        this.safeSend(ws, {
+          type: 'error',
+          code: 'CATALOG_MISMATCH',
+          message: 'Client content catalog differs from server. Reload to sync.',
+        } satisfies RoomToClientMessage);
+        ws.close(1008, 'catalog_mismatch');
+        return;
+      }
       const nickCheck = sanitizeNickname(String(msg.nickname ?? 'Roller'));
       const nickname = nickCheck.ok ? nickCheck.value : 'CosmicRoller';
       const characterId = WORKER_CATALOG.characterIds.has(msg.characterId)
@@ -274,6 +320,8 @@ export class RoomDurableObject {
 
       ws.serializeAttachment({
         role: 'room',
+        roomCode: room.roomCode,
+        joined: true,
         peerId: att.peerId,
         nickname: addRes.player.nickname,
         characterId: addRes.player.characterId,
@@ -334,7 +382,11 @@ export class RoomDurableObject {
       const targetLevelId =
         msg.levelId && WORKER_CATALOG.levels.has(msg.levelId) ? msg.levelId : room.levelId;
       const lvl = WORKER_CATALOG.levels.get(targetLevelId);
-      const duration = msg.durationSec ?? lvl?.timeLimitSec ?? 180;
+      const parsedDur = Number(msg.durationSec);
+      const duration =
+        msg.durationSec !== undefined && Number.isFinite(parsedDur)
+          ? parsedDur
+          : (lvl?.timeLimitSec ?? 180);
       room.startMatch(targetLevelId, duration, Date.now(), lvl?.startDiameterCm ?? 12);
       this.clearClaimsStorage();
       this.persistMeta(room);
@@ -362,6 +414,7 @@ export class RoomDurableObject {
     }
 
     if (msg.type === 'state') {
+      if (!att.joined || !room.players.has(att.peerId)) return;
       // NEVER write 15 Hz pose ticks to SQLite (protects Free Tier 100k writes/day cap!)
       const lvl = WORKER_CATALOG.levels.get(room.levelId);
       const clamped = room.updatePose(att.peerId, msg.pose, lvl?.clamp);
@@ -378,6 +431,7 @@ export class RoomDurableObject {
     }
 
     if (msg.type === 'claim_item' && typeof msg.instanceId === 'string' && msg.instanceId.length <= 64) {
+      if (!att.joined || !room.players.has(att.peerId)) return;
       const res = room.claimItem(att.peerId, msg.instanceId);
       if (res.accepted) {
         this.persistClaim(msg.instanceId, att.peerId);
@@ -402,7 +456,11 @@ export class RoomDurableObject {
     }
 
     if (msg.type === 'finish_match') {
-      if (room.matchState === 'playing') {
+      if (!att.joined || !room.players.has(att.peerId)) return;
+      const clockExpired =
+        room.matchStartedAt !== null &&
+        Date.now() >= room.matchStartedAt + (room.matchDurationSec - 2) * 1000;
+      if (room.matchState === 'playing' && (att.peerId === room.hostId || clockExpired)) {
         const standings = room.endMatch();
         this.persistMeta(room);
         this.broadcastRoom({
@@ -416,7 +474,13 @@ export class RoomDurableObject {
     }
 
     if (msg.type === 'leave') {
+      ws.serializeAttachment({ ...att, joined: false } satisfies RoomSocketAttachment);
       await this.handleDisconnect(ws);
+      try {
+        ws.close(1000, 'left');
+      } catch {
+        // ignore
+      }
     }
   }
 
@@ -475,7 +539,7 @@ export class RoomDurableObject {
       return;
     }
 
-    const room = this.loadOrCreateRoom('ROOM');
+    const room = this.loadOrCreateRoom(att.roomCode || 'ROOM');
     const rem = room.removePlayer(att.peerId);
     if (!rem.removed) return;
 

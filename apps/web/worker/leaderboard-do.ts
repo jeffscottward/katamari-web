@@ -189,7 +189,7 @@ export class LeaderboardDurableObject {
       }
 
       const rawText = await request.text();
-      if (rawText.length > MAX_SCORE_BODY_BYTES) {
+      if (new TextEncoder().encode(rawText).byteLength > MAX_SCORE_BODY_BYTES) {
         return jsonResponse(
           { ok: false, code: 'PAYLOAD_TOO_LARGE', error: 'Submission body exceeds 140 KB limit.' },
           413,
@@ -241,6 +241,7 @@ export class LeaderboardDurableObject {
         createdAt,
       );
 
+      let ghostSurvived = false;
       if (rec.ghost) {
         const ghostToStore = { ...rec.ghost, id, source: 'global' as const };
         this.ctx.storage.sql.exec(
@@ -272,6 +273,10 @@ export class LeaderboardDurableObject {
           rec.levelId,
           rec.levelId,
         );
+        const kept = this.ctx.storage.sql
+          .exec<{ score_id: string }>(`SELECT score_id FROM ghosts WHERE score_id = ?`, id)
+          .toArray();
+        ghostSurvived = kept.length > 0;
       }
 
       const rankRow = this.ctx.storage.sql
@@ -309,7 +314,7 @@ export class LeaderboardDurableObject {
             elapsedSec: rec.elapsedSec,
             grade: rec.grade,
             mode: rec.mode,
-            hasGhost: hasGhost === 1,
+            hasGhost: ghostSurvived,
             createdAt,
           },
         },
@@ -319,7 +324,12 @@ export class LeaderboardDurableObject {
 
     // GET /api/ghosts/:scoreId
     if (request.method === 'GET' && url.pathname.startsWith('/api/ghosts/')) {
-      const scoreId = decodeURIComponent(url.pathname.slice('/api/ghosts/'.length)).trim();
+      let scoreId = '';
+      try {
+        scoreId = decodeURIComponent(url.pathname.slice('/api/ghosts/'.length)).trim();
+      } catch {
+        return jsonResponse({ ok: false, error: 'Malformed ghost scoreId.' }, 400);
+      }
       if (!scoreId || scoreId.length > 64) {
         return jsonResponse({ ok: false, error: 'Invalid ghost scoreId.' }, 400);
       }

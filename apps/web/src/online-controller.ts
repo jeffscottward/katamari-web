@@ -144,9 +144,17 @@ export class OnlineController {
   private lastCompletedGhost: KatamariGhostReplay | null = null;
   private activeGhostPlayer: GhostPlayer | null = null;
   private lastGhostPose: GhostSamplePose | null = null;
+  private cachedOfflineCount = 0;
 
   constructor(callbacks: OnlineControllerCallbacks) {
     this.callbacks = callbacks;
+    void this.refreshOfflineCount();
+  }
+
+  async refreshOfflineCount(): Promise<number> {
+    const list = await this.ghostStore.list();
+    this.cachedOfflineCount = list.length;
+    return this.cachedOfflineCount;
   }
 
   getWsBaseUrl(): string {
@@ -589,6 +597,7 @@ export class OnlineController {
     });
     this.lastCompletedGhost = replay;
     await this.ghostStore.save(replay);
+    await this.refreshOfflineCount();
     return replay;
   }
 
@@ -615,6 +624,7 @@ export class OnlineController {
     activeGhostNickname: string | null;
     ghostDiameterCm: number | null;
     deltaCm: number | null;
+    offlineCount: number;
   } {
     const replay = this.activeGhostPlayer?.replay ?? null;
     const ghostDia = this.lastGhostPose?.diameterCm ?? null;
@@ -624,6 +634,7 @@ export class OnlineController {
       activeGhostNickname: replay?.nickname ?? null,
       ghostDiameterCm: ghostDia !== null ? Math.round(ghostDia * 10) / 10 : null,
       deltaCm: ghostDia !== null ? Math.round((playerDiameterCm - ghostDia) * 10) / 10 : null,
+      offlineCount: this.cachedOfflineCount,
     };
   }
 
@@ -705,6 +716,7 @@ export class OnlineController {
     const replay = (await res.json()) as KatamariGhostReplay;
     const toStore: KatamariGhostReplay = { ...replay, id: scoreId, source: 'global' };
     await this.ghostStore.save(toStore);
+    await this.refreshOfflineCount();
     return toStore;
   }
 }

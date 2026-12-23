@@ -520,7 +520,12 @@ server.on('upgrade', (req, socket) => {
       if ((msg.type === 'start_match' || msg.type === 'rematch') && peerId === entry.state.hostId) {
         const lvlId = CATALOG.levels.has(msg.levelId) ? msg.levelId : entry.state.levelId;
         const lvl = CATALOG.levels.get(lvlId);
-        entry.state.startMatch(lvlId, msg.durationSec ?? lvl?.timeLimitSec ?? 180, Date.now(), lvl?.startDiameterCm ?? 12);
+        const parsedDur = Number(msg.durationSec);
+        const duration =
+          msg.durationSec !== undefined && Number.isFinite(parsedDur)
+            ? parsedDur
+            : (lvl?.timeLimitSec ?? 180);
+        entry.state.startMatch(lvlId, duration, Date.now(), lvl?.startDiameterCm ?? 12);
         broadcastRoom(entry, {
           type: 'match_started',
           levelId: entry.state.levelId,
@@ -533,6 +538,7 @@ server.on('upgrade', (req, socket) => {
         return;
       }
       if (msg.type === 'state') {
+        if (!entry.state.players.has(peerId)) return;
         const lvl = CATALOG.levels.get(entry.state.levelId);
         const clamped = entry.state.updatePose(peerId, msg.pose, lvl?.clamp);
         if (clamped) {
@@ -541,6 +547,7 @@ server.on('upgrade', (req, socket) => {
         return;
       }
       if (msg.type === 'claim_item' && typeof msg.instanceId === 'string') {
+        if (!entry.state.players.has(peerId)) return;
         const res = entry.state.claimItem(peerId, msg.instanceId);
         if (res.accepted) {
           broadcastRoom(entry, {
@@ -562,14 +569,19 @@ server.on('upgrade', (req, socket) => {
         }
         return;
       }
-      if (msg.type === 'finish_match' && entry.state.matchState === 'playing') {
-        const standings = entry.state.endMatch();
-        broadcastRoom(entry, {
-          type: 'match_ended',
-          standings,
-          hostId: entry.state.hostId,
-          epoch: entry.state.epoch,
-        });
+      if (msg.type === 'finish_match' && entry.state.matchState === 'playing' && entry.state.players.has(peerId)) {
+        const clockExpired =
+          entry.state.matchStartedAt !== null &&
+          Date.now() >= entry.state.matchStartedAt + (entry.state.matchDurationSec - 2) * 1000;
+        if (peerId === entry.state.hostId || clockExpired) {
+          const standings = entry.state.endMatch();
+          broadcastRoom(entry, {
+            type: 'match_ended',
+            standings,
+            hostId: entry.state.hostId,
+            epoch: entry.state.epoch,
+          });
+        }
         return;
       }
       if (msg.type === 'leave') {

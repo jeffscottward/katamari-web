@@ -11,11 +11,20 @@ function isAllowedOrigin(request: Request, url: URL): boolean {
   try {
     const parsed = new URL(origin);
     if (parsed.origin === url.origin) return true;
-    if (parsed.hostname === 'katamari.jeffscott.world') return true;
-    if (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost') return true;
+    if (parsed.protocol === 'https:' && parsed.hostname === 'katamari.jeffscott.world') return true;
+    const isLocalReq = url.hostname === '127.0.0.1' || url.hostname === 'localhost';
+    if (isLocalReq && (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')) return true;
     return false;
   } catch {
     return false;
+  }
+}
+
+function safeDecode(raw: string): string | null {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return null;
   }
 }
 
@@ -54,7 +63,8 @@ export default {
     // WS /api/rooms/:code/ws
     const roomMatch = /^\/api\/rooms\/([^/]+)\/ws$/.exec(url.pathname);
     if (roomMatch) {
-      const code = normalizeRoomCode(decodeURIComponent(roomMatch[1]!));
+      const decoded = safeDecode(roomMatch[1]!);
+      const code = decoded ? normalizeRoomCode(decoded) : null;
       if (!code) {
         return new Response(JSON.stringify({ ok: false, error: 'Invalid room code (4-10 alphanumeric chars).' }), {
           status: 400,
@@ -72,7 +82,8 @@ export default {
     // WS /api/signal/:code (lightweight WebRTC P2P rendezvous relay)
     const sigMatch = /^\/api\/signal\/([^/]+)$/.exec(url.pathname);
     if (sigMatch) {
-      const code = normalizeRoomCode(decodeURIComponent(sigMatch[1]!));
+      const decoded = safeDecode(sigMatch[1]!);
+      const code = decoded ? normalizeRoomCode(decoded) : null;
       if (!code) {
         return new Response(JSON.stringify({ ok: false, error: 'Invalid room code.' }), {
           status: 400,

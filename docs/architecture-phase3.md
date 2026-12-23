@@ -27,7 +27,7 @@ Phase 3 (`game-katamari-3-online`) turns Katamari Web (`v0.3.0`) into a live, co
    - Runs record at `5 Hz` into compact 7-field `KatamariGhostReplay` JSON (`v1.0.0`, `~18–60 KB` for full 3–5 min runs, well under `128 KB` server cap) and auto-save locally in IndexedDB (`GhostOfflineStore`, capped at 50 entries with oldest-local LRU eviction).
    - Top leaderboard entries with ghosts can be downloaded (`GET /api/ghosts/:scoreId`, cached with `Cache-Control: public, max-age=3600, immutable`), saved to IndexedDB, and raced as a translucent glowing Ghost Ball with live `±cm` split delta HUD — verified **offline** (`context.setOffline(true)`) inside the loaded session.
 5. **Quality, E2E & Live Deploy Gate**:
-   - All checks green: `pnpm validate:packs`, `pnpm typecheck` (including `apps/web/tsconfig.worker.json`), `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e` (running against local `wrangler dev --local` serving `./dist` + real local SQLite DOs).
+   - All checks green: `pnpm validate:packs`, `pnpm typecheck` (including `apps/web/tsconfig.worker.json`), `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e` (running against zero-dependency `scripts/local-online-server.mjs` in CI, plus local `wrangler dev --local` DO verification & benchmark).
    - Fresh-context diff review + EGM drift check before merge.
    - Deployed CI-green commit to `https://katamari.jeffscott.world`; verified live with desktop (`1440×900`) and phone (`375×812`) dark-mode screenshots of changed UI surfaces plus live 4-client room, forged-score rejection, and offline ghost tests.
 
@@ -39,7 +39,7 @@ Phase 3 (`game-katamari-3-online`) turns Katamari Web (`v0.3.0`) into a live, co
 | `@katamari/pack-starter` & `@katamari/pack-story` | Add non-breaking `./meta` subpath export (`src/meta.ts`) exporting levels, object defs, and character IDs **without** `gltf-assets.json` (eliminating 1.04 MB dead geometry from Worker bundle). | Existing root exports unchanged; validated by `validate:packs` and Vitest. |
 | `@katamari/net` *(new workspace package)* | `protocol.ts` (versioned room messages, fenced epoch/host election, `catalogHash`), `transport.ts` (`RoomTransport`, `DurableObjectTransport`, `WebRtcTorrentTransport`, `HybridAutoTransport`), `anti-cheat.ts` (`buildLevelScoreCatalog`, `computeMissionGrade`, `validateScoreSubmission`, `sanitizeNickname`), `ghost.ts` (`GhostRecorder`, `GhostPlayer`, `GhostOfflineStore`, `KatamariGhostReplay v1`). | Zero Three.js dependency; zero third-party runtime npm packages (native `WebSocket`, `RTCPeerConnection`, Web Crypto SHA-1); 100% unit-tested in headless Vitest. |
 | `@katamari/engine` | `KatamariSimulation`: emit `instanceId` on `pickup`, `powerUpStart`, `knockoff`; add `setSpawnSlot(slot, total)` (with `sampleGround()` + `exploration.reset()`); add `markItemRemoteClaimed(instanceId)` and `revertRejectedItemClaim(instanceId)`. `KatamariSceneRenderer`: `syncRemotePlayers(remotes, dt)` + `syncGhostPlayer(ghost, dt)` reusing shared geometries with full `CanvasTexture`/material disposal on peer leave, `clearLevel()`, and `dispose()`. `KatamariGame`: thin passthrough methods + `loadMission(..., { spawnSlot })` + non-freezing multiplayer overlay mode. | Single-player physics identical; zero network imports in `@katamari/engine`; purely visual rival balls (no unauthoritative nudge jitter). |
-| `apps/web/worker/` *(Cloudflare Worker + SQLite DO)* | `index.ts` (API router + `ASSETS` passthrough + Origin check), `room-do.ts` (`RoomDurableObject` with WebSocket Hibernation API, SQLite persistence for low-frequency room state, `ws.serializeAttachment()` for peer metadata, WebRTC signaling mode), `leaderboard-do.ts` (`LeaderboardDurableObject` singleton with SQLite `scores`/`ghosts` tables, Top-50 ghost eviction, in-memory IP-hash rate limits), `catalog.ts` (imports ONLY `./meta` + `@katamari/level-living-room`). | Checked by dedicated `apps/web/tsconfig.worker.json` (`lib: ["ES2022"]`, `types: ["@cloudflare/workers-types"]`, no DOM collision). `wrangler` & `@cloudflare/workers-types` pinned in `apps/web/package.json` `devDependencies`. |
+| `apps/web/worker/` *(Cloudflare Worker + SQLite DO)* | `index.ts` (API router + `ASSETS` passthrough + Origin check), `room-do.ts` (`RoomDurableObject` with WebSocket Hibernation API, SQLite persistence for low-frequency room state, `ws.serializeAttachment()` for peer metadata, WebRTC signaling mode), `leaderboard-do.ts` (`LeaderboardDurableObject` singleton with SQLite `scores`/`ghosts` tables, Top-50 ghost eviction, in-memory IP-hash rate limits), `catalog.ts` (imports ONLY `./meta` + `@katamari/level-living-room`), `cf-types.d.ts` (zero-dependency ambient Workers + SQLite DO types). | Checked by dedicated `apps/web/tsconfig.worker.json` (`lib: ["ES2022"]`, no DOM collision, zero new external npm dependencies). |
 | `@katamari/web` (`v0.3.0`) | Replace `#modal-multiplayer` with `#screen-multiplayer` (`ScreenId` adds `'multiplayer'`), add `#modal-leaderboard` (`ModalId`: `'none' \| 'options' \| 'credits' \| 'leaderboard'`), live multiplayer Standings HUD + Transport/Ping pill + Host-migration toast, non-freezing multiplayer pause overlay, rival/ghost blips on `CircularMinimap`, Results global submit + "Race My Ghost", Ghost Split Delta HUD, `?room=CODE` invite auto-join, `v0.3.0` badge, additive `window.__KATAMARI__` Phase 3 hooks. | Preserves all 15 Phase 1/2 `window.__KATAMARI__` methods; updates E2E `version-badge` regex to `^v0\.3\.\d+`. |
 
 ### `apps/web/wrangler.jsonc` Free-Tier Configuration
@@ -72,9 +72,10 @@ Phase 3 (`game-katamari-3-online`) turns Katamari Web (`v0.3.0`) into a live, co
   ]
 }
 ```
-- **Local Dev & E2E Runtime**:
-  - `playwright.config.ts` launches `pnpm --filter @katamari/web exec wrangler dev --local --ip 127.0.0.1 --port 4173` (serving built `./dist` + real local SQLite Durable Objects on one origin!).
-  - `apps/web/vite.config.ts` proxies `/api` (HTTP + WebSocket `ws: true`) to `http://127.0.0.1:8787` for `pnpm dev` alongside `wrangler dev --local --port 8787`.
+- **Local Dev, CI & Wrangler DO Runtime**:
+  - `playwright.config.ts` launches `node scripts/local-online-server.mjs` (zero-dependency HTTP + RFC 6455 WS server sharing `@katamari/net` room state and anti-cheat validation for fast offline CI).
+  - Real Cloudflare Worker + SQLite Durable Objects are verified locally via `npx wrangler dev --local` (and `scripts/benchmark-transports.mjs`) and live on `https://katamari.jeffscott.world`.
+  - `apps/web/vite.config.ts` proxies `/api` (HTTP + WebSocket `ws: true`) to `http://127.0.0.1:8787` for `pnpm dev`.
 
 ## 3. Subsystem Contracts (EGM-Resolved)
 
@@ -106,7 +107,7 @@ Phase 3 (`game-katamari-3-online`) turns Katamari Web (`v0.3.0`) into a live, co
   - `info_hash`: 20-byte raw binary string (`String.fromCharCode(...sha1Bytes)`) from `SHA-1("katamari-web:v1:" + roomCode)`.
   - `peer_id`: 20-byte raw binary string (`"-KW0300-" + 12 random ASCII chars`).
   - Announces via `{ action: 'announce', info_hash, peer_id, numwant: 8, uploaded: 0, downloaded: 0, left: 1, offers: [...] }` to public WebTorrent trackers (`wss://tracker.openwebtorrent.com`, `wss://tracker.webtorrent.dev`, `wss://tracker.btorrent.xyz`).
-  - Optional Worker signaling mode connects to `/api/signal/:code` (tagged `'signal'`), exchanges SDP/ICE, and closes the signaling WS once DataChannels are open.
+  - Optional Worker signaling mode connects to `/api/signal/:code` (tagged `'signal'`), exchanges SDP/ICE (allowing up to `16 KB` SDP/escalation frames), and keeps the lightweight signaling channel available for late joiners and coordinated `escalate_to_edge` fallback until `disconnect()`.
 - **Fenced Host Migration (Zero Split-Brain)**:
   - Every authority message carries `(epoch, hostId)`. Peers ignore messages with lower `(epoch DESC, hostId ASC)` rank.
   - Keepalive pings run every `1.0 s`; host timeout is `4.5 s` (tolerating browser background throttling).
@@ -130,7 +131,7 @@ Phase 3 (`game-katamari-3-online`) turns Katamari Web (`v0.3.0`) into a live, co
   5. `points`: integer `0 <= points <= sumTopKPoints(collectedCount) + totalPowerUpPoints` (so `collectedCount === 0` permits up to `totalPowerUpPoints`).
   6. `finalDiameterCm`: finite, `>= level.startDiameterCm - 0.1`, `<= maxDiameterForCount(collectedCount)`.
   7. `grade`: recomputed server-side using shared `computeMissionGrade(finalDiameterCm, targetDiameterCm, easterEggsFoundCount)` (100% parity with `KatamariSimulation`).
-  8. **Ghost Replay Proof**: Required whenever `collectedCount > 0`. Payload `<= 128 KB`; `frames.length >= Math.max(2, Math.floor(elapsedSec * 1.5))` and `<= Math.ceil((level.timeLimitSec + 5) * 10)`; strictly increasing `t` (`t[i] > t[i-1]`); `t[last] <= elapsedSec + 2`; `frames[0]` within `3.5 m` of spawn (or any `multiplayerSpawns`) and within `2.5 cm` of `startDiameterCm`; every `(x, z)` inside `level.bounds` + `1.5 m` margin; step speed `<= 2.65 * Math.pow(Math.max(d, 10) / 12, 0.34) * 2.75 + 2.5 m/s`; minimum XZ path travel `>= 0.5 m` when `collectedCount >= 5`; final frame diameter within `3.0 cm` of `finalDiameterCm`.
+  8. **Ghost Replay Proof**: Required whenever `collectedCount > 0`. Payload `<= 128 KB`; `frames.length >= Math.max(2, Math.floor(elapsedSec * 1.5))` and `<= Math.ceil((level.timeLimitSec + 5) * 10)`; strictly increasing `t` (`t[i] > t[i-1]`); `t[last] <= elapsedSec + 2.5`; `frames[0]` within `3.5 m` of spawn (or any `multiplayerSpawns`) and within `2.5 cm` of `startDiameterCm`; every `(x, z)` inside `level.bounds` + `1.5 m` margin; step speed `<= 2.65 * Math.pow(Math.max(d, 10) / 12, 0.34) * 2.75 + 2.5 m/s`; minimum XZ path travel `>= 0.5 m` when `collectedCount >= 5`; final frame diameter within `3.0 cm` of `finalDiameterCm`.
 - **Rate Limits (`429 Too Many Requests` + `Retry-After`)**:
   - Tracked **in DO memory** (zero SQLite row-write burn!) keyed by `SHA-256(cfConnectingIp + ':' + dailyRandomPepper)`.
   - Limits: `3` writes per `15 s` burst, `12` writes per `5 min` window.
@@ -180,6 +181,7 @@ Preserves all 15 Phase 1/2 methods (`version`, `getScreen`, `getSnapshot`, `getE
 - `getGhostState()` -> `{ recordingFrames, activeGhostId, activeGhostNickname, ghostDiameterCm, deltaCm, offlineCount }`
 - `listOfflineGhosts()` -> `Promise<KatamariGhostReplay[]>`
 - `startGhostRace(ghostId)` -> `Promise<KatamariSnapshot>`
+- `joinRoomDirect(opts)`, `startRoomMatchDirect()`, `leaveRoomDirect()`
 
 ## 4. Transport Comparison & Measured Benchmark
 

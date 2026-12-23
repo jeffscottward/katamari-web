@@ -207,6 +207,9 @@ export function validateScoreSubmission(
   input: ScoreSubmissionInput,
   catalog: LevelScoreCatalog,
 ): ScoreValidationResult {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return { ok: false, reasons: ['Submission body must be a JSON object.'] };
+  }
   const reasons: string[] = [];
 
   const levelBounds = catalog.levels.get(input.levelId);
@@ -219,9 +222,11 @@ export function validateScoreSubmission(
     reasons.push(nickCheck.reason);
   }
 
-  const characterId = catalog.characterIds.has(input.characterId)
-    ? input.characterId
-    : Array.from(catalog.characterIds)[0] ?? 'starter:cosmic-roller';
+  let characterId = input.characterId;
+  if (typeof characterId !== 'string' || !catalog.characterIds.has(characterId)) {
+    reasons.push(`Unknown characterId "${String(input.characterId)}".`);
+    characterId = Array.from(catalog.characterIds)[0] ?? 'starter:cosmic-roller';
+  }
 
   const elapsedSec = Number(input.elapsedSec);
   if (!Number.isFinite(elapsedSec) || elapsedSec < 3 || elapsedSec > levelBounds.timeLimitSec + 5) {

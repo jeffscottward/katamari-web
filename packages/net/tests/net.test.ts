@@ -202,6 +202,24 @@ describe('@katamari/net — Protocol, Anti-Cheat & Offline Ghosts', () => {
       CATALOG,
     );
     expect(forgedTeleport.ok).toBe(false);
+
+    // 7. Null JSON body & unknown characterId -> REJECTED cleanly (never throws TypeError)
+    const forgedNull = validateScoreSubmission(null as unknown as Parameters<typeof validateScoreSubmission>[0], CATALOG);
+    expect(forgedNull.ok).toBe(false);
+    const forgedChar = validateScoreSubmission(
+      {
+        levelId: 'story:sunbeam-study',
+        nickname: 'BadChar',
+        characterId: 'unknown:hacker-rig',
+        finalDiameterCm: 12,
+        points: 0,
+        collectedCount: 0,
+        elapsedSec: 10,
+        ghost: null,
+      },
+      CATALOG,
+    );
+    expect(forgedChar.ok).toBe(false);
   });
 
   it('records compact 5 Hz ghosts under 128 KB for 300s runs, interpolates spin, and stores offline with LRU', async () => {

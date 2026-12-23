@@ -58,6 +58,7 @@ interface KatamariWindowHandle {
     activeGhostNickname: string | null;
     ghostDiameterCm: number | null;
     deltaCm: number | null;
+    offlineCount: number;
   };
   listOfflineGhosts: (levelId?: string) => Promise<KatamariGhostReplay[]>;
   startGhostRace: (ghostId: string) => Promise<KatamariSnapshot>;
@@ -109,6 +110,15 @@ function escapeHtml(raw: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function safeColorHex(raw: unknown): string {
+  return typeof raw === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw) ? raw : '#22c55e';
+}
+
+function safeInt(raw: unknown, fallback = 0): number {
+  const n = Number(raw);
+  return Number.isFinite(n) ? Math.round(n) : fallback;
 }
 
 function loadStoryProgress(): StoryProgressStore {
@@ -343,8 +353,13 @@ async function bootstrap(): Promise<void> {
     onMatchEnded: (standings) => {
       lastMpStandings = standings;
       if (currentScreen === 'playing' || currentScreen === 'paused') {
+        // finishMissionNow(true) emits 'missionComplete' which calls handleResultsDisplay via updateHud;
+        // call handleResultsDisplay directly only if simulation had already ended.
+        const alreadyEnded = game.getSnapshot().missionEnded;
         const summary = game.finishMissionNow(true) ?? game.getResultsSummary();
-        handleResultsDisplay(summary);
+        if (alreadyEnded) {
+          handleResultsDisplay(summary);
+        }
       }
     },
     onRemoteItemClaimed: (instanceId) => {
@@ -383,10 +398,11 @@ async function bootstrap(): Promise<void> {
       .map((row) => {
         const isSelf = row.peerId === st.peerId;
         const crown = row.peerId === st.hostId ? '👑 ' : '';
+        const safeDia = Number.isFinite(Number(row.diameterCm)) ? Number(row.diameterCm).toFixed(1) : '12.0';
         return `<li class="mp-hud-row ${isSelf ? 'is-self' : ''}">
-          <span class="mp-dot" style="background:${escapeHtml(row.colorHex)}"></span>
-          <span class="mp-hud-name">${row.rank}. ${crown}${escapeHtml(row.nickname)}</span>
-          <span class="mp-hud-size">${row.diameterCm.toFixed(1)}cm</span>
+          <span class="mp-dot" style="background:${safeColorHex(row.colorHex)}"></span>
+          <span class="mp-hud-name">${safeInt(row.rank, 1)}. ${crown}${escapeHtml(String(row.nickname))}</span>
+          <span class="mp-hud-size">${safeDia}cm</span>
         </li>`;
       })
       .join('');
@@ -810,11 +826,11 @@ async function bootstrap(): Promise<void> {
           const isMe = p.peerId === st.peerId;
           return `<li class="mp-player-row">
             <span class="mp-player-left">
-              <span class="mp-dot" style="background:${escapeHtml(p.colorHex)}"></span>
-              <span>${escapeHtml(p.nickname)}${isMe ? ' (You)' : ''}</span>
+              <span class="mp-dot" style="background:${safeColorHex(p.colorHex)}"></span>
+              <span>${escapeHtml(String(p.nickname))}${isMe ? ' (You)' : ''}</span>
               ${isHost ? '<span class="mp-host-badge">👑 HOST</span>' : ''}
             </span>
-            <span class="mp-hud-size">Slot #${p.spawnSlot + 1}</span>
+            <span class="mp-hud-size">Slot #${safeInt(p.spawnSlot, 0) + 1}</span>
           </li>`;
         })
         .join('');
@@ -987,7 +1003,7 @@ async function bootstrap(): Promise<void> {
           ${lastMpStandings
             .map(
               (s) =>
-                `<li><strong>#${s.rank} ${escapeHtml(s.nickname)}</strong> · ${s.diameterCm.toFixed(1)} cm · ${s.points} pts (${s.collectedCount} items)</li>`,
+                `<li><strong>#${safeInt(s.rank, 1)} ${escapeHtml(String(s.nickname))}</strong> · ${(Number.isFinite(Number(s.diameterCm)) ? Number(s.diameterCm) : 12).toFixed(1)} cm · ${safeInt(s.points, 0)} pts (${safeInt(s.collectedCount, 0)} items)</li>`,
             )
             .join('')}
         </ul>`;
@@ -1255,6 +1271,10 @@ async function bootstrap(): Promise<void> {
     refreshAudioUi();
   });
   resetBtn.addEventListener('click', () => {
+    if (online.isInLiveMultiplayerMatch()) {
+      showToast('Local reset is disabled during a live multiplayer match.', 'knockoff');
+      return;
+    }
     game.sound.playUi('click');
     vfx.clear();
     game.reset();
@@ -1268,6 +1288,10 @@ async function bootstrap(): Promise<void> {
     game.resetAutomapView();
   });
   mustEl('btn-pause-restart').addEventListener('click', () => {
+    if (online.isInLiveMultiplayerMatch()) {
+      showToast('Restart is disabled during a live multiplayer match.', 'knockoff');
+      return;
+    }
     game.sound.playUi('confirm');
     vfx.clear();
     game.reset();
@@ -1279,10 +1303,12 @@ async function bootstrap(): Promise<void> {
   });
   mustEl('btn-pause-select').addEventListener('click', () => {
     game.sound.playUi('back');
+    if (online.isInMultiplayerRoom()) online.leaveRoom();
     setScreen('select');
   });
   mustEl('btn-pause-splash').addEventListener('click', () => {
     game.sound.playUi('back');
+    if (online.isInMultiplayerRoom()) online.leaveRoom();
     setScreen('splash');
   });
 
