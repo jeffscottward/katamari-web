@@ -58,7 +58,8 @@ describe('grounding', () => {
 
       // Lowest vertex, measured along the normal of the surface under the object.
       const { x, z } = item.position;
-      const top = surfaceTopAt(level.surfaces, x, z);
+      // A mover rides on the ground, not on a platform that passes by.
+      const top = surfaceTopAt(item.motion ? level.surfaces.filter((s) => !s.motion) : level.surfaces, x, z);
       const normal = surfaceNormal(top.surface);
       const origin = new THREE.Vector3(x, top.y, z);
       let gap = Infinity;
