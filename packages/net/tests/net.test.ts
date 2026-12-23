@@ -222,6 +222,72 @@ describe('@katamari/net — Protocol, Anti-Cheat & Offline Ghosts', () => {
     expect(forgedChar.ok).toBe(false);
   });
 
+  it('rejects a max-score forge with a short fake ghost on every level (review R2 #1)', () => {
+    const characterId = [...CATALOG.characterIds][0]!;
+    for (const [levelId, b] of CATALOG.levels) {
+      const sp = b.spawns[0]!;
+      const forgedDia = b.maxPossibleDiameterCm - 0.3;
+      // (a) diameter jumps to max on the last frame of a 3 s run
+      const jumpFrames: Array<[number, number, number, number, number, number, number]> = [];
+      for (let i = 0; i < 6; i += 1) {
+        jumpFrames.push([i * 0.5, sp[0] + i * 0.15, sp[1], sp[2], 0, i === 5 ? forgedDia : b.startDiameterCm, 0]);
+      }
+      // (b) diameter grows smoothly at 10 Hz over a short, nearly stationary 6 s run
+      const smoothFrames: Array<[number, number, number, number, number, number, number]> = [];
+      for (let i = 0; i <= 60; i += 1) {
+        const frac = i / 60;
+        smoothFrames.push([
+          i * 0.1,
+          sp[0] + frac * 0.75,
+          sp[1],
+          sp[2],
+          0,
+          b.startDiameterCm + (forgedDia - b.startDiameterCm) * frac,
+          0,
+        ]);
+      }
+      for (const [frames, elapsedSec] of [
+        [jumpFrames, 3],
+        [smoothFrames, 6],
+      ] as const) {
+        const res = validateScoreSubmission(
+          {
+            levelId,
+            nickname: 'Forger',
+            characterId,
+            finalDiameterCm: forgedDia,
+            points: b.maxPoints,
+            collectedCount: b.maxCollectibles,
+            easterEggsFoundCount: b.maxEasterEggs,
+            elapsedSec,
+            ghost: {
+              ...buildValidGhost(levelId, b.startDiameterCm, forgedDia, elapsedSec),
+              frames: frames.map((f) => [...f]),
+            } as Parameters<typeof validateScoreSubmission>[0]['ghost'],
+          },
+          CATALOG,
+        );
+        expect(res.ok, `${levelId} forge accepted`).toBe(false);
+      }
+    }
+  });
+
+  it('rejects ghosts whose timeline does not match elapsedSec (late first frame / truncated track)', () => {
+    const ghost = buildValidGhost('story:sunbeam-study', 12, 22.5, 18);
+    const shifted = { ...ghost, frames: ghost.frames.map((f) => [f[0] + 1, ...f.slice(1)] as typeof f) };
+    const base = {
+      levelId: 'story:sunbeam-study',
+      nickname: 'Shifty',
+      characterId: 'starter:cosmic-roller',
+      finalDiameterCm: 22.5,
+      points: 250,
+      collectedCount: 6,
+      elapsedSec: 18,
+    };
+    expect(validateScoreSubmission({ ...base, ghost: shifted }, CATALOG).ok).toBe(false);
+    expect(validateScoreSubmission({ ...base, elapsedSec: 40, ghost }, CATALOG).ok).toBe(false);
+  });
+
   it('records compact 5 Hz ghosts under 128 KB for 300s runs, interpolates spin, and stores offline with LRU', async () => {
     const rec = new GhostRecorder('level:living-room', 300);
     for (let t = 0; t <= 300; t += 0.2) {

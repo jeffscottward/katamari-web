@@ -4,6 +4,7 @@ import { WORKER_CATALOG } from './catalog.js';
 
 const MAX_SCORE_BODY_BYTES = 140 * 1024;
 const MAX_GHOSTS_PER_LEVEL = 50;
+const MAX_SCORES_PER_LEVEL = 500;
 const BURST_WINDOW_MS = 15_000;
 const BURST_LIMIT = 3;
 const LONG_WINDOW_MS = 5 * 60_000;
@@ -23,6 +24,36 @@ interface ScoreRow {
   mode: string;
   has_ghost: number;
   created_at: string;
+}
+
+/**
+ * Reads a request body as UTF-8 text, aborting once it exceeds `maxBytes` (never buffers an
+ * oversized upload in the single global DO). Returns null when the body is too large.
+ */
+async function readBodyCapped(request: Request, maxBytes: number): Promise<string | null> {
+  const declared = Number(request.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > maxBytes) return null;
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const buf = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    buf.set(c, offset);
+    offset += c.byteLength;
+  }
+  return new TextDecoder().decode(buf);
 }
 
 function jsonResponse(body: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
@@ -188,8 +219,8 @@ export class LeaderboardDurableObject {
         );
       }
 
-      const rawText = await request.text();
-      if (new TextEncoder().encode(rawText).byteLength > MAX_SCORE_BODY_BYTES) {
+      const rawText = await readBodyCapped(request, MAX_SCORE_BODY_BYTES);
+      if (rawText === null) {
         return jsonResponse(
           { ok: false, code: 'PAYLOAD_TOO_LARGE', error: 'Submission body exceeds 140 KB limit.' },
           413,
@@ -278,6 +309,21 @@ export class LeaderboardDurableObject {
           .toArray();
         ghostSurvived = kept.length > 0;
       }
+
+      // Keep the scores table bounded too: only the top MAX_SCORES_PER_LEVEL rows per level.
+      this.ctx.storage.sql.exec(
+        `DELETE FROM scores
+         WHERE level_id = ?
+           AND id NOT IN (
+             SELECT id FROM scores
+             WHERE level_id = ?
+             ORDER BY final_diameter_cm DESC, points DESC, elapsed_sec ASC
+             LIMIT ?
+           )`,
+        rec.levelId,
+        rec.levelId,
+        MAX_SCORES_PER_LEVEL,
+      );
 
       const rankRow = this.ctx.storage.sql
         .exec<{ better: number }>(

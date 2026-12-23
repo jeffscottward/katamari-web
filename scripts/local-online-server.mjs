@@ -51,6 +51,18 @@ const scores = [];
 const ghosts = new Map();
 const rateBuckets = new Map();
 const rooms = new Map(); // roomCode -> { state: AuthoritativeRoomState, sockets: Map<ws, peerId> }
+const MATCH_START_COOLDOWN_MS = 10_000;
+
+/** Mirrors RoomDurableObject.tryClaim: only real level instance ids; owner re-claims are no-ops. */
+function tryClaim(entry, peerId, instanceId) {
+  if (typeof instanceId !== 'string' || instanceId.length > 64) return 'invalid';
+  const lvl = CATALOG.levels.get(entry.state.levelId);
+  if (!lvl || !lvl.instanceIds.has(instanceId)) return 'invalid';
+  const existing = entry.state.claimedItems.get(instanceId);
+  if (existing === peerId) return 'duplicate';
+  if (existing) return 'rejected';
+  return entry.state.claimItem(peerId, instanceId).accepted ? 'accepted' : 'rejected';
+}
 const signalRooms = new Map(); // roomCode -> Map<ws, peerId>
 
 function sendJson(res, status, body, extraHeaders = {}) {
@@ -450,6 +462,8 @@ server.on('upgrade', (req, socket) => {
         return;
       }
       if (msg.type === 'join') {
+        // Mirrors RoomDurableObject: a socket joins once.
+        if (entry.state.players.has(peerId)) return;
         const nickCheck = sanitizeNickname(String(msg.nickname ?? 'Roller'));
         const nickname = nickCheck.ok ? nickCheck.value : 'CosmicRoller';
         const characterId = CATALOG.characterIds.has(msg.characterId)
@@ -473,8 +487,8 @@ server.on('upgrade', (req, socket) => {
           return;
         }
         if (Array.isArray(msg.localClaimedIds)) {
-          for (const id of msg.localClaimedIds) {
-            if (typeof id === 'string') entry.state.claimItem(peerId, id);
+          for (const id of msg.localClaimedIds.slice(0, lvl?.instanceIds.size ?? 0)) {
+            tryClaim(entry, peerId, id);
           }
         }
         wsSendJson(socket, {
@@ -518,6 +532,9 @@ server.on('upgrade', (req, socket) => {
         return;
       }
       if ((msg.type === 'start_match' || msg.type === 'rematch') && peerId === entry.state.hostId) {
+        const nowMs = Date.now();
+        if (nowMs - (entry.lastMatchStartMs ?? 0) < MATCH_START_COOLDOWN_MS) return;
+        entry.lastMatchStartMs = nowMs;
         const lvlId = CATALOG.levels.has(msg.levelId) ? msg.levelId : entry.state.levelId;
         const lvl = CATALOG.levels.get(lvlId);
         const parsedDur = Number(msg.durationSec);
@@ -548,8 +565,9 @@ server.on('upgrade', (req, socket) => {
       }
       if (msg.type === 'claim_item' && typeof msg.instanceId === 'string') {
         if (!entry.state.players.has(peerId)) return;
-        const res = entry.state.claimItem(peerId, msg.instanceId);
-        if (res.accepted) {
+        const res = tryClaim(entry, peerId, msg.instanceId);
+        if (res === 'duplicate' || res === 'invalid') return;
+        if (res === 'accepted') {
           broadcastRoom(entry, {
             type: 'item_claimed',
             instanceId: msg.instanceId,
@@ -562,7 +580,7 @@ server.on('upgrade', (req, socket) => {
           wsSendJson(socket, {
             type: 'item_rejected',
             instanceId: msg.instanceId,
-            ownerId: res.ownerId,
+            ownerId: entry.state.claimedItems.get(msg.instanceId) ?? '',
             epoch: entry.state.epoch,
             hostId: entry.state.hostId,
           });

@@ -35,12 +35,16 @@ type SocketAttachment = RoomSocketAttachment | SignalSocketAttachment;
 
 const MAX_MSG_PER_SEC = 25;
 const MAX_SIGNAL_OR_JOIN_BYTES = 16 * 1024;
+/** Minimum gap between host start_match/rematch commands (bounds SQLite writes per room). */
+const MATCH_START_COOLDOWN_MS = 10_000;
+const SIGNAL_PEER_ID_RE = /^[A-Za-z0-9_-]{1,32}$/;
 
 export class RoomDurableObject {
   private readonly ctx: CfDurableObjectState;
   private room: AuthoritativeRoomState | null = null;
   private initializedSchema = false;
   private readonly socketRateMap = new WeakMap<WebSocket, { sec: number; count: number }>();
+  private lastMatchStartMs = 0;
 
   constructor(ctx: CfDurableObjectState, _env: KatamariWorkerEnv) {
     this.ctx = ctx;
@@ -114,14 +118,30 @@ export class RoomDurableObject {
       });
     }
 
+    let hostChangedOnHydrate = false;
     if (parsedMeta) {
       state.hydrate(parsedMeta, claimed, players);
+      // The host's socket closed while the DO hibernated: hydrate() elected a new host from the
+      // live sockets. Fence it with a new epoch and tell everyone, or the lobby stays hostless.
+      if (parsedMeta.hostId && state.hostId && state.hostId !== parsedMeta.hostId) {
+        state.epoch += 1;
+        hostChangedOnHydrate = true;
+      }
     } else {
       for (const p of players) state.players.set(p.peerId, p);
       state.ensureValidHost();
     }
 
     this.room = state;
+    if (hostChangedOnHydrate) {
+      this.persistMeta(state);
+      this.broadcastRoom({
+        type: 'host_changed',
+        hostId: state.hostId,
+        epoch: state.epoch,
+        reason: 'previous_host_left',
+      });
+    }
     return state;
   }
 
@@ -165,10 +185,18 @@ export class RoomDurableObject {
     const server = pair[1];
 
     if (mode === 'signal') {
-      const peerId = (url.searchParams.get('peerId') ?? `sig_${crypto.randomUUID().slice(0, 8)}`).slice(
-        0,
-        32,
-      );
+      const requested = url.searchParams.get('peerId');
+      const peerId = requested ?? `sig_${crypto.randomUUID().slice(0, 8)}`;
+      const duplicate = this.ctx.getWebSockets('signal').some((ws) => {
+        const a = ws.deserializeAttachment() as SocketAttachment | null;
+        return a?.role === 'signal' && a.peerId === peerId;
+      });
+      if (!SIGNAL_PEER_ID_RE.test(peerId) || duplicate) {
+        return new Response(
+          JSON.stringify({ ok: false, error: duplicate ? 'peerId already in use.' : 'Invalid peerId.' }),
+          { status: duplicate ? 409 : 400, headers: { 'content-type': 'application/json' } },
+        );
+      }
       this.ctx.acceptWebSocket(server, ['signal']);
       server.serializeAttachment({ role: 'signal', peerId } satisfies SignalSocketAttachment);
 
@@ -260,6 +288,8 @@ export class RoomDurableObject {
     }
 
     if (msg.type === 'join') {
+      // A socket joins once; re-sent joins would replay up to 16 KB of claims as SQLite writes.
+      if (att.joined) return;
       if (msg.protocolVersion !== PROTOCOL_VERSION) {
         this.safeSend(ws, {
           type: 'error',
@@ -308,13 +338,12 @@ export class RoomDurableObject {
         return;
       }
 
-      // Merge any carried-over claims from P2P escalation
+      // Merge any carried-over claims from P2P escalation (only real instance ids of this level)
       if (Array.isArray(msg.localClaimedIds)) {
-        for (const instId of msg.localClaimedIds) {
-          if (typeof instId === 'string' && instId.length <= 64) {
-            const c = room.claimItem(att.peerId, instId);
-            if (c.accepted) this.persistClaim(instId, att.peerId);
-          }
+        const validIds = lvl?.instanceIds;
+        const carried = msg.localClaimedIds.slice(0, validIds?.size ?? 0);
+        for (const instId of carried) {
+          this.tryClaim(room, att.peerId, instId);
         }
       }
 
@@ -379,6 +408,9 @@ export class RoomDurableObject {
     }
 
     if ((msg.type === 'start_match' || msg.type === 'rematch') && att.peerId === room.hostId) {
+      const nowMs = Date.now();
+      if (nowMs - this.lastMatchStartMs < MATCH_START_COOLDOWN_MS) return;
+      this.lastMatchStartMs = nowMs;
       const targetLevelId =
         msg.levelId && WORKER_CATALOG.levels.has(msg.levelId) ? msg.levelId : room.levelId;
       const lvl = WORKER_CATALOG.levels.get(targetLevelId);
@@ -432,9 +464,9 @@ export class RoomDurableObject {
 
     if (msg.type === 'claim_item' && typeof msg.instanceId === 'string' && msg.instanceId.length <= 64) {
       if (!att.joined || !room.players.has(att.peerId)) return;
-      const res = room.claimItem(att.peerId, msg.instanceId);
-      if (res.accepted) {
-        this.persistClaim(msg.instanceId, att.peerId);
+      const res = this.tryClaim(room, att.peerId, msg.instanceId);
+      if (res === 'duplicate' || res === 'invalid') return;
+      if (res === 'accepted') {
         this.broadcastRoom({
           type: 'item_claimed',
           instanceId: msg.instanceId,
@@ -447,7 +479,7 @@ export class RoomDurableObject {
         this.safeSend(ws, {
           type: 'item_rejected',
           instanceId: msg.instanceId,
-          ownerId: res.ownerId,
+          ownerId: room.claimedItems.get(msg.instanceId) ?? '',
           epoch: room.epoch,
           hostId: room.hostId,
         } satisfies RoomToClientMessage);
@@ -541,7 +573,9 @@ export class RoomDurableObject {
 
     const room = this.loadOrCreateRoom(att.roomCode || 'ROOM');
     const rem = room.removePlayer(att.peerId);
-    if (!rem.removed) return;
+    // After hibernation the closing socket may already be missing from the rebuilt player list
+    // (loadOrCreateRoom then announced the new host). Still tell the others this peer left.
+    if (!rem.removed && !att.joined) return;
 
     this.broadcastRoom(
       {
@@ -573,6 +607,27 @@ export class RoomDurableObject {
     } else {
       this.persistMeta(room);
     }
+  }
+
+  /**
+   * Claims an item for a peer with bounded SQLite writes: only real instance ids of the room's
+   * level are accepted, and a re-claim by the current owner is neither written nor broadcast.
+   */
+  private tryClaim(
+    room: AuthoritativeRoomState,
+    peerId: string,
+    instanceId: unknown,
+  ): 'accepted' | 'duplicate' | 'rejected' | 'invalid' {
+    if (typeof instanceId !== 'string' || instanceId.length > 64) return 'invalid';
+    const lvl = WORKER_CATALOG.levels.get(room.levelId);
+    if (!lvl || !lvl.instanceIds.has(instanceId)) return 'invalid';
+    const existing = room.claimedItems.get(instanceId);
+    if (existing === peerId) return 'duplicate';
+    if (existing) return 'rejected';
+    const c = room.claimItem(peerId, instanceId);
+    if (!c.accepted) return 'rejected';
+    this.persistClaim(instanceId, peerId);
+    return 'accepted';
   }
 
   private broadcastRoom(msg: RoomToClientMessage, exclude?: CfWebSocket): void {

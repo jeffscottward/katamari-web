@@ -5,6 +5,27 @@ import { sanitizeNickname } from './protocol.js';
 import type { LevelClampBounds } from './protocol.js';
 
 const DEFAULT_VOLUME_FACTOR = 0.72;
+/** Mirrors DEFAULT_PICKUP_RATIO in KatamariSimulation. */
+const DEFAULT_PICKUP_RATIO = 0.78;
+/** Mega Bloom (size-surge) can raise the pickup ratio up to 1.0 (see getEffectivePickupRatio). */
+const SURGE_MAX_PICKUP_RATIO = 1.0;
+
+/**
+ * Generous physical rate limits used to reject obviously forged runs while never
+ * rejecting real play (magnet vacuuming included):
+ * - at most MAX_ITEMS_PER_SEC sustained pickups over the whole run (+ burst slack),
+ * - at most MAX_PICKUPS_PER_SEC_IN_FRAME pickups inside a single ghost frame interval,
+ * - at least MIN_PATH_M_PER_ITEM metres of rolled path per collected item (+ slack).
+ */
+export const MAX_ITEMS_PER_SEC = 8;
+export const ITEM_RATE_SLACK = 4;
+export const MAX_PICKUPS_PER_SEC_IN_FRAME = 20;
+export const MIN_PATH_M_PER_ITEM = 0.2;
+export const PATH_SLACK_M = 3;
+/** Ghost frame timing tolerances (recorder samples at 5 Hz from t=0). */
+export const MAX_FIRST_FRAME_SEC = 0.6;
+export const MAX_FRAME_GAP_SEC = 2;
+export const ELAPSED_TOLERANCE_SEC = 2.5;
 
 export function sphereVolumeCm3(diameterCm: number): number {
   const r = diameterCm * 0.5;
@@ -47,6 +68,13 @@ export interface LevelScoreBounds {
   maxPossibleDiameterCm: number;
   sortedPointsDesc: number[];
   sortedVolumesDesc: number[];
+  /**
+   * Collectibles as [minimum katamari diameter (cm) able to pick it up, volume contribution (cm³)],
+   * sorted ascending by minimum diameter. Drives the per-frame growth cap.
+   */
+  pickables: Array<[number, number]>;
+  /** Every placement instance id of the level (same ids KatamariSimulation assigns). */
+  instanceIds: Set<string>;
   clamp: LevelClampBounds;
 }
 
@@ -79,8 +107,11 @@ export function buildLevelScoreCatalog(
   for (const level of levels) {
     const collectiblePoints: number[] = [];
     const collectibleVolumes: number[] = [];
+    const pickables: Array<[number, number]> = [];
     let totalPowerUpPoints = 0;
     let maxEasterEggs = 0;
+    const instanceIds = new Set<string>();
+    level.placements.forEach((p, i) => instanceIds.add(p.instanceId ?? `item_${i}`));
 
     for (const p of level.placements) {
       const def = objMap.get(p.objectId);
@@ -95,6 +126,8 @@ export function buildLevelScoreCatalog(
       const volContrib = sphereVolumeCm3(sizeCm) * volFactor;
       collectiblePoints.push(def.points);
       collectibleVolumes.push(volContrib);
+      const maxRatio = Math.max(def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO, SURGE_MAX_PICKUP_RATIO);
+      pickables.push([sizeCm / Math.max(0.05, maxRatio), volContrib]);
       if (def.easterEgg || def.tags.includes('easter-egg')) {
         maxEasterEggs += 1;
       }
@@ -102,6 +135,7 @@ export function buildLevelScoreCatalog(
 
     collectiblePoints.sort((a, b) => b - a);
     collectibleVolumes.sort((a, b) => b - a);
+    pickables.sort((a, b) => a[0] - b[0]);
 
     const totalCollectiblePoints = collectiblePoints.reduce((acc, v) => acc + v, 0);
     const totalCollectibleVol = collectibleVolumes.reduce((acc, v) => acc + v, 0);
@@ -132,6 +166,8 @@ export function buildLevelScoreCatalog(
       maxPossibleDiameterCm,
       sortedPointsDesc: collectiblePoints,
       sortedVolumesDesc: collectibleVolumes,
+      pickables,
+      instanceIds,
       clamp: {
         minX: level.bounds.minX,
         maxX: level.bounds.maxX,
@@ -170,6 +206,31 @@ export function maxPointsForCollectedCount(bounds: LevelScoreBounds, count: numb
     pts += bounds.sortedPointsDesc[i]!;
   }
   return pts;
+}
+
+/**
+ * Upper bound on volume (cm³) a katamari of `diameterCm` can gain by picking up at most
+ * `maxPickups` items: the largest volumes among items small enough to be picked at that size.
+ */
+export function maxVolumeGainForPickups(
+  bounds: LevelScoreBounds,
+  diameterCm: number,
+  maxPickups: number,
+): number {
+  const top: number[] = [];
+  const k = Math.max(0, Math.floor(maxPickups));
+  if (k === 0) return 0;
+  for (const [minD, vol] of bounds.pickables) {
+    if (minD > diameterCm) break;
+    if (top.length < k) {
+      top.push(vol);
+      top.sort((a, b) => a - b);
+    } else if (vol > top[0]!) {
+      top[0] = vol;
+      top.sort((a, b) => a - b);
+    }
+  }
+  return top.reduce((acc, v) => acc + v, 0);
 }
 
 export interface ScoreSubmissionInput {
@@ -243,6 +304,13 @@ export function validateScoreSubmission(
   ) {
     reasons.push(
       `collectedCount (${collectedCount}) must be an integer within [0, ${levelBounds.maxCollectibles}].`,
+    );
+  } else if (
+    Number.isFinite(elapsedSec) &&
+    collectedCount > MAX_ITEMS_PER_SEC * elapsedSec + ITEM_RATE_SLACK
+  ) {
+    reasons.push(
+      `collectedCount (${collectedCount}) is impossible in ${elapsedSec}s (max ${MAX_ITEMS_PER_SEC} items/s).`,
     );
   }
 
@@ -361,6 +429,9 @@ export function validateGhostReplay(
   if (!Array.isArray(first) || first.length !== 7 || !first.every((n) => typeof n === 'number' && Number.isFinite(n))) {
     return ['Ghost first frame tuple is invalid.'];
   }
+  if (first[0] < 0 || first[0] > MAX_FIRST_FRAME_SEC) {
+    errors.push(`Ghost first frame time (${first[0]}s) must be within [0, ${MAX_FIRST_FRAME_SEC}]s.`);
+  }
 
   // First frame must start near a valid spawn and near startDiameterCm
   const nearSpawn = levelBounds.spawns.some((sp) => Math.hypot(first[1] - sp[0], first[3] - sp[2]) <= 3.5);
@@ -413,12 +484,38 @@ export function validateGhostReplay(
         errors.push(`Ghost frame ${i} implied speed (${speed.toFixed(1)} m/s) exceeds physical max (${maxSpeedMps.toFixed(1)} m/s).`);
         break;
       }
+      if (dt > MAX_FRAME_GAP_SEC) {
+        errors.push(`Ghost frame ${i} gap (${dt.toFixed(2)}s) exceeds ${MAX_FRAME_GAP_SEC}s.`);
+        break;
+      }
+      // Growth cap: the volume gained in this interval must fit the largest items that were
+      // pickable at the previous size (10% in-frame growth tolerance), at a bounded pickup rate.
+      const prevD = prev[5];
+      if (d > prevD) {
+        const maxPickups = Math.ceil(dt * MAX_PICKUPS_PER_SEC_IN_FRAME) + 2;
+        const maxGain = maxVolumeGainForPickups(levelBounds, prevD * 1.1 + 0.3, maxPickups);
+        const gain = sphereVolumeCm3(d) - sphereVolumeCm3(prevD);
+        if (gain > maxGain * 1.05 + sphereVolumeCm3(prevD) * 0.01 + 1) {
+          errors.push(
+            `Ghost frame ${i} diameter growth (${prevD.toFixed(1)} → ${d.toFixed(1)} cm in ${dt.toFixed(2)}s) exceeds what pickable items allow.`,
+          );
+          break;
+        }
+      }
     }
   }
 
   const last = frames[frames.length - 1]!;
-  if (last[0] > expectedElapsedSec + 2.5) {
+  if (last[0] > expectedElapsedSec + ELAPSED_TOLERANCE_SEC) {
     errors.push(`Ghost duration (${last[0]}s) exceeds submitted elapsedSec (${expectedElapsedSec}s).`);
+  }
+  if (last[0] < expectedElapsedSec - ELAPSED_TOLERANCE_SEC) {
+    errors.push(`Ghost duration (${last[0]}s) is shorter than submitted elapsedSec (${expectedElapsedSec}s).`);
+  }
+  if (totalPathDist < MIN_PATH_M_PER_ITEM * collectedCount - PATH_SLACK_M) {
+    errors.push(
+      `Ghost path (${totalPathDist.toFixed(2)} m) is too short to collect ${collectedCount} items.`,
+    );
   }
   if (Math.abs(last[5] - expectedDiameterCm) > 3.0) {
     errors.push(`Ghost final diameter (${last[5]} cm) disagrees with submitted diameter (${expectedDiameterCm} cm).`);
