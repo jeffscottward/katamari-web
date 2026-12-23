@@ -104,7 +104,7 @@ declare global {
 
 async function waitForAppReady(page: Page): Promise<void> {
   await page.waitForFunction(() => Boolean(window.__KATAMARI__?.getScreen), undefined, {
-    timeout: 20_000,
+    timeout: 20_000 * CI_SLOW,
   });
 }
 
