@@ -6,7 +6,7 @@
   "sizeCm": 104,
   "weightGrams": 11554,
   "points": 120,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/grandpa.gltf",
     "scale": 1,

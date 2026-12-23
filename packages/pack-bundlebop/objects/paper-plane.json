@@ -6,7 +6,6 @@
   "sizeCm": 46,
   "weightGrams": 1631,
   "points": 130,
-  "volumeFactor": 0.369,
   "model": {
     "gltf": "models/paper-plane.gltf",
     "scale": 1,

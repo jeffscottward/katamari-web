@@ -6,7 +6,7 @@
   "sizeCm": 66,
   "weightGrams": 3879,
   "points": 70,
-  "volumeFactor": 0.122,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/toddler.gltf",
     "scale": 1,

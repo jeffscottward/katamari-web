@@ -6,7 +6,7 @@
   "sizeCm": 44,
   "weightGrams": 1466,
   "points": 46,
-  "volumeFactor": 0.524,
+  "volumeFactor": 0.364,
   "model": {
     "gltf": "models/backpack.gltf",
     "scale": 1,

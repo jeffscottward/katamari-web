@@ -1,7 +1,7 @@
 /** Things that never stick: houses, shops, the station, the school, walls, poles and the train. The origin is the middle of the ground plan. */
 import { kit } from '../lib/model-kit.mjs';
 
-const INK = '#3a3a48', CREAM = '#f3ead6', STONE = '#b9b4ab', DARKSTONE = '#8f8b86', GLASS = '#6f93ad', GLASSLIGHT = '#a9c8d6', WOOD = '#a8784c', DARKWOOD = '#6e4c33', RAIL = '#8f98a8', LEAF = '#7fae5c', LEAF2 = '#6a9a4e', TOMATO = '#d8604a', GOLD = '#e8b04a', TEAL = '#4c9c94', PINK = '#e8a5b4', PLUM = '#86658f';
+const INK = '#3a3a48', CREAM = '#f3ead6', STONE = '#b9b4ab', DARKSTONE = '#8f8b86', GLASS = '#6f93ad', GLASSLIGHT = '#a9c8d6', WOOD = '#a8784c', RAIL = '#8f98a8', LEAF = '#7fae5c', LEAF2 = '#6a9a4e', TOMATO = '#d8604a', GOLD = '#e8b04a', TEAL = '#4c9c94', PINK = '#e8a5b4', PLUM = '#86658f';
 
 /** Window in a wall that faces +Z: frame, glass with a light corner, sill. */
 function windowPane(k, w, h, x, y, z, { frame = CREAM, bars = 2, shutters, box, ry = 0 } = {}) {

@@ -6,7 +6,6 @@
   "sizeCm": 13,
   "weightGrams": 79,
   "points": 16,
-  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/snail.gltf",
     "scale": 1,

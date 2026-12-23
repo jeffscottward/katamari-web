@@ -6,7 +6,7 @@
   "sizeCm": 19,
   "weightGrams": 195,
   "points": 16,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.059,
   "model": {
     "gltf": "models/pencil.gltf",
     "scale": 1,

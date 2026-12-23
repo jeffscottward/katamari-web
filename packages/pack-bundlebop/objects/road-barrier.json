@@ -6,7 +6,7 @@
   "sizeCm": 130,
   "weightGrams": 19738,
   "points": 130,
-  "volumeFactor": 0.144,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/road-barrier.gltf",
     "scale": 1,

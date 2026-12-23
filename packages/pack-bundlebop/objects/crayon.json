@@ -6,7 +6,6 @@
   "sizeCm": 9,
   "weightGrams": 33,
   "points": 8,
-  "volumeFactor": 0.149,
   "model": {
     "gltf": "models/crayon.gltf",
     "scale": 1,

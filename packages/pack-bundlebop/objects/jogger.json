@@ -6,7 +6,7 @@
   "sizeCm": 112,
   "weightGrams": 13803,
   "points": 150,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/jogger.gltf",
     "scale": 1,

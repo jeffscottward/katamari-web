@@ -13,6 +13,8 @@ export function modelBaseDrop(obj: THREE.Object3D, fallback: number): number {
 
 /** Upward normal of the ground at a point; straight up on every flat surface. */
 export function surfaceNormal(surface: LevelSurfaceDef | null, x = 0, z = 0): THREE.Vector3 {
+  // What lies on a pond floats, so the slope of the bed does not matter.
+  if (surface?.kind === 'pond') return UP.clone();
   const n = groundNormalAt(surface, x, z);
   return new THREE.Vector3(n.x, n.y, n.z);
 }

@@ -60,7 +60,7 @@ describe('grounding', () => {
       const { x, z } = item.position;
       // A mover rides on the ground, not on a platform that passes by.
       const top = surfaceTopAt(item.motion ? level.surfaces.filter((s) => !s.motion) : level.surfaces, x, z);
-      const normal = surfaceNormal(top.surface);
+      const normal = surfaceNormal(top.surface, x, z);
       const origin = new THREE.Vector3(x, top.y, z);
       let gap = Infinity;
       model.traverse((node) => {

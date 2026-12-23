@@ -6,7 +6,6 @@
   "sizeCm": 24,
   "weightGrams": 342,
   "points": 26,
-  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/radio.gltf",
     "scale": 1,

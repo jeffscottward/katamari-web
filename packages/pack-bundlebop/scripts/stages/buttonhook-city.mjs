@@ -4,14 +4,15 @@
  */
 const CREAM = '#fff4dc', WHITE = '#f7f4ea', GOLD = '#f4b32e', PINK = '#f58fb0', DUSK = '#7f9fd1', TOMATO = '#e8553d';
 const PI = Math.PI;
-const ADULT = 1.4, CHILD = 1.3, PET = 1.5;
+const ADULT = 1.3, CHILD = 1.25, PET = 1.5;
 
 export const zones = [
   { id: 'stitch-lane', name: 'Stitch Lane', rect: [-31, 18, 31, 26], fromCm: 30 },
   { id: 'duck-pond-park', name: 'Duck Pond Park', rect: [-13.8, -5.5, 12, 18], fromCm: 48 },
   { id: 'tailors-court', name: "Tailor's Court", rect: [-31, -5.5, -13.8, 18], fromCm: 68 },
-  { id: 'market-row', name: 'Market Row', rect: [-31, -16, 3, -5.5], fromCm: 88 },
+  { id: 'market-row', name: 'Market Row', rect: [-31, -16, 3, -5.5], fromCm: 81 },
   { id: 'button-station', name: 'Button Station', rect: [-31, -27, 24, -16], fromCm: 116 },
+  { id: 'depot-road', name: 'Depot Road', rect: [12, -5.5, 17, 18], fromCm: 156 },
   { id: 'goods-yard', name: 'Goods Yard', rect: [3, -16, 31, -5.5], fromCm: 116 },
   { id: 'school-terrace', name: 'School Terrace', rect: [17, -5.5, 31, 18], fromCm: 150 },
 ];
@@ -20,8 +21,8 @@ export const zones = [
 export const route = [
   [-28, 22], [-22, 21.3], [-16, 22.6], [-10, 21.4], [-4, 22.4], [0, 20], [0, 16.6], [6.6, 14.6], [7.6, 9], [4, 4.6], [-2, 3.9], [-9.4, 6.4],
   [-9.6, 13.4], [-3, 16], [4, 15.6], [7.6, 9.4], [8.8, 3.4], [9.2, -1], [6, -3.6], [2.4, -2], [0.6, 0.6], [-4.6, 0.6], [-8.6, -0.6], [-9.4, -3.6], [-9.6, -7.4],
-  [-16, -8.8], [-24, -8.4], [-24, -10], [-14, -9.4], [-6, -8.6], [1, -9], [6, -9.4], [4.6, -13], [4.6, -19.4], [12, -19.4], [20.2, -19.4], [20.4, -13.4],
-  [26, -9.4], [21.5, -9.8], [21.5, -4], [19.4, 2], [22, 8], [19.4, 14], [21.5, 15.6], [21.5, 21], [12, 22], [2, 22], [-10, 22], [-24, 22],
+  [-16, -8.5], [-23, -8.4], [-16, -8.6], [-6, -8.6], [1, -9], [6, -9.4], [4.6, -13], [4.6, -19.4], [12, -19.4], [20.2, -19.4], [20.4, -13.4],
+  [26, -9.4], [21.5, -9.8], [21.5, -4], [21.4, 2], [21.6, 8], [21.4, 13], [21.5, 15.6], [21.5, 21], [12, 22], [2, 22], [-10, 22], [-24, 22],
 ];
 
 const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
@@ -85,7 +86,7 @@ export const lines = [
   { points: [[-46, 20.05], [12.3, 20.05]], widthM: 0.12, color: WHITE }, { points: [[16.8, 20.05], [46, 20.05]], widthM: 0.12, color: WHITE },
   { points: [[-46, 23.95], [46, 23.95]], widthM: 0.12, color: WHITE }, { points: [[-46, 22], [46, 22]], widthM: 0.1, color: '#f2dfa0', dashM: 1.1 },
   { points: [[13, 19.2], [13, -5.4]], widthM: 0.1, color: WHITE }, { points: [[16, 19.2], [16, -5.4]], widthM: 0.1, color: WHITE },
-  ...crossing(-1.55, 22, 'x'), ...crossing(14.5, 15.4, 'z', 6, 3), ...crossing(14.5, -4.6, 'z', 5, 3),
+  ...crossing(-1.55, 22, 'x'), ...crossing(14.5, 11.4, 'z', 6, 3), ...crossing(14.5, -4.6, 'z', 5, 3),
   // Hopscotch and chalk flowers at the start
   ...[0, 1, 2, 4, 5, 7].map((i) => box(-25 + i * 0.75, 21.1, -24.25 + i * 0.75, 21.85, GOLD)),
   ...[3, 6].flatMap((i) => [box(-25 + i * 0.75, 20.7, -24.25 + i * 0.75, 21.45, GOLD), box(-25 + i * 0.75, 21.45, -24.25 + i * 0.75, 22.2, GOLD)]),
@@ -136,7 +137,7 @@ put('bandstand', HILL.x, HILL.z, 0, 1.44); solid(HILL.x, HILL.z, 3.3, 3.3, 0.5, 
 put('market-arch', 3, -8.9); for (const z of [-11.8, -6]) solid(3, z, 0.4, 0.4, 4.6);
 put('stall-roof', -20.4, -6.7, PI); solid(-20.4, -6.7, 2.4, 1.1, 0.8, { kind: 'platform', id: 'stall-west', color: '#c99a68' });
 put('stall-roof', -4.6, -6.7, PI); solid(-4.6, -6.7, 2.4, 1.1, 0.8, { kind: 'platform', id: 'stall-east', color: '#c99a68' });
-solid(2.7, -14.2, 1.3, 3, 1.2); put('block-wall', 2.6, -13, 0, 0, [0.62, 1, 1]);
+solid(2.7, -13.9, 1.3, 3.7, 1.2); put('block-wall', 2.6, -13, 0, 0, [0.62, 1, 1]);
 // Station
 put('station', 13, -16.3); solid(13, -16.3, 9.1, 3.4, 5); solid(7.6, -16.3, 2, 2, 8.5);
 put('canopy', 9, -18.9, 0, 0.9); put('canopy', 15.2, -18.9, 0, 0.9);
@@ -154,10 +155,10 @@ fence('block-wall', 24.4, -5.5, 31, -5.5, 1.35);
 surfaces.push({ id: 'terrace', kind: 'platform', position: [24.1, 0.5, 5.5], size: [14.2, 1, 22], color: '#c5bba9', texture: 'blocks', climbable: true });
 put('school', 28.6, 6, -PI / 2, 1); solid(28.6, 6, 4, 17, 7, { y: 1 });
 for (const z of [4.6, 7.4]) solid(25, z, 0.3, 0.3, 3, { y: 1 });
-fence('iron-fence', 17.2, -5.3, 17.2, 16.3, 1.35, { y: 1 }); fence('iron-fence', 17.2, 16.3, 19.7, 16.3, 1.35, { y: 1 }); fence('iron-fence', 23.3, 16.3, 31, 16.3, 1.35, { y: 1 });
+fence('iron-fence', 17.2, -5.3, 17.2, 16.3, 1.35, { y: 1 }); fence('iron-fence', 17.2, 16.3, 18.9, 16.3, 1.35, { y: 1 }); fence('iron-fence', 24.1, 16.3, 31, 16.3, 1.35, { y: 1 });
 fence('iron-fence', 17.2, -5.3, 18.9, -5.3, 1.35, { y: 1 }); fence('iron-fence', 24.1, -5.3, 31, -5.3, 1.35, { y: 1 });
-for (const [x, z] of [[18.95, -5.3], [24.05, -5.3], [19.65, 16.3], [23.35, 16.3]]) { put('gate-pillar', x, z, z < 0 ? PI : 0, 1); solid(x, z, 0.6, 0.6, 2.3, { y: 1 }); }
-put('steps', 21.5, 17.8, PI); for (const x of [19.95, 23.05]) solid(x, 17.8, 0.25, 2.6, 1.2);
+for (const [x, z] of [[18.95, -5.3], [24.05, -5.3], [18.95, 16.3], [24.05, 16.3]]) { put('gate-pillar', x, z, z < 0 ? PI : 0, 1); solid(x, z, 0.6, 0.6, 2.3, { y: 1 }); }
+put('steps', 21.5, 17.8, PI, 0, [1.44, 1, 1]); for (const x of [19.25, 23.75]) solid(x, 17.8, 0.25, 2.6, 1.2);
 [['tree-pink', 18.2, 15], ['tree-round', 25.8, 15.6]].forEach(([m, x, z]) => { put(m, x, z, 2, 1); solid(x, z, 0.5, 0.5, 3, { y: 1 }); });
 // Beyond the edge: more town, so the horizon is never empty
 [['far-house', -37, 14, 1.6], ['far-house', -38, 3, 1.5], ['far-tower', -41, -8, 0], ['far-house', -37, -14, 1.7], ['far-house', 37, 13, -1.6], ['far-tower', 41, 2, 0], ['far-house', 37, -8, -1.5], ['far-house', 38, -16, -1.5], ['far-house', -26, -34, 0], ['far-house', -15, -36, 0.1], ['far-tower', -3, -39, 0], ['far-house', 7, -34, 0], ['far-house', 18, -36, -0.1], ['far-tower', 29, -40, 0], ['far-tower', -20, 44, 0], ['far-tower', 14, 46, 0]].forEach(([m, x, z, r]) => put(m, x, z, r));
@@ -171,7 +172,7 @@ surfaces.push(
   { id: 'platform-ramp', kind: 'ramp', position: [4.6, 0.45, -16.2], size: [3.4, 0.9, 3.6], color: '#c9c0b0', texture: 'paving', rampDirection: '-z', climbable: true },
   { id: 'platform-ramp-east', kind: 'ramp', position: [20.2, 0.45, -16.2], size: [3.6, 0.9, 3.6], color: '#c9c0b0', texture: 'paving', rampDirection: '-z', climbable: true },
   { id: 'school-ramp', kind: 'ramp', position: [21.5, 0.5, -7.4], size: [4.6, 1, 3.8], color: '#d2c7b4', texture: 'paving', rampDirection: '+z', climbable: true },
-  { id: 'school-steps', kind: 'ramp', position: [21.5, 0.5, 17.8], size: [2.9, 1, 2.6], color: '#c4bdb0', rampDirection: '-z', climbable: true, hidden: true },
+  { id: 'school-steps', kind: 'ramp', position: [21.5, 0.5, 17.8], size: [4.2, 1, 2.6], color: '#c4bdb0', rampDirection: '-z', climbable: true, hidden: true },
   { id: 'awning', kind: 'launcher', position: [-30, 0.06, -7], size: [1.7, 0.12, 1.7], color: PINK, launchSpeedMps: 8 },
   { id: 'trampoline', kind: 'launcher', position: [-5.6, 0.06, -4], size: [1.7, 0.12, 1.7], color: DUSK, launchSpeedMps: 7 },
 );
@@ -212,13 +213,13 @@ spiral('stitch-lane', 'yarn-spiral', ['yarn', 'jam-jar'], [-20.4, 22.7], 0.25, 1
 row('stitch-lane', 'kerb-pots', 'flowerpot', [-11.8, 19.1], [-4, 19.1], 8); row('stitch-lane', 'garden-gnomes', 'gnome', [-30, 17.5], [-18.6, 17.5], 7, { face: 'fixed' });
 scene('stitch-lane', 'garden-gate', [['cat', -16.8, 25.2, 2.4, PET], ['pigeon', -15.9, 24.9, 1], ['pigeon', -15.3, 25.3, 4], ['pigeon', -14.8, 24.8, 2.2], ['watering-can', -28.6, 17.4, 0.5], ['watering-can', -22, 17.4, 2.2]]);
 row('stitch-lane', 'park-planters', 'planter', [-2.05, 18.55], [2.05, 18.55], 7);
-row('stitch-lane', 'alley-cones', 'traffic-cone', [-16.8, 18.5], [-14.3, 18.5], 4); row('stitch-lane', 'alley-cones-2', 'traffic-cone', [-17, 19], [-14, 19], 4);
-row('stitch-lane', 'depot-barriers', 'road-barrier', [12.85, 18.6], [16.2, 18.6], 3); row('stitch-lane', 'depot-cones', 'traffic-cone', [12.4, 19.3], [16.6, 19.3], 7);
-row('stitch-lane', 'parked-cars', ['small-car', 'blue-car'], [5, 24.6], [27, 24.6], 5, { yaw: PI / 2 }); row('stitch-lane', 'lamps', 'street-lamp', [-28, 19.2], [28, 19.2], 6, { scale: 1.4 });
-row('stitch-lane', 'east-bins', 'bin', [4, 19], [10.6, 19], 6); row('stitch-lane', 'east-bags', 'bin-bag', [4.4, 18.75], [11, 18.75], 6);
+row('stitch-lane', 'alley-cones', 'traffic-cone', [-16.95, 18.5], [-14.2, 18.5], 6);
+row('stitch-lane', 'depot-barriers', 'road-barrier', [12.92, 15.9], [16.2, 15.9], 3, { scale: 1.2 }); row('stitch-lane', 'depot-cones', 'traffic-cone', [12.4, 19.3], [16.6, 19.3], 7);
+row('stitch-lane', 'parked-cars', ['small-car', 'blue-car'], [7, 25.2], [22, 25.2], 3, { yaw: PI / 2 }); row('stitch-lane', 'lamps', 'town-lamp', [-28, 19.2], [28, 19.2], 6);
+row('stitch-lane', 'east-bins', 'wheelie-bin', [4, 19], [10.6, 19], 6); row('stitch-lane', 'east-bags', 'bin-bag', [4.4, 18.75], [11, 18.75], 6);
 trail('stitch-lane', 'east-balls', ['football', 'apple', 'orange'], [[3, 22.4], [9, 21.4], [15, 22.6], [21, 21.6], [28, 22.6]], 0.8);
 scene('stitch-lane', 'road-works', [['builder', 11.7, 20.6, 2.4, ADULT], ['builder', 17.6, 20.5, -2.2, ADULT], ['oil-drum', 11, 20.4], ['oil-drum', 18.4, 20.6], ['barrel', 19.2, 20.4]]);
-row('stitch-lane', 'bus-queue', ['commuter', 'grandma', 'pupil-b', 'shopper'], [24, 19.1], [28.2, 19.1], 5, { scale: ADULT }); scene('stitch-lane', 'bus-sign', [['bus-stop', 23.2, 19, 0, 1.1], ['post-box', 29.4, 19, 0], ['phone-box', 30.3, 19.1, 0]]);
+row('stitch-lane', 'bus-queue', ['commuter', 'grandma', 'pupil-b', 'shopper'], [24, 19.1], [28.2, 19.1], 5, { scale: ADULT }); scene('stitch-lane', 'bus-sign', [['bus-stop', 23.2, 19, 0, 1.1], ['letter-box', 29.4, 19, 0], ['phone-box', 30.3, 19.1, 0]]);
 scene('stitch-lane', 'lane-traffic', [
   ['cyclist', -29, 20.7, 0, ADULT, loop(58, 2.6, 2.6, 0.45, 'roll')], ['jogger', 4, 25.2, 0, ADULT, { points: [[0, 0, 0], [26, 0, 0]], speedMps: 1.7, style: 'walk' }],
   ['skate-cat', -12, 22.9, 0, 1, loop(9, 0.5, 1.4, 0.2, 'roll')], ['post-lady', -29.5, 24.9, 0, ADULT, { points: [[0, 0, 0], [14, 0, 0]], speedMps: 0.7, style: 'walk' }], ['delivery-van', 6, 21, 0, 1.5, loop(22, 2, 2, 0.6, 'roll')],
@@ -237,42 +238,42 @@ scene('duck-pond-park', 'picnic-gold', [['picnic-basket', -11.7, 14.9, 0.8], ['c
 spiral('duck-pond-park', 'hill-spiral', ['beach-ball', 'football', 'flowerpot'], [HILL.x, HILL.z], 4.3, 2.3, 1.3, 20, { startDeg: 100 });
 ring('duck-pond-park', 'hill-shrubs', 'shrub', [HILL.x, HILL.z], [5.1, 4.2], 9, { startDeg: 150, sweepDeg: 230 });
 scene('duck-pond-park', 'band', [['tuba-player', HILL.x, HILL.z - 0.7, 0, ADULT], ['tuba-player', HILL.x + 1, HILL.z - 0.2, -0.4, ADULT], ['tuba-player', HILL.x - 1, HILL.z - 0.2, 0.4, ADULT], ['trophy', HILL.x, HILL.z + 0.8]]);
-row('duck-pond-park', 'path-stools', 'stool', [1.4, 1.6], [-3, 1.2], 6);
+row('duck-pond-park', 'path-stools', 'tea-stool', [1.4, 1.6], [-3, 1.2], 6);
 grid('duck-pond-park', 'sand-toys', ['toy-bucket', 'toy-spade', 'beach-ball'], [-12.2, 1], 6, 3, 0.75, 0.7);
 row('duck-pond-park', 'spring-ducks', 'spring-duck', [-12.5, -0.5], [-10.7, -0.5], 3); scene('duck-pond-park', 'playground', [['swing', -11.3, -2.6, 0], ['slide', -5.9, -2.3, PI / 2], ['pupil-a', -9, 0.3, 2, CHILD], ['pupil-b', -7.8, 0.6, -2, CHILD], ['toddler', -5.4, 1.6, -1, CHILD]]);
-row('duck-pond-park', 'benches-e', 'bench', [11.3, 0.6], [11.3, 16], 5, { yaw: -PI / 2, scale: 1.3 }); row('duck-pond-park', 'benches-w', 'bench', [-13.2, 7.4], [-13.2, 10.6], 2, { yaw: PI / 2, scale: 1.3 });
-row('duck-pond-park', 'fence-bins', 'bin', [-6.4, -4.9], [-0.6, -4.9], 5); ring('duck-pond-park', 'goose-ring', 'goose', [-10.4, 4.6], 0.8, 5, { face: 'along', scale: 1.4 });
+row('duck-pond-park', 'benches-e', 'park-bench', [11.3, 0.6], [11.3, 16], 5, { yaw: -PI / 2 }); row('duck-pond-park', 'benches-w', 'park-bench', [-13.2, 7.4], [-13.2, 10.6], 2, { yaw: PI / 2 });
+row('duck-pond-park', 'fence-bins', 'wheelie-bin', [-6.4, -4.9], [-0.6, -4.9], 5); ring('duck-pond-park', 'goose-ring', 'goose', [-10.4, 4.6], 0.8, 5, { face: 'along', scale: 1.4 });
 scene('duck-pond-park', 'park-walks', [
   ['dog-walker', -11.2, 5.3, 0, ADULT, { points: [[0, 0, 0], [0.8, 0, 6], [4.6, 0, 11.2], [0.8, 0, 6]], speedMps: 0.8, style: 'walk' }], ['jogger', -10.8, 16.9, 0, ADULT, { points: [[0, 0, 0], [7.6, 0, 0.1]], speedMps: 1.3, style: 'walk' }],
   ['kite-runner', 3.4, 16.9, 0, 1, { points: [[0, 0, 0], [6.4, 0, 0]], speedMps: 1.4, style: 'walk' }], ['goose-parade', -12.4, 9, 0, 1, { points: [[0, 0, 0], [0, 0, 1.8]], speedMps: 0.4, style: 'walk' }], ['paper-plane', -8, 4, 0, 1, loop(14, 10, 2.6, 0, 'fly'), 3.6],
 ]);
-row('duck-pond-park', 'market-boards', 'a-board', [-11.15, -5], [-7.95, -5], 5);
+row('duck-pond-park', 'market-boards', 'a-board', [-11.2, -5], [-7.9, -5], 6, { scale: 0.92 });
 
 // 3 Tailor's Court: behind the houses, a yard full of bicycles and washing
-row('tailors-court', 'bike-row', ['bicycle', 'bicycle-teal'], [-30, 10.9], [-26.4, 10.9], 7, { yaw: 0 }); row('tailors-court', 'court-bins', 'bin', [-30.2, 3.3], [-23, 3.3], 9); row('tailors-court', 'court-bags', 'bin-bag', [-30, 4.1], [-23.4, 4.1], 9);
+row('tailors-court', 'bike-row', ['bicycle', 'bicycle-teal'], [-30, 10.9], [-26.4, 10.9], 7, { yaw: 0 }); row('tailors-court', 'court-bins', 'wheelie-bin', [-30.2, 3.3], [-23, 3.3], 9); row('tailors-court', 'court-bags', 'bin-bag', [-30, 4.1], [-23.4, 4.1], 9);
 ring('tailors-court', 'cat-circle', ['cat', 'black-cat'], [-26, 7.4], 1.3, 9, { face: 'in', scale: PET }); scene('tailors-court', 'cat-lunch', [['fish', -26, 7.4, 0.4], ['fish', -25.7, 7.7, 1.8], ['fish', -26.3, 7.1, 3]]);
 grid('tailors-court', 'laundry-baskets', ['picnic-basket', 'lunch-crate'], [-22.8, 5.2], 4, 2, 0.8, 2.3); row('tailors-court', 'court-tyres', 'tyre', [-20.6, 10.2], [-18.4, 10.2], 4); row('tailors-court', 'court-chairs', 'school-chair', [-23.4, 11.6], [-19, 11.6], 6);
 row('tailors-court', 'alley-pots', 'flowerpot', [-16.9, 3.4], [-16.9, 16.6], 13, { face: 'fixed' }); trail('tailors-court', 'alley-line', ['pumpkin', 'cabbage', 'melon'], [[-15.6, 16.8], [-15.3, 10], [-15.9, 4], [-15.5, -3.6]], 1);
-scene('tailors-court', 'neighbours', [['shopper', -21.6, 7.8, 2, ADULT], ['shopkeeper', -20.6, 8.3, -2.2, ADULT], ['scooter', -19, 3.4, 0.6], ['toddler', -24, 9.4, 1, CHILD]]); row('tailors-court', 'alley-boards', 'a-board', [-16.7, -5.1], [-14.5, -5.1], 4);
+scene('tailors-court', 'neighbours', [['shopper', -21.6, 7.8, 2, ADULT], ['shopkeeper', -20.6, 8.3, -2.2, ADULT], ['scooter', -19, 3.4, 0.6], ['toddler', -24, 9.4, 1, CHILD]]); row('tailors-court', 'alley-boards', 'a-board', [-16.95, -5.1], [-14.2, -5.1], 5, { scale: 0.92 });
 
 // 4 Market Row: shop windows on the north side, stalls on the south side, fruit in rows by color
 row('market-row', 'orange-row', 'orange', [-19.2, -11.3], [-15.2, -11.3], 10); row('market-row', 'melon-row', 'melon', [-19.2, -10.7], [-15.2, -10.7], 8); row('market-row', 'cabbage-row', 'cabbage', [-19.2, -10.1], [-15.2, -10.1], 8);
 row('market-row', 'bread-row', 'bread', [-30.2, -11.2], [-26.2, -11.2], 8); row('market-row', 'bun-row', 'bun', [-30.2, -10.7], [-26.2, -10.7], 9); grid('market-row', 'yarn-grid', ['yarn', 'yarn', 'lantern'], [-24.8, -11.3], 6, 3, 0.75, 0.6);
-grid('market-row', 'fish-grid', 'fish', [-13.6, -11.3], 6, 3, 0.7, 0.55, { yaw: 0.3 }); row('market-row', 'button-crates', 'lunch-crate', [-8.4, -11.2], [-3.4, -11.2], 9); row('market-row', 'tea-stools', 'stool', [-2.4, -11.1], [1.8, -11.1], 6);
+grid('market-row', 'fish-grid', 'fish', [-13.6, -11.3], 6, 3, 0.7, 0.55, { yaw: 0.3 }); row('market-row', 'button-crates', 'lunch-crate', [-8.4, -11.2], [-3.4, -11.2], 9); row('market-row', 'tea-stools', 'tea-stool', [-2.4, -11.1], [1.8, -11.1], 6);
 trail('market-row', 'market-line', ['pumpkin', 'lunch-crate', 'picnic-basket', 'lantern'], [[-9.6, -7.6], [-16, -8.8], [-22, -8.4], [-28, -8.8]], 0.9);
 trail('market-row', 'market-line-east', ['suitcase', 'mail-sack', 'picnic-basket'], [[-8, -8.8], [-3, -8.6], [2, -9]], 0.95);
-row('market-row', 'market-lanterns', 'lantern', [-30.4, -5.95], [-23.4, -5.95], 10); row('market-row', 'barrel-row', 'barrel', [-17.4, -6.3], [-12.6, -6.3], 6); row('market-row', 'crate-row', 'cargo-crate', [-2.2, -6.3], [2, -6.3], 5);
-row('market-row', 'shop-boards', 'a-board', [-29, -9.9], [1, -9.9], 7); scene('market-row', 'stall-west-goods', [['pumpkin', -21.2, -6.7], ['pumpkin', -20.7, -6.6], ['melon', -20.2, -6.75], ['melon', -19.7, -6.6]]); scene('market-row', 'stall-east-goods', [['bread', -5.4, -6.7], ['bread', -5, -6.6], ['doughnut', -4.5, -6.75], ['bun', -4.2, -6.6], ['bun', -3.8, -6.7]]);
+row('market-row', 'market-lanterns', 'lantern', [-28.4, -5.95], [-25.4, -5.95], 5); row('market-row', 'barrel-row', 'barrel', [-17.4, -6.3], [-12.6, -6.3], 6); row('market-row', 'crate-row', 'cargo-crate', [-2.2, -6.3], [2, -6.3], 5);
+row('market-row', 'shop-boards', 'a-board', [-20.2, -9.95], [-1.6, -9.95], 5); scene('market-row', 'stall-west-goods', [['pumpkin', -21.2, -6.7], ['pumpkin', -20.7, -6.6], ['melon', -20.2, -6.75], ['melon', -19.7, -6.6]]); scene('market-row', 'stall-east-goods', [['bread', -5.4, -6.7], ['bread', -5, -6.6], ['doughnut', -4.5, -6.75], ['bun', -4.2, -6.6], ['bun', -3.8, -6.7]]);
 scene('market-row', 'shopkeepers', [['baker', -28.2, -10.0, 0, ADULT], ['shopkeeper', -20.4, -5.95, PI, ADULT], ['shopkeeper', -4.6, -5.95, PI, ADULT], ['gardener', -17.2, -9.4, 0, ADULT], ['pie-waiter', -0.4, -10.2, 0.3, ADULT], ['vending-machine', -8.7, -11.7, 0], ['vending-machine', 2.2, -11.7, 0]]);
-row('market-row', 'bakery-queue', ['shopper', 'commuter-2', 'grandpa', 'pupil-a', 'post-lady'], [-26.8, -9.6], [-21.8, -9.6], 6, { yaw: -PI / 2, scale: ADULT });
-scene('market-row', 'market-walks', [['shopper', -13, -7.6, 0, ADULT, loop(9, 1.4, 0.8, 0.1)], ['commuter', -28, -7.4, 0, ADULT, loop(12, 1.2, 0.9, 0.5)], ['stilt-walker', -10, -9.6, 0, 1.1, loop(8, 1.6, 0.7, 0.3)], ['unicycle-juggler', -24, -8.6, 0, 1.1, loop(6, 1.2, 1.1, 0.2, 'roll')]]);
+row('market-row', 'bakery-queue', ['shopper', 'commuter-2', 'grandpa', 'pupil-a', 'post-lady'], [-27.4, -10.25], [-21.6, -10.25], 6, { yaw: -PI / 2, scale: ADULT });
+scene('market-row', 'market-walks', [['shopper', -13, -9.6, 0, ADULT, loop(9, 1, 0.8, 0.1)], ['commuter', -28, -8.6, 0, ADULT, loop(12, 1, 0.9, 0.5)], ['stilt-walker', -10, -9.6, 0, 1.1, loop(8, 1.6, 0.7, 0.3)], ['unicycle-juggler', -24, -8.6, 0, 1.1, loop(6, 1.2, 1.1, 0.2, 'roll')]]);
 row('market-row', 'station-gates', 'ticket-gate', [2.5, -11.2], [2.5, -6.6], 6, { yaw: PI / 2 });
 
 // 5 Button Station: across the square, up to the platform, onto the train
 ring('goods-yard', 'square-planters', 'planter', [9.5, -9.6], 2.3, 10, { face: 'out' }); ring('goods-yard', 'square-pigeons', 'pigeon', [9.5, -9.6], 1.3, 9, { face: 'in' }); scene('goods-yard', 'square-middle', [['trophy', 9.5, -9.6, 0, 2.2]]);
 trail('goods-yard', 'square-cases', ['suitcase', 'mail-sack', 'backpack'], [[4.4, -8.6], [5.6, -11], [4.7, -14], [4.6, -17.4]], 0.95); row('goods-yard', 'taxi-bikes', ['bicycle', 'bicycle-teal'], [13.2, -6.6], [18.2, -6.6], 6);
-row('button-station', 'platform-line', ['commuter', 'commuter-2', 'commuter', 'shopper', 'commuter-2', 'teacher'], [7.4, -20], [18.8, -20], 10, { yaw: PI, scale: ADULT }); row('button-station', 'platform-cases', ['suitcase', 'backpack', 'suitcase', 'umbrella'], [7, -19.2], [19, -19.2], 15); row('button-station', 'platform-benches', 'bench', [8.2, -18.4], [17.8, -18.4], 5, { scale: 1.3 });
-scene('button-station', 'guards', [['station-guard', 3.4, -19.6, 1.2, ADULT], ['station-guard', 23, -19.4, -1.2, ADULT], ['vending-machine', 6.7, -18.5, 0], ['vending-machine', 18.4, -18.5, 0]]);
+row('button-station', 'platform-line', ['commuter', 'commuter-2', 'commuter', 'shopper', 'commuter-2', 'teacher'], [7.4, -20], [18.8, -20], 10, { yaw: PI, scale: ADULT }); row('button-station', 'platform-cases', ['suitcase', 'backpack', 'suitcase', 'umbrella'], [7, -19.2], [19, -19.2], 15); row('button-station', 'platform-benches', 'park-bench', [8.2, -18.4], [17.8, -18.4], 5, { yaw: PI });
+scene('button-station', 'guards', [['station-guard', 3.4, -19.6, 1.2, ADULT], ['station-guard', 23, -19.4, -1.2, ADULT], ['vending-machine', 6.7, -18.5, PI], ['vending-machine', 18.9, -18.5, PI]]);
 scene('button-station', 'train-load', [['cargo-crate', -19.4, -22.05, 0.1], ['cargo-crate', -18.2, -22.05, -0.2], ['barrel', -23.6, -22.05], ['barrel', -22.8, -22.05], ['mail-sack', -21.8, -22.05]]);
 row('button-station', 'track-drums', ['oil-drum', 'barrel'], [-29.4, -20], [-15, -20], 14); row('button-station', 'track-tyres', 'tyre', [-28, -18.6], [-2, -18.6], 16); grid('button-station', 'back-crates', ['cargo-crate', 'lunch-crate'], [-12, -17.6], 8, 2, 1.25, -1.6); row('button-station', 'back-bags', 'bin-bag', [-30, -16.6], [-14, -16.6], 14);
 scene('button-station', 'back-lane', [['scooter', -27, -17.5, 1.2], ['black-cat', -24, -17.4, 2, PET], ['black-cat', -23.2, -17.6, 3, PET], ['builder', -1, -17.2, 1, ADULT]]);
@@ -281,18 +282,18 @@ scene('button-station', 'back-lane', [['scooter', -27, -17.5, 1.2], ['black-cat'
 grid('goods-yard', 'barrel-grid', 'barrel', [22.6, -13], 4, 3, 1.15, 1.15); grid('goods-yard', 'drum-grid', 'oil-drum', [25, -8.6], 3, 2, 1.2, 1.2); row('goods-yard', 'crate-line', 'cargo-crate', [21.4, -14.8], [25.4, -14.8], 4); row('goods-yard', 'yard-tyres', 'tyre', [27.5, -10.2], [30.5, -10.2], 4); row('goods-yard', 'yard-cones', 'traffic-cone', [24.5, -6.2], [28.4, -6.2], 6);
 scene('goods-yard', 'yard-crew', [['builder', 24, -10, 0.6, ADULT], ['builder', 26.8, -15.6, -0.6, ADULT], ['post-lady', 19.4, -12.4, 1, ADULT], ['delivery-van', 18.4, -9.6, 0, 1.6], ['commuter', 11, -13.6, 0.4, ADULT], ['commuter-2', 12.2, -13.4, -0.4, ADULT], ['phone-box', 17.2, -14, 0]]);
 scene('goods-yard', 'square-walks', [['dog-walker', 6, -7, 0, ADULT, loop(8, -5, 0.8, 0.2)], ['windup-robot', 23, -11, 0, 1.6, loop(2.6, 1.6, 0.6, 0, 'hop')]]);
-trail('goods-yard', 'depot-line', ['football', 'traffic-cone', 'tyre'], [[14.5, -3.6], [14.2, 4], [14.8, 10], [14.5, 17]], 1.15); row('goods-yard', 'depot-cars', ['blue-car', 'small-car'], [15.5, 1], [15.5, 11], 2, { yaw: 0 });
-row('school-terrace', 'school-gates', 'school-gate', [20, -5.2], [23, -5.2], 3); row('school-terrace', 'school-gates-south', 'school-gate', [20.75, 16.25], [22.25, 16.25], 2);
+trail('depot-road', 'depot-line', ['football', 'traffic-cone', 'tyre'], [[14.5, -3.6], [14.2, 4], [14.8, 10], [14.5, 17]], 1.15); row('depot-road', 'depot-cars', ['blue-car', 'small-car'], [15.5, 1], [15.5, 11], 2, { yaw: 0 });
+row('school-terrace', 'school-gates', 'school-gate', [20, -5.2], [23, -5.2], 3); row('school-terrace', 'school-gates-south', 'school-gate', [20, 16.25], [23, 16.25], 3);
 
 // 7 School Terrace: a class in rows, sports day on the track
 grid('school-terrace', 'assembly', ['pupil-a', 'pupil-b', 'pupil-c', 'pupil-d'], [19.4, 6.6], 4, 4, 0.95, 1, { yaw: PI / 2, scale: CHILD }); scene('school-terrace', 'teachers', [['teacher', 24, 8.2, -PI / 2, ADULT], ['coach', 21, 0.2, 0.4, ADULT], ['globe', 24, 9.4], ['trophy', 24, 7]]);
-row('school-terrace', 'hurdles', 'hurdle', [18.8, -2.6], [18.8, 5], 6, { yaw: 0 }); row('school-terrace', 'track-balls', 'football', [23, -3.4], [23, 4], 10); ring('school-terrace', 'centre-balls', ['football', 'beach-ball'], [20.8, 4.2], 1.2, 9);
+row('school-terrace', 'hurdles', 'hurdle', [18.9, -4], [18.9, 0.6], 4, { yaw: 0 }); row('school-terrace', 'track-balls', 'football', [23, -3.4], [23, 4], 10); ring('school-terrace', 'centre-balls', ['football', 'beach-ball'], [20.8, 4.2], 1.2, 9);
 grid('school-terrace', 'desks', 'school-desk', [18.6, 12.2], 5, 2, 1.2, 1.5, { yaw: PI }); grid('school-terrace', 'desk-chairs', 'school-chair', [18.6, 12.9], 5, 2, 1.2, 1.5, { yaw: PI }); row('school-terrace', 'satchels', 'backpack', [25.9, -3.4], [25.9, 2.6], 9, { yaw: -PI / 2 }); row('school-terrace', 'satchels-2', 'backpack', [25.9, 9.6], [25.9, 13.8], 7, { yaw: -PI / 2 });
-scene('school-terrace', 'pitch', [['goal', 20.8, -4.6, 0], ['pupil-c', 20.4, -2.2, PI, CHILD], ['pupil-a', 21.8, -1.4, 2.6, CHILD], ['bicycle', 24.8, 14, 0.4], ['bicycle-teal', 25.6, 14, 0.4]]); trail('school-terrace', 'pencil-line', ['pencil', 'story-book', 'school-book'], [[21.5, -4], [22.4, 2], [22.6, 8], [21.6, 15]], 0.8);
+scene('school-terrace', 'pitch', [['goal', 18.3, 3.4, PI / 2], ['pupil-c', 20.4, -2.2, PI, CHILD], ['pupil-a', 21.8, -1.4, 2.6, CHILD], ['bicycle', 24.8, 14, 0.4], ['bicycle-teal', 25.6, 14, 0.4]]); trail('school-terrace', 'pencil-line', ['pencil', 'story-book', 'school-book'], [[21.5, -4], [22.4, 2], [22.6, 8], [21.6, 15]], 0.8);
 scene('school-terrace', 'laps', [['jogger', 18.3, -4, 0, ADULT, loop(4.8, 9.6, 1.6, 0.3)]]);
 // Things for the largest balls
-scene('stitch-lane', 'street-trees', [['town-tree', -29.8, 25.4], ['town-tree', -4, 25.5], ['town-tree', 14.4, 25.4], ['town-tree', 30, 20]]);
-scene('market-row', 'market-trees', [['town-tree', -9.4, -9, 0, 0.8], ['fruit-cart', -15.4, -7.4, 0.2], ['fruit-cart', -11.4, -9.6, -0.3]]);
+scene('stitch-lane', 'street-trees', [['town-tree', -29.8, 25.4], ['town-tree', -4, 25.5], ['town-tree', 14.4, 25.5], ['town-tree', 30, 20]]);
+scene('market-row', 'fruit-carts', [['fruit-cart', -23.8, -6.5, 0.1], ['fruit-cart', -7.9, -6.4, -0.1]]);
 
 /** Small filler between the patterns: [zone, objects, count, x0, z0, x1, z1]. These items have no pattern. */
 export const loose = [
@@ -301,7 +302,7 @@ export const loose = [
 
 export const stage = {
   id: 'buttonhook-city', order: 1, name: 'Buttonhook City', seed: 101, bounds: { minX: -31, maxX: 31, minZ: -26.6, maxZ: 26 }, spawn: { position: [-28.4, 0, 22], yaw: -PI / 2 },
-  start: 30, target: 220, time: 300, music: 'buttonhook-bustle', sky: '#8ec9ea',
+  start: 30, target: 240, time: 300, music: 'buttonhook-bustle', sky: '#8ec9ea',
   description: 'A whole town: a lane, a park with a duck pond, a market, a station and a school. Follow the lines of lost things and the gates open one by one.',
   briefing: ['The workshop needs a town, and this one is lying around in pieces.', 'Follow the buttons down Stitch Lane. The park gate opens at 48 cm.'],
   lighting: { ambientColor: '#ffffff', ambientIntensity: 1.75, sunColor: '#fff0d2', sunIntensity: 1.9, sunPosition: [14, 24, 13] },

@@ -6,7 +6,7 @@
   "sizeCm": 150,
   "weightGrams": 27827,
   "points": 210,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/kite-runner.gltf",
     "scale": 1,

@@ -6,7 +6,7 @@
   "sizeCm": 125,
   "weightGrams": 17965,
   "points": 200,
-  "volumeFactor": 0.115,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/cyclist.gltf",
     "scale": 1,

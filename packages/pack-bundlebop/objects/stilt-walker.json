@@ -6,7 +6,7 @@
   "sizeCm": 200,
   "weightGrams": 55504,
   "points": 300,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/stilt-walker.gltf",
     "scale": 1,

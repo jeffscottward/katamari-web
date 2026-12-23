@@ -6,7 +6,7 @@
   "sizeCm": 96,
   "weightGrams": 9535,
   "points": 100,
-  "volumeFactor": 0.316,
+  "volumeFactor": 0.116,
   "model": {
     "gltf": "models/spring-duck.gltf",
     "scale": 1,

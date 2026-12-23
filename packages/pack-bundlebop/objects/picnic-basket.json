@@ -6,7 +6,7 @@
   "sizeCm": 44,
   "weightGrams": 1466,
   "points": 46,
-  "volumeFactor": 0.782,
+  "volumeFactor": 0.543,
   "model": {
     "gltf": "models/picnic-basket.gltf",
     "scale": 1,

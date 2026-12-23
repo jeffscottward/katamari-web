@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { KatamariLevelDef, ObjectCost } from '@jeffscottward/katamari-schema';
-import { PACK_LIMITS, validateLevel, validatePackFiles } from '@jeffscottward/katamari-schema';
+import { PACK_LIMITS, objectLookup, validateLevel, validatePackFiles } from '@jeffscottward/katamari-schema';
 import { readPackDirectory } from '@jeffscottward/katamari-schema/node';
 import type { InstallEnv, InstalledPack } from '../src/index.js';
 import {
@@ -15,16 +15,19 @@ import {
   createBlankLevel,
   draftProblems,
   findDependents,
+  isStage,
   levelPackFiles,
   mayShare,
   packsThatFit,
   preparePackInstall,
   readTgz,
   roomOf,
+  setSurfaceHeight,
   simulateMaxDiameter,
   toPackId,
   writeTgz,
 } from '../src/index.js';
+import { drawLevelMap, fitLevel } from '../../../apps/web/src/level-map.js';
 import { gltf, level, object, packFiles, packTgz } from './fixtures.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -82,6 +85,18 @@ describe('preparePackInstall', () => {
       ['CREDITS.md', 'levels/l.json', 'models/a.gltf', 'objects/a.json', 'pack.json', 'package.json'].sort(),
     );
     expect(got.pack.levels[0]?.id).toBe('demo:l');
+  });
+
+  it('keeps the models of scenery and surfaces', async () => {
+    const tgz = await packTgz({
+      change: (_f, set) => {
+        const l = level('demo:l', ['demo:a']);
+        set('levels/l.json', { ...l, scenery: [{ model: 'demo:tree', position: [0, 0, -9] }], surfaces: [{ ...l.surfaces[0], model: 'demo:tram' }] });
+        for (const name of ['tree', 'tram', 'unused']) set(`models/${name}.gltf`, gltf());
+      },
+    });
+    const { stored } = await preparePackInstall(tgz, env());
+    expect(Object.keys(stored.files).filter((f) => f.startsWith('models/')).sort()).toEqual(['models/a.gltf', 'models/tram.gltf', 'models/tree.gltf']);
   });
 
   it.each([{ name: '../x' }, { name: 'Ünï' }, { name: 'x/y' }, { version: '1 2' }, { version: '' }])('refuses the package.json %o', async (over) => {
@@ -229,6 +244,85 @@ describe('copies of finished levels', () => {
     const tag = source.surfaces.find((s) => s.kind === 'floor')?.materialTag;
     expect(wide.surfaces[0]?.materialTag).toBe(tag);
     expect(validateLevel(wide).errors).toEqual([]);
+  });
+});
+
+describe('stages', () => {
+  const surface = (id: string, kind: string, y: number, height: number, extra = {}) => ({ id, kind, position: [0, y, 0], size: [4, height, 2], color: '#111111', ...extra });
+  const stage = (id = 'demo:l') =>
+    ({
+      ...level(id, []),
+      surfaces: [surface('ground', 'floor', -0.1, 0.2), surface('house', 'wall', 1, 2, { hidden: true }), surface('pond', 'pond', -0.2, 0.4, { hidden: true }), surface('hill', 'hill', 1, 2)],
+      zones: [{ id: 'z', name: 'Z', rect: [-5, -5, 5, 5] }],
+      route: [[0, 0], [1, 1]],
+      scenery: [{ model: 'demo:tree', position: [1, 0, 1] }, { model: 'demo:tree', position: [40, 0, 0] }],
+      ground: [{ texture: 'grass', color: '#00ff00', points: [[-5, -5], [5, -5], [5, 5]] }],
+      lines: [{ points: [[0, 0], [1, 0]], widthM: 0.1, color: '#ffffff' }],
+      placements: [{ objectId: 'demo:a', position: [0, 0, 3], patternId: 'row-1' }],
+    }) as unknown as KatamariLevelDef;
+
+  it('a copy keeps everything but the names of the patterns, and its room stays', () => {
+    const source = stage();
+    const copy = adoptRoom(source);
+    expect(copy).toEqual({ ...source, placements: [{ objectId: 'demo:a', position: [0, 0, 3] }] });
+    expect(source.placements[0]!.patternId).toBe('row-1');
+    expect(applyRoom(copy, { ...roomOf(copy), widthM: 60, floorColor: '#123456' })).toBe(copy);
+    expect([isStage(copy), isStage(createBlankLevel())]).toEqual([true, false]);
+  });
+
+  it('a copy of Buttonhook City can be played and exported', async () => {
+    const res = validatePackFiles(readPackDirectory(path.join(REPO, 'packages/pack-bundlebop')), { builtIn: true });
+    if (!res.ok) throw new Error(JSON.stringify(res.issues));
+    const lookup = objectLookup([res.pack]);
+    const source = res.pack.levels.find((l) => l.id.endsWith('buttonhook-city'))!;
+    const copy = { ...adoptRoom(source), id: 'local:level-1', objectives: [] };
+    expect(draftProblems(copy, lookup)).toEqual([]);
+    const owner = '@jeffscottward/katamari-pack-bundlebop';
+    const files = levelPackFiles(copy, { title: 'My City', author: 'Me' }, () => owner);
+    const got = await preparePackInstall(await writeTgz(files), env({ builtIns: new Map([[owner, 'bundlebop']]), lookupBuiltIn: lookup }));
+    expect(got.pack.levels[0]!.scenery).toEqual(source.scenery);
+  });
+
+  it('an exported copy never takes the ID of the pack its scenery comes from', () => {
+    const files = levelPackFiles(adoptRoom(stage()), { title: 'Demo', author: 'Me' }, () => 'katamari-pack-demo');
+    const res = validatePackFiles(files);
+    expect(res.ok && res.pack.manifest.id).toBe('my-demo');
+  });
+
+  it('a new height never lifts a pond above its edge, or a hill off its foot', () => {
+    const [, wall, pond, hill] = stage().surfaces;
+    for (const s of [wall!, pond!, hill!]) setSurfaceHeight(s, 1.5);
+    expect(pond!.position[1] + pond!.size[1] / 2).toBeCloseTo(0);
+    expect(hill!.position[1] - hill!.size[1] / 2).toBeCloseTo(0);
+    expect([wall, pond, hill].map((s) => s!.size[1])).toEqual([1.5, 1.5, 1.5]);
+    expect(wall!.position[1]).toBe(0.75);
+  });
+
+  it('the map shows ground, round hills and ponds, and scenery in the room, but no hidden walls', () => {
+    const drawn: string[] = [];
+    let shape = '';
+    const ctx = new Proxy({ fillStyle: '' } as Record<string, unknown>, {
+      get: (state, key: string) =>
+        key === 'fillStyle'
+          ? state[key]
+          : () => {
+              if (key === 'beginPath') shape = '';
+              else if (key === 'lineTo' || key === 'ellipse') shape = key;
+              else if (key === 'fillRect') drawn.push(`rect ${String(state.fillStyle)}`);
+              else if (key === 'fill' && shape) drawn.push(`${shape} ${String(state.fillStyle)}`);
+            },
+    });
+    const l = stage();
+    drawLevelMap(ctx as unknown as CanvasRenderingContext2D, 200, 200, l, fitLevel(l, 200, 200), () => undefined);
+    expect(drawn).toEqual([
+      'rect #0b1220',
+      'rect #111111',
+      'lineTo #00ff00',
+      'ellipse #4aa8d8',
+      'ellipse #111111',
+      'rect rgba(15, 23, 42, 0.7)',
+      'lineTo #22c55e',
+    ]);
   });
 });
 

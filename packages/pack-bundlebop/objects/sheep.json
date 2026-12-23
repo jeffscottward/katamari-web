@@ -6,7 +6,6 @@
   "sizeCm": 62,
   "weightGrams": 3339,
   "points": 70,
-  "volumeFactor": 0.567,
   "model": {
     "gltf": "models/sheep.gltf",
     "scale": 1,

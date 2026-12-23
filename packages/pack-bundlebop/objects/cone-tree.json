@@ -6,7 +6,6 @@
   "sizeCm": 240,
   "weightGrams": 85972,
   "points": 250,
-  "volumeFactor": 0.15,
   "model": {
     "gltf": "models/cone-tree.gltf",
     "scale": 1,

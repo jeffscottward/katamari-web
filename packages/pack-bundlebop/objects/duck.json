@@ -6,7 +6,7 @@
   "sizeCm": 42,
   "weightGrams": 1311,
   "points": 48,
-  "volumeFactor": 0.498,
+  "volumeFactor": 0.346,
   "model": {
     "gltf": "models/duck.gltf",
     "scale": 1,

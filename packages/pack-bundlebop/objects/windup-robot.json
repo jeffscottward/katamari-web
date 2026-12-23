@@ -6,7 +6,6 @@
   "sizeCm": 44,
   "weightGrams": 1466,
   "points": 110,
-  "volumeFactor": 0.353,
   "model": {
     "gltf": "models/windup-robot.gltf",
     "scale": 1,

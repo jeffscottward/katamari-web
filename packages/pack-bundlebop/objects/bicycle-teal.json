@@ -6,7 +6,7 @@
   "sizeCm": 160,
   "weightGrams": 32489,
   "points": 165,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/bicycle-teal.gltf",
     "scale": 1,

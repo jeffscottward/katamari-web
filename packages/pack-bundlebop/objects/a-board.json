@@ -6,7 +6,7 @@
   "sizeCm": 88,
   "weightGrams": 7738,
   "points": 88,
-  "volumeFactor": 0.219,
+  "volumeFactor": 0.081,
   "model": {
     "gltf": "models/a-board.gltf",
     "scale": 1,

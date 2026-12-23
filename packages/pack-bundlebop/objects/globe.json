@@ -6,7 +6,7 @@
   "sizeCm": 50,
   "weightGrams": 1992,
   "points": 56,
-  "volumeFactor": 0.799,
+  "volumeFactor": 0.555,
   "model": {
     "gltf": "models/globe.gltf",
     "scale": 1,

@@ -6,7 +6,7 @@
   "sizeCm": 27,
   "weightGrams": 454,
   "points": 24,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/toy-spade.gltf",
     "scale": 1,

@@ -6,7 +6,7 @@
   "sizeCm": 88,
   "weightGrams": 7738,
   "points": 90,
-  "volumeFactor": 0.092,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/pupil-c.gltf",
     "scale": 1,

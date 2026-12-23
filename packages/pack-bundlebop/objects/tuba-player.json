@@ -6,7 +6,7 @@
   "sizeCm": 115,
   "weightGrams": 14707,
   "points": 140,
-  "volumeFactor": 0.102,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/tuba-player.gltf",
     "scale": 1,

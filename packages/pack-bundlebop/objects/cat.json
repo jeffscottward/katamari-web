@@ -6,7 +6,6 @@
   "sizeCm": 28,
   "weightGrams": 495,
   "points": 34,
-  "volumeFactor": 0.42,
   "model": {
     "gltf": "models/cat.gltf",
     "scale": 1,

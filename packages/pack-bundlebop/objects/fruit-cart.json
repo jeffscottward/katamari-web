@@ -6,7 +6,7 @@
   "sizeCm": 200,
   "weightGrams": 55504,
   "points": 230,
-  "volumeFactor": 0.234,
+  "volumeFactor": 0.076,
   "model": {
     "gltf": "models/fruit-cart.gltf",
     "scale": 1,

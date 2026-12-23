@@ -6,7 +6,7 @@
   "sizeCm": 112,
   "weightGrams": 13803,
   "points": 135,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/post-lady.gltf",
     "scale": 1,

@@ -20,6 +20,8 @@ export const PACK_LIMITS = {
   modelVertices: 100_000,
   levelPlacements: 1500,
   levelSurfaces: 400,
+  levelScenery: 600,
+  levelGround: 300,
   levelSideM: 200,
   levelTimeSec: 3600,
   levelPrimitives: 20_000,

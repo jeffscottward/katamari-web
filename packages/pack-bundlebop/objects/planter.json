@@ -6,7 +6,7 @@
   "sizeCm": 48,
   "weightGrams": 1806,
   "points": 50,
-  "volumeFactor": 0.513,
+  "volumeFactor": 0.356,
   "model": {
     "gltf": "models/planter.gltf",
     "scale": 1,

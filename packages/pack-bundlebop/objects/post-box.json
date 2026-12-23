@@ -6,7 +6,6 @@
   "sizeCm": 120,
   "weightGrams": 16289,
   "points": 125,
-  "volumeFactor": 0.084,
   "model": {
     "gltf": "models/post-box.gltf",
     "scale": 1,

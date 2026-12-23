@@ -109,6 +109,14 @@
         "decor": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+        },
+        "hill": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+        },
+        "pond": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
         }
       }
     },

@@ -6,7 +6,7 @@
   "sizeCm": 40,
   "weightGrams": 1166,
   "points": 52,
-  "volumeFactor": 0.838,
+  "volumeFactor": 0.582,
   "model": {
     "gltf": "models/trophy.gltf",
     "scale": 1,

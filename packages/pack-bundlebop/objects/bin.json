@@ -6,7 +6,6 @@
   "sizeCm": 70,
   "weightGrams": 4468,
   "points": 72,
-  "volumeFactor": 0.297,
   "model": {
     "gltf": "models/bin.gltf",
     "scale": 1,

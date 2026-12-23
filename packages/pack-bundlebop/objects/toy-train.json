@@ -6,7 +6,6 @@
   "sizeCm": 90,
   "weightGrams": 8166,
   "points": 220,
-  "volumeFactor": 0.08,
   "model": {
     "gltf": "models/toy-train.gltf",
     "scale": 1,

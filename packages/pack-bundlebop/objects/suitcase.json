@@ -6,7 +6,7 @@
   "sizeCm": 66,
   "weightGrams": 3879,
   "points": 68,
-  "volumeFactor": 0.374,
+  "volumeFactor": 0.073,
   "model": {
     "gltf": "models/suitcase.gltf",
     "scale": 1,

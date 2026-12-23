@@ -11,6 +11,14 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const center = ([a, b, c, d]) => [(a + c) / 2, (b + d) / 2];
 
 for (const p of plans) {
+  if (p.level) {
+    // A stage that exists brings its own zones, route and size, so the picture cannot be out of date.
+    const level = JSON.parse(fs.readFileSync(path.join(ROOT, p.level), 'utf8'));
+    const { minX, minZ, maxX, maxZ } = level.bounds;
+    p.bounds = [minX, minZ, maxX, maxZ];
+    p.zones = level.zones.map((z) => ({ name: z.name, from: z.fromCm, rect: z.rect, color: p.zones[z.name] }));
+    p.route = level.route;
+  }
   const [x0, z0, x1, z1] = p.bounds;
   const X = (x) => ((x - x0 + 1) * S).toFixed(1);
   const Z = (z) => ((z - z0 + 4) * S).toFixed(1);

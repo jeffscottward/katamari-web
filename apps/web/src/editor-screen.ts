@@ -6,10 +6,12 @@ import {
   createBlankLevel,
   draftProblems,
   isRoomSurface,
+  isStage,
   levelPackFiles,
   mayShare,
   newLocalId,
   roomOf,
+  setSurfaceHeight,
   simulateMaxDiameter,
   writeTgz,
 } from '@jeffscottward/katamari-mods';
@@ -18,7 +20,7 @@ import type { KatamariLevelDef, LevelSurfaceDef, RampDirection } from '@jeffscot
 import { PACK_LIMITS, validateLevel } from '@jeffscottward/katamari-schema';
 import { h, keepFocus, saveFile } from './dom.js';
 import type { MapSelection, MapView } from './level-map.js';
-import { drawLevelMap, fitLevel } from './level-map.js';
+import { drawLevelMap, fitLevel, isOnMap } from './level-map.js';
 import { SaveConflictError } from './mods-service.js';
 import { savePrefs } from './prefs.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
@@ -271,7 +273,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     if (Math.hypot(sx - x, sz - z) <= Math.max(finger, 0.4)) return { kind: 'spawn', index: 0 };
     for (let index = level.surfaces.length - 1; index >= 0; index -= 1) {
       const s = level.surfaces[index]!;
-      if (isRoomSurface(s)) continue;
+      if (isRoomSurface(s) || !isOnMap(s) || (isStage(level) && s.kind === 'floor')) continue;
       if (Math.abs(s.position[0] - x) <= s.size[0] / 2 && Math.abs(s.position[2] - z) <= s.size[2] / 2) {
         return { kind: 'surface', index };
       }
@@ -660,10 +662,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
         number('Depth (m)', s.size[2], 0.2, 60, 0.1, (n) => (s.size[2] = n)),
         s.kind === 'rug'
           ? h('span')
-          : number('Height (m)', s.size[1], 0.05, 6, 0.05, (n) => {
-              s.size[1] = n;
-              s.position[1] = n / 2;
-            }),
+          : number(s.kind === 'pond' ? 'Deepest point (m)' : 'Height (m)', s.size[1], 0.05, 6, 0.05, (n) => setSurfaceHeight(s, n)),
         color('Color', s.color, (c) => (s.color = c)),
       ),
       h(
@@ -686,6 +685,15 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
       level = applyRoom(level, { ...roomOf(level), ...next });
       fit();
     };
+    const roomFields = [
+      number('Room width (m)', room.widthM, 4, 120, 1, (n) => setRoom({ widthM: n })),
+      number('Room depth (m)', room.depthM, 4, 120, 1, (n) => setRoom({ depthM: n })),
+      number('Wall height (m)', room.wallHeightM, 0.5, 30, 0.5, (n) => setRoom({ wallHeightM: n })),
+      color('Floor', room.floorColor, (c) => setRoom({ floorColor: c })),
+      color('Walls', room.wallColor, (c) => setRoom({ wallColor: c })),
+    ];
+    const stage = isStage(level);
+    if (stage) for (const field of roomFields) field.querySelector('input')!.disabled = true;
     const text = (label: string, value: string, max: number, set: (v: string) => void, testid: string) =>
       h(
         'label',
@@ -712,13 +720,10 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
         number('Start size (cm)', level.startDiameterCm, 2, 5000, 1, (n) => (level.startDiameterCm = n)),
         number('Goal (cm)', level.targetDiameterCm, 3, 10000, 1, (n) => (level.targetDiameterCm = n), 'editor-goal'),
         number('Time (seconds)', level.timeLimitSec, 30, 3600, 10, (n) => (level.timeLimitSec = Math.round(n)), 'editor-time'),
-        number('Room width (m)', room.widthM, 4, 120, 1, (n) => setRoom({ widthM: n })),
-        number('Room depth (m)', room.depthM, 4, 120, 1, (n) => setRoom({ depthM: n })),
-        number('Wall height (m)', room.wallHeightM, 0.5, 30, 0.5, (n) => setRoom({ wallHeightM: n })),
-        color('Floor', room.floorColor, (c) => setRoom({ floorColor: c })),
-        color('Walls', room.wallColor, (c) => setRoom({ wallColor: c })),
+        ...roomFields,
         color('Sky', level.skyColor, (c) => (level.skyColor = c)),
       ),
+      ...(stage ? [h('p', { class: 'mod-note', 'data-testid': 'editor-stage-note' }, 'This stage has its own ground and walls, so the size and the colors of its room are fixed.')] : []),
       h(
         'label',
         { class: 'mod-field mod-field-wide' },

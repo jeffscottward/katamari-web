@@ -6,7 +6,7 @@
   "sizeCm": 220,
   "weightGrams": 69769,
   "points": 200,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/bus-stop.gltf",
     "scale": 1,

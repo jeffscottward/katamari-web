@@ -6,7 +6,6 @@
   "sizeCm": 12,
   "weightGrams": 65,
   "points": 12,
-  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/jam-jar.gltf",
     "scale": 1,

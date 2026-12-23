@@ -83,7 +83,7 @@ const sizeOf = (b) => {
   for (const p of b.parts) p.positions.forEach((v, i) => { lo[i % 3] = Math.min(lo[i % 3], v); hi[i % 3] = Math.max(hi[i % 3], v); });
   return hi.map((v, i) => v - lo[i]);
 };
-const addObject = (kind, budget) => ([id, name, sizeCm, points, sfx, build, { flees = false } = {}]) => {
+const addObject = (kind, budget, light = true) => ([id, name, sizeCm, points, sfx, build, { flees = false } = {}]) => {
   const b = build();
   const max = budget(sizeCm);
   if (count(b) > max) throw new Error(`${id}: ${count(b)} triangles, budget ${max}`);
@@ -94,21 +94,23 @@ const addObject = (kind, budget) => ([id, name, sizeCm, points, sfx, build, { fl
   // A thin object adds less to the ball than a round one of the same length, and large objects count less, so that
   // the ball does not double in size within one street.
   const fill = (extents[0] * extents[1] * extents[2]) / ((Math.PI / 6) * (sizeCm / 100) ** 3);
-  const weight = sizeCm < 40 ? 1.25 : sizeCm < 70 ? 0.72 : sizeCm < 100 ? 0.38 : 0.2;
+  const weight = sizeCm < 40 ? 1.25 : sizeCm < 60 ? 0.5 : sizeCm < 100 ? 0.14 : 0.065;
   write(gltf, b.bounds ? b.toGltf(id, sizeCm / 100) : b.toGltf(id, sizeCm / 100, true, GENERATOR), false);
   write(`objects/${id}.json`, {
     schemaVersion: '1.0.0', id: `bundlebop:${id}`, name, category: kind, sizeCm,
-    weightGrams: Math.max(1, Math.round(sizeCm ** 2.4 / 6)), points, volumeFactor: Number(Math.max(0.08, Math.min(0.85, fill * weight)).toFixed(3)),
+    weightGrams: Math.max(1, Math.round(sizeCm ** 2.4 / 6)), points,
+    ...(light ? { volumeFactor: Number(Math.max(0.05, Math.min(0.85, fill * weight)).toFixed(3)) } : {}),
     model: { gltf, scale: 1, collider: 'box', colliderExtents: extents },
     sounds: { pickup: `pickup_${sfx}`, bump: `bump_${sfx}`, drop: `drop_${sfx}`, sfxCategory: sfx },
     tags: [kind, ...(flees ? ['flees'] : [])], ...BASE,
   });
   entries.objects.push(`objects/${id}.json`);
 };
-OBJECTS.forEach(addObject('prop', (sizeCm) => (sizeCm < 20 ? 80 : 150)));
-MOVERS.forEach(addObject('mover', () => 300));
+// The first objects of the pack keep the growth that Picnic Park and Pillowfort Room were tuned with.
+OBJECTS.forEach(addObject('prop', (sizeCm) => (sizeCm < 20 ? 80 : 150), false));
+MOVERS.forEach(addObject('mover', () => 300, false));
 TOWN.forEach(addObject('prop', (sizeCm) => (sizeCm < 20 ? 320 : sizeCm < 160 ? 500 : 850)));
-ANIMALS.forEach(addObject('animal', () => 400));
+ANIMALS.forEach(addObject('animal', () => 400, false));
 PEOPLE.forEach((p) => addObject('person', () => 800)([...p, { flees: true }]));
 RIDERS.forEach((p) => addObject('mover', () => 1000)([...p, { flees: ['dog-walker', 'kite-runner', 'pie-waiter'].includes(p[0]) }]));
 

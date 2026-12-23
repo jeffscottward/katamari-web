@@ -6,7 +6,7 @@
   "sizeCm": 150,
   "weightGrams": 27827,
   "points": 150,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/school-gate.gltf",
     "scale": 1,

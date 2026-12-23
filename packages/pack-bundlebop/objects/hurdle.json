@@ -6,7 +6,7 @@
   "sizeCm": 106,
   "weightGrams": 12094,
   "points": 106,
-  "volumeFactor": 0.155,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/hurdle.gltf",
     "scale": 1,

@@ -6,7 +6,7 @@
   "sizeCm": 165,
   "weightGrams": 34979,
   "points": 175,
-  "volumeFactor": 0.095,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/scooter.gltf",
     "scale": 1,

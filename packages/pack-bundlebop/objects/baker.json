@@ -6,7 +6,7 @@
   "sizeCm": 110,
   "weightGrams": 13219,
   "points": 130,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/baker.gltf",
     "scale": 1,

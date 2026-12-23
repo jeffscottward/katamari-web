@@ -6,7 +6,7 @@
   "sizeCm": 185,
   "weightGrams": 46032,
   "points": 190,
-  "volumeFactor": 0.085,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/vending-machine.gltf",
     "scale": 1,

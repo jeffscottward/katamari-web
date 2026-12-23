@@ -1,4 +1,4 @@
-import type { KatamariLevelDef, ObjectCost } from '@jeffscottward/katamari-schema';
+import type { KatamariLevelDef, LevelSurfaceDef, ObjectCost } from '@jeffscottward/katamari-schema';
 
 /** World point at the middle of the canvas and pixels per metre. */
 export interface MapView {
@@ -32,6 +32,10 @@ export interface MapSelection {
   index: number;
 }
 
+const isRound = (s: LevelSurfaceDef) => s.kind === 'hill' || s.kind === 'pond';
+/** Hidden surfaces only stop the ball. A hidden hill or pond is still part of the ground. */
+export const isOnMap = (s: LevelSurfaceDef) => !s.hidden || isRound(s);
+
 /** Draws a level from above. Used by the editor and by the level cards of the gallery. */
 export function drawLevelMap(
   ctx: CanvasRenderingContext2D,
@@ -49,15 +53,43 @@ export function drawLevelMap(
   ctx.fillRect(0, 0, width, height);
 
   const { minX, maxX, minZ, maxZ } = level.bounds;
-  level.surfaces.forEach((s, i) => {
+  // From low to high, so that painted ground covers the surface it lies on and nothing above it.
+  const ground = [...(level.ground ?? [])].sort((a, b) => (a.y ?? 0) - (b.y ?? 0) || (a.layer ?? 0) - (b.layer ?? 0));
+  const paintBelow = (y: number) => {
+    if (ground.length === 0) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(px(minX), pz(minZ), (maxX - minX) * view.scale, (maxZ - minZ) * view.scale);
+    ctx.clip();
+    while (ground.length > 0 && (ground[0]!.y ?? 0) < y) {
+      const { color, points } = ground.shift()!;
+      ctx.beginPath();
+      points.forEach(([x, z], i) => (i === 0 ? ctx.moveTo(px(x), pz(z)) : ctx.lineTo(px(x), pz(z))));
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+  // The edge of a pond is level with the ground around it, and the pond is seen on top of that.
+  const topOf = (s: LevelSurfaceDef) => s.position[1] + s.size[1] / 2 + (s.kind === 'pond' ? 0.01 : 0);
+  const surfaces = level.surfaces.map((s, i) => ({ s, i })).filter(({ s }) => isOnMap(s));
+  if (level.ground) surfaces.sort((a, b) => topOf(a.s) - topOf(b.s));
+  for (const { s, i } of surfaces) {
+    paintBelow(topOf(s) - 0.001);
     const [x, , z] = s.position;
     const [sx, , sz] = s.size;
     const left = px(x - sx / 2);
     const top = pz(z - sz / 2);
     const w = sx * view.scale;
     const d = sz * view.scale;
-    ctx.fillStyle = s.color;
-    ctx.fillRect(left, top, w, d);
+    // The color of a pond is that of its bed.
+    ctx.fillStyle = s.kind === 'pond' ? '#4aa8d8' : s.color;
+    if (isRound(s)) {
+      ctx.beginPath();
+      ctx.ellipse(px(x), pz(z), w / 2, d / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else ctx.fillRect(left, top, w, d);
     if (s.kind === 'platform' || s.kind === 'ramp' || s.kind === 'wall') {
       ctx.strokeStyle = 'rgba(2, 6, 23, 0.55)';
       ctx.lineWidth = 1.5;
@@ -82,7 +114,15 @@ export function drawLevelMap(
       ctx.restore();
     }
     if (selected?.kind === 'surface' && selected.index === i) outline(ctx, left, top, w, d);
-  });
+  }
+  paintBelow(Infinity);
+
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+  const side = Math.max(3, view.scale * 0.6);
+  for (const { position: [x, , z] } of level.scenery ?? []) {
+    if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+    ctx.fillRect(px(x) - side / 2, pz(z) - side / 2, side, side);
+  }
 
   if (grid) {
     ctx.strokeStyle = 'rgba(15, 23, 42, 0.18)';

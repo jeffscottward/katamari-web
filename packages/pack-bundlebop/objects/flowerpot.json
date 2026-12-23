@@ -6,7 +6,6 @@
   "sizeCm": 30,
   "weightGrams": 585,
   "points": 30,
-  "volumeFactor": 0.453,
   "model": {
     "gltf": "models/flowerpot.gltf",
     "scale": 1,

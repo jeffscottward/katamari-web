@@ -6,7 +6,7 @@
   "sizeCm": 84,
   "weightGrams": 6920,
   "points": 84,
-  "volumeFactor": 0.433,
+  "volumeFactor": 0.16,
   "model": {
     "gltf": "models/school-desk.gltf",
     "scale": 1,

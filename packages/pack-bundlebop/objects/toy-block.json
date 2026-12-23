@@ -6,7 +6,6 @@
   "sizeCm": 18,
   "weightGrams": 172,
   "points": 18,
-  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/toy-block.gltf",
     "scale": 1,

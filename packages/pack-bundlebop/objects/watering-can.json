@@ -6,7 +6,7 @@
   "sizeCm": 40,
   "weightGrams": 1166,
   "points": 40,
-  "volumeFactor": 0.306,
+  "volumeFactor": 0.212,
   "model": {
     "gltf": "models/watering-can.gltf",
     "scale": 1,

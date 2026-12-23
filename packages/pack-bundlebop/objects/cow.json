@@ -6,7 +6,6 @@
   "sizeCm": 130,
   "weightGrams": 19738,
   "points": 160,
-  "volumeFactor": 0.08,
   "model": {
     "gltf": "models/cow.gltf",
     "scale": 1,

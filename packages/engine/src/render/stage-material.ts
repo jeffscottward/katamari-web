@@ -71,7 +71,7 @@ export function createWaterMaterial(time: { value: number }): THREE.MeshStandard
         '#include <color_fragment>',
         `#include <color_fragment>
         float ripple = sNoise(vPat.xz * 2.2 + vec2(uTime * 0.25, uTime * 0.12)) + sNoise(vPat.xz * 3.7 - vec2(uTime * 0.2, 0.0));
-        diffuseColor.rgb = mix(diffuseColor.rgb * (0.9 + 0.12 * ripple), vec3(0.92, 0.98, 1.0), smoothstep(1.32, 1.42, ripple) * 0.75);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb * (0.9 + 0.12 * ripple), vec3(0.92, 0.98, 1.0), smoothstep(1.52, 1.6, ripple) * 0.6);`,
       );
   };
   material.customProgramCacheKey = () => 'bundlebop-water';

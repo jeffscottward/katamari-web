@@ -140,6 +140,8 @@ export class Kit {
   toGltf(name, sizeM, generator = 'bundlebop generator') {
     const { lo, hi, size } = this.bounds();
     const scale = sizeM ? sizeM / Math.max(...size) : 1;
+    // Fractions of two leave the end of each number empty, which halves the packed size of the files.
+    const grid = !sizeM ? 512 : sizeM < 0.4 ? 8192 : 2048;
     const middle = sizeM ? lo.map((v, i) => (v + hi[i]) / 2) : [0, 0, 0];
     const chunks = [], bufferViews = [], accessors = [], materials = [], meshes = [], nodes = [{ name, children: [] }];
     let byteOffset = 0;
@@ -147,7 +149,7 @@ export class Kit {
       const own = [...this.parts.values()].filter((p) => p.limb === limb && p.positions.length);
       if (!own.length) continue;
       const primitives = own.map((p) => {
-        const data = Float32Array.from(p.positions, (v, i) => Math.round((v - pivot[i % 3]) * scale * 1e4) / 1e4);
+        const data = Float32Array.from(p.positions, (v, i) => Math.round((v - pivot[i % 3]) * scale * grid) / grid);
         const [min, max] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
         data.forEach((v, i) => { min[i % 3] = Math.min(min[i % 3], v); max[i % 3] = Math.max(max[i % 3], v); });
         const buffer = Buffer.from(data.buffer);

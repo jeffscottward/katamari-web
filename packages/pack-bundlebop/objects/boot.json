@@ -6,7 +6,6 @@
   "sizeCm": 22,
   "weightGrams": 278,
   "points": 22,
-  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/boot.gltf",
     "scale": 1,

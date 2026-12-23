@@ -6,7 +6,7 @@
   "sizeCm": 108,
   "weightGrams": 12649,
   "points": 125,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/shopper.gltf",
     "scale": 1,

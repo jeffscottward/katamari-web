@@ -6,7 +6,7 @@
   "sizeCm": 80,
   "weightGrams": 6156,
   "points": 78,
-  "volumeFactor": 0.544,
+  "volumeFactor": 0.2,
   "model": {
     "gltf": "models/umbrella.gltf",
     "scale": 1,

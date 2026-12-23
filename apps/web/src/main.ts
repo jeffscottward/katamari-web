@@ -77,6 +77,8 @@ interface KatamariWindowHandle {
   /** For pictures and tests, only in levels without a score list: a fixed camera, and a ball of any size anywhere. */
   photoView: (view: PhotoView | null) => void;
   placeBall: (x: number, z: number, yaw: number, diameterCm: number) => void;
+  /** Draw calls and triangles of the last picture, shadows included. */
+  getRenderStats: () => { calls: number; triangles: number };
   // Phase 3 Online, Multiplayer, Leaderboard & Offline Ghost hooks
   openMultiplayer: () => void;
   openLeaderboard: () => Promise<void>;
@@ -338,6 +340,8 @@ async function bootstrap(): Promise<void> {
   let minimapRotateWithCamera = true;
   let userTouchOverlayPref: boolean | null = null;
   let toastTimer: number | null = null;
+  /** The zone whose name was shown last. */
+  let shownZoneId = '';
   let lastFinishedSummary: MissionResultSummary | null = null;
   let lastMpStandings: RoomStandingEntry[] | null = null;
   let lbSelectedLevelId: string = selectedLevelId;
@@ -609,6 +613,11 @@ async function bootstrap(): Promise<void> {
         },
       );
     }
+
+    const { x: ballX, z: ballZ } = snap.position;
+    const zone = game.simulation.level.zones?.find(({ rect: [x0, z0, x1, z1] }) => ballX >= x0 && ballX < x1 && ballZ >= z0 && ballZ < z1);
+    if (zone && zone.id !== shownZoneId) vfx.spawnFloatingText(zone.name, 'milestone');
+    if (zone) shownZoneId = zone.id;
 
     // Process kinetic VFX, multiplayer item claims & toasts
     for (const ev of events) {
@@ -1024,6 +1033,7 @@ async function bootstrap(): Promise<void> {
     if (levelId !== testPlayLevelId) setTestPlay(null);
     selectedLevelId = levelId;
     selectedCharacterId = characterId;
+    shownZoneId = '';
     setModal('none');
     vfx.clear();
     const lvlDef = game.registry.getLevel(levelId);
@@ -2031,6 +2041,10 @@ async function bootstrap(): Promise<void> {
       if (isOnlineLevel(game.simulation.level.id)) throw new Error('This level has a score list.');
       game.simulation.placeBall(x, z, yaw, diameterCm);
       game.sceneRenderer.cameraController.reset();
+    },
+    getRenderStats: () => {
+      const { calls, triangles } = game.sceneRenderer.renderer.info.render;
+      return { calls, triangles };
     },
     openMultiplayer: () => setScreen('multiplayer'),
     openLeaderboard: async () => {

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:tea-stool",
+  "name": "Tea Stool",
+  "category": "prop",
+  "sizeCm": 54,
+  "weightGrams": 2397,
+  "points": 54,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/tea-stool.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.522,
+      0.54,
+      0.497
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

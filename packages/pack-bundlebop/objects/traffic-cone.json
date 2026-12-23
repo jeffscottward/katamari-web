@@ -6,7 +6,7 @@
   "sizeCm": 68,
   "weightGrams": 4167,
   "points": 66,
-  "volumeFactor": 0.714,
+  "volumeFactor": 0.139,
   "model": {
     "gltf": "models/traffic-cone.gltf",
     "scale": 1,

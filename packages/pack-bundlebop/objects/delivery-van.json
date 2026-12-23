@@ -6,7 +6,6 @@
   "sizeCm": 210,
   "weightGrams": 62399,
   "points": 340,
-  "volumeFactor": 0.21,
   "model": {
     "gltf": "models/delivery-van.gltf",
     "scale": 1,

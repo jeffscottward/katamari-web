@@ -6,7 +6,6 @@
   "sizeCm": 20,
   "weightGrams": 221,
   "points": 24,
-  "volumeFactor": 0.777,
   "model": {
     "gltf": "models/pigeon.gltf",
     "scale": 1,

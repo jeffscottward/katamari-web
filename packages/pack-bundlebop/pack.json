@@ -4,7 +4,7 @@
   "name": "Bundlebop",
   "version": "0.7.0",
   "packType": "mixed",
-  "description": "The Mending Crew, the Quilt Bundle, 138 low-poly objects, three levels and three tunes.",
+  "description": "The Mending Crew, the Quilt Bundle, 143 low-poly objects, three levels and three tunes.",
   "entries": {
     "objects": [
       "objects/button.json",
@@ -96,6 +96,10 @@
       "objects/bin-bag.json",
       "objects/spring-duck.json",
       "objects/shrub.json",
+      "objects/tea-stool.json",
+      "objects/wheelie-bin.json",
+      "objects/park-bench.json",
+      "objects/letter-box.json",
       "objects/ticket-gate.json",
       "objects/bicycle.json",
       "objects/bicycle-teal.json",
@@ -108,6 +112,7 @@
       "objects/slide.json",
       "objects/goal.json",
       "objects/fruit-cart.json",
+      "objects/town-lamp.json",
       "objects/phone-box.json",
       "objects/small-car.json",
       "objects/blue-car.json",

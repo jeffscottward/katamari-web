@@ -6,7 +6,6 @@
   "sizeCm": 14,
   "weightGrams": 94,
   "points": 14,
-  "volumeFactor": 0.796,
   "model": {
     "gltf": "models/sandwich.gltf",
     "scale": 1,

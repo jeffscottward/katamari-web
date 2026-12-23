@@ -6,7 +6,7 @@
   "sizeCm": 98,
   "weightGrams": 10018,
   "points": 98,
-  "volumeFactor": 0.321,
+  "volumeFactor": 0.118,
   "model": {
     "gltf": "models/oil-drum.gltf",
     "scale": 1,

@@ -6,7 +6,7 @@
   "sizeCm": 420,
   "weightGrams": 329342,
   "points": 380,
-  "volumeFactor": 0.1,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/town-tree.gltf",
     "scale": 1,

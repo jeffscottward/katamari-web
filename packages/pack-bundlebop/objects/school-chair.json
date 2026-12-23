@@ -6,7 +6,7 @@
   "sizeCm": 74,
   "weightGrams": 5105,
   "points": 74,
-  "volumeFactor": 0.187,
+  "volumeFactor": 0.069,
   "model": {
     "gltf": "models/school-chair.gltf",
     "scale": 1,

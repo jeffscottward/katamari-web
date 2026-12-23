@@ -6,7 +6,7 @@
   "sizeCm": 62,
   "weightGrams": 3339,
   "points": 60,
-  "volumeFactor": 0.329,
+  "volumeFactor": 0.064,
   "model": {
     "gltf": "models/tyre.gltf",
     "scale": 1,

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:wheelie-bin",
+  "name": "Wheelie Bin",
+  "category": "prop",
+  "sizeCm": 92,
+  "weightGrams": 8609,
+  "points": 88,
+  "volumeFactor": 0.133,
+  "model": {
+    "gltf": "models/wheelie-bin.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.574,
+      0.92,
+      0.732
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

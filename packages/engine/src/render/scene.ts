@@ -644,7 +644,7 @@ export class KatamariSceneRenderer {
     const isStage = StageSet.isStage(level);
     this.scene.background = new THREE.Color(level.skyColor);
     this.scene.fog = isStage
-      ? new THREE.Fog(new THREE.Color('#f4f1e6').lerp(new THREE.Color(level.skyColor), 0.35), 30, 135)
+      ? new THREE.Fog(new THREE.Color('#f4f1e6').lerp(new THREE.Color(level.skyColor), 0.45), 45, 190)
       : new THREE.Fog(level.skyColor, maxSpan * 0.9, maxSpan * 2.4);
 
     const hemi = new THREE.HemisphereLight(

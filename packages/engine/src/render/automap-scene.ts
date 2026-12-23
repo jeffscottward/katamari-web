@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { DEFAULT_PICKUP_RATIO, MAX_PICKUP_RATIO, type KatamariLevelDef } from '@jeffscottward/katamari-schema';
-import type { ExplorationGrid } from '../sim/exploration.js';
+import type { ExplorationCellMeta, ExplorationGrid } from '../sim/exploration.js';
 import type { KatamariSnapshot, WorldItemState } from '../sim/simulation.js';
 
 export interface AutomapViewState {
@@ -17,6 +17,10 @@ export interface AutomapViewState {
 const DEFAULT_AZIMUTH = Math.PI * 0.25;
 const DEFAULT_ELEVATION = 0.72;
 const DEFAULT_ZOOM = 1.0;
+
+/** Height of a tile on the map. Water lies below the floor. */
+export const automapTileHeight = (meta: ExplorationCellMeta | undefined) =>
+  meta?.kind === 'pond' ? 0.05 : Math.max(0.14, (meta?.topY ?? 0) * 2.4 + 0.16);
 
 /**
  * Rotatable isometric 3D automap scene rendered using the EXISTING WebGLRenderer
@@ -167,7 +171,7 @@ export class PauseAutomapScene {
 
         const meta = exploration.meta[cellIdx];
         const center = exploration.getCellWorldCenter(c, r);
-        const h = Math.max(0.14, (meta?.topY ?? 0) * 2.4 + 0.16);
+        const h = automapTileHeight(meta);
 
         dummy.position.set(center.x, h * 0.5, center.z);
         dummy.scale.set(tileScaleXZ, h, tileScaleXZ);
@@ -182,6 +186,10 @@ export class PauseAutomapScene {
           color.set('#f472b6');
         } else if (meta?.kind === 'rug') {
           color.set('#38bdf8');
+        } else if (meta?.kind === 'hill') {
+          color.set('#84cc16');
+        } else if (meta?.kind === 'pond') {
+          color.set('#2563eb');
         } else {
           color.set('#0e7490');
         }
@@ -241,7 +249,7 @@ export class PauseAutomapScene {
       const entry = eligible[i]!;
       const cell = exploration.worldToCell(entry.item.position.x, entry.item.position.z);
       const meta = exploration.meta[cell.row * exploration.cols + cell.col];
-      const baseH = Math.max(0.14, (meta?.topY ?? 0) * 2.4 + 0.16);
+      const baseH = automapTileHeight(meta);
       dummy.position.set(entry.item.position.x, baseH + 0.34, entry.item.position.z);
       dummy.scale.setScalar(entry.scale);
       dummy.updateMatrix();
@@ -275,7 +283,7 @@ export class PauseAutomapScene {
 
     const pCell = exploration.worldToCell(snapshot.position.x, snapshot.position.z);
     const pMeta = exploration.meta[pCell.row * exploration.cols + pCell.col];
-    const pBaseH = Math.max(0.14, (pMeta?.topY ?? 0) * 2.4 + 0.16);
+    const pBaseH = automapTileHeight(pMeta);
     this.playerGroup.position.set(snapshot.position.x, pBaseH + 0.35, snapshot.position.z);
 
     const pulse = 1 + Math.sin(this.pulseTime * 5) * 0.22;

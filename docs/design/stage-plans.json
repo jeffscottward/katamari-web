@@ -1,286 +1,150 @@
 [
  {
   "id": "buttonhook-city",
-  "title": "Stage 1: Buttonhook City (built in this change)",
-  "bounds": [
-   -31,
-   -27,
-   31,
-   26
-  ],
-  "zones": [
-   {
-    "name": "Stitch Lane",
-    "from": 30,
-    "rect": [
-     -31,
-     18,
-     31,
-     26
-    ],
-    "color": "#c9b8a4"
-   },
-   {
-    "name": "Duck Pond Park",
-    "from": 48,
-    "rect": [
-     -13.5,
-     -5.5,
-     12,
-     18
-    ],
-    "color": "#9ccf7a"
-   },
-   {
-    "name": "Market Row",
-    "from": 80,
-    "rect": [
-     -31,
-     -16,
-     8,
-     -5.5
-    ],
-    "color": "#e8a87c"
-   },
-   {
-    "name": "Button Station",
-    "from": 120,
-    "rect": [
-     -31,
-     -27,
-     31,
-     -16
-    ],
-    "color": "#8fa6c9"
-   },
-   {
-    "name": "Goods Yard",
-    "from": 140,
-    "rect": [
-     8,
-     -16,
-     31,
-     -5.5
-    ],
-    "color": "#b9a37a"
-   },
-   {
-    "name": "School Terrace",
-    "from": 165,
-    "rect": [
-     17,
-     -5.5,
-     31,
-     18
-    ],
-    "color": "#d9a0a0"
-   },
-   {
-    "name": "Tailor's Court",
-    "from": 60,
-    "rect": [
-     -31,
-     -5.5,
-     -13.5,
-     18
-    ],
-    "color": "#bfb3cf"
-   }
-  ],
+  "title": "Stage 1: Buttonhook City (as built)",
+  "zones": {
+   "Stitch Lane": "#c9b8a4",
+   "Duck Pond Park": "#9ccf7a",
+   "Market Row": "#e8a87c",
+   "Button Station": "#8fa6c9",
+   "Goods Yard": "#b9a37a",
+   "School Terrace": "#d9a0a0",
+   "Tailor's Court": "#bfb3cf",
+   "Depot Road": "#9aa0b5"
+  },
   "features": [
    {
     "t": "water",
     "x": -1.5,
     "z": 10,
-    "w": 13,
-    "d": 8.6,
-    "label": "Pond -0.35 m"
+    "w": 11.8,
+    "d": 8.3,
+    "label": "Pond -0.4 m"
    },
    {
     "t": "hill",
-    "x": 5.5,
-    "z": 0,
-    "w": 12,
-    "d": 10,
+    "x": 6,
+    "z": -0.6,
+    "w": 11,
+    "d": 9.2,
     "label": "Lookout hill +1.7 m"
    },
    {
     "t": "box",
-    "x": -9.5,
-    "z": -1,
-    "w": 6,
-    "d": 6,
+    "x": -8.8,
+    "z": -0.4,
+    "w": 8.6,
+    "d": 7,
     "label": "Playground"
    },
    {
     "t": "box",
-    "x": 29.2,
-    "z": 5,
-    "w": 3.4,
-    "d": 18,
+    "x": 28.6,
+    "z": 6,
+    "w": 4,
+    "d": 17,
     "label": "School +1 m"
    },
    {
     "t": "box",
-    "x": -12,
+    "x": -14.3,
     "z": -14,
-    "w": 36,
+    "w": 33,
     "d": 3.6,
-    "label": "Shops"
+    "label": "Six shops"
    },
    {
     "t": "rail",
     "x": 0,
-    "z": -23.5,
+    "z": -23.6,
     "w": 62,
     "d": 5,
-    "label": "Railway and shuttle train"
+    "label": "Railway, shuttle train carries the ball"
    },
    {
     "t": "box",
-    "x": 12,
-    "z": -18,
-    "w": 16,
+    "x": 13.2,
+    "z": -19.5,
+    "w": 21.5,
     "d": 3,
     "label": "Platform +0.9 m"
    },
    {
     "t": "box",
-    "x": -24,
-    "z": 14.5,
-    "w": 12,
-    "d": 5,
-    "label": "Houses"
+    "x": 13,
+    "z": -16.2,
+    "w": 9,
+    "d": 3,
+    "label": "Station"
    },
    {
     "t": "box",
-    "x": -24,
+    "x": -24.8,
+    "z": 14.6,
+    "w": 12,
+    "d": 4.4,
+    "label": "Two houses"
+   },
+   {
+    "t": "box",
+    "x": -25,
     "z": 0,
-    "w": 11,
-    "d": 7,
+    "w": 10,
+    "d": 5,
     "label": "Flats"
+   },
+   {
+    "t": "box",
+    "x": 28,
+    "z": -18.6,
+    "w": 6,
+    "d": 3.5,
+    "label": "Shed"
    }
   ],
   "gates": [
    {
     "x": 0,
-    "z": 18,
+    "z": 18.3,
     "cm": 48
    },
    {
-    "x": -10,
-    "z": -5.5,
-    "cm": 80
+    "x": -15.6,
+    "z": 18.3,
+    "cm": 68
    },
    {
-    "x": 8,
-    "z": -9,
-    "cm": 115
+    "x": -9.5,
+    "z": -5.3,
+    "cm": 81
    },
    {
-    "x": 22,
-    "z": -6,
+    "x": -15.6,
+    "z": -5.3,
+    "cm": 81
+   },
+   {
+    "x": 2.6,
+    "z": -8.9,
+    "cm": 116
+   },
+   {
+    "x": 21.5,
+    "z": -5.4,
     "cm": 150
+   },
+   {
+    "x": 21.5,
+    "z": 16.4,
+    "cm": 150
+   },
+   {
+    "x": 14.5,
+    "z": 15.9,
+    "cm": 156
    }
   ],
-  "route": [
-   [
-    -27,
-    22
-   ],
-   [
-    -14,
-    21.4
-   ],
-   [
-    -3,
-    22.6
-   ],
-   [
-    0,
-    19
-   ],
-   [
-    1,
-    16.5
-   ],
-   [
-    -8,
-    14
-   ],
-   [
-    -9,
-    6
-   ],
-   [
-    -1,
-    4.6
-   ],
-   [
-    6,
-    8
-   ],
-   [
-    6,
-    1
-   ],
-   [
-    -4,
-    -1
-   ],
-   [
-    -10,
-    -3
-   ],
-   [
-    -11,
-    -8
-   ],
-   [
-    -2,
-    -9.5
-   ],
-   [
-    8,
-    -9.5
-   ],
-   [
-    8,
-    -17.6
-   ],
-   [
-    18,
-    -17.6
-   ],
-   [
-    24,
-    -13
-   ],
-   [
-    22,
-    -8
-   ],
-   [
-    22,
-    -2
-   ],
-   [
-    24,
-    8
-   ],
-   [
-    22,
-    14
-   ],
-   [
-    22,
-    21
-   ],
-   [
-    8,
-    22
-   ]
-  ]
+  "level": "packages/pack-bundlebop/levels/buttonhook-city.json"
  },
  {
   "id": "picnic-park",

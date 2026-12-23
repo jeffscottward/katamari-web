@@ -107,7 +107,9 @@
     "platform": "wood",
     "ramp": "wood",
     "wall": "plaster",
-    "decor": "plastic"
+    "decor": "plastic",
+    "hill": "grass",
+    "pond": "ground"
   },
   "materialTags": {
     "wood-floor": "floor",
@@ -124,7 +126,18 @@
     "pavement": "paving",
     "stone": "stone",
     "metal-deck": "metal",
-    "ground": "ground"
+    "ground": "ground",
+    "plain": "plaster",
+    "asphalt": "stone",
+    "paving": "paving",
+    "brick": "paving",
+    "dirt": "ground",
+    "sand": "ground",
+    "planks": "floor",
+    "blocks": "stone",
+    "tiles": "paving",
+    "gravel": "ground",
+    "scenery": "plaster"
   },
   "objects": {
     "metal": "metal",

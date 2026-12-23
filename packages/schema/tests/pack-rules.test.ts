@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { KatamariLevelDef } from '../src/index.js';
-import { PACK_LIMITS, checkLevel, inspectGltf, isSafePackPath, readImageInfo, validateMusic, validatePackFiles, validateTexturePack } from '../src/index.js';
+import type { KatamariLevelDef, KatamariTexturePackDef } from '../src/index.js';
+import { GROUND_TEXTURES, PACK_LIMITS, checkLevel, inspectGltf, isSafePackPath, readImageInfo, validateMusic, validatePackFiles, validateTexturePack } from '../src/index.js';
 import { checkRepoPacks, isReadableItemName, validateLevelsTogether } from '../src/node.js';
 import type { Files, LooseGltf } from '../../mods/tests/fixtures.js';
 import { gltf, level, object, packFiles } from '../../mods/tests/fixtures.js';
@@ -69,6 +69,11 @@ const model =
   (_f, set) =>
     set('models/a.gltf', gltf(change));
 
+const scenery =
+  (name: string): Change =>
+  (_f, set) =>
+    set('levels/l.json', level('demo:l', ['demo:a'], { scenery: [{ model: name, position: [0, 0, -9] }] }));
+
 const withTextures = (count: number, side: number): Change => (_f, set) => {
   const materials: Record<string, unknown> = {};
   for (let i = 0; i < count; i += 1) {
@@ -93,6 +98,9 @@ describe('safety gate: what a pack may contain', () => {
     ['a schema error', 'schema', (_f, set) => set('objects/a.json', object('demo:a', -1))],
     ['a listed file that is not there', 'missing-file', (f) => f.delete('levels/l.json')],
     ['a missing model', 'missing-file', (f) => f.delete('models/a.gltf')],
+    ['missing scenery', 'missing-file', scenery('demo:tree')],
+    ['a missing model of a surface', 'missing-file', (_f, set) => set('levels/l.json', level('demo:l', ['demo:a'], { surfaces: [{ ...level('x', []).surfaces[0], model: 'demo:tram' }] }))],
+    ['scenery that is not a safe model', 'gltf-external', (f, set) => { scenery('demo:tree')(f, set); set('models/tree.gltf', gltf((d) => (d.buffers[0].uri = 'https://evil.example/a.bin'))); }],
     ['missing credits', 'missing-file', (f) => f.delete('CREDITS.md')],
     ['a foreign ID', 'id-prefix', (_f, set) => set('objects/a.json', object('starter:coin'))],
     ['one ID used twice', 'duplicate-id', (_f, set) => set('levels/l.json', level('demo:a', ['demo:a']))],
@@ -224,6 +232,15 @@ describe('safety gate: what a pack may contain', () => {
     });
   });
 
+  it('reads the scenery of its own pack and leaves that of other packs alone', () => {
+    const read = (change: Change) => {
+      const res = validatePackFiles(packFiles({ change }));
+      return res.ok ? [...res.pack.models.keys()] : res.issues;
+    };
+    expect(read((f, set) => { scenery('demo:tree')(f, set); set('models/tree.gltf', gltf()); })).toEqual(['models/a.gltf', 'models/tree.gltf']);
+    expect(read((f, set) => { scenery('demo:tree')(f, set); set('models/tree.glb', glb([[JSON_PART, gltf()]])); })).toEqual(['models/a.gltf', 'models/tree.glb']);
+    expect(read(scenery('other:tree'))).toEqual(['models/a.gltf']);
+  });
   it('reserves the IDs of the game', () => {
     const files = packFiles({ id: 'starter' });
     expect(validatePackFiles(files)).toMatchObject({ ok: false, issues: [{ rule: 'reserved-id' }] });
@@ -253,6 +270,25 @@ describe('level rules', () => {
     expect(check({ playerSpawn: { position: [6, 0, 0], yaw: 0 } })).toEqual(['level-layout']);
     expect(check({ placements: [{ objectId: 'demo:a', position: [0, 1e9, 0] }] })).toEqual(['level-layout']);
     expect(check({ placements: [{ objectId: 'demo:a', instanceId: 'x', position: [0, 0, 0] }, { objectId: 'demo:a', instanceId: 'x', position: [1, 0, 0] }] })).toEqual(['level-layout']);
+  });
+});
+
+describe('rules for stages', () => {
+  const check = (extra: object) =>
+    checkLevel(level('demo:l', [], extra) as KatamariLevelDef, () => undefined).map((i) => i.rule);
+  const tree = (x: number) => ({ model: 'demo:tree', position: [x, 0, 0] });
+  const lawn = { texture: 'grass', color: '#00ff00', points: [[0, 0], [1, 0], [0, 1]] };
+  it('limits scenery and painted ground', () => {
+    const { levelScenery, levelGround } = PACK_LIMITS;
+    expect(check({ scenery: Array(levelScenery).fill(tree(0)), ground: Array(levelGround).fill(lawn) })).toEqual([]);
+    expect(check({ scenery: Array(levelScenery + 1).fill(tree(0)) })).toEqual(['level-size']);
+    expect(check({ ground: Array(levelGround + 1).fill(lawn) })).toEqual(['level-size']);
+  });
+  it('keeps zones and surfaces at the room, and scenery within 120 m of it', () => {
+    const zone = (maxX: number) => ({ zones: [{ id: 'z', name: 'Z', rect: [-5, -5, maxX, 5] }] });
+    const pond = (x: number) => ({ surfaces: [{ id: 'p', kind: 'pond', position: [x, -0.2, 0], size: [2, 0.4, 2], color: '#ffffff' }] });
+    expect([check(zone(5)), check(pond(0)), check({ scenery: [tree(125)] })]).toEqual([[], [], []]);
+    expect([check(zone(50)), check(pond(50)), check({ scenery: [tree(126)] })]).toEqual([['level-layout'], ['level-layout'], ['level-layout']]);
   });
 });
 
@@ -355,6 +391,12 @@ describe('new formats', () => {
     const tex = { schemaVersion: '1.0.0', id: 'demo:t', name: 'T', materials: { a: { map: 'a.png', repeatM: 1, roughness: 1, metalness: 0, tint: 0 } }, surfaces: { floor: 'a' }, objects: { wood: 'b' }, license: 'x', author: 'y' };
     expect(validateTexturePack(tex).errors[0]?.path).toBe('/objects/wood');
     expect(validateTexturePack({ ...tex, objects: { wood: 'a' } }).valid).toBe(true);
+    expect(validateTexturePack({ ...tex, objects: {}, surfaces: { hill: 'a', pond: 'a' } }).valid).toBe(true);
+  });
+  it('the realistic style knows every ground pattern and scenery', () => {
+    const style = JSON.parse(fs.readFileSync(path.join(SCHEMA_ROOT, '../pack-realistic/styles/photo.json'), 'utf8')) as KatamariTexturePackDef;
+    expect(validateTexturePack(style).errors).toEqual([]);
+    expect(Object.keys(style.materialTags!)).toEqual(expect.arrayContaining([...GROUND_TEXTURES, 'scenery']));
   });
   it('music is bounded note data', () => {
     const song = { schemaVersion: '1.0.0', id: 'demo:m', title: 'M', artist: 'A', bpm: 120, stepDiv: 2, leadWave: 'sine', bassWave: 'sine', lead: [60], bass: [0], chords: [[60]], license: 'x', author: 'y' };

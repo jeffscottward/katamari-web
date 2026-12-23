@@ -93,7 +93,7 @@ The model stands on y = 0, looks along +Z and is about 0.27 m tall, like the cha
 
 ### Texture pack
 
-`materials` names your images. `surfaces` (floor, rug, platform, ramp, wall, decor), `materialTags` and `objects` (by `sfxCategory`) say where each one goes. `repeatM` is the
+`materials` names your images. `surfaces` (floor, rug, platform, ramp, wall, decor, hill, pond), `materialTags` and `objects` (by `sfxCategory`) say where each one goes. `repeatM` is the
 size of one tile in metres. `tint` 0 shows the image as it is; 1 colors it with the color of the object. Images must tile. See
 [`photo.json`](../packages/pack-realistic/styles/photo.json).
 
@@ -105,6 +105,7 @@ Audio files are not supported yet. See [`calliope-caper.json`](../packs/carnival
 ### Level
 
 See [make-levels.md](./make-levels.md). List the package names of the packs whose objects you use in `packDependencies`. The check tells you when one is missing.
+Scenery models need no list: `"model": "forest:oak"` in a level is the file `models/oak.gltf` (or `.glb`) of the pack `forest`, with the same limits as other models.
 
 ## 3. Models
 
@@ -118,7 +119,7 @@ Centre objects on their middle.
 | one image | 1.5 MB, 1024x1024, PNG, JPEG or WebP |
 | all images of a pack | 32 megapixels |
 | one JSON file | 512 KB |
-| one level | 1,500 objects, 400 surfaces, 200 m, 60 minutes |
+| one level | 1,500 objects, 400 surfaces, 600 scenery pieces, 300 pieces of ground, 200 m, 60 minutes |
 
 Buffers and images must be inside the model file. Links to other files or web addresses are refused, and so are Draco, Meshopt and KTX2 compression,
 lights, shape keys, animations, skins and cameras: export the model without them. A file has one scene.

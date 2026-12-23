@@ -6,7 +6,7 @@
   "sizeCm": 250,
   "weightGrams": 94821,
   "points": 260,
-  "volumeFactor": 0.138,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/swing.gltf",
     "scale": 1,

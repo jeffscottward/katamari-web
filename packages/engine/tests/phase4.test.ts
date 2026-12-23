@@ -11,6 +11,7 @@ import {
   MusicPlayer,
   SoundEngine,
   applyCustomization,
+  automapTileHeight,
   boxProjectedGeometry,
   buildBallSkin,
   customizableRegions,
@@ -128,6 +129,14 @@ describe('character customization', () => {
   it('knows which parts a model has', () => {
     expect(customizableRegions(rig())).toEqual(['torso', 'head', 'arms', 'legs']);
     expect(customizableRegions(new THREE.Group())).toEqual([]);
+  });
+});
+
+describe('automap', () => {
+  it('shows a pond lower and a hill higher than the floor', () => {
+    const height = (kind: 'floor' | 'hill' | 'pond', topY: number) => automapTileHeight({ kind, topY, color: '#ffffff' });
+    expect(height('pond', -0.05)).toBeLessThan(height('floor', 0));
+    expect(height('hill', 1)).toBeGreaterThan(height('floor', 0));
   });
 });
 

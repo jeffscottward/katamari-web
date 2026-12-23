@@ -6,7 +6,6 @@
   "sizeCm": 42,
   "weightGrams": 1311,
   "points": 50,
-  "volumeFactor": 0.423,
   "model": {
     "gltf": "models/goose.gltf",
     "scale": 1,

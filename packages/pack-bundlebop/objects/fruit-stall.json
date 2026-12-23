@@ -6,7 +6,6 @@
   "sizeCm": 190,
   "weightGrams": 49075,
   "points": 230,
-  "volumeFactor": 0.234,
   "model": {
     "gltf": "models/fruit-stall.gltf",
     "scale": 1,

@@ -27,8 +27,21 @@ export interface RoomStyle {
 const ROOM_IDS = new Set(['room-floor', 'room-wall-n', 'room-wall-s', 'room-wall-w', 'room-wall-e']);
 export const isRoomSurface = (s: LevelSurfaceDef) => ROOM_IDS.has(s.id);
 
+/** A level that paints its own ground. Its floor and walls belong to that picture, so the editor leaves them alone. */
+export const isStage = (level: KatamariLevelDef) => level.ground !== undefined;
+
+/** Changes the height of a surface. The edge of a pond and the foot of a hill stay where they are; the rest stands on the floor. */
+export function setSurfaceHeight(s: LevelSurfaceDef, heightM: number): void {
+  const [, y] = s.position;
+  const old = s.size[1];
+  const middle = s.kind === 'pond' ? y + (old - heightM) / 2 : s.kind === 'hill' ? y + (heightM - old) / 2 : heightM / 2;
+  s.size[1] = heightM;
+  s.position[1] = Math.round(middle * 1e6) / 1e6;
+}
+
 /** Rebuilds floor, outer walls and bounds around the same centre. Everything the player placed is kept and moved inside the new room. */
 export function applyRoom(level: KatamariLevelDef, room: RoomStyle): KatamariLevelDef {
+  if (isStage(level)) return level;
   const { widthM: w, depthM: d, wallHeightM: h } = room;
   const cx = (level.bounds.minX + level.bounds.maxX) / 2;
   const cz = (level.bounds.minZ + level.bounds.maxZ) / 2;
@@ -83,8 +96,12 @@ export function roomOf(level: KatamariLevelDef): RoomStyle {
 /**
  * Makes a level from elsewhere editable: its floor and outer walls become the room of the editor, so they
  * follow when the player changes the size. Pictures and windows on the outer walls are left out.
+ * A stage keeps everything as it is. Its objects only forget the pattern they were placed with.
  */
 export function adoptRoom(level: KatamariLevelDef): KatamariLevelDef {
+  if (isStage(level)) {
+    return { ...level, placements: level.placements.map(({ patternId: _pattern, ...p }) => p) };
+  }
   const { minX, maxX, minZ, maxZ } = level.bounds;
   const atEdge = ({ position: [x, , z] }: LevelSurfaceDef) =>
     x < minX + 0.6 || x > maxX - 0.6 || z < minZ + 0.6 || z > maxZ - 0.6;

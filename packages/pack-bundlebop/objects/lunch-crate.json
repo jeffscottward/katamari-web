@@ -6,7 +6,6 @@
   "sizeCm": 36,
   "weightGrams": 906,
   "points": 38,
-  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/lunch-crate.gltf",
     "scale": 1,

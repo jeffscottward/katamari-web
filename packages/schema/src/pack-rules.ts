@@ -58,6 +58,8 @@ export interface ObjectCost {
 
 const MAX_ISSUES = 25;
 const NO_COST = { primitives: 0, vertices: 0 };
+/** How far outside the room scenery may stand, in metres. */
+const SCENERY_MARGIN_M = 120;
 
 /** A path inside the pack: relative, forward slashes, no step up, no URL. */
 export function isSafePackPath(p: string): boolean {
@@ -82,6 +84,12 @@ export function checkLevel(
   if (level.surfaces.length > L.levelSurfaces) {
     bad('level-size', `${level.surfaces.length} surfaces; the limit is ${L.levelSurfaces}`);
   }
+  if ((level.scenery?.length ?? 0) > L.levelScenery) {
+    bad('level-size', `${level.scenery!.length} scenery pieces; the limit is ${L.levelScenery}`);
+  }
+  if ((level.ground?.length ?? 0) > L.levelGround) {
+    bad('level-size', `${level.ground!.length} pieces of ground; the limit is ${L.levelGround}`);
+  }
   if (maxX - minX > L.levelSideM || maxZ - minZ > L.levelSideM || wallHeight > 100) {
     bad('level-size', `the room is larger than ${L.levelSideM} m`);
   }
@@ -98,6 +106,15 @@ export function checkLevel(
       break;
     }
   }
+
+  for (const { id, rect } of level.zones ?? []) {
+    if (!inside([rect[0], 0, rect[1]], 5) || !inside([rect[2], 0, rect[3]], 5)) {
+      bad('level-layout', `zone "${id}" is outside the room`);
+      break;
+    }
+  }
+  const lost = (level.scenery ?? []).find((s) => !inside(s.position, SCENERY_MARGIN_M));
+  if (lost) bad('level-layout', `scenery "${lost.model}" stands more than ${SCENERY_MARGIN_M} m outside the room`);
 
   const pathInside = (origin: readonly number[], motion: { points: readonly (readonly number[])[] } | undefined) =>
     !motion || motion.points.every((p) => inside(p.map((n, i) => n + origin[i]!), 0.5));
@@ -280,7 +297,14 @@ export function validatePackFiles(
 
   const { entries } = manifest;
   readEntries(entries.objects, validateObject, pack.objects, (o, f) => readModel(o.model.gltf, f));
-  readEntries(entries.levels, validateLevel, pack.levels);
+  readEntries(entries.levels, validateLevel, pack.levels, (l, f) => {
+    for (const { model } of [...(l.scenery ?? []), ...l.surfaces]) {
+      // Models of other packs come from those packs.
+      if (!model?.startsWith(`${manifest.id}:`)) continue;
+      const path = `models/${model.slice(manifest.id.length + 1)}`;
+      readModel(!files.has(`${path}.gltf`) && files.has(`${path}.glb`) ? `${path}.glb` : `${path}.gltf`, f);
+    }
+  });
   readEntries(entries.characters, validateCharacter, pack.characters, (c, f) => readModel(c.model.gltf, f));
   readEntries(entries.ballSkins, validateBallSkin, pack.ballSkins, (s, f) => {
     if (s.model) readModel(s.model.gltf, f);

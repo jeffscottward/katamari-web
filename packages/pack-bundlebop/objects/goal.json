@@ -6,7 +6,7 @@
   "sizeCm": 300,
   "weightGrams": 146872,
   "points": 290,
-  "volumeFactor": 0.081,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/goal.gltf",
     "scale": 1,

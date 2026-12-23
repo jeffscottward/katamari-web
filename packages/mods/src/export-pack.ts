@@ -90,7 +90,10 @@ export function levelPackFiles(
   info: ExportInfo,
   ownerOf: (objectId: string) => string | undefined,
 ): Map<string, Uint8Array> {
-  const id = toPackId(info.title);
+  // Not the ID of a pack this level takes objects or scenery from: its models would be looked for in the new pack.
+  const sources = [...level.placements.map((p) => p.objectId), ...[...(level.scenery ?? []), ...level.surfaces].map((s) => s.model)];
+  const wanted = toPackId(info.title);
+  const id = sources.some((s) => s?.startsWith(`${wanted}:`)) ? `my-${wanted}` : wanted;
   const deps = new Set(level.placements.map((p) => ownerOf(p.objectId)).filter((n): n is string => Boolean(n)));
   requireShareable(level.license);
   const original = level.author === 'player' || level.author === info.author ? '' : level.author;

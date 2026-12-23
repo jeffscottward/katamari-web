@@ -115,6 +115,10 @@ export class CircularMinimap {
           ctx.fillStyle = 'rgba(244, 114, 182, 0.6)';
         } else if (meta?.kind === 'rug') {
           ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
+        } else if (meta?.kind === 'hill') {
+          ctx.fillStyle = 'rgba(132, 204, 22, 0.45)';
+        } else if (meta?.kind === 'pond') {
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.6)';
         } else {
           ctx.fillStyle = 'rgba(14, 116, 144, 0.32)';
         }

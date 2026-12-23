@@ -6,7 +6,6 @@
   "sizeCm": 80,
   "weightGrams": 6156,
   "points": 170,
-  "volumeFactor": 0.163,
   "model": {
     "gltf": "models/goose-parade.gltf",
     "scale": 1,

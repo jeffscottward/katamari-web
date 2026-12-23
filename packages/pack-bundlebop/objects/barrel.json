@@ -6,7 +6,7 @@
   "sizeCm": 92,
   "weightGrams": 8609,
   "points": 92,
-  "volumeFactor": 0.402,
+  "volumeFactor": 0.148,
   "model": {
     "gltf": "models/barrel.gltf",
     "scale": 1,

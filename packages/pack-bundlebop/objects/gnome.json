@@ -6,7 +6,7 @@
   "sizeCm": 44,
   "weightGrams": 1466,
   "points": 48,
-  "volumeFactor": 0.242,
+  "volumeFactor": 0.168,
   "model": {
     "gltf": "models/gnome.gltf",
     "scale": 1,

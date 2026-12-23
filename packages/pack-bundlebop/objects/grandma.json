@@ -6,7 +6,7 @@
   "sizeCm": 100,
   "weightGrams": 10516,
   "points": 120,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/grandma.gltf",
     "scale": 1,

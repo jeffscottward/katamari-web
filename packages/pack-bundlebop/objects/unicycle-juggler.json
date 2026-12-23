@@ -6,7 +6,7 @@
   "sizeCm": 135,
   "weightGrams": 21610,
   "points": 240,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/unicycle-juggler.gltf",
     "scale": 1,

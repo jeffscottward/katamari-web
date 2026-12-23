@@ -6,7 +6,7 @@
   "sizeCm": 92,
   "weightGrams": 8609,
   "points": 80,
-  "volumeFactor": 0.384,
+  "volumeFactor": 0.142,
   "model": {
     "gltf": "models/shrub.gltf",
     "scale": 1,

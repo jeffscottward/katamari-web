@@ -6,7 +6,6 @@
   "sizeCm": 50,
   "weightGrams": 1992,
   "points": 52,
-  "volumeFactor": 0.396,
   "model": {
     "gltf": "models/hydrant.gltf",
     "scale": 1,

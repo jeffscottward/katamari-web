@@ -6,7 +6,7 @@
   "sizeCm": 90,
   "weightGrams": 8166,
   "points": 92,
-  "volumeFactor": 0.617,
+  "volumeFactor": 0.227,
   "model": {
     "gltf": "models/cargo-crate.gltf",
     "scale": 1,

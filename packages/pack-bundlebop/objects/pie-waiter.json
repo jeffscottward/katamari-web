@@ -6,7 +6,7 @@
   "sizeCm": 112,
   "weightGrams": 13803,
   "points": 190,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/pie-waiter.gltf",
     "scale": 1,

@@ -6,7 +6,6 @@
   "sizeCm": 38,
   "weightGrams": 1031,
   "points": 46,
-  "volumeFactor": 0.256,
   "model": {
     "gltf": "models/dog.gltf",
     "scale": 1,

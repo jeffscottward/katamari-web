@@ -6,7 +6,7 @@
   "sizeCm": 42,
   "weightGrams": 1311,
   "points": 44,
-  "volumeFactor": 0.671,
+  "volumeFactor": 0.466,
   "model": {
     "gltf": "models/lantern.gltf",
     "scale": 1,

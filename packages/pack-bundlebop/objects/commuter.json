@@ -6,7 +6,7 @@
   "sizeCm": 114,
   "weightGrams": 14402,
   "points": 135,
-  "volumeFactor": 0.08,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/commuter.gltf",
     "scale": 1,

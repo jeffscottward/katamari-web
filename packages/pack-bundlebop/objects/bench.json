@@ -6,7 +6,6 @@
   "sizeCm": 100,
   "weightGrams": 10516,
   "points": 100,
-  "volumeFactor": 0.105,
   "model": {
     "gltf": "models/bench.gltf",
     "scale": 1,

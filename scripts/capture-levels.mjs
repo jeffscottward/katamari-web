@@ -38,7 +38,7 @@ for (const { name, ...options } of views) {
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${out}/${name}-${id}-start.png` });
     await page.keyboard.down('KeyW');
-    const frames = await page.evaluate(
+    const measure = () => page.evaluate(
       () => new Promise((resolve) => {
         const times = [];
         let last = performance.now();
@@ -51,10 +51,17 @@ for (const { name, ...options } of views) {
         requestAnimationFrame(tick);
       }),
     );
+    const frames = await measure();
+    const { calls, triangles } = await page.evaluate(() => window.__KATAMARI__.getRenderStats());
+    // A processor four times slower shows how much room weaker devices have. It does not slow down the graphics card.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const slow = await measure();
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await page.keyboard.up('KeyW');
     await page.screenshot({ path: `${out}/${name}-${id}-rolling.png` });
     const badge = await page.locator('#version-badge').isVisible();
-    console.log(`${name} ${id}: median ${frames[120].toFixed(1)} ms, p95 ${frames[228].toFixed(1)} ms, version label visible: ${badge}`);
+    console.log(`${name} ${id}: median ${frames[120].toFixed(1)} ms, p95 ${frames[228].toFixed(1)} ms, with a 4x slower CPU ${slow[120].toFixed(1)} ms, ${calls} draw calls, ${triangles} triangles, version label visible: ${badge}`);
   }
   console.log(`${name} errors: ${errors.length ? errors.slice(0, 5).join(' | ') : 'none'}`);
 }

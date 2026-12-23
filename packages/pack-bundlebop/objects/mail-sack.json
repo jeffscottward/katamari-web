@@ -6,7 +6,7 @@
   "sizeCm": 68,
   "weightGrams": 4167,
   "points": 70,
-  "volumeFactor": 0.85,
+  "volumeFactor": 0.175,
   "model": {
     "gltf": "models/mail-sack.gltf",
     "scale": 1,

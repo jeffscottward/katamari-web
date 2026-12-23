@@ -6,7 +6,6 @@
   "sizeCm": 230,
   "weightGrams": 77624,
   "points": 220,
-  "volumeFactor": 0.08,
   "model": {
     "gltf": "models/street-lamp.gltf",
     "scale": 1,
