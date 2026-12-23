@@ -30,11 +30,11 @@ describe('@jeffscottward/katamari-engine simulation & modular packs', () => {
       startDiameterCm: 12,
       playerSpawn: { position: [0, 0, 2.0], yaw: 0 },
       placements: [
-        // Small enough (<= 12 * 0.78 = 9.36 cm)
+        // Smaller than the 12 cm ball
         { instanceId: 'tiny_1', objectId: 'starter:dice', position: [0, 0, 1.4] },
         { instanceId: 'tiny_2', objectId: 'starter:lego-brick', position: [0, 0, 1.0] },
         { instanceId: 'tiny_3', objectId: 'starter:battery', position: [0, 0, 0.5] },
-        // Too big (88 cm chair > 12 * 0.78)
+        // Too big (88 cm chair)
         { instanceId: 'big_chair', objectId: 'starter:chair', position: [0, 0, -1.2] },
       ],
     };

@@ -6,7 +6,6 @@
   "sizeCm": 20,
   "weightGrams": 820,
   "points": 550,
-  "pickupRatioOverride": 0.92,
   "model": {
     "gltf": "models/egg-heart-cube.gltf",
     "scale": 1,

@@ -6,7 +6,6 @@
   "sizeCm": 16,
   "weightGrams": 480,
   "points": 500,
-  "pickupRatioOverride": 0.92,
   "model": {
     "gltf": "models/egg-prism-gem.gltf",
     "scale": 1,

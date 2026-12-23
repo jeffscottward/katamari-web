@@ -2,9 +2,9 @@
   "schemaVersion": "1.0.0",
   "id": "story:starlight-market",
   "name": "Starlight Night Market",
-  "description": "Chapter 3: Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets to build a dazzling 130 cm star!",
-  "startDiameterCm": 20,
-  "targetDiameterCm": 130,
+  "description": "Chapter 3: Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets to build a dazzling 150 cm star!",
+  "startDiameterCm": 40,
+  "targetDiameterCm": 150,
   "timeLimitSec": 240,
   "rngSeed": 303,
   "playerSpawn": {
@@ -854,8 +854,8 @@
   "objectives": [
     {
       "kind": "diameterCm",
-      "targetValue": 130,
-      "label": "Grow your Katamari to 130 cm"
+      "targetValue": 150,
+      "label": "Grow your Katamari to 150 cm"
     },
     {
       "kind": "tagCount",
@@ -870,7 +870,7 @@
     "musicTrackId": "neon-lantern",
     "briefing": [
       "Grand Architect Nova: \"One grand centerpiece left! The Starlight Night Market is bursting with glowing lanterns and arcade cabinets!\"",
-      "Roll to 130 cm to restore the Crown Nebula — use Mega Bloom to snatch big market carts ahead of schedule!"
+      "Roll to 150 cm to restore the Crown Nebula — use Mega Bloom to snatch big market carts ahead of schedule!"
     ],
     "successLine": "Grand Architect Nova: \"All three constellations restored! The whole cosmos is dancing to your roll!\"",
     "retryLine": "Grand Architect Nova: \"The night market is still open! Chain Magnet and Mega Bloom to sweep the arcade stage!\""

@@ -56,6 +56,8 @@ interface KatamariWindowHandle {
   getAutomapState: () => AutomapViewState;
   getAudioLog: () => readonly string[];
   getResultsSummary: () => MissionResultSummary;
+  /** Audio context state, loudest sample now playing (0 to 1), and whether music runs. */
+  getAudioOutput: () => { state: string; peak: number; musicPlaying: boolean };
   startMission: (levelId?: string, characterId?: string) => Promise<KatamariSnapshot>;
   selectCharacter: (characterId: string) => Promise<void>;
   togglePause: () => void;
@@ -281,7 +283,7 @@ async function bootstrap(): Promise<void> {
   const optTouchToggleBtn = mustEl<HTMLButtonElement>('opt-touch-toggle');
   const creditsContentEl = mustEl<HTMLDivElement>('credits-content');
 
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.4.0';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.4.1';
   versionBadgeEl.textContent = `v${appVersion}`;
 
   const minimap = new CircularMinimap(minimapCanvas);
@@ -1894,6 +1896,11 @@ async function bootstrap(): Promise<void> {
     getExplorationStats: () => game.getExplorationGrid().getStats(),
     getAutomapState: () => game.getAutomapState(),
     getAudioLog: () => game.sound.getAudioLog(),
+    getAudioOutput: () => ({
+      state: game.sound.getAudioContext()?.state ?? 'none',
+      peak: game.sound.getOutputPeak(),
+      musicPlaying: game.music.isPlaying(),
+    }),
     getResultsSummary: () => game.getResultsSummary(),
     startMission,
     selectCharacter: chooseCharacter,

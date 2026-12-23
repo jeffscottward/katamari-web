@@ -1,6 +1,6 @@
 {
   "name": "@jeffscottward/katamari-schema",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "description": "Versioned JSON Schemas, TypeScript types, and validator CLI for Katamari Web modular packs",
   "main": "./dist/index.js",

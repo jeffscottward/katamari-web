@@ -9,6 +9,7 @@ import type {
 import type { ContentRegistry, GltfAssetSource } from '../content/registry.js';
 import type { ExplorationGrid } from '../sim/exploration.js';
 import type { KatamariSnapshot, SimulationEvent, WorldItemState } from '../sim/simulation.js';
+import { modelBaseDrop, placeOnSurface } from './placement.js';
 import { chooseEdges, readRendererName } from './antialias.js';
 import type { AutomapViewState } from './automap-scene.js';
 import { PauseAutomapScene } from './automap-scene.js';
@@ -110,6 +111,8 @@ export class KatamariSceneRenderer {
   private readonly loader = new GLTFLoader();
   private readonly gltfTemplateCache = new Map<string, THREE.Group>();
   private readonly worldItemMeshes = new Map<string, THREE.Object3D>();
+  /** Metres from an item's centre down to the lowest point of its model. */
+  private readonly itemBaseDrop = new Map<string, number>();
   private readonly attachedIds = new Set<string>();
   private readonly ownedFallbackMeshes: THREE.Object3D[] = [];
   private readonly levelGroup = new THREE.Group();
@@ -613,8 +616,9 @@ export class KatamariSceneRenderer {
       }
       const scale = (item.def.model.scale ?? 1) * item.scaleMultiplier;
       meshObj.scale.setScalar(scale);
-      meshObj.position.set(item.position.x, item.position.y, item.position.z);
-      meshObj.rotation.y = item.rotationY;
+      const drop = modelBaseDrop(meshObj, item.radiusM);
+      this.itemBaseDrop.set(item.instanceId, drop);
+      placeOnSurface(meshObj, item, level.surfaces, item.rotationY, drop);
 
       this.worldItemMeshes.set(item.instanceId, meshObj);
       if (!item.def.powerUp) {
@@ -784,6 +788,7 @@ export class KatamariSceneRenderer {
     }
     this.attachedIds.clear();
     this.worldItemMeshes.clear();
+    this.itemBaseDrop.clear();
 
     this.removePusher();
     this.characterAnimator.clear();
@@ -1126,18 +1131,12 @@ export class KatamariSceneRenderer {
         }
         const isPowerUp = Boolean(item.def.powerUp);
         const isEasterEgg = Boolean(item.def.easterEgg);
-        const floatY = isPowerUp
-          ? 0.14 + Math.sin(this.visualTimeSec * 3.4 + item.position.x) * 0.06
-          : isEasterEgg
-            ? Math.sin(this.visualTimeSec * 2.8 + item.position.z) * 0.03
-            : 0;
-        obj.position.set(item.position.x, item.position.y + floatY, item.position.z);
         const spinY = isPowerUp
           ? this.visualTimeSec * 2.1
           : isEasterEgg
             ? item.rotationY + this.visualTimeSec * 1.1
             : item.rotationY;
-        obj.rotation.set(0, spinY, 0);
+        placeOnSurface(obj, item, level.surfaces, spinY, this.itemBaseDrop.get(item.instanceId) ?? item.radiusM);
       }
     }
 
@@ -1238,7 +1237,7 @@ export class KatamariSceneRenderer {
       const obj = this.worldItemMeshes.get(item.instanceId);
       if (!obj || item.state !== 'world') continue;
       if (item.def.powerUp || item.def.easterEgg) {
-        obj.rotation.y = this.visualTimeSec * 1.4;
+        placeOnSurface(obj, item, level.surfaces, this.visualTimeSec * 1.4, this.itemBaseDrop.get(item.instanceId) ?? item.radiusM);
       }
     }
     this.cameraController.updateAttractOrbit(level.bounds, this.visualTimeSec);

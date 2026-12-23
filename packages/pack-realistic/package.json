@@ -1,6 +1,6 @@
 {
   "name": "@jeffscottward/katamari-pack-realistic",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Realistic mode for Katamari Web: CC0 photo textures for every surface and object",
   "exports": {
     "./pack.json": "./pack.json",

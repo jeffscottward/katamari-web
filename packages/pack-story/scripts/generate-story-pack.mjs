@@ -195,7 +195,6 @@ const OBJECT_SPECS = [
     sizeCm: 18,
     weightGrams: 640,
     points: 500,
-    pickupRatioOverride: 0.92,
     sfxCategory: 'metal',
     easterEgg: {
       nod: 'Homage to classic coin-popping brick platformers',
@@ -224,7 +223,6 @@ const OBJECT_SPECS = [
     sizeCm: 16,
     weightGrams: 480,
     points: 500,
-    pickupRatioOverride: 0.92,
     sfxCategory: 'glass',
     easterEgg: {
       nod: 'Homage to supersonic ring-chasing emerald quests',
@@ -244,7 +242,6 @@ const OBJECT_SPECS = [
     sizeCm: 20,
     weightGrams: 820,
     points: 550,
-    pickupRatioOverride: 0.92,
     sfxCategory: 'metal',
     easterEgg: {
       nod: 'Homage to science-lab portal-puzzle companions',
@@ -267,7 +264,6 @@ const OBJECT_SPECS = [
     sizeCm: 24,
     weightGrams: 540,
     points: 600,
-    pickupRatioOverride: 0.92,
     sfxCategory: 'electronic',
     easterEgg: {
       nod: 'Homage to infinite voxel-crafting sandbox adventures',
@@ -291,7 +287,6 @@ const OBJECT_SPECS = [
     sizeCm: 20,
     weightGrams: 700,
     points: 550,
-    pickupRatioOverride: 0.92,
     sfxCategory: 'metal',
     easterEgg: {
       nod: 'Homage to timeless courage-wisdom-power kingdom quests',
@@ -589,8 +584,8 @@ const LEVELS = [
       id: 'story:sunbeam-study',
       name: 'Sunbeam Study',
       description: 'Chapter 1: Roll up scattered desk treasures, crafts, and cozy furniture to kindle a warm morning star.',
-      startDiameterCm: 12,
-      targetDiameterCm: 55,
+      startDiameterCm: 24,
+      targetDiameterCm: 70,
       timeLimitSec: 180,
       rngSeed: 101,
       playerSpawn: { position: [0, 0, 5.2], yaw: 0 },
@@ -632,7 +627,7 @@ const LEVELS = [
         ...line('starter:eraser', 4.6, -3.4, 4.6, -0.8, 0.28, 3),
         { objectId: 'starter:teapot', position: [5.4, 0.28, -2.0], rotationY: 0.5 },
         { objectId: 'starter:toaster', position: [5.4, 0.28, -0.8], rotationY: 1.1 },
-        // Mid/large tier so player comfortably reaches 55 cm target AND 85+ cm S-rank!
+        // Mid/large tier so player comfortably reaches 70 cm target AND 85+ cm S-rank!
         ...ring('starter:soccer-ball', -5.4, -1.8, 0, 1.5, 3, 0.2),
         ...ring('starter:potted-plant', 0, -6.8, 0, 2.2, 3, 0.3),
         { objectId: 'starter:lamp', position: [-6.8, 0, 3.2], rotationY: 0.4 },
@@ -655,7 +650,7 @@ const LEVELS = [
         { objectId: 'story:egg-heart-cube', position: [-5.6, 0.2, -5.2], rotationY: 0.8 },
       ],
       objectives: [
-        { kind: 'diameterCm', targetValue: 55, label: 'Grow your Katamari to 55 cm' },
+        { kind: 'diameterCm', targetValue: 70, label: 'Grow your Katamari to 70 cm' },
         { kind: 'tagCount', tag: 'easter-egg', targetValue: 1, label: 'Bonus: Discover a hidden relic' },
       ],
       story: {
@@ -664,7 +659,7 @@ const LEVELS = [
         musicTrackId: 'sunny-tatami',
         briefing: [
           'Grand Architect Nova: "Ah, my trusty Roller! Last night my compass slipped and knocked three constellations straight out of the sky!"',
-          'Start small in the Sunbeam Study. Scoop up desk trinkets, snag glowing power-ups, and grow a bright 55 cm core!',
+          'Start in the Sunbeam Study. Scoop up desk trinkets, snag glowing power-ups, and grow a bright 70 cm core!',
         ],
         successLine: 'Grand Architect Nova: "Magnificent luster! That study cluster shines like a brand-new dawn star!"',
         retryLine: 'Grand Architect Nova: "A bit cozy still! Charge your Spin Dash and scoop up the desk shelves next try."',
@@ -682,9 +677,9 @@ const LEVELS = [
       schemaVersion: '1.0.0',
       id: 'story:clover-courtyard',
       name: 'Clover Courtyard',
-      description: 'Chapter 2: Roll across sunlit lawns, stepped garden terraces, and stone paths to weave a verdant 90 cm star.',
-      startDiameterCm: 16,
-      targetDiameterCm: 90,
+      description: 'Chapter 2: Roll across sunlit lawns, stepped garden terraces, and stone paths to weave a verdant 110 cm star.',
+      startDiameterCm: 32,
+      targetDiameterCm: 110,
       timeLimitSec: 210,
       rngSeed: 202,
       playerSpawn: { position: [0, 0, 8.2], yaw: 0 },
@@ -724,7 +719,7 @@ const LEVELS = [
         ...ring('story:watering-can', 5.4, -5.8, 0, 2.0, 4, 0.5),
         ...line('starter:traffic-cone', -9.2, -7.2, -4.6, -7.2, 0, 4),
         ...line('starter:stool', 4.8, -8.5, 9.4, -8.5, 0, 3),
-        // Large garden pieces for 90 cm target & 145+ cm S-rank
+        // Large garden pieces for 110 cm target & 145+ cm S-rank
         ...ring('story:stone-lantern', 0, 0, 0, 8.8, 4, 0.78),
         { objectId: 'story:park-bench', position: [-8.4, 0, 8.2], rotationY: 0.5 },
         { objectId: 'story:park-bench', position: [8.4, 0, 8.2], rotationY: -0.5 },
@@ -742,7 +737,7 @@ const LEVELS = [
         { objectId: 'story:egg-prism-gem', position: [-8.4, 0.24, 0.0], rotationY: 0.6 },
       ],
       objectives: [
-        { kind: 'diameterCm', targetValue: 90, label: 'Grow your Katamari to 90 cm' },
+        { kind: 'diameterCm', targetValue: 110, label: 'Grow your Katamari to 110 cm' },
         { kind: 'tagCount', tag: 'easter-egg', targetValue: 1, label: 'Bonus: Uncover a courtyard relic' },
       ],
       story: {
@@ -750,11 +745,11 @@ const LEVELS = [
         order: 2,
         musicTrackId: 'clover-waltz',
         briefing: [
-          'Grand Architect Nova: "Splendid warm-up! Now the Emerald Meadow constellation needs a lush 90 cm garden star."',
+          'Grand Architect Nova: "Splendid warm-up! Now the Emerald Meadow constellation needs a lush 110 cm garden star."',
           'Climb the stone ramps to the gazebo, grab Hyper Bolt for extra climbing punch, and watch for shimmering relics!',
         ],
         successLine: 'Grand Architect Nova: "What a leafy marvel! Even the garden gnomes look proud orbiting up there!"',
-        retryLine: 'Grand Architect Nova: "Almost blooming! Scoop the watering cans and stone lanterns once you pass 55 cm."',
+        retryLine: 'Grand Architect Nova: "Almost blooming! Scoop the watering cans and stone lanterns once you pass 78 cm."',
       },
       packDependencies: ['@jeffscottward/katamari-pack-starter'],
       tags: ['story', 'chapter-2', 'outdoor'],
@@ -769,9 +764,9 @@ const LEVELS = [
       schemaVersion: '1.0.0',
       id: 'story:starlight-market',
       name: 'Starlight Night Market',
-      description: 'Chapter 3: Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets to build a dazzling 130 cm star!',
-      startDiameterCm: 20,
-      targetDiameterCm: 130,
+      description: 'Chapter 3: Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets to build a dazzling 150 cm star!',
+      startDiameterCm: 40,
+      targetDiameterCm: 150,
       timeLimitSec: 240,
       rngSeed: 303,
       playerSpawn: { position: [0, 0, 9.6], yaw: 0 },
@@ -811,7 +806,7 @@ const LEVELS = [
         ...line('starter:stool', 8.4, -1.2, 8.4, 3.2, 0.28, 4),
         ...ring('starter:tv-retro', -8.8, 2.5, 0, 2.4, 4, 0.2),
         ...ring('story:stone-lantern', 9.2, 8.5, 0, 2.2, 3, 0.5),
-        // Massive late-run market icons for 130 cm target & 210+ cm S-rank!
+        // Massive late-run market icons for 150 cm target & 210+ cm S-rank!
         { objectId: 'story:arcade-cabinet', position: [-3.0, 0.36, -9.4], rotationY: 0 },
         { objectId: 'story:arcade-cabinet', position: [0.0, 0.36, -9.4], rotationY: 0 },
         { objectId: 'story:arcade-cabinet', position: [3.0, 0.36, -9.4], rotationY: 0 },
@@ -832,7 +827,7 @@ const LEVELS = [
         { objectId: 'story:egg-mystery-block', position: [8.6, 0.28, -1.6], rotationY: 0.5 },
       ],
       objectives: [
-        { kind: 'diameterCm', targetValue: 130, label: 'Grow your Katamari to 130 cm' },
+        { kind: 'diameterCm', targetValue: 150, label: 'Grow your Katamari to 150 cm' },
         { kind: 'tagCount', tag: 'easter-egg', targetValue: 1, label: 'Bonus: Claim a night-market relic' },
       ],
       story: {
@@ -841,7 +836,7 @@ const LEVELS = [
         musicTrackId: 'neon-lantern',
         briefing: [
           'Grand Architect Nova: "One grand centerpiece left! The Starlight Night Market is bursting with glowing lanterns and arcade cabinets!"',
-          'Roll to 130 cm to restore the Crown Nebula — use Mega Bloom to snatch big market carts ahead of schedule!',
+          'Roll to 150 cm to restore the Crown Nebula — use Mega Bloom to snatch big market carts ahead of schedule!',
         ],
         successLine: 'Grand Architect Nova: "All three constellations restored! The whole cosmos is dancing to your roll!"',
         retryLine: 'Grand Architect Nova: "The night market is still open! Chain Magnet and Mega Bloom to sweep the arcade stage!"',
@@ -865,7 +860,7 @@ const packJson = {
   schemaVersion: '1.0.0',
   id: 'pack-story',
   name: 'Katamari Story & Relics Pack',
-  version: '0.4.0',
+  version: '0.4.1',
   packType: 'mixed',
   description: '3 original rigged characters, 3 power-ups, 5 video-game nod easter eggs, 10 garden/market objects, and 3 story levels (100% CC0-1.0).',
   entries: {

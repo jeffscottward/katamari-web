@@ -54,6 +54,7 @@ declare global {
       getExplorationStats: () => { exploredCount: number; totalCells: number; exploredRatio: number; version: number };
       getAutomapState: () => AutomapState;
       getAudioLog: () => readonly string[];
+      getAudioOutput: () => { state: string; peak: number; musicPlaying: boolean };
       startMission: (levelId?: string, characterId?: string) => Promise<GameSnapshot>;
       selectCharacter: (id: string) => Promise<void>;
       togglePause: () => void;
@@ -142,7 +143,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await page.goto('/');
     await waitForAppReady(page);
 
-    // 1. Splash Screen + version badge v0.4.0
+    // 1. Splash Screen + version badge v0.4.1
     await expect(page.getByTestId('screen-splash')).toBeVisible();
     await expect(page.getByTestId('version-badge')).toHaveText(/^v0\.4\.\d+/);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase2-splash-desktop.png') });

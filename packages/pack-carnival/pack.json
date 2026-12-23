@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "id": "carnival",
   "name": "Moonlit Carnival",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "packType": "mixed",
   "description": "A night carnival level with 14 objects, Ringmaster Rolo, two ball skins and a music track.",
   "entries": {

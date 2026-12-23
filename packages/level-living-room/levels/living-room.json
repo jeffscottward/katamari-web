@@ -3,8 +3,8 @@
   "id": "level:living-room",
   "name": "Sunny Living Room",
   "description": "Roll from tiny desk clutter up the book ramp and veranda ledge until you swallow the furniture!",
-  "startDiameterCm": 12,
-  "targetDiameterCm": 100,
+  "startDiameterCm": 24,
+  "targetDiameterCm": 120,
   "timeLimitSec": 300,
   "rngSeed": 20261223,
   "playerSpawn": {
@@ -1462,8 +1462,8 @@
   "objectives": [
     {
       "kind": "diameterCm",
-      "targetValue": 100,
-      "label": "Roll up a 100 cm Katamari!"
+      "targetValue": 120,
+      "label": "Roll up a 120 cm Katamari!"
     }
   ],
   "packDependencies": [

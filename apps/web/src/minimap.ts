@@ -1,5 +1,6 @@
 import type { ExplorationGrid, KatamariSnapshot, WorldItemState } from '@jeffscottward/katamari-engine';
 import { projectWorldToRadar } from '@jeffscottward/katamari-engine';
+import { DEFAULT_PICKUP_RATIO, MAX_PICKUP_RATIO } from '@jeffscottward/katamari-schema';
 
 export interface MinimapBlipPoint {
   x: number;
@@ -153,8 +154,10 @@ export class CircularMinimap {
         ctx.lineWidth = 1;
         ctx.stroke();
       } else {
-        const baseRatio = item.def.pickupRatioOverride ?? 0.78;
-        const effRatio = surge ? Math.max(baseRatio, Math.min(1.0, baseRatio * surge.strength)) : baseRatio;
+        const baseRatio = item.def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO;
+        const effRatio = surge
+          ? Math.max(baseRatio, Math.min(MAX_PICKUP_RATIO, baseRatio * surge.strength))
+          : baseRatio;
         const pickable = item.sizeCm <= snapshot.diameterCm * effRatio;
         ctx.fillStyle = pickable ? '#4ade80' : '#f43f5e';
         ctx.beginPath();

@@ -934,7 +934,7 @@ const packJson = {
   schemaVersion: '1.0.0',
   id: 'pack-starter',
   name: 'Katamari Starter Pack',
-  version: '0.4.0',
+  version: '0.4.1',
   packType: 'mixed',
   description: '28 original CC0 low-poly household objects across 4 size tiers, plus the Cosmic Roller character and 5 ball skins.',
   entries: {

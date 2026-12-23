@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { KatamariLevelDef } from '@jeffscottward/katamari-schema';
+import { DEFAULT_PICKUP_RATIO, MAX_PICKUP_RATIO, type KatamariLevelDef } from '@jeffscottward/katamari-schema';
 import type { ExplorationGrid } from '../sim/exploration.js';
 import type { KatamariSnapshot, WorldItemState } from '../sim/simulation.js';
 
@@ -215,8 +215,10 @@ export class PauseAutomapScene {
       } else if (item.def.easterEgg) {
         eligible.push({ item, hex: '#facc15', scale: 1.7 });
       } else {
-        const baseRatio = item.def.pickupRatioOverride ?? 0.78;
-        const effRatio = surge ? Math.max(baseRatio, Math.min(1.0, baseRatio * surge.strength)) : baseRatio;
+        const baseRatio = item.def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO;
+        const effRatio = surge
+          ? Math.max(baseRatio, Math.min(MAX_PICKUP_RATIO, baseRatio * surge.strength))
+          : baseRatio;
         const pickable = item.sizeCm <= snapshot.diameterCm * effRatio;
         eligible.push({
           item,

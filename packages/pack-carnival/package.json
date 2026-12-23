@@ -1,6 +1,6 @@
 {
   "name": "@jeffscottward/katamari-pack-carnival",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Moonlit Carnival: a level, 14 objects, a character, 2 ball skins and a music track for Katamari Web",
   "exports": {
     "./pack.json": "./pack.json",

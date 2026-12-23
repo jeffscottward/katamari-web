@@ -6,7 +6,6 @@
   "sizeCm": 24,
   "weightGrams": 540,
   "points": 600,
-  "pickupRatioOverride": 0.92,
   "model": {
     "gltf": "models/egg-block-blade.gltf",
     "scale": 1,

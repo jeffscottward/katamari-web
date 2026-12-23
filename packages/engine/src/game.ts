@@ -62,6 +62,7 @@ export class KatamariGame {
   private lastTimestampMs = 0;
   private resizeObserver: ResizeObserver | null = null;
   private unlockHandler: (() => void) | null = null;
+  private musicStarted = false;
   private disposed = false;
   private loadToken = 0;
   private isLoadingMission = false;
@@ -107,6 +108,11 @@ export class KatamariGame {
     this.unlockHandler = () => {
       this.sound.unlock();
       this.music.syncMixerVolume();
+      // Browsers allow sound only after a tap, so the first one also starts the music.
+      if (!this.musicStarted) {
+        this.musicStarted = true;
+        if (!this.music.isPlaybackDesired()) this.music.setPlaying(true);
+      }
     };
     window.addEventListener('pointerdown', this.unlockHandler, { once: false, passive: true });
     window.addEventListener('keydown', this.unlockHandler, { once: false, passive: true });

@@ -8,6 +8,7 @@ import type {
 } from '@jeffscottward/katamari-schema';
 import {
   DEFAULT_PICKUP_RATIO,
+  MAX_PICKUP_RATIO,
   DEFAULT_VOLUME_FACTOR,
   diameterFromVolumeCm3,
   sphereVolumeCm3,
@@ -355,7 +356,9 @@ export class KatamariSimulation {
       const scaleMult = p.scaleMultiplier ?? 1;
       const sizeCm = def.sizeCm * scaleMult;
       const radiusM = (sizeCm * 0.5) / 100;
-      const [px, py, pz] = p.position;
+      const [px, , pz] = p.position;
+      // Rest on the surface under the item; a placement can never float above it or sink into it.
+      const restY = surfaceTopAt(this.climbSurfaces, px, pz).y;
       if (!def.powerUp) {
         this.collectibleTotal += 1;
       }
@@ -363,7 +366,7 @@ export class KatamariSimulation {
         instanceId: p.instanceId ?? `item_${i}`,
         objectId: p.objectId,
         def,
-        position: { x: px, y: py + radiusM, z: pz },
+        position: { x: px, y: restY + radiusM, z: pz },
         velocity: { x: 0, y: 0, z: 0 },
         rotationY: p.rotationY ?? 0,
         scaleMultiplier: scaleMult,
@@ -471,7 +474,7 @@ export class KatamariSimulation {
     const baseRatio = item.def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO;
     const surge = this.activePowerUps.get('size-surge');
     if (!surge) return baseRatio;
-    return Math.max(baseRatio, Math.min(1.0, baseRatio * surge.strength));
+    return Math.max(baseRatio, Math.min(MAX_PICKUP_RATIO, baseRatio * surge.strength));
   }
 
   /**

@@ -11,6 +11,7 @@ export interface AudioSettings {
 
 const AUDIO_STORAGE_KEY = 'katamari:audio:v1';
 const MAX_AUDIO_LOG = 128;
+const MASTER_GAIN = 2.2;
 
 /**
  * 100% original Web Audio API procedural sound synthesizer & mixer hub.
@@ -23,6 +24,7 @@ export class SoundEngine {
   private masterGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
+  private meter: AnalyserNode | null = null;
 
   private muted = false;
   private sfxVolume = 0.85;
@@ -71,7 +73,7 @@ export class SoundEngine {
   private syncGains(): void {
     if (!this.ctx || !this.masterGain || !this.sfxGain || !this.musicGain) return;
     const now = this.ctx.currentTime;
-    this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 1, now, 0.015);
+    this.masterGain.gain.setTargetAtTime(this.muted ? 0 : MASTER_GAIN, now, 0.015);
     this.sfxGain.gain.setTargetAtTime(this.sfxVolume, now, 0.015);
     this.musicGain.gain.setTargetAtTime(this.musicVolume, now, 0.015);
   }
@@ -108,6 +110,18 @@ export class SoundEngine {
           : undefined;
     if (!AudioCtx) return null;
 
+    // iOS plays Web Audio in the "ambient" session, which the silent switch mutes. Ask for "playback".
+    // TypeScript's DOM types do not have audioSession yet.
+    const nav: Navigator & { audioSession?: { type: string } } = navigator;
+    const session = nav.audioSession;
+    if (session && session.type !== 'playback') {
+      try {
+        session.type = 'playback';
+      } catch {
+        // Older browsers without a writable session keep their default
+      }
+    }
+
     if (!this.ctx) {
       try {
         this.ctx = new AudioCtx();
@@ -116,13 +130,20 @@ export class SoundEngine {
         this.musicGain = this.ctx.createGain();
         this.sfxGain.connect(this.masterGain);
         this.musicGain.connect(this.masterGain);
-        this.masterGain.connect(this.ctx.destination);
+        // Phone speakers need a loud mix; the compressor keeps stacked effects from clipping.
+        const limiter = this.ctx.createDynamicsCompressor();
+        this.meter = this.ctx.createAnalyser();
+        this.meter.fftSize = 2048;
+        this.masterGain.connect(limiter);
+        limiter.connect(this.meter);
+        this.meter.connect(this.ctx.destination);
         this.syncGains();
       } catch {
         this.ctx = null;
       }
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
+    // iOS also reports "interrupted" (after a call or an app switch), which needs a resume too.
+    if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
       void this.ctx.resume().catch(() => {});
     }
     return this.ctx;
@@ -130,6 +151,14 @@ export class SoundEngine {
 
   getAudioContext(): AudioContext | null {
     return this.ctx;
+  }
+
+  /** Loudest sample now going to the speakers, 0 to 1. */
+  getOutputPeak(): number {
+    if (!this.meter) return 0;
+    const samples = new Float32Array(this.meter.fftSize);
+    this.meter.getFloatTimeDomainData(samples);
+    return samples.reduce((peak, v) => Math.max(peak, Math.abs(v)), 0);
   }
 
   getMusicGainNode(): GainNode | null {

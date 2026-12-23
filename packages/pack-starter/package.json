@@ -1,6 +1,6 @@
 {
   "name": "@jeffscottward/katamari-pack-starter",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "description": "Original CC0 low-poly GLTF 2.0 starter object, character, and ball-skin pack for Katamari Web",
   "main": "./dist/index.js",

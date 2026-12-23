@@ -3,8 +3,8 @@
   "id": "story:sunbeam-study",
   "name": "Sunbeam Study",
   "description": "Chapter 1: Roll up scattered desk treasures, crafts, and cozy furniture to kindle a warm morning star.",
-  "startDiameterCm": 12,
-  "targetDiameterCm": 55,
+  "startDiameterCm": 24,
+  "targetDiameterCm": 70,
   "timeLimitSec": 180,
   "rngSeed": 101,
   "playerSpawn": {
@@ -879,8 +879,8 @@
   "objectives": [
     {
       "kind": "diameterCm",
-      "targetValue": 55,
-      "label": "Grow your Katamari to 55 cm"
+      "targetValue": 70,
+      "label": "Grow your Katamari to 70 cm"
     },
     {
       "kind": "tagCount",
@@ -895,7 +895,7 @@
     "musicTrackId": "sunny-tatami",
     "briefing": [
       "Grand Architect Nova: \"Ah, my trusty Roller! Last night my compass slipped and knocked three constellations straight out of the sky!\"",
-      "Start small in the Sunbeam Study. Scoop up desk trinkets, snag glowing power-ups, and grow a bright 55 cm core!"
+      "Start in the Sunbeam Study. Scoop up desk trinkets, snag glowing power-ups, and grow a bright 70 cm core!"
     ],
     "successLine": "Grand Architect Nova: \"Magnificent luster! That study cluster shines like a brand-new dawn star!\"",
     "retryLine": "Grand Architect Nova: \"A bit cozy still! Charge your Spin Dash and scoop up the desk shelves next try.\""

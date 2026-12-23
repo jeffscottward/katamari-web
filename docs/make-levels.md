@@ -15,7 +15,7 @@ The bar tells you what is missing. A draft can be saved at any time, also when i
 
 ## Tips
 
-- **Growth:** the ball picks up things up to 78% of its own width. Put many small things near the start, then larger steps. The bar shows the largest size the level allows.
+- **Growth:** the ball picks up everything up to its own width. Put many small things near the start, then larger steps. The bar shows the largest size the level allows.
 - **Goal:** an S grade needs 145% of the goal, so keep the goal under two thirds of that largest size.
 - **Heights:** things stand on the platform or ramp under them. A ramp's arrow points up. Put the high end against a platform of the same height.
 - **Walls:** a wall inside the room always stops the ball. A platform stops it until the ball is large enough to climb on.

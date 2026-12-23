@@ -1,6 +1,6 @@
 {
   "name": "@jeffscottward/katamari-controls",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "description": "Unified Katamari twin-stick tank control mapper for Gamepad API, Keyboard, and Mobile Dual Touch",
   "main": "./dist/index.js",

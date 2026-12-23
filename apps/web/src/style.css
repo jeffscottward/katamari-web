@@ -2055,3 +2055,93 @@ body,
     grid-column: 1 / -1;
   }
 }
+
+/* ================================================================
+   GAMEPLAY HUD: no panels over the game. Outlined text stays readable on any level.
+   ================================================================ */
+.hud-gameplay {
+  --hud-outline:
+    -1px -1px 0 #0b1120, 1px -1px 0 #0b1120, -1px 1px 0 #0b1120, 1px 1px 0 #0b1120, 0 2px 4px rgba(0, 0, 0, 0.75);
+}
+
+.hud-gameplay .size-card,
+.hud-gameplay .timer-pill,
+.hud-gameplay .dash-meter-card,
+.hud-gameplay .goal-pill,
+.hud-gameplay .input-pill,
+.hud-gameplay .icon-btn,
+.hud-gameplay .powerup-pill,
+.hud-gameplay .hud-ghost-pill,
+.hud-gameplay .hud-toast,
+.hud-gameplay .hud-mp-standings,
+.hud-gameplay .minimap-badge {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: #ffffff;
+  text-shadow: var(--hud-outline);
+}
+
+.hud-gameplay .size-card,
+.hud-gameplay .timer-pill,
+.hud-gameplay .dash-meter-card,
+.hud-gameplay .goal-pill {
+  padding: 0;
+}
+
+.hud-gameplay .stats-row,
+.hud-gameplay .timer-label,
+.hud-gameplay .diameter-unit,
+.hud-gameplay .dash-meter-label {
+  color: #ffffff;
+}
+
+.hud-gameplay .goal-pill.goal-done,
+.hud-gameplay .timer-pill.warn,
+.hud-gameplay .hud-toast.goal {
+  color: #fde047;
+}
+
+.hud-gameplay .timer-pill.urgent,
+.hud-gameplay .hud-toast.knockoff {
+  color: #fecdd3;
+}
+
+.hud-gameplay .gauge-svg {
+  filter: drop-shadow(0 0 1px #0b1120) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+}
+
+.hud-gameplay .gauge-track {
+  stroke: rgba(255, 255, 255, 0.45);
+}
+
+.hud-gameplay .dash-bar-track {
+  background: rgba(255, 255, 255, 0.35);
+  outline: 1px solid rgba(11, 17, 32, 0.75);
+}
+
+.hud-gameplay .icon-btn {
+  min-height: 32px;
+}
+
+.hud-gameplay .icon-btn:focus-visible {
+  border-color: var(--accent-cyan);
+}
+
+.touch-stick,
+.touch-action-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 1px rgba(11, 17, 32, 0.45);
+}
+
+.touch-action-btn {
+  color: #ffffff;
+  text-shadow: 0 0 2px #0b1120, 0 1px 3px #0b1120;
+}
+
+.touch-knob {
+  opacity: 0.8;
+}

@@ -7,6 +7,7 @@ import type { ControlFrame } from '@jeffscottward/katamari-controls';
 import { LIVING_ROOM_PACK } from '@jeffscottward/katamari-level-living-room';
 import { STARTER_GLTF_ASSETS, STARTER_PACK } from '@jeffscottward/katamari-pack-starter';
 import { STORY_LEVELS, STORY_PACK } from '@jeffscottward/katamari-pack-story';
+import { DEFAULT_PICKUP_RATIO } from '@jeffscottward/katamari-schema';
 import * as THREE from 'three';
 import {
   CharacterAnimator,
@@ -45,7 +46,7 @@ describe('Katamari Web Phase 2 — Story Packs, Power-Ups, Exploration, Easter E
       let stuckCount = 0;
 
       for (const item of collectibles) {
-        const ratio = item.def.pickupRatioOverride ?? 0.78;
+        const ratio = item.def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO;
         if (item.sizeCm <= dia * ratio) {
           const vf = item.def.volumeFactor ?? 0.72;
           vol += vf * (4 / 3) * Math.PI * Math.pow(item.sizeCm / 2, 3);

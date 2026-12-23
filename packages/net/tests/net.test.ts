@@ -113,13 +113,13 @@ describe('@jeffscottward/katamari-net — Protocol, Anti-Cheat & Offline Ghosts'
     expect(levelBounds.totalPowerUpPoints).toBeGreaterThan(0);
 
     // 1. Valid run with ghost proof
-    const ghost = buildValidGhost('story:sunbeam-study', 12, 22.5, 18);
+    const ghost = buildValidGhost('story:sunbeam-study', 24, 30, 18);
     const okRes = validateScoreSubmission(
       {
         levelId: 'story:sunbeam-study',
         nickname: 'CosmicAce',
         characterId: 'story:prism-scout',
-        finalDiameterCm: 22.5,
+        finalDiameterCm: 30,
         points: 250,
         collectedCount: 6,
         easterEggsFoundCount: 0,
@@ -137,7 +137,7 @@ describe('@jeffscottward/katamari-net — Protocol, Anti-Cheat & Offline Ghosts'
         levelId: 'story:sunbeam-study',
         nickname: 'PowerRunner',
         characterId: 'starter:cosmic-roller',
-        finalDiameterCm: 12,
+        finalDiameterCm: 24,
         points: 200,
         collectedCount: 0,
         easterEggsFoundCount: 0,
@@ -175,7 +175,7 @@ describe('@jeffscottward/katamari-net — Protocol, Anti-Cheat & Offline Ghosts'
         levelId: 'story:sunbeam-study',
         nickname: 'NoGhostCheater',
         characterId: 'starter:cosmic-roller',
-        finalDiameterCm: 22.5,
+        finalDiameterCm: 30,
         points: 250,
         collectedCount: 6,
         elapsedSec: 18,
@@ -186,14 +186,14 @@ describe('@jeffscottward/katamari-net — Protocol, Anti-Cheat & Offline Ghosts'
     expect(forgedNoGhost.ok).toBe(false);
 
     // 6. Forged teleporting ghost -> REJECTED
-    const badGhost = buildValidGhost('story:sunbeam-study', 12, 22.5, 18);
+    const badGhost = buildValidGhost('story:sunbeam-study', 24, 30, 18);
     badGhost.frames[5]![1] = 8.9; // huge teleport in 0.2s (~40 m/s)
     const forgedTeleport = validateScoreSubmission(
       {
         levelId: 'story:sunbeam-study',
         nickname: 'Teleporter',
         characterId: 'starter:cosmic-roller',
-        finalDiameterCm: 22.5,
+        finalDiameterCm: 30,
         points: 250,
         collectedCount: 6,
         elapsedSec: 18,
@@ -211,7 +211,7 @@ describe('@jeffscottward/katamari-net — Protocol, Anti-Cheat & Offline Ghosts'
         levelId: 'story:sunbeam-study',
         nickname: 'BadChar',
         characterId: 'unknown:hacker-rig',
-        finalDiameterCm: 12,
+        finalDiameterCm: 24,
         points: 0,
         collectedCount: 0,
         elapsedSec: 10,

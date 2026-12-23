@@ -1,6 +1,7 @@
 import type { KatamariLevelDef, KatamariObjectDef, MissionGrade } from '@jeffscottward/katamari-schema';
 import {
   DEFAULT_PICKUP_RATIO,
+  MAX_PICKUP_RATIO,
   DEFAULT_VOLUME_FACTOR,
   diameterFromVolumeCm3,
   sphereVolumeCm3,
@@ -13,7 +14,6 @@ import type { LevelClampBounds } from './protocol.js';
 export { diameterFromVolumeCm3, sphereVolumeCm3 };
 
 /** Mega Bloom (size-surge) can raise the pickup ratio up to 1.0 (see getEffectivePickupRatio). */
-const SURGE_MAX_PICKUP_RATIO = 1.0;
 
 /**
  * Generous physical rate limits used to reject obviously forged runs while never
@@ -121,7 +121,7 @@ export function buildLevelScoreCatalog(
       const volContrib = sphereVolumeCm3(sizeCm) * volFactor;
       collectiblePoints.push(def.points);
       collectibleVolumes.push(volContrib);
-      const maxRatio = Math.max(def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO, SURGE_MAX_PICKUP_RATIO);
+      const maxRatio = Math.max(def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO, MAX_PICKUP_RATIO);
       pickables.push([sizeCm / Math.max(0.05, maxRatio), volContrib]);
       if (def.easterEgg || def.tags.includes('easter-egg')) {
         maxEasterEggs += 1;

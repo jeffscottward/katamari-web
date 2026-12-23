@@ -6,7 +6,6 @@
   "sizeCm": 18,
   "weightGrams": 640,
   "points": 500,
-  "pickupRatioOverride": 0.92,
   "model": {
     "gltf": "models/egg-mystery-block.gltf",
     "scale": 1,

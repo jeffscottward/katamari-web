@@ -6,7 +6,6 @@
   "sizeCm": 20,
   "weightGrams": 700,
   "points": 550,
-  "pickupRatioOverride": 0.92,
   "model": {
     "gltf": "models/egg-tri-shard.gltf",
     "scale": 1,
