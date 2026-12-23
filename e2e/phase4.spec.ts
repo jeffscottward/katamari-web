@@ -492,6 +492,85 @@ test('editor: paper planes keep flying in a copy of Buttonhook City', async ({ p
   expect(Math.min(...heights.y)).toBeGreaterThan(1);
 });
 
+for (const size of [...SIZES, { width: 320, height: 568 }]) {
+  test(`mission select fits ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    const problems = await openGame(page);
+    // The best grade is the widest part of a mission card's top line.
+    await page.evaluate(() => window.__KATAMARI__!.startMission());
+    await finish(page);
+    await page.reload();
+    await ready(page);
+    await page.getByTestId('btn-start-story').click();
+    await expect(page.locator('.mission-grade-badge')).toHaveCount(1);
+
+    const { cut, sides, gapToBadge } = await page.locator('.select-shell').evaluate((shell) => {
+      const box = shell.getBoundingClientRect();
+      const style = getComputedStyle(shell);
+      const left = box.left + shell.clientLeft + parseFloat(style.paddingLeft);
+      const right = box.left + shell.clientLeft + shell.clientWidth - parseFloat(style.paddingRight);
+      return {
+        cut: [...shell.querySelectorAll<HTMLElement>('*')]
+          .map((el) => ({ el: el.dataset.testid ?? (el.getAttribute('class') || el.tagName), r: el.getBoundingClientRect() }))
+          .filter(({ r }) => r.width > 0 && (r.left < left - 1 || r.right > right + 1))
+          .map(({ el }) => el),
+        sides: [box.left, window.innerWidth - box.right],
+        gapToBadge: document.querySelector('.version-badge')!.getBoundingClientRect().top - box.bottom,
+      };
+    });
+    expect(cut, 'cut off by the panel').toEqual([]);
+    expect(Math.abs(sides[0]! - sides[1]!)).toBeLessThanOrEqual(1);
+    expect(gapToBadge, 'the version badge lies on the panel').toBeGreaterThanOrEqual(0);
+    // Players name their own levels and characters: one long word breaks and stays in its card.
+    const spilled = await page.locator('.select-shell').evaluate((shell) => {
+      for (const name of ['.mission-card-name', '.briefing-title', '.char-card-head > span:nth-child(2)'])
+        shell.querySelector(name)!.textContent = 'W'.repeat(40);
+      return [shell, ...shell.querySelectorAll('.mission-card, .nova-briefing-card, .char-card')]
+        .filter((el) => el.scrollWidth > el.clientWidth)
+        .map((el) => el.className);
+    });
+    expect(spilled, 'text sticks out').toEqual([]);
+    await page.getByTestId('btn-launch-mission').scrollIntoViewIfNeeded();
+    await expect(page.getByTestId('btn-launch-mission')).toBeInViewport({ ratio: 1 });
+    expect(problems).toEqual([]);
+  });
+}
+
+test('the keyboard keeps its place when it selects a mission or a character', async ({ page }) => {
+  await openGame(page);
+  await page.getByTestId('btn-start-story').click();
+  for (const list of ['mission-list', 'character-list']) {
+    const card = page.getByTestId(list).getByRole('button').nth(1);
+    await card.focus();
+    await page.keyboard.press('Enter');
+    await expect(card).toHaveClass(/selected/);
+    await expect(card).toBeFocused();
+  }
+});
+
+test.describe('mission select on a touch screen', () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test('only the selected mission and character stand out', async ({ page }) => {
+    await openGame(page);
+    await page.getByTestId('btn-start-story').tap();
+    for (const list of ['mission-list', 'character-list']) {
+      const cards = page.getByTestId(list).getByRole('button');
+      const borders = () => cards.evaluateAll((els) => els.map((el) => getComputedStyle(el).borderColor));
+      await cards.nth(1).tap();
+      // A phone keeps :hover where the finger was last.
+      await cards.nth(2).hover();
+      await page.waitForTimeout(300);
+      const [plain, selected, touched, ...rest] = await borders();
+      expect(selected).toBe('rgb(250, 204, 21)');
+      expect(new Set([plain, touched, ...rest])).toEqual(new Set([plain]));
+      expect(plain).not.toBe(selected);
+      expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('aria-pressed')).indexOf('true'))).toBe(1);
+      await expect(page.getByTestId(list).locator('[aria-pressed="true"]')).toHaveCount(1);
+    }
+  });
+});
+
 for (const size of SIZES) {
   test(`new screens fit ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
