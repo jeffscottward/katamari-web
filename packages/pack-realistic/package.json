@@ -1,19 +1,12 @@
 {
   "name": "@jeffscottward/katamari-pack-realistic",
   "version": "0.4.1",
+  "private": true,
   "description": "Realistic mode for Katamari Web: CC0 photo textures for every surface and object",
   "exports": {
     "./pack.json": "./pack.json",
     "./*": "./*"
   },
-  "files": [
-    "pack.json",
-    "CREDITS.md",
-    "LICENSE",
-    "README.md",
-    "textures",
-    "styles"
-  ],
   "license": "CC0-1.0",
   "author": "Jeff Scott Ward",
   "homepage": "https://katamari.jeffscott.world",
@@ -22,8 +15,5 @@
     "katamari-web",
     "game",
     "textures"
-  ],
-  "publishConfig": {
-    "access": "public"
-  }
+  ]
 }

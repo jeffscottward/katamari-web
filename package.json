@@ -3,7 +3,7 @@
   "version": "0.4.1",
   "private": true,
   "type": "module",
-  "description": "Modular Three.js Katamari rolling-ball game monorepo with npm-installable content packs",
+  "description": "Modular Three.js rolling-ball game. Every pack of content is a module in this repository.",
   "packageManager": "pnpm@10.34.5",
   "engines": {
     "node": ">=20.0.0",
@@ -14,12 +14,11 @@
     "build": "pnpm -r --workspace-concurrency=1 build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . --max-warnings 0",
-    "validate:packs": "pnpm --filter @jeffscottward/katamari-schema exec tsx src/cli.ts --built-in ../../packages/pack-starter ../../packages/level-living-room ../../packages/pack-story ../../packages/pack-realistic && pnpm --filter @jeffscottward/katamari-schema exec tsx src/cli.ts ../../packages/pack-carnival",
+    "validate:packs": "pnpm --filter @jeffscottward/katamari-schema exec tsx src/cli.ts --repo ../..",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "deploy:cf": "pnpm build && pnpm --filter @jeffscottward/katamari-web deploy:cf",
-    "generate:validators": "pnpm --filter @jeffscottward/katamari-schema generate:validators",
-    "publish:npm": "pnpm build && pnpm validate:packs && node scripts/publish-packages.mjs"
+    "generate:validators": "pnpm --filter @jeffscottward/katamari-schema generate:validators"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",

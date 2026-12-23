@@ -1,6 +1,7 @@
 {
   "name": "@jeffscottward/katamari-engine",
   "version": "0.4.1",
+  "private": true,
   "type": "module",
   "description": "Pure Three.js + headless simulation engine for Katamari Web",
   "main": "./dist/index.js",
@@ -15,10 +16,6 @@
       "import": "./dist/sim/index.js"
     }
   },
-  "files": [
-    "dist",
-    "LICENSE"
-  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -41,8 +38,5 @@
     "katamari-web",
     "game",
     "threejs"
-  ],
-  "publishConfig": {
-    "access": "public"
-  }
+  ]
 }
