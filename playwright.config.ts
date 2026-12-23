@@ -12,6 +12,9 @@ const systemChrome =
 /** Point the suite at another deployment (local `wrangler dev` or the live site) and skip the local server. */
 const externalBaseUrl = process.env.E2E_BASE_URL;
 
+/** Set PORT when another copy of the repository runs its tests at the same time. */
+const localUrl = `http://127.0.0.1:${process.env.PORT ?? 4173}`;
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 90_000,
@@ -22,7 +25,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: externalBaseUrl ?? 'http://127.0.0.1:4173',
+    baseURL: externalBaseUrl ?? localUrl,
     headless: true,
     launchOptions: {
       executablePath: systemChrome,
@@ -42,7 +45,7 @@ export default defineConfig({
     ? undefined
     : {
         command: 'node scripts/local-online-server.mjs',
-        url: 'http://127.0.0.1:4173/api/health',
+        url: `${localUrl}/api/health`,
         reuseExistingServer: !process.env.CI,
         timeout: 30_000,
       },

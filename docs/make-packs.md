@@ -1,16 +1,17 @@
 # Make a pack
 
-A pack is an npm package with a `pack.json` file and data files next to it. No code is needed, and code in a pack is ignored.
+A pack is a folder in [`packs/`](../packs) with a `pack.json` file and data files next to it. That is all: the build finds the folder and puts it into the
+game. No code and no list has to be edited.
 
-The quickest way is inside the game: the level editor and the customizer have an export to `.tgz`. That file is a complete npm package; go to
-[Publish](#publish). The rest of this page is for packs with your own models, textures or music.
+The quickest way is inside the game: the level editor and the customizer export a complete pack. How to turn that file into a folder and how to send it in
+is in [CONTRIBUTING.md](../CONTRIBUTING.md). This page is for packs with your own models, textures or music.
 
-A full example is [`packages/pack-carnival`](../packages/pack-carnival).
+A full example is [`packs/carnival`](../packs/carnival).
 
 ## 1. Files
 
 ```
-my-pack/
+packs/forest/          the folder has the name of the pack ID
   package.json
   pack.json
   CREDITS.md
@@ -18,14 +19,13 @@ my-pack/
   models/acorn.gltf
 ```
 
-`package.json` needs a name, a version and the keyword `katamari-pack`. The keyword puts the pack in the in-game gallery.
+`package.json` holds the name other packs use to refer to this one. It is not published anywhere.
 
 ```json
 {
   "name": "katamari-pack-forest",
   "version": "1.0.0",
-  "description": "Things from the forest floor",
-  "keywords": ["katamari-pack"],
+  "private": true,
   "license": "CC0-1.0"
 }
 ```
@@ -99,12 +99,11 @@ size of one tile in metres. `tint` 0 shows the image as it is; 1 colors it with 
 ### Music
 
 Notes as MIDI numbers, 0 for a rest: `bpm`, `stepDiv` (steps per beat), `lead`, `bass`, and one chord for every four steps in `chords`. The game's synth plays it in a loop.
-Audio files are not supported yet. See [`calliope-caper.json`](../packages/pack-carnival/music/calliope-caper.json).
+Audio files are not supported yet. See [`calliope-caper.json`](../packs/carnival/music/calliope-caper.json).
 
 ### Level
 
-See [make-levels.md](./make-levels.md). List the npm names of packs whose objects you use in `packDependencies`. The game's own packs are always there; for others the player
-is asked to install them first.
+See [make-levels.md](./make-levels.md). List the package names of the packs whose objects you use in `packDependencies`. The check tells you when one is missing.
 
 ## 3. Models
 
@@ -126,31 +125,22 @@ lights, shape keys, animations, skins and cameras: export the model without them
 ## 4. Check
 
 ```bash
-npx --package @jeffscottward/katamari-schema katamari-validate ./my-pack
+pnpm validate:packs
 ```
 
-This is the same check the game runs. When your levels use objects of another pack, also the game's own ones, get that pack and name its folder with `--with`:
+This runs the same safety gate as the game, and the rules for packs in this repository: only data files next to `README.md` and `CREDITS.md`, one of the licenses CC0-1.0, CC-BY-4.0 or MIT, and the folder
+name is the pack ID. The build and the pull request run the same check.
+
+Then look at it: `pnpm dev`, open the game, **Gallery**. After a change reload the page. Restart `pnpm dev` when you added a pack or changed its name.
+
+For a pack outside this repository:
 
 ```bash
-npm install @jeffscottward/katamari-schema @jeffscottward/katamari-pack-starter
-npx katamari-validate ./my-pack --with node_modules/@jeffscottward/katamari-pack-starter
+pnpm --filter @jeffscottward/katamari-schema exec tsx src/cli.ts /path/to/my-pack --with ../pack-starter
 ```
 
-Then try it: `npm pack` makes a `.tgz`, and Gallery, **Install a .tgz file** installs it on your device only. The game also loads every model once during
-the install and refuses the pack when one cannot be shown.
+`--with` names the folder of a pack whose objects your levels use.
 
-## Publish
+## 5. Later changes
 
-```bash
-npm login
-npm publish --access public                # in the pack folder
-npm publish ./my-level.tgz --access public # or a file exported from the game
-```
-
-Exported files use the name `katamari-pack-<title>`. If npm says the name is taken, change `name` in `package.json`; a scope of your own (`@you/...`) is always free.
-npm search can take a while to list a new package. Until then, players can type the name in the gallery.
-
-For a new version raise `version` in both files. Do not remove objects that people may use in their levels: the game then keeps the old version for them.
-
-**Rights:** publish only what you made or may share, and name your sources in `CREDITS.md`. An exported copy of a level or character keeps the license and the
-name of the original author. The export is off unless the license is a known open one (CC0, CC BY, CC BY-SA, CC BY-NC, MIT and similar). Packs with content of other games are blocked.
+Raise `version` in `pack.json` and `package.json`. Do not remove or rename objects, characters or balls: levels that players saved on their devices use them by ID.

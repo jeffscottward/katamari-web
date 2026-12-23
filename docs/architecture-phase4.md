@@ -2,6 +2,9 @@
 
 ![Phase 4 infographic: npm pack through the safety gate into the game](./assets/phase4-architecture.png)
 
+> The npm parts of this document (publishing, search, install, block list) were replaced on 2026-12-23 by
+> [modules in one repository](./architecture-modules.md). It stays as the record of phase 4.
+
 Author: Jeff Scott Ward (drafted by an agent for tracker card `game-katamari-4-mods`). Version target: `v0.4.0`.
 Review: EGM consolidated review, 2026-12-23; all accepted findings are applied below.
 

@@ -104,26 +104,3 @@ export function packFiles(opts: { id?: string; name?: string; version?: string; 
 }
 
 export const packTgz = (opts: Parameters<typeof packFiles>[0] = {}) => writeTgz(packFiles(opts));
-
-/** A stand-in for registry.npmjs.org that serves the given tarballs. */
-export async function fakeNpm(packages: Record<string, Uint8Array>, tamper = false) {
-  const calls: string[] = [];
-  const fetch = async (url: string): Promise<Response> => {
-    calls.push(url);
-    const path = decodeURIComponent(url.replace('https://registry.npmjs.org/', ''));
-    if (path.startsWith('tarball/')) {
-      const tgz = packages[path.slice(8)]!;
-      return new Response((tamper ? new Uint8Array([...tgz, 0]) : tgz) as BodyInit);
-    }
-    const name = path.slice(0, path.lastIndexOf('/'));
-    const tgz = packages[name];
-    if (!tgz) return new Response('{}', { status: 404 });
-    const hash = Buffer.from(await crypto.subtle.digest('SHA-512', tgz as Uint8Array<ArrayBuffer>)).toString('base64');
-    return Response.json({
-      name,
-      version: '1.0.0',
-      dist: { tarball: `https://registry.npmjs.org/tarball/${name}`, integrity: `sha512-${hash}`, unpackedSize: 5000 },
-    });
-  };
-  return { fetch, calls };
-}

@@ -1,14 +1,8 @@
-import { execFileSync } from 'node:child_process';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { packTgz } from '../packages/mods/tests/fixtures.js';
+import { packFiles, packTgz } from '../packages/mods/tests/fixtures.js';
 
-/** Set to run the npm test against the real registry (after publishing). */
-const LIVE_NPM = process.env.E2E_LIVE_NPM === '1';
 const CARNIVAL = '@jeffscottward/katamari-pack-carnival';
 const SIZES = [
   { width: 1440, height: 900 },
@@ -16,20 +10,6 @@ const SIZES = [
   { width: 812, height: 375 },
   { width: 375, height: 812 },
 ];
-
-/** The real carnival package, packed the way it is published. */
-const carnivalTgz = (() => {
-  let file: Buffer | null = null;
-  return () => {
-    if (!file) {
-      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'katamari-'));
-      execFileSync('pnpm', ['pack', '--pack-destination', dir], { cwd: path.resolve('packages/pack-carnival') });
-      file = fs.readFileSync(path.join(dir, fs.readdirSync(dir)[0]!));
-      fs.rmSync(dir, { recursive: true });
-    }
-    return file;
-  };
-})();
 
 const ready = (page: Page) => page.waitForFunction(() => window.__KATAMARI__ !== undefined, null, { timeout: 60_000 });
 
@@ -45,37 +25,10 @@ async function openGame(page: Page): Promise<string[]> {
   return problems;
 }
 
-/** Stands in for registry.npmjs.org. */
-async function mockNpm(page: Page, packages: Record<string, Buffer>, version = '0.4.0'): Promise<void> {
-  const cors = { 'access-control-allow-origin': '*' };
-  await page.route('https://registry.npmjs.org/**', async (route) => {
-    const url = decodeURIComponent(route.request().url());
-    if (url.includes('/-/v1/search')) {
-      return route.fulfill({
-        headers: cors,
-        json: {
-          objects: Object.keys(packages).map((name) => ({
-            package: { name, version, description: `${name} for tests`, publisher: { username: 'tester' } },
-          })),
-        },
-      });
-    }
-    const name = Object.keys(packages).find((n) => url.includes(`.org/${n}/`));
-    if (!name) return route.fulfill({ status: 404, headers: cors, json: {} });
-    const body = packages[name]!;
-    if (url.endsWith('.tgz')) return route.fulfill({ headers: cors, body });
-    return route.fulfill({
-      headers: cors,
-      json: {
-        name,
-        version,
-        dist: {
-          tarball: `https://registry.npmjs.org/${name}/-/pack.tgz`,
-          integrity: `sha512-${crypto.createHash('sha512').update(body).digest('base64')}`,
-        },
-      },
-    });
-  });
+/** Adds a pack file in the gallery, which must be open. */
+async function addFile(page: Page, tgz: Uint8Array): Promise<void> {
+  await page.getByTestId('gallery-tab-installed').click();
+  await page.getByTestId('gallery-file').setInputFiles({ name: 'x.tgz', mimeType: 'application/gzip', buffer: Buffer.from(tgz) });
 }
 
 const mods = (page: Page) => page.evaluate(() => window.__KATAMARI__!.getModsState());
@@ -88,48 +41,97 @@ async function finish(page: Page): Promise<void> {
 }
 
 test.describe('packs', () => {
-  test('a pack from npm installs in the gallery, plays, and is there after reloads', async ({ page }) => {
-    if (!LIVE_NPM) await mockNpm(page, { [CARNIVAL]: carnivalTgz() });
+  test('every pack folder is in the game and in the gallery, and nothing has to be installed', async ({ page }) => {
+    const outside: string[] = [];
+    page.on('request', (r) => {
+      const { protocol, origin } = new URL(r.url());
+      if (protocol.startsWith('http') && origin !== new URL(page.url()).origin && page.url() !== 'about:blank') outside.push(r.url());
+    });
     const problems = await openGame(page);
+    expect(fs.readFileSync('apps/web/public/_headers', 'utf8')).not.toContain('npm');
+    const folders = fs.readdirSync('packs', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+    expect(folders).toContain('carnival');
+    const state = await mods(page);
+    expect(state.modules).toEqual(['pack-starter', 'level-living-room', 'pack-story', 'realistic', ...folders]);
+    expect(state).toMatchObject({ failedModules: [], packs: [], broken: [] });
+
     await page.getByTestId('btn-gallery').click();
-    await page.getByTestId(`install-${CARNIVAL}`).click();
-    await expect(page.getByTestId('gallery-message')).toContainText('Moonlit Carnival 0.4.', { timeout: 30_000 });
-
-    await page.getByTestId('btn-play-installed').click();
-    await expect.poll(() => screen(page), { timeout: 60_000 }).toBe('playing');
-    await expect(page.locator('#hud-level-name')).toHaveText('Moonlit Midway');
-    await page.keyboard.down('KeyW');
-    await expect.poll(() => page.evaluate(() => window.__KATAMARI__!.getSnapshot().collectedCount), { timeout: 40_000 }).toBeGreaterThan(1);
-    await page.keyboard.up('KeyW');
-    await finish(page);
-    await expect(page.getByTestId('btn-submit-score')).toBeDisabled();
-    await expect(page.locator('#results-submit-status')).toContainText('Only the built-in levels');
-
-    // Two reloads without playing: the crash guard must not switch the pack off.
-    for (let i = 0; i < 2; i += 1) {
-      await page.reload();
-      await ready(page);
-      expect(await mods(page)).toMatchObject({ safeMode: false, packs: [expect.stringContaining(CARNIVAL)] });
+    await expect(page.getByTestId('gallery-body').locator('article')).toHaveCount(4 + folders.length);
+    for (const folder of folders) {
+      const { name } = JSON.parse(fs.readFileSync(`packs/${folder}/pack.json`, 'utf8')) as { name: string };
+      const { name: packageName } = JSON.parse(fs.readFileSync(`packs/${folder}/package.json`, 'utf8')) as { name: string };
+      const card = page.getByTestId(`card-${packageName}`);
+      await expect(card.getByRole('heading')).toHaveText(name);
+      await expect(card.getByRole('link', { name: 'Files' })).toHaveAttribute('href', new RegExp(`/tree/main/packs/${folder}$`));
     }
-    await page.getByTestId('btn-single-player').click();
-    await page.getByTestId('mission-card-carnival:midway').click();
-    await expect(page.locator('#briefing-title')).toContainText('Moonlit Midway');
-    await page.getByTestId('btn-select-back').click();
-
-    await page.getByTestId('btn-gallery').click();
     await page.getByTestId('gallery-tab-characters').click();
     await page.getByTestId('use-carnival:ringmaster-rolo').click();
     await page.getByTestId('gallery-tab-balls').click();
     await page.getByTestId('use-carnival:gumball-machine').click();
     await expect.poll(async () => (await mods(page)).skinId).toBe('carnival:gumball-machine');
-    await page.getByTestId('gallery-tab-installed').click();
-    await page.getByTestId(`remove-${CARNIVAL}`).click();
-    await expect.poll(() => mods(page)).toMatchObject({
-      packs: [],
-      characterId: 'starter:cosmic-roller',
-      skinId: 'starter:classic-core',
-    });
+
+    await page.reload();
+    await ready(page);
+    expect(await mods(page)).toMatchObject({ characterId: 'carnival:ringmaster-rolo', skinId: 'carnival:gumball-machine' });
+    await page.getByTestId('btn-single-player').click();
+    await page.getByTestId('mission-card-carnival:midway').click();
+    await expect(page.locator('#briefing-title')).toContainText('Moonlit Midway');
+    await page.getByTestId('btn-launch-mission').click();
+    await expect.poll(() => screen(page), { timeout: 60_000 }).toBe('playing');
+    await page.keyboard.down('KeyW');
+    await expect.poll(() => page.evaluate(() => window.__KATAMARI__!.getSnapshot().collectedCount), { timeout: 40_000 }).toBeGreaterThan(1);
+    await page.keyboard.up('KeyW');
+    await finish(page);
+    await expect(page.getByTestId('btn-submit-score')).toBeDisabled();
+    await expect(page.locator('#results-submit-status')).toContainText('Only the story chapters');
+    expect(outside.filter((url) => !url.includes('cloudflareinsights.com'))).toEqual([]);
     expect(problems).toEqual([]);
+  });
+
+  test('a module that does not load is named, and choices from it stay saved', async ({ page }) => {
+    await openGame(page);
+    await page.evaluate(() => window.__KATAMARI__!.selectCharacter('carnival:ringmaster-rolo'));
+    await page.route(/carnival.*\.tgz/, (route) => route.abort());
+    await page.reload();
+    await ready(page);
+    expect(await mods(page)).toMatchObject({ failedModules: ['carnival'], characterId: 'starter:cosmic-roller' });
+    await page.getByTestId('btn-gallery').click();
+    await expect(page.getByTestId(`card-${CARNIVAL}`)).toContainText('could not be downloaded');
+    await page.unroute(/carnival.*\.tgz/);
+    await page.reload();
+    await ready(page);
+    expect(await mods(page)).toMatchObject({ failedModules: [], characterId: 'carnival:ringmaster-rolo' });
+  });
+
+  test('the copy that version 0.4 stored from npm is only used when the module does not load', async ({ page }) => {
+    await openGame(page);
+    await page.getByTestId('btn-gallery').click();
+    await addFile(page, await packTgz());
+    await expect(page.getByTestId('gallery-message')).toContainText('is added');
+    // Rows as 0.4 wrote them: the pack of another author, and an old carnival with only one object.
+    const old = Object.fromEntries(packFiles({ id: 'carnival', name: CARNIVAL }));
+    await page.evaluate(
+      async ({ name, files }) => {
+        const db = await new Promise<IDBDatabase>((ok) => (indexedDB.open('katamari-mods').onsuccess = (e) => ok((e.target as IDBOpenDBRequest).result)));
+        const store = db.transaction('packs', 'readwrite').objectStore('packs');
+        const [row] = await new Promise<object[]>((ok) => (store.getAll().onsuccess = (e) => ok((e.target as IDBRequest).result)));
+        await new Promise((ok) => (store.put({ ...row, source: 'npm', integrity: 'x' }).onsuccess = ok));
+        const bytes = Object.fromEntries(files.map(([p, list]) => [p, new Uint8Array(list)]));
+        await new Promise((ok) => (store.put({ ...row, name, source: 'npm', integrity: 'x', files: bytes }).onsuccess = ok));
+        db.close();
+      },
+      { name: CARNIVAL, files: Object.entries(old).map(([p, bytes]) => [p, [...bytes]] as const) },
+    );
+    await page.reload();
+    await ready(page);
+    expect(await mods(page)).toMatchObject({ packs: ['katamari-pack-demo@1.0.0'], broken: [], failedModules: [] });
+
+    await page.route(/carnival.*\.tgz/, (route) => route.abort());
+    await page.reload();
+    await ready(page);
+    const state = await mods(page);
+    expect(state).toMatchObject({ failedModules: ['carnival'], broken: [] });
+    expect([...state.packs].sort()).toEqual([`${CARNIVAL}@1.0.0`, 'katamari-pack-demo@1.0.0']);
   });
 
   test('bad packs are refused with the file and the reason, and leave nothing behind', async ({ page }) => {
@@ -143,9 +145,10 @@ test.describe('packs', () => {
       'bad-file': await packTgz({ name: 'bad-file', change: (f) => f.delete('models/a.gltf') }),
       'bad-size': await packTgz({ name: 'bad-size', change: (f) => f.set('models/a.gltf', new Uint8Array(3 * 1048576 + 1)) }),
       'bad-id': await packTgz({ name: 'bad-id', id: 'starter' }),
+      'taken-id': await packTgz({ name: 'taken-id', id: 'carnival' }),
+      'taken-name': await packTgz({ name: CARNIVAL }),
       'not-a-pack': Buffer.from('hello'),
     };
-    await mockNpm(page, Object.fromEntries(Object.entries(bad).map(([k, v]) => [k, Buffer.from(v)])));
     const problems = await openGame(page);
     let outside = 0;
     page.on('request', (r) => {
@@ -158,11 +161,12 @@ test.describe('packs', () => {
       'bad-file': ['models/a.gltf', 'not in the pack'],
       'bad-size': ['models/a.gltf', 'limit for a model is 3 MB'],
       'bad-id': ['pack.json', 'reserved'],
-      'not-a-pack': ['not a valid npm package'],
+      'taken-id': ['pack.json', `already used by ${CARNIVAL}`],
+      'taken-name': ['already part of the game'],
+      'not-a-pack': ['not a valid pack'],
     };
     for (const [name, texts] of Object.entries(expected)) {
-      await page.getByTestId('gallery-npm-name').fill(name);
-      await page.getByTestId('btn-install-name').click();
+      await addFile(page, bad[name as keyof typeof bad]);
       for (const text of texts) await expect(page.getByTestId('gallery-message')).toContainText(text);
     }
     expect((await mods(page)).packs).toEqual([]);
@@ -173,11 +177,9 @@ test.describe('packs', () => {
     expect(problems).toEqual([]);
   });
 
-  test('pack text is shown as text, and a .tgz file installs without npm', async ({ page }) => {
-    await page.route('https://registry.npmjs.org/**', (route) => route.abort());
+  test('pack text is shown as text', async ({ page }) => {
     const problems = await openGame(page);
     await page.getByTestId('btn-gallery').click();
-    await expect(page.getByTestId('gallery-npm-note')).toContainText('npm cannot be reached');
     const evil = '<img src=x onerror="window.__hacked=1">';
     const tgz = await packTgz({
       change: (f, set) => {
@@ -187,8 +189,8 @@ test.describe('packs', () => {
         edit('objects/a.json', { name: evil });
       },
     });
-    await page.getByTestId('gallery-file').setInputFiles({ name: 'x.tgz', mimeType: 'application/gzip', buffer: Buffer.from(tgz) });
-    await expect(page.getByTestId('gallery-message')).toContainText('is installed');
+    await addFile(page, tgz);
+    await expect(page.getByTestId('gallery-message')).toContainText('is added');
     for (const tab of ['installed', 'levels', 'objects']) await page.getByTestId(`gallery-tab-${tab}`).click();
     await page.getByTestId('btn-gallery-back').click();
     await page.getByTestId('btn-single-player').click();
@@ -271,8 +273,8 @@ test('editor: build, undo, save, reload, play and return', async ({ page }) => {
   const file = await download.path();
   await page.getByTestId('btn-editor-back').click();
   await page.getByTestId('btn-gallery').click();
-  await page.getByTestId('gallery-file').setInputFiles(file);
-  await expect(page.getByTestId('gallery-message')).toContainText('Duck Hill 1.0.0 is installed');
+  await addFile(page, fs.readFileSync(file));
+  await expect(page.getByTestId('gallery-message')).toContainText('Duck Hill 1.0.0 is added');
   expect(problems).toEqual([]);
 });
 
@@ -337,8 +339,8 @@ test('realistic style loads its photos on first use and switches during a missio
 test('after a crash mods stay off once and the bad pack can be removed', async ({ page, context }) => {
   await openGame(page);
   await page.getByTestId('btn-gallery').click();
-  await page.getByTestId('gallery-file').setInputFiles({ name: 'x.tgz', mimeType: 'application/gzip', buffer: Buffer.from(await packTgz()) });
-  await expect(page.getByTestId('gallery-message')).toContainText('is installed');
+  await addFile(page, await packTgz());
+  await expect(page.getByTestId('gallery-message')).toContainText('is added');
 
   // A second tab is not a crash: the first one is alive while both load.
   const second = await context.newPage();
@@ -362,7 +364,7 @@ test('after a crash mods stay off once and the bad pack can be removed', async (
   await page.getByTestId('btn-gallery').click();
   await page.getByTestId('gallery-tab-installed').click();
   await page.getByTestId('card-katamari-pack-demo').getByText('Remove').click();
-  await expect(page.getByTestId('gallery-body')).toContainText('No packs installed yet');
+  await expect(page.getByTestId('gallery-body')).toContainText('You have not added a pack yet');
   await page.reload();
   await ready(page);
   expect(await mods(page)).toMatchObject({ safeMode: false, packs: [], broken: [] });
@@ -409,17 +411,6 @@ test('two tabs do not overwrite each other', async ({ page, context }) => {
   await other.getByTestId('btn-editor-save').dblclick();
   await expect(other.getByTestId('editor-title')).toHaveText('Older (2)');
   expect((await mods(other)).levels).toHaveLength(3);
-
-  // A download that hangs in tab one does not stop tab two from saving.
-  await page.route('https://registry.npmjs.org/some-pack/**', () => {});
-  await page.getByTestId('btn-editor-back').click();
-  await page.getByTestId('btn-gallery').click();
-  await page.getByTestId('gallery-npm-name').fill('some-pack');
-  await page.getByTestId('gallery-npm-name').press('Enter');
-  await other.getByTestId('editor-name').fill('Not blocked');
-  await other.getByTestId('editor-name').blur();
-  await other.getByTestId('btn-editor-save').click();
-  await expect(other.getByTestId('editor-title')).toHaveText('Not blocked');
 });
 
 test('a character whose model does not load falls back instead of stopping the game', async ({ page }) => {
@@ -480,7 +471,6 @@ test('editor: a draft without objects survives a reload, and copies resize', asy
 for (const size of SIZES) {
   test(`new screens fit ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
-    await mockNpm(page, { [CARNIVAL]: Buffer.from('') });
     const problems = await openGame(page);
     const open = async (id: 'gallery' | 'editor' | 'customize') => {
       await page.evaluate((s) => window.__KATAMARI__!.openScreen(s), id);

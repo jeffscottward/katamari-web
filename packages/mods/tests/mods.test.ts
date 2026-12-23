@@ -15,32 +15,29 @@ import {
   createBlankLevel,
   draftProblems,
   findDependents,
-  isNewerVersion,
   levelPackFiles,
   mayShare,
-  parsePackSpec,
+  packsThatFit,
   preparePackInstall,
   readTgz,
   roomOf,
-  searchPacks,
   simulateMaxDiameter,
   toPackId,
   writeTgz,
 } from '../src/index.js';
-import { fakeNpm, gltf, level, object, packFiles, packTgz } from './fixtures.js';
+import { gltf, level, object, packFiles, packTgz } from './fixtures.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
 const env = (over: Partial<InstallEnv> = {}): InstallEnv => ({
-  fetch: async () => {
-    throw new Error('no network in this test');
-  },
-  builtIns: new Set(['@jeffscottward/katamari-pack-starter']),
+  builtIns: new Map([
+    ['@jeffscottward/katamari-pack-starter', 'pack-starter'],
+    ['@jeffscottward/katamari-pack-carnival', 'carnival'],
+  ]),
   lookupBuiltIn: (id) =>
     id === 'starter:coin' ? ({ def: object(id), primitives: 1, vertices: 3 } as unknown as ObjectCost) : undefined,
   installed: [],
   savedLevels: [],
-  blocked: new Set(),
   ...over,
 });
 
@@ -52,29 +49,6 @@ const refusal = async (p: Promise<unknown>): Promise<PackError> => {
   expect(err).toBeInstanceOf(PackError);
   return err as PackError;
 };
-
-describe('parsePackSpec', () => {
-  it.each([
-    ['katamari-pack-x', 'katamari-pack-x', 'latest'],
-    [' @me/pack@1.2.3 ', '@me/pack', '1.2.3'],
-    ['https://www.npmjs.com/package/@me/pack', '@me/pack', 'latest'],
-    ['https://www.npmjs.com/package/@me/pack/v/2.0.0', '@me/pack', '2.0.0'],
-    ['npm install @me/pack', '@me/pack', 'latest'],
-  ])('reads %s', (input, name, version) => {
-    expect(parsePackSpec(input)).toEqual({ name, version });
-  });
-  it.each(['', '../x', 'https://evil.example/x.tgz', 'a b', '@me', 'x@', 'x@1 2', '@me/../x', 'x/y', 'Ünï'])(
-    'refuses %s',
-    (input) => expect(parsePackSpec(input)).toBeNull(),
-  );
-  it('compares versions', () => {
-    expect(isNewerVersion('1.10.0', '1.9.9')).toBe(true);
-    expect(isNewerVersion('1.0.0', '1.0.0')).toBe(false);
-    expect(isNewerVersion('1.0.0', '1.0.0-beta.1')).toBe(true);
-    expect(isNewerVersion('1.0.0-beta.1', '1.0.0')).toBe(false);
-    expect(isNewerVersion('', '1.0.0')).toBe(false);
-  });
-});
 
 describe('tarballs', () => {
   it('reads back what it writes, long paths included, and drops code', async () => {
@@ -89,7 +63,7 @@ describe('tarballs', () => {
     expect(back.get(long)).toEqual(files.get(long));
   });
   it('refuses damaged data and stops a small file that unpacks to a huge one', async () => {
-    expect((await refusal(readTgz(new Uint8Array([1, 2, 3])))).message).toContain('not a valid npm package');
+    expect((await refusal(readTgz(new Uint8Array([1, 2, 3])))).message).toContain('not a valid pack');
     const bomb = await writeTgz(new Map([['a.json', new Uint8Array(PACK_LIMITS.unpackedBytes + 1)]]));
     expect(bomb.length).toBeLessThan(200_000);
     expect((await refusal(readTgz(bomb))).message).toContain('larger than 40 MB');
@@ -100,64 +74,50 @@ describe('tarballs', () => {
 });
 
 describe('preparePackInstall', () => {
-  it('installs from npm and keeps only the files the game reads', async () => {
-    const tgz = await packTgz({ change: (_f, set) => set('notes.json', { unused: true }) });
-    const npm = await fakeNpm({ '@me/katamari-demo': await packTgz({ name: '@me/katamari-demo' }), 'katamari-pack-demo': tgz });
-    const got = await preparePackInstall({ spec: 'katamari-pack-demo' }, env({ fetch: npm.fetch, now: () => 5 }));
-    expect(got.stored).toMatchObject({ name: 'katamari-pack-demo', version: '1.0.0', source: 'npm', installedAt: 5 });
+  it('keeps only the files the game reads', async () => {
+    const tgz = await packTgz({ name: '@me/katamari-demo', change: (_f, set) => set('notes.json', { unused: true }) });
+    const got = await preparePackInstall(tgz, env({ now: () => 5 }));
+    expect(got.stored).toMatchObject({ name: '@me/katamari-demo', version: '1.0.0', installedAt: 5 });
     expect(Object.keys(got.stored.files).sort()).toEqual(
       ['CREDITS.md', 'levels/l.json', 'models/a.gltf', 'objects/a.json', 'pack.json', 'package.json'].sort(),
     );
     expect(got.pack.levels[0]?.id).toBe('demo:l');
-    expect((await preparePackInstall({ spec: '@me/katamari-demo' }, env({ fetch: npm.fetch }))).stored.name).toBe('@me/katamari-demo');
   });
 
-  it('refuses a download that does not match the checksum', async () => {
-    const npm = await fakeNpm({ 'katamari-pack-demo': await packTgz() }, true);
-    const err = await refusal(preparePackInstall({ spec: 'katamari-pack-demo' }, env({ fetch: npm.fetch })));
-    expect(err.issues[0]?.rule).toBe('integrity');
+  it.each([{ name: '../x' }, { name: 'Ünï' }, { name: 'x/y' }, { version: '1 2' }, { version: '' }])('refuses the package.json %o', async (over) => {
+    expect((await refusal(preparePackInstall(await packTgz(over), env()))).message).toContain('valid name and version');
   });
 
-  it('explains unknown names, no network, blocked and built-in packs without a download', async () => {
-    const npm = await fakeNpm({});
-    expect((await refusal(preparePackInstall({ spec: 'nope-pack' }, env({ fetch: npm.fetch })))).message).toContain('not on npm');
-    expect((await refusal(preparePackInstall({ spec: 'some-pack' }, env()))).message).toContain('npm cannot be reached');
-    npm.calls.length = 0;
-    const blocked = env({ fetch: npm.fetch, blocked: new Set(['bad-pack']) });
-    expect((await refusal(preparePackInstall({ spec: 'bad-pack' }, blocked))).message).toContain('blocked');
-    expect((await refusal(preparePackInstall({ spec: '@jeffscottward/katamari-pack-starter' }, blocked))).message).toContain('already part');
-    expect(npm.calls).toEqual([]);
-  });
-
-  it('refuses a tarball address outside the npm registry', async () => {
-    const fetch = async () =>
-      Response.json({ name: 'x-pack', version: '1.0.0', dist: { tarball: 'https://evil.example/x.tgz', integrity: 'sha512-AA==' } });
-    expect((await refusal(preparePackInstall({ spec: 'x-pack' }, env({ fetch })))).message).toContain('not on the npm registry');
+  it('refuses the name and the pack ID of a pack of the game', async () => {
+    const sameName = await packTgz({ name: '@jeffscottward/katamari-pack-carnival' });
+    expect((await refusal(preparePackInstall(sameName, env()))).message).toContain('already part of the game');
+    const sameId = await refusal(preparePackInstall(await packTgz({ id: 'carnival' }), env()));
+    expect(sameId.issues[0]).toMatchObject({ rule: 'pack-id', message: expect.stringContaining('katamari-pack-carnival') });
   });
 
   it('names missing packs, and accepts built-in objects', async () => {
     const needs = await packTgz({
       change: (_f, set) => set('levels/l.json', level('demo:l', ['other:x'], { packDependencies: ['katamari-pack-other'] })),
     });
-    const err = await refusal(preparePackInstall({ tgz: needs }, env()));
-    expect(err.needs).toEqual(['katamari-pack-other']);
+    const err = await refusal(preparePackInstall(needs, env()));
+    expect(err.message).toContain('needs katamari-pack-other');
     const usesStarter = await packTgz({
       change: (_f, set) =>
         set('levels/l.json', level('demo:l', ['starter:coin', 'demo:a'], { packDependencies: ['@jeffscottward/katamari-pack-starter'] })),
     });
-    expect((await preparePackInstall({ tgz: usesStarter }, env())).pack.levels).toHaveLength(1);
+    expect((await preparePackInstall(usesStarter, env())).pack.levels).toHaveLength(1);
   });
 
   it('refuses a level with objects nobody has', async () => {
     const tgz = await packTgz({ change: (_f, set) => set('levels/l.json', level('demo:l', ['ghost:thing'])) });
-    expect((await refusal(preparePackInstall({ tgz }, env()))).issues[0]?.message).toContain('ghost:thing');
+    expect((await refusal(preparePackInstall(tgz, env()))).issues[0]?.message).toContain('ghost:thing');
   });
 
-  it('updates in place, but never breaks a saved level, takes another pack ID or changes the source', async () => {
-    const old = await preparePackInstall({ tgz: await packTgz() }, env());
+  it('updates in place, but never breaks a saved level, or takes another pack ID', async () => {
+    const old = await preparePackInstall(await packTgz(), env());
     const installed: InstalledPack[] = [old];
     const v2 = await packTgz({ version: '1.1.0' });
-    expect((await preparePackInstall({ tgz: v2 }, env({ installed }))).stored.version).toBe('1.1.0');
+    expect((await preparePackInstall(v2, env({ installed }))).stored.version).toBe('1.1.0');
 
     const without = await packTgz({
       version: '2.0.0',
@@ -167,39 +127,37 @@ describe('preparePackInstall', () => {
       },
     });
     const savedLevels = [level('local:mine', ['demo:a']) as KatamariLevelDef];
-    expect((await refusal(preparePackInstall({ tgz: without }, env({ installed, savedLevels })))).message).toContain('old version stays');
+    expect((await refusal(preparePackInstall(without, env({ installed, savedLevels })))).message).toContain('old version stays');
     expect(findDependents(old, installed, savedLevels)).toEqual(['your level "Test level"']);
 
     const twin = await packTgz({ name: 'katamari-pack-twin' });
-    expect((await refusal(preparePackInstall({ tgz: twin }, env({ installed })))).issues[0]?.rule).toBe('pack-id');
-
-    const npm = await fakeNpm({ 'katamari-pack-demo': await packTgz() });
-    expect((await refusal(preparePackInstall({ spec: 'katamari-pack-demo' }, env({ installed, fetch: npm.fetch })))).message).toContain('from a file');
+    expect((await refusal(preparePackInstall(twin, env({ installed })))).issues[0]?.rule).toBe('pack-id');
   });
 
   it('keeps to 30 packs and 100 MB', async () => {
-    const one = await preparePackInstall({ tgz: await packTgz() }, env());
+    const one = await preparePackInstall(await packTgz(), env());
     const others = (n: number, bytes = 1): InstalledPack[] =>
       Array.from({ length: n }, (_, i) => ({
         stored: { ...one.stored, name: `p${i}`, bytes },
         pack: { ...one.pack, manifest: { ...one.pack.manifest, id: `p${i}` } },
       }));
     const tgz = await packTgz();
-    await preparePackInstall({ tgz }, env({ installed: others(PACK_LIMITS.installedPacks - 1) }));
+    await preparePackInstall(tgz, env({ installed: others(PACK_LIMITS.installedPacks - 1) }));
     const full = env({ installed: others(PACK_LIMITS.installedPacks) });
-    expect((await refusal(preparePackInstall({ tgz }, full))).message).toContain('Remove a pack first');
+    expect((await refusal(preparePackInstall(tgz, full))).message).toContain('Remove a pack first');
     const heavy = env({ installed: others(1, PACK_LIMITS.installedBytes) });
-    expect((await refusal(preparePackInstall({ tgz }, heavy))).message).toContain('Remove a pack first');
+    expect((await refusal(preparePackInstall(tgz, heavy))).message).toContain('Remove a pack first');
   });
 
   it('refuses a package that is not a pack', async () => {
     const tgz = await writeTgz(new Map([['package.json', new TextEncoder().encode('{"name":"left-pad","version":"1.0.0"}')]]));
-    expect((await refusal(preparePackInstall({ tgz }, env()))).message).toContain('not a Katamari pack');
+    expect((await refusal(preparePackInstall(tgz, env()))).message).toContain('not a Katamari pack');
   });
 
-  it('accepts the carnival pack as it is published', async () => {
-    const tgz = await writeTgz(readPackDirectory(path.join(REPO, 'packages/pack-carnival')));
-    const got = await preparePackInstall({ tgz }, env());
+  it('reads the carnival pack as the build packs it', async () => {
+    const files = readPackDirectory(path.join(REPO, 'packs/carnival'));
+    expect(await readTgz(await writeTgz(files))).toEqual(files);
+    const got = await preparePackInstall(await writeTgz(files), env({ builtIns: new Map() }));
     expect(got.pack.objects).toHaveLength(14);
     expect(draftProblems(got.pack.levels[0]!, (id) => {
       const def = got.pack.objects.find((o) => o.id === id);
@@ -208,15 +166,21 @@ describe('preparePackInstall', () => {
   });
 });
 
-describe('search', () => {
-  it('asks for the pack keyword and survives odd answers', async () => {
-    let asked = '';
-    const hits = await searchPacks(async (url) => {
-      asked = url;
-      return Response.json({ objects: [null, {}, { package: { name: 'a', version: '1.0.0', publisher: { username: 'u' } } }] });
-    }, 'moon');
-    expect(asked).toContain('keywords%3Akatamari-pack%20moon');
-    expect(hits).toEqual([{ name: 'a', version: '1.0.0', description: '', publisher: 'u' }]);
+describe('packsThatFit', () => {
+  const pack = (id: string, uses: string) => {
+    const res = validatePackFiles(packFiles({ id, name: id, change: (_f, set) => set('levels/l.json', level(`${id}:l`, [uses, uses, uses])) }));
+    if (!res.ok) throw new Error(JSON.stringify(res.issues));
+    return { name: id, pack: res.pack };
+  };
+  it('also refuses a pack that needs a refused one, and keeps the rest', () => {
+    // aa uses bb, bb uses cc, and cc uses a pack that did not load.
+    const { fit, refused } = packsThatFit([pack('aa', 'bb:a'), pack('bb', 'cc:a'), pack('cc', 'gone:a'), pack('dd', 'dd:a')], () => undefined);
+    expect(fit.map((p) => p.name)).toEqual(['dd']);
+    expect(refused.map((r) => r.item.name)).toEqual(['cc', 'bb', 'aa']);
+    expect(refused[0]!.error.issues[0]?.message).toContain('gone:a');
+  });
+  it('lets packs use objects of each other', () => {
+    expect(packsThatFit([pack('aa', 'bb:a'), pack('bb', 'aa:a')], () => undefined).fit).toHaveLength(2);
   });
 });
 
@@ -250,7 +214,7 @@ describe('level drafts', () => {
 });
 
 describe('copies of finished levels', () => {
-  const levels = ['level-living-room/levels/living-room', 'pack-story/levels/sunbeam-study', 'pack-story/levels/clover-courtyard', 'pack-story/levels/starlight-market', 'pack-carnival/levels/midway'];
+  const levels = ['level-living-room/levels/living-room', 'pack-story/levels/sunbeam-study', 'pack-story/levels/clover-courtyard', 'pack-story/levels/starlight-market', '../packs/carnival/levels/midway'];
   it.each(levels)('%s can be resized: one floor, four outer walls, nothing left standing inside', (file) => {
     const source = JSON.parse(fs.readFileSync(path.join(REPO, `packages/${file}.json`), 'utf8')) as KatamariLevelDef;
     const copy = adoptRoom(source);
@@ -290,8 +254,10 @@ describe('export', () => {
   it('exports a level and a character that the gate accepts', async () => {
     const l = { ...createBlankLevel('Coin Run'), placements: [{ objectId: 'starter:coin', position: [0, 0, 0] as [number, number, number] }] };
     const files = levelPackFiles(l, { title: 'Coin Run', author: 'Me' }, () => '@jeffscottward/katamari-pack-starter');
-    const got = await preparePackInstall({ tgz: await writeTgz(files) }, env());
+    const got = await preparePackInstall(await writeTgz(files), env());
     expect(got.stored.name).toBe('katamari-pack-coin-run');
+    // CONTRIBUTING.md: the folder in packs/ has the name of the pack ID.
+    expect(new TextDecoder().decode(files.get('README.md'))).toContain(`packs/${got.pack.manifest.id}`);
     expect(got.pack.levels[0]).toMatchObject({ id: 'coin-run:level', packDependencies: ['@jeffscottward/katamari-pack-starter'] });
 
     const ch = characterPackFiles(

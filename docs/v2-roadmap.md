@@ -1,6 +1,6 @@
 # Version 2 suggestions
 
-Not built in version 0.4. Ordered by how much a player would notice, with the reason it was left out.
+Not built yet. Ordered by how much a player would notice, with the reason it was left out.
 
 ## Worlds and play
 
@@ -12,8 +12,8 @@ Not built in version 0.4. Ordered by how much a player would notice, with the re
 
 ## Online
 
-6. **Community levels in rooms and on the leaderboard.** The server would load a pack by npm name and version, run the same gate and build its score catalog from it.
-7. **See each other's character and ball** in rooms. Needs a look field in the room protocol and a rule for packs that other players do not have.
+6. **Community levels in rooms and on the leaderboard.** The server only knows the levels of the core packs. It would build its score catalog from `packs/` as the site does.
+7. **See each other's character and ball** in rooms. Needs a look field in the room protocol and a rule for pack files that other players do not have.
 8. **Server-side replay.** Run the simulation on the recorded input instead of checking limits. This closes the remaining ways to fake a score.
 9. **Accounts**, optional, to keep levels, characters and ghosts across devices.
 
@@ -21,9 +21,9 @@ Not built in version 0.4. Ordered by how much a player would notice, with the re
 
 10. **3D view in the level editor**, with a tilted camera and walls that can turn by any angle. Today the editor is a plan view.
 11. **Shape and paint tools** for objects and characters inside the game, so nobody needs Blender.
-12. **Publish from the game.** A button that sends a level to npm or a shared gallery without a terminal. Needs a sign-in and a server that holds no passwords.
-13. **Ratings, reports and featured packs.** Today there is only a block list.
-14. **Automatic installs of packs a level needs.** Today the player confirms each one.
+12. **Send a level in from the game.** A button that opens the pull request, so nobody needs Git. Needs a GitHub sign-in and a small server part.
+13. **Ratings and featured packs.** Today a review before the merge decides what goes in.
+14. **Load module packs when they are first used.** Today all load at every start. That is 70 KB now; it matters when there are many (above about 3 MB).
 15. **Audio files in packs**, with size limits and a license field, and sound sets for objects.
 
 ## Looks and speed

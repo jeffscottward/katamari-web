@@ -768,7 +768,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
         { class: 'mod-actions' },
         button('New level', () => mayReplace() && use(createBlankLevel('My level', prefs.author || 'player'), false), 'btn-editor-new'),
         button('Export JSON', () => saveFile(`${slug()}.json`, JSON.stringify(level, null, 2), 'application/json'), 'btn-editor-export-json'),
-        h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-editor-export-pack', disabled: findProblems().length > 0 || !mayShare(level.license), onclick: () => void exportPack() }, 'Export npm pack (.tgz)'),
+        h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-editor-export-pack', disabled: findProblems().length > 0 || !mayShare(level.license), onclick: () => void exportPack() }, 'Export as pack (.tgz)'),
         h('label', { class: 'icon-btn mod-file-label' }, 'Import JSON', file),
       ),
       h('label', { class: 'mod-field mod-field-wide' }, 'Author', author),

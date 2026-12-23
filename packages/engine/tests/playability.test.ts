@@ -16,10 +16,12 @@ import {
   surfaceTopAt,
 } from '../src/index.js';
 
-const PACKAGES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+/** Our own levels. Contributed packs follow the rules of `pnpm validate:packs`; these stricter ones would surprise them. */
+const PACKS = [...fs.readdirSync(path.join(REPO, 'packages')).map((name) => `packages/${name}`), 'packs/carnival'].map((dir) => path.join(REPO, dir));
 const packFiles = (dir: string): string[] =>
-  fs.readdirSync(PACKAGES).flatMap((pack) => {
-    const full = path.join(PACKAGES, pack, dir);
+  PACKS.flatMap((pack) => {
+    const full = path.join(pack, dir);
     return fs.existsSync(full)
       ? fs.readdirSync(full).filter((f) => f.endsWith('.json')).map((f) => path.join(full, f))
       : [];

@@ -6,6 +6,7 @@ import type { Locator, Page } from '@playwright/test';
 /** CI runners render WebGL on CPU (SwiftShader), so 4 clients in one browser run several times slower. */
 const CI_SLOW = process.env.CI ? 4 : 1;
 
+const APP_VERSION = (JSON.parse(fs.readFileSync('apps/web/package.json', 'utf8')) as { version: string }).version;
 const SCREENSHOT_DIR =
   process.env.UPDATE_SCREENSHOTS === '1' || process.env.CI === 'true'
     ? path.resolve(process.cwd(), 'docs/screenshots')
@@ -143,16 +144,18 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await page.goto('/');
     await waitForAppReady(page);
 
-    // 1. Splash Screen + version badge v0.4.1
+    // 1. Splash Screen + version badge
     await expect(page.getByTestId('screen-splash')).toBeVisible();
-    await expect(page.getByTestId('version-badge')).toHaveText(/^v0\.4\.\d+/);
+    await expect(page.getByTestId('version-badge')).toHaveText(`v${APP_VERSION}`);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase2-splash-desktop.png') });
 
     // Check Options, Local Music Loader, and Credits modals from Splash
     await page.getByTestId('btn-options').click();
     await expect(page.getByTestId('modal-options')).toBeVisible();
     const initialTrackCount = await page.getByTestId('opt-track-select').locator('option').count();
-    expect(initialTrackCount).toBe(4);
+    // Four tracks of the game and those of the module packs.
+    const packTracks = fs.readdirSync('packs', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).flatMap((p) => (JSON.parse(fs.readFileSync(`packs/${p}/pack.json`, 'utf8')) as { entries: { music?: string[] } }).entries.music ?? []);
+    expect(initialTrackCount).toBe(4 + packTracks.length);
 
     // Upload a tiny silent client-only WAV via local music loader
     const silentWav = Buffer.from(
@@ -164,9 +167,9 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
       mimeType: 'audio/wav',
       buffer: silentWav,
     });
-    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(5);
+    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(initialTrackCount + 1);
     await page.getByTestId('btn-clear-local-music').click();
-    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(4);
+    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(initialTrackCount);
     await page.getByTestId('btn-options-close').click();
 
     await page.getByTestId('btn-credits').click();

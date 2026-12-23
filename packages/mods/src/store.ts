@@ -1,11 +1,9 @@
 import type { KatamariCharacterDef, KatamariLevelDef } from '@jeffscottward/katamari-schema';
 
 export interface StoredPack {
-  /** npm package name; the key. */
+  /** Package name; the key. */
   name: string;
   version: string;
-  source: 'npm' | 'file';
-  integrity: string;
   installedAt: number;
   bytes: number;
   files: Record<string, Uint8Array>;

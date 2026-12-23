@@ -30,11 +30,12 @@ Power-ups: Star Magnet pulls small things in, Hyper Bolt makes you faster, Mega 
 
 **Gallery** on the title screen shows every character, ball, object, level, texture set and music track you have.
 
-To add more, open **Browse npm** and tap **Install** on a pack. You can also type an npm name, or choose a `.tgz` file from your device.
-Packs contain only data. The game checks every file, and when something is wrong it says which file and why, and installs nothing. Packs marked
-"Community, unreviewed" come from other players; the game checks that they are safe to load, not whether they are good.
+**Modules** lists the packs the game is made of. All of them are always there; you never install one. Each is a folder in the
+[open repository](https://github.com/jeffscottward/katamari-web), and [anyone can add one](../CONTRIBUTING.md).
 
-**Installed** has Update and Remove. A pack cannot be removed while one of your levels uses it.
+**My packs** is for `.tgz` files, for example a level a friend exported from the level editor. They stay on your device. Packs contain only data. The game
+checks every file, and when something is wrong it says which file and why, and adds nothing. It checks that a pack is safe to load, not whether it is good.
+A newer file replaces the old one. A pack cannot be removed while one of your levels uses it.
 
 ## Customize
 
@@ -61,7 +62,7 @@ move it to another device, use **Files**, **Export JSON** in the level editor.
 
 | You see | Do this |
 |---|---|
-| "The last start did not finish, so your mods are off this time" | A pack may be too heavy for this device. In Gallery, Installed, choose "Turn them on again". If it happens again, remove the pack. |
+| "The last start did not finish, so your packs are off this time" | A pack may be too heavy for this device. In Gallery, My packs, choose "Turn them on again". If it happens again, remove the pack. |
 | "This browser blocks storage" | You are in a private window or storage is off. Export what you want to keep. |
-| "npm cannot be reached" | Installed packs still work. Try again when you are online. |
+| "A part of the game did not load" | The connection was lost for a moment. Reload the page. Gallery, Modules shows what is missing. |
 | The realistic style is slow | Choose Low-poly under Options, Visual style. |

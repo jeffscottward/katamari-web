@@ -4,7 +4,7 @@
   "name": "Katamari Starter Pack",
   "version": "0.4.1",
   "packType": "mixed",
-  "description": "28 original CC0 low-poly household objects across 4 size tiers, plus the Cosmic Roller character and 5 ball skins.",
+  "description": "Original CC0 low-poly household objects in 4 size tiers, the Cosmic Roller character and 5 ball skins.",
   "entries": {
     "objects": [
       "objects/thumbtack.json",

@@ -228,7 +228,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && url.pathname === '/api/health') {
     return sendJson(res, 200, {
       ok: true,
-      version: '0.4.1',
+      version: '0.5.0',
       catalogHash: CATALOG.catalogHash,
       runtime: 'local-node-ci',
     });

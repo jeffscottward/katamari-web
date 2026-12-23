@@ -43,12 +43,12 @@ function asStream(bytes: Uint8Array): ReadableStream<Uint8Array> {
 }
 
 function damaged(detail: string): PackError {
-  return new PackError('This file is not a valid npm package (.tgz).', [
+  return new PackError('This file is not a valid pack (.tgz).', [
     { file: 'package', rule: 'archive', message: detail },
   ]);
 }
 
-/** Unpacks an npm tarball in memory. The first folder ("package/") is removed from each path. */
+/** Unpacks a pack file in memory. The first folder ("package/") is removed from each path. */
 export async function readTgz(tgz: Uint8Array): Promise<Map<string, Uint8Array>> {
   if (tgz.length > PACK_LIMITS.downloadBytes) throw tooBig('download', PACK_LIMITS.downloadBytes);
   let tar: Uint8Array;
@@ -117,7 +117,7 @@ function header(path: string, size: number): Uint8Array {
   put(108, octal(0, 8));
   put(116, octal(0, 8));
   put(124, octal(size, 12));
-  put(136, octal(499162500, 12)); // the fixed 1985 date npm uses, so equal content gives equal files
+  put(136, octal(499162500, 12)); // a fixed date, so equal content gives equal files
   put(148, '        ');
   put(156, '0');
   put(257, 'ustar\0');
@@ -126,7 +126,7 @@ function header(path: string, size: number): Uint8Array {
   return h;
 }
 
-/** Packs files the way `npm pack` does, so the result can be given to `npm publish <file>.tgz`. */
+/** Makes a pack file. Its content is in the folder "package/". */
 export async function writeTgz(files: ReadonlyMap<string, Uint8Array>): Promise<Uint8Array> {
   const parts: Uint8Array[] = [];
   for (const [path, bytes] of files) {

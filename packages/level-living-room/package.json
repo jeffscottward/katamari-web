@@ -1,6 +1,7 @@
 {
   "name": "@jeffscottward/katamari-level-living-room",
   "version": "0.4.1",
+  "private": true,
   "type": "module",
   "description": "Sunny Living Room starter level pack for Katamari Web",
   "main": "./dist/index.js",
@@ -13,17 +14,6 @@
     "./pack.json": "./pack.json",
     "./levels/*": "./levels/*"
   },
-  "files": [
-    "dist",
-    "pack.json",
-    "objects",
-    "levels",
-    "characters",
-    "ball-skins",
-    "models",
-    "CREDITS.md",
-    "LICENSE"
-  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -39,8 +29,5 @@
     "game",
     "threejs",
     "katamari-pack"
-  ],
-  "publishConfig": {
-    "access": "public"
-  }
+  ]
 }

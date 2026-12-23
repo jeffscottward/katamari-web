@@ -28,7 +28,8 @@ The bar tells you what is missing. A draft can be saved at any time, also when i
 **Files** has two exports:
 
 - **Export JSON**: one file. Others open it with **Import JSON**.
-- **Export npm pack**: a `.tgz` you can [publish](./make-packs.md#publish), so everybody finds it in the gallery.
+- **Export as pack**: a `.tgz` that others open under Gallery, **My packs**. It is also the quickest way to put your level
+  [into the game for everyone](../CONTRIBUTING.md#from-the-level-editor-or-the-customizer).
 
 Own levels have no online rooms and no global leaderboard, because the server can only check scores of levels it knows. Ghosts of your own runs work.
 
@@ -45,4 +46,4 @@ Own levels have no online rooms and no global leaderboard, because the server ca
 | `playerSpawn`, `multiplayerSpawns` | start points |
 | `story` | chapter number, briefing and closing lines |
 | `musicTrackId` | track for levels without a story block |
-| `packDependencies` | npm names of the packs whose objects are used |
+| `packDependencies` | package names (`name` in `package.json`) of the packs whose objects are used |
