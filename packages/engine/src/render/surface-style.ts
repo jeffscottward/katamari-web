@@ -203,7 +203,7 @@ export class SurfaceStyler {
       this.originals.set(mesh, { geometry: mesh.geometry, material: mesh.material });
 
       const tile = tileM ?? spec.repeatM;
-      const geoKey = `${mesh.geometry.uuid}|${tile}${base.vertexColors ? `|${name}` : ''}`;
+      const geoKey = `${mesh.geometry.uuid}|${tile}${base.vertexColors ? `|${name}|${base.color.getHexString()}` : ''}`;
       let geo = this.geometries.get(geoKey);
       if (!geo) {
         geo = boxProjectedGeometry(mesh.geometry, tile, tileM !== null);

@@ -62,6 +62,17 @@ describe('Bundlebop levels', () => {
     expect(floating).toEqual([]);
   });
 
+  it.each(BUNDLEBOP_LEVELS.map((l) => [l.id, l] as const))('%s: movers do not float after a platform has left', (_id, level) => {
+    const sim = new KatamariSimulation(level, registry);
+    const still = level.surfaces.filter((s) => !s.motion);
+    for (let i = 0; i < 300; i++) sim.stepFixed(EMPTY_CONTROL_FRAME);
+    const floating = sim.items
+      .filter((i) => i.motion && i.motion.style !== 'fly' && i.state === 'world')
+      .filter((i) => Math.abs(i.position.y - i.radiusM - surfaceTopAt(still, i.position.x, i.position.z).y) > 0.06)
+      .map((i) => i.instanceId);
+    expect(floating).toEqual([]);
+  });
+
   it('the seesaw in Picnic Park reaches the treehouse', () => {
     const level = BUNDLEBOP_LEVELS.find((l) => l.id === 'bundlebop:picnic-park')!;
     const deck = level.surfaces.find((s) => s.id === 'treehouse')!;

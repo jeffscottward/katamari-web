@@ -398,6 +398,7 @@ export class KatamariSimulation {
     this.clearLatches();
     this.updateCarriers();
 
+    const fixedSurfaces = this.climbSurfaces.filter((s) => !s.motion);
     for (let i = 0; i < this.level.placements.length; i++) {
       const p = this.level.placements[i]!;
       const def = this.registry.getObject(p.objectId);
@@ -409,7 +410,8 @@ export class KatamariSimulation {
       const radiusM = (sizeCm * 0.5) / 100;
       const [px, py, pz] = p.position;
       // Rest on the surface under the item; a placement can never float above it or sink into it.
-      const rest = surfaceTopAt(this.climbSurfaces, px, pz);
+      // What follows its own path does not ride on a platform that is there only at the start.
+      const rest = surfaceTopAt(p.motion ? fixedSurfaces : this.climbSurfaces, px, pz);
       const restY = rest.y;
       if (!def.powerUp) {
         this.collectibleTotal += 1;
