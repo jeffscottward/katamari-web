@@ -29,7 +29,7 @@ import type {
 import {
   inspectGltf,
   objectLookup,
-  sceneryKey,
+  addSceneryCosts,
   validateCharacter,
   validateLevel,
   validatePackFiles,
@@ -139,18 +139,15 @@ export class ModsService {
   }
 
   private learnObjects(bundle: ContentPackBundle): void {
+    const costs = new Map<string, Omit<ObjectCost, 'def'>>();
+    for (const [path, model] of Object.entries(bundle.gltfAssets ?? {})) {
+      const { primitives, vertices, pixels } = inspectGltf(modelBytes(model), path.endsWith('.glb'));
+      costs.set(path, { primitives, vertices, pictured: pixels > 0 });
+    }
     for (const def of bundle.objects ?? []) {
-      const model = bundle.gltfAssets?.[def.model.gltf];
-      const cost = model ? inspectGltf(modelBytes(model), def.model.gltf.endsWith('.glb')) : { primitives: 0, vertices: 0 };
-      this.builtInObjects.set(def.id, { def, primitives: cost.primitives, vertices: cost.vertices });
+      this.builtInObjects.set(def.id, { def, ...(costs.get(def.model.gltf) ?? { primitives: 0, vertices: 0 }) });
     }
-    const scenery = (bundle.levels ?? []).flatMap((l) => [...(l.scenery ?? []), ...l.surfaces].flatMap((s) => (s.model ? [s.model] : [])));
-    for (const name of new Set(scenery)) {
-      const model = this.game.registry.resolveSceneryGltf(name);
-      if (!model) continue;
-      const { primitives, vertices } = inspectGltf(modelBytes(model), model instanceof Uint8Array);
-      this.builtInObjects.set(sceneryKey(name), { primitives, vertices });
-    }
+    addSceneryCosts(this.builtInObjects, bundle.manifest.id, costs);
   }
 
   /** True when content the player may have chosen is only missing for now. */

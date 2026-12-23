@@ -126,7 +126,11 @@ export async function preparePackInstall(tgz: Uint8Array, env: InstallEnv): Prom
     const levels = [...others.flatMap((p) => p.pack.levels), ...env.savedLevels];
     const gone = (l: KatamariLevelDef) =>
       l.placements.some((p) => !lookup(p.objectId)) ||
-      [...(l.scenery ?? []), ...l.surfaces].some((s) => s.model?.startsWith(`${old.pack.manifest.id}:`) && !lookup(sceneryKey(s.model)));
+      [...(l.scenery ?? []), ...l.surfaces].some((s) => {
+        if (!s.model?.startsWith(`${old.pack.manifest.id}:`)) return false;
+        // Scenery cannot have image textures, so a model that gets them is as good as gone.
+        return lookup(sceneryKey(s.model))?.pictured !== false;
+      });
     const broken = levels.filter((l) => usesPack(l, old.pack.manifest.id) && gone(l));
     if (broken.length > 0) {
       throw new PackError(`Version ${version} removes things that "${broken[0]!.name}" uses, so the old version stays.`);

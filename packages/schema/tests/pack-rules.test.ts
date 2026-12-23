@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { KatamariLevelDef, KatamariTexturePackDef } from '../src/index.js';
-import { GROUND_TEXTURES, PACK_LIMITS, checkLevel, inspectGltf, isSafePackPath, readImageInfo, validateMusic, validatePackFiles, validateTexturePack } from '../src/index.js';
+import type { KatamariLevelDef, KatamariTexturePackDef, ObjectCost } from '../src/index.js';
+import { GROUND_TEXTURES, PACK_LIMITS, addSceneryCosts, checkLevel, inspectGltf, isSafePackPath, readImageInfo, sceneryKey, validateMusic, validatePackFiles, validateTexturePack } from '../src/index.js';
 import { checkRepoPacks, isReadableItemName, validateLevelsTogether } from '../src/node.js';
 import type { Files, LooseGltf } from '../../mods/tests/fixtures.js';
 import { gltf, level, object, packFiles } from '../../mods/tests/fixtures.js';
@@ -431,6 +431,13 @@ describe('stages that would be too heavy or look wrong', () => {
     expect(issues({ scenery: Array(600).fill(tree) }, 1_000)).toBe('');
     expect(issues({ scenery: Array(600).fill(tree) }, 100_000)).toContain('too heavy to draw');
     expect(issues({ scenery: [{ ...tree, scale: [1, 1e9, 1] }] }, 10)).toContain('scaled more than 50 times');
+  });
+
+  it('counts the file that the game draws when a small one has the same name', () => {
+    const costs = new Map<string, ObjectCost>();
+    const heavy = { primitives: 1, vertices: 100_000, pictured: true };
+    addSceneryCosts(costs, 'demo', new Map([['models/tree.gltf', heavy], ['models/tree.glb', { primitives: 1, vertices: 3 }]]));
+    expect(costs.get(sceneryKey('demo:tree'))).toEqual(heavy);
   });
 
   it('limits the pieces of painted lines', () => {

@@ -375,15 +375,26 @@ export function validatePackFiles(
 /** The name under which a lookup knows a scenery model. Object IDs have no slash, so the two never meet. */
 export const sceneryKey = (model: string): string => `models/${model}`;
 
+/** Adds the models of one pack to a lookup. Of two files with one name the game draws the `.gltf`, so that one counts. */
+export function addSceneryCosts(
+  map: Map<string, ObjectCost>,
+  packId: string,
+  models: ReadonlyMap<string, Omit<ObjectCost, 'def'>>,
+): void {
+  for (const type of ['.glb', '.gltf']) {
+    for (const [path, { primitives, vertices, pictured }] of models) {
+      if (!path.startsWith('models/') || !path.endsWith(type)) continue;
+      map.set(sceneryKey(`${packId}:${path.slice(7, -type.length)}`), { primitives, vertices, pictured });
+    }
+  }
+}
+
 /** Looks up the objects and the scenery models of checked packs, for `checkLevel`. */
 export function objectLookup(packs: Iterable<ValidPack>): (id: string) => ObjectCost | undefined {
   const map = new Map<string, ObjectCost>();
   for (const pack of packs) {
     for (const def of pack.objects) map.set(def.id, { def, ...(pack.models.get(def.model.gltf) ?? NO_COST) });
-    for (const [path, { primitives, vertices, pictured }] of pack.models) {
-      const name = /^models\/(.+)\.gl(?:tf|b)$/.exec(path)?.[1];
-      if (name) map.set(sceneryKey(`${pack.manifest.id}:${name}`), { primitives, vertices, pictured });
-    }
+    addSceneryCosts(map, pack.manifest.id, pack.models);
   }
   return (id) => map.get(id);
 }
