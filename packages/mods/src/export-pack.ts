@@ -77,7 +77,7 @@ function packFiles(
     [
       'README.md',
       text(
-        `# ${info.title}\n\nA content pack for [Katamari Web](https://katamari.jeffscott.world).\n\nTo play it, open the .tgz file in the game: Gallery, My packs. To put it into the game for everyone, unpack it into\n\`packages/pack-${id}\` and open a pull request. The steps are in\n[CONTRIBUTING.md](https://github.com/jeffscottward/katamari-web/blob/main/CONTRIBUTING.md).\n`,
+        `# ${info.title}\n\nA content pack for [Katamari Web](https://katamari.jeffscott.world).\n\nTo play it, open the .tgz file in the game: Gallery, My packs. To put it into the game for everyone, unpack it into\n\`packs/${id}\` and open a pull request. The steps are in\n[CONTRIBUTING.md](https://github.com/jeffscottward/katamari-web/blob/main/CONTRIBUTING.md).\n`,
       ),
     ],
     ...content,

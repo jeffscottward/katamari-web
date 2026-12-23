@@ -237,6 +237,8 @@ describe('export', () => {
     const files = levelPackFiles(l, { title: 'Coin Run', author: 'Me' }, () => '@jeffscottward/katamari-pack-starter');
     const got = await preparePackInstall(await writeTgz(files), env());
     expect(got.stored.name).toBe('katamari-pack-coin-run');
+    // CONTRIBUTING.md: the folder in packs/ has the name of the pack ID.
+    expect(new TextDecoder().decode(files.get('README.md'))).toContain(`packs/${got.pack.manifest.id}`);
     expect(got.pack.levels[0]).toMatchObject({ id: 'coin-run:level', packDependencies: ['@jeffscottward/katamari-pack-starter'] });
 
     const ch = characterPackFiles(
