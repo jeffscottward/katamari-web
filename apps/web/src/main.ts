@@ -301,7 +301,7 @@ async function bootstrap(): Promise<void> {
   const optTouchToggleBtn = mustEl<HTMLButtonElement>('opt-touch-toggle');
   const creditsContentEl = mustEl<HTMLDivElement>('credits-content');
 
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.7.0';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.7.1';
   versionBadgeEl.textContent = `v${appVersion}`;
 
   const minimap = new CircularMinimap(minimapCanvas);
@@ -1378,7 +1378,7 @@ async function bootstrap(): Promise<void> {
           : '';
         const safeId = escapeHtml(lvl.id);
         return `
-          <button type="button" class="mission-card ${lvl.id === selectedLevelId ? 'selected' : ''}" data-level-id="${safeId}" data-testid="mission-card-${safeId}">
+          <button type="button" class="mission-card ${lvl.id === selectedLevelId ? 'selected' : ''}" aria-pressed="${lvl.id === selectedLevelId}" data-level-id="${safeId}" data-testid="mission-card-${safeId}">
             <div class="mission-card-top">
               <span class="mission-chapter-tag">${escapeHtml(chapterLabel)}</span>
               ${gradeHtml}
@@ -1390,12 +1390,14 @@ async function bootstrap(): Promise<void> {
       .join('');
 
     for (const btn of missionListEl.querySelectorAll<HTMLButtonElement>('.mission-card')) {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
         const id = btn.dataset.levelId;
         if (!id) return;
         selectedLevelId = id;
         game.sound.playUi('click');
         renderSelectScreen();
+        // The cards are new now. A key press (detail 0) must not lose its place in the list.
+        if (e.detail === 0) missionListEl.querySelector<HTMLButtonElement>('.selected')?.focus();
       });
     }
 
@@ -1412,7 +1414,7 @@ async function bootstrap(): Promise<void> {
         const safeId = escapeHtml(ch.id);
         const safeColor = /^#[0-9a-fA-F]{6}$/.test(ch.accentColor ?? '') ? ch.accentColor : '#10b981';
         return `
-        <button type="button" class="char-card ${ch.id === selectedCharacterId ? 'selected' : ''}" data-char-id="${safeId}" data-testid="char-card-${safeId}">
+        <button type="button" class="char-card ${ch.id === selectedCharacterId ? 'selected' : ''}" aria-pressed="${ch.id === selectedCharacterId}" data-char-id="${safeId}" data-testid="char-card-${safeId}">
           <div class="char-card-head">
             <span class="char-swatch" style="background:${safeColor}"></span>
             <span>${escapeHtml(ch.name)}</span>
@@ -1424,12 +1426,14 @@ async function bootstrap(): Promise<void> {
       .join('');
 
     for (const btn of characterListEl.querySelectorAll<HTMLButtonElement>('.char-card')) {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
         const id = btn.dataset.charId;
         if (!id) return;
         game.sound.playUi('click');
         void chooseCharacter(id);
         renderSelectScreen();
+        // The cards are new now. A key press (detail 0) must not lose its place in the list.
+        if (e.detail === 0) characterListEl.querySelector<HTMLButtonElement>('.selected')?.focus();
       });
     }
   };
