@@ -94,6 +94,9 @@ body,
   font-weight: 900;
   font-size: 0.95rem;
   letter-spacing: 0.03em;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--accent-gold);
   text-shadow: var(--hud-outline);
@@ -1976,6 +1979,13 @@ body,
 }
 
 @media (max-height: 440px) {
+  /* Left of the power-ups, below the size gauge, above the toast. */
+  .vfx-pop {
+    left: 20%;
+    top: 68px;
+    max-width: 32vw;
+  }
+
   .desktop-only {
     display: none !important;
   }
