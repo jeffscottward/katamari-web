@@ -14,11 +14,12 @@ import {
 } from './validate.js';
 
 function usage(): void {
-  console.log(`Usage: katamari-validate [--built-in] <pack-dir-or-json-file> [more-paths...]
+  console.log(`Usage: katamari-validate <pack-dir-or-json-file>... [--with <pack-dir>]... [--built-in]
 
 Checks packs with the same rules the game uses when a player installs them.
-Give the folders of the packs your level depends on too, so its objects can be found.
---built-in  skip the ID prefix rule (only for the packs that ship with the game)`);
+--with <pack-dir>  a pack whose objects your levels use, for example
+                   node_modules/@jeffscottward/katamari-pack-starter (repeat for more)
+--built-in         skip the ID prefix rule (only for the packs that ship with the game)`);
 }
 
 function validateSingleFile(filePath: string): boolean {
@@ -77,8 +78,21 @@ function validateSingleFile(filePath: string): boolean {
 function main(): void {
   const argv = process.argv.slice(2);
   const builtIn = argv.includes('--built-in');
-  const args = argv.filter((a) => a !== '--built-in');
+  const args: string[] = [];
+  const extra: ValidPack[] = [];
   const checked: ValidPack[] = [];
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i]!;
+    if (arg === '--with') {
+      const dir = argv[++i] ?? '';
+      const report = validatePackDirectory(dir, { builtIn: true });
+      if (!report.checked) {
+        console.error(`❌ --with ${dir}: not a valid pack folder`);
+        process.exit(1);
+      }
+      extra.push(report.checked);
+    } else if (arg !== '--built-in') args.push(arg);
+  }
   if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
     usage();
     process.exit(args.length === 0 ? 1 : 0);
@@ -117,7 +131,7 @@ function main(): void {
     }
   }
 
-  for (const err of validateLevelsTogether(checked)) {
+  for (const err of validateLevelsTogether(checked, extra)) {
     console.error(`❌ ${err.path}: ${err.message}`);
     allOk = false;
   }

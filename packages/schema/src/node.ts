@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { inspectGltf } from './gltf-rules.js';
+import { PACK_LIMITS } from './limits.js';
 import type { ValidPack } from './pack-rules.js';
 import { checkLevel, objectLookup, validatePackFiles } from './pack-rules.js';
 import type { KatamariPackManifest, ValidationIssue } from './types.js';
@@ -61,7 +63,15 @@ export function validatePackDirectory(
   if (!fs.existsSync(path.join(dir, 'pack.json'))) {
     return { dir, valid: false, counts, errors: [{ path: 'pack.json', message: 'File not found' }] };
   }
-  const res = validatePackFiles(readPackDirectory(dir), opts);
+  const files = readPackDirectory(dir);
+  const res = validatePackFiles(files, opts);
+  const total = [...files.values()].reduce((sum, b) => sum + b.length, 0);
+  const zipped = total > PACK_LIMITS.downloadBytes ? gzipSync(Buffer.concat([...files.values()])).length : 0;
+  if (total > PACK_LIMITS.unpackedBytes || zipped > PACK_LIMITS.downloadBytes) {
+    const mb = (n: number) => (n / 1048576).toFixed(1);
+    const message = `the pack is ${mb(total)} MB, about ${mb(zipped)} MB as a download; the limits are 40 MB and 12 MB`;
+    return { dir, valid: false, counts, errors: [{ path: 'pack', message }] };
+  }
   if (!res.ok) {
     return { dir, valid: false, counts, errors: res.issues.map((i) => ({ path: i.file, message: i.message })) };
   }
@@ -69,9 +79,9 @@ export function validatePackDirectory(
   return { dir, valid: true, pack: res.pack.manifest, counts, errors: [], checked: res.pack };
 }
 
-/** Checks the levels of several packs against the objects of all of them. */
-export function validateLevelsTogether(packs: readonly ValidPack[]): ValidationIssue[] {
-  const lookup = objectLookup(packs);
+/** Checks the levels of packs against their own objects and those of the packs in `extra`. */
+export function validateLevelsTogether(packs: readonly ValidPack[], extra: readonly ValidPack[] = []): ValidationIssue[] {
+  const lookup = objectLookup([...extra, ...packs]);
   return packs.flatMap((p) =>
     p.levels.flatMap((l) => checkLevel(l, lookup).map((i) => ({ path: i.file, message: i.message }))),
   );

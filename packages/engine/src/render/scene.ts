@@ -233,8 +233,14 @@ export class KatamariSceneRenderer {
     const def = registry.getBallSkin(skinId) ?? registry.getBallSkin(DEFAULT_BALL_SKIN_ID);
     if (!def) return null;
     const source = registry.resolveBallSkinGltf(def.id);
-    const model = source ? await this.loadGltfTemplate(`skin::${def.id}`, source) : null;
-    return { id: def.id, look: buildBallSkin(def, model), owned: model === null };
+    try {
+      const model = source ? await this.loadGltfTemplate(`skin::${def.id}`, source) : null;
+      return { id: def.id, look: buildBallSkin(def, model), owned: model === null };
+    } catch (err) {
+      console.warn(`Ball "${def.id}" did not load`, err);
+      const fallback = registry.getBallSkin(DEFAULT_BALL_SKIN_ID);
+      return fallback ? { id: fallback.id, look: buildBallSkin(fallback, null), owned: true } : null;
+    }
   }
 
   /** Changes the look of the ball. The size and the physics stay the same. */
@@ -270,27 +276,34 @@ export class KatamariSceneRenderer {
   async setVisualStyle(styleId: string, registry: ContentRegistry): Promise<string[]> {
     const token = ++this.styleToken;
     const def = styleId === LOW_POLY ? undefined : registry.getTexturePack(styleId);
-    if (!def) {
+    const lowPoly = () => {
       this.styler.deactivate();
       this.visualStyle = LOW_POLY;
       this.scene.environment = null;
       this.applyVisualStyle();
+    };
+    if (!def) {
+      lowPoly();
       return [];
     }
-    const [{ RoomEnvironment }, failed] = await Promise.all([
-      import('three/examples/jsm/environments/RoomEnvironment.js'),
-      this.styler.activate(
-        def,
-        (path) => registry.resolveTextureUrl(def.id, path),
-        () => token === this.styleToken && !this.disposed,
-      ),
-    ]);
-    if (this.disposed || token !== this.styleToken) return failed;
+    const current = () => token === this.styleToken && !this.disposed;
+    const all = Object.keys(def.materials);
+    const room = await import('three/examples/jsm/environments/RoomEnvironment.js').catch(() => null);
+    if (!current()) return [];
+    const failed = room
+      ? await this.styler.activate(def, (path) => registry.resolveTextureUrl(def.id, path), current)
+      : all;
+    if (!current()) return failed;
+    if (!room || failed.length === all.length) {
+      // Offline, or the files are gone: a half-applied style would only look dark.
+      lowPoly();
+      return all;
+    }
     if (!this.environment) {
       const pmrem = new THREE.PMREMGenerator(this.renderer);
-      const room = new RoomEnvironment();
-      this.environment = pmrem.fromScene(room, 0.04);
-      room.dispose();
+      const scene = new room.RoomEnvironment();
+      this.environment = pmrem.fromScene(scene, 0.04);
+      scene.dispose();
       pmrem.dispose();
     }
     this.scene.environment = this.environment.texture;
@@ -319,6 +332,15 @@ export class KatamariSceneRenderer {
     if (this.pusherModel) this.styler.styleObject(this.pusherModel, 'soft', 0.26);
   }
 
+  /** Loads a model once with the real loader. Rejects when the file cannot be shown. */
+  async tryLoadModel(source: GltfAssetSource): Promise<void> {
+    const key = 'try';
+    this.gltfTemplateCache.delete(key);
+    const template = await this.loadGltfTemplate(key, source);
+    this.gltfTemplateCache.delete(key);
+    this.disposeTemplate(template);
+  }
+
   /** Drops cached models, so a pack that was updated or removed never shows its old look. */
   evictModels(ids: Iterable<string>): void {
     for (const id of ids) {
@@ -327,23 +349,54 @@ export class KatamariSceneRenderer {
         const template = this.gltfTemplateCache.get(key);
         if (!template) continue;
         this.gltfTemplateCache.delete(key);
-        this.disposeGroupResources(template);
+        this.disposeTemplate(template);
       }
     }
   }
 
+  /** Frees a cached model with the textures it brought. */
+  private disposeTemplate(template: THREE.Object3D): void {
+    template.traverse((o) => {
+      const material = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      for (const m of [material ?? []].flat()) {
+        for (const value of Object.values(m)) if (value instanceof THREE.Texture) value.dispose();
+      }
+    });
+    this.disposeGroupResources(template);
+  }
+
   private async createCharacter(characterId: string, registry: ContentRegistry, look?: CharacterCustomization) {
-    const def = registry.getCharacter(characterId) ?? registry.getAllCharacters()[0];
-    const source = def && registry.resolveCharacterGltf(def.id);
-    if (!def || !source) return null;
-    const template = await this.loadGltfTemplate(`char::${def.id}`, source);
-    const model = template.clone(true);
+    const first = registry.getAllCharacters()[0];
+    let def = registry.getCharacter(characterId) ?? first;
+    let template: THREE.Group | null = null;
+    // A model that does not load must not stop the game: the first built-in character takes its place.
+    for (const candidate of [def, first]) {
+      const source = candidate && registry.resolveCharacterGltf(candidate.id);
+      if (!candidate || !source) continue;
+      try {
+        template = await this.loadGltfTemplate(`char::${candidate.id}`, source);
+        def = candidate;
+        break;
+      } catch (err) {
+        console.warn(`Character "${candidate.id}" did not load`, err);
+      }
+    }
+    if (!def || !template) return null;
+    let model: THREE.Object3D = template.clone(true);
+    if ((def.model.scale ?? 1) !== 1) {
+      // The animator sets the scale of the outer object on every frame.
+      model.scale.multiplyScalar(def.model.scale!);
+      model = new THREE.Group().add(model);
+    }
     const custom = look ?? def.customization;
     const release = custom ? applyCustomization(model, custom) : () => {};
     return { def, model, release };
   }
 
-  /** Puts a character and a ball on the customizer stage. Returns the parts of the character that can change. */
+  /**
+   * Puts a character and a ball on the customizer stage. Returns the parts of the character that can change,
+   * or null when a newer call has taken over.
+   */
   async showInShowroom(subjects: ShowroomSubjects, registry: ContentRegistry) {
     const token = ++this.showroomToken;
     const [character, skin] = await Promise.all([
@@ -356,7 +409,7 @@ export class KatamariSceneRenderer {
     };
     if (this.disposed || token !== this.showroomToken) {
       release();
-      return [];
+      return null;
     }
     this.releaseShowroom?.();
     this.releaseShowroom = release;

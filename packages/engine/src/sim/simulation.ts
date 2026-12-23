@@ -1165,7 +1165,7 @@ export class KatamariSimulation {
       kind: pDef.kind,
       remainingSec: nextRemaining,
       durationSec: pDef.durationSec,
-      strength: pDef.strength ?? 1.0,
+      strength: pDef.strength ?? (pDef.kind === 'size-surge' ? 1.3 : 1),
     });
     this.powerUpsUsed += 1;
     this.points += item.def.points;

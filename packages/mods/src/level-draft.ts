@@ -27,24 +27,35 @@ export interface RoomStyle {
 const ROOM_IDS = new Set(['room-floor', 'room-wall-n', 'room-wall-s', 'room-wall-w', 'room-wall-e']);
 export const isRoomSurface = (s: LevelSurfaceDef) => ROOM_IDS.has(s.id);
 
-/** Rebuilds floor, walls and bounds. Everything the player placed is kept and moved inside the new room. */
+/** Rebuilds floor, outer walls and bounds around the same centre. Everything the player placed is kept and moved inside the new room. */
 export function applyRoom(level: KatamariLevelDef, room: RoomStyle): KatamariLevelDef {
   const { widthM: w, depthM: d, wallHeightM: h } = room;
-  const wall = (id: string, x: number, z: number, sx: number, sz: number): LevelSurfaceDef => ({
-    id,
-    kind: 'wall',
-    position: [x, h / 2, z],
-    size: [sx, h, sz],
-    color: room.wallColor,
-  });
+  const cx = (level.bounds.minX + level.bounds.maxX) / 2;
+  const cz = (level.bounds.minZ + level.bounds.maxZ) / 2;
+  const tagOf = (id: string) => level.surfaces.find((s) => s.id === id)?.materialTag;
+  const tagged = (s: LevelSurfaceDef, tag: string | undefined) => (tag ? { ...s, materialTag: tag } : s);
+  const wall = (id: string, x: number, z: number, sx: number, sz: number): LevelSurfaceDef =>
+    tagged(
+      { id, kind: 'wall', position: [cx + x, h / 2, cz + z], size: [sx, h, sz], color: room.wallColor },
+      tagOf('room-wall-n'),
+    );
   const shell: LevelSurfaceDef[] = [
-    { id: 'room-floor', kind: 'floor', position: [0, -0.1, 0], size: [w, 0.2, d], color: room.floorColor },
+    tagged(
+      { id: 'room-floor', kind: 'floor', position: [cx, -0.1, cz], size: [w, 0.2, d], color: room.floorColor },
+      tagOf('room-floor'),
+    ),
     wall('room-wall-n', 0, -d / 2 + 0.1, w, 0.2),
     wall('room-wall-s', 0, d / 2 - 0.1, w, 0.2),
     wall('room-wall-w', -w / 2 + 0.1, 0, 0.2, d),
     wall('room-wall-e', w / 2 - 0.1, 0, 0.2, d),
   ];
-  const bounds = { minX: -w / 2 + 0.2, maxX: w / 2 - 0.2, minZ: -d / 2 + 0.2, maxZ: d / 2 - 0.2, wallHeight: h };
+  const bounds = {
+    minX: cx - w / 2 + 0.2,
+    maxX: cx + w / 2 - 0.2,
+    minZ: cz - d / 2 + 0.2,
+    maxZ: cz + d / 2 - 0.2,
+    wallHeight: h,
+  };
   const move = ([x, y, z]: [number, number, number]): [number, number, number] => [
     Math.max(bounds.minX + 0.2, Math.min(bounds.maxX - 0.2, x)),
     y,
@@ -67,6 +78,33 @@ export function roomOf(level: KatamariLevelDef): RoomStyle {
     floorColor: level.surfaces.find((s) => s.kind === 'floor')?.color ?? '#d6a46c',
     wallColor: level.surfaces.find((s) => s.kind === 'wall')?.color ?? '#fef3c7',
   };
+}
+
+/**
+ * Makes a level from elsewhere editable: its floor and outer walls become the room of the editor, so they
+ * follow when the player changes the size. Pictures and windows on the outer walls are left out.
+ */
+export function adoptRoom(level: KatamariLevelDef): KatamariLevelDef {
+  const { minX, maxX, minZ, maxZ } = level.bounds;
+  const atEdge = ({ position: [x, , z] }: LevelSurfaceDef) =>
+    x < minX + 0.6 || x > maxX - 0.6 || z < minZ + 0.6 || z > maxZ - 0.6;
+  const isShell = (s: LevelSurfaceDef) => s.kind === 'floor' || ((s.kind === 'wall' || s.kind === 'decor') && atEdge(s));
+  const area = (s: LevelSurfaceDef) => s.size[0] * s.size[2];
+  const floor = level.surfaces.filter((s) => s.kind === 'floor').sort((a, b) => area(b) - area(a))[0];
+  const wall = level.surfaces.find((s) => s.kind === 'wall' && atEdge(s));
+  const room = roomOf(level);
+  return applyRoom(
+    {
+      ...level,
+      surfaces: [
+        // Only the material tags of these two are read; applyRoom replaces them.
+        ...(floor ? [{ ...floor, id: 'room-floor' }] : []),
+        ...(wall ? [{ ...wall, id: 'room-wall-n' }] : []),
+        ...level.surfaces.filter((s) => !isShell(s)),
+      ],
+    },
+    { ...room, wallColor: wall?.color ?? room.wallColor },
+  );
 }
 
 export function createBlankLevel(name = 'My level', author = 'player'): KatamariLevelDef {

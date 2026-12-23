@@ -30,6 +30,17 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
+/** Redraws part of a screen and puts the focus back on the same control, so keyboard and gamepad keep their place. */
+export function keepFocus(root: HTMLElement, redraw: () => void): void {
+  const before = document.activeElement;
+  const key = (el: Element) => (el as HTMLElement).dataset.testid ?? `${el.tagName}|${el.textContent ?? ''}`;
+  const wanted = before instanceof HTMLElement && before !== root && root.contains(before) ? key(before) : null;
+  redraw();
+  if (wanted === null || (before as HTMLElement).isConnected) return;
+  const match = [...root.querySelectorAll<HTMLElement>('button, input, select')].find((el) => key(el) === wanted);
+  match?.focus({ preventScroll: true });
+}
+
 export function saveFile(name: string, data: Uint8Array | string, type: string): void {
   const url = URL.createObjectURL(new Blob([data as BlobPart], { type }));
   const a = h('a', { href: url, download: name });

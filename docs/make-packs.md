@@ -76,14 +76,15 @@ The exact rules are JSON Schema files in [`packages/schema/schemas/v1`](../packa
 
 - `sizeCm` decides when it can be picked up: the ball must be about 1.3 times as wide.
 - `sfxCategory` (`metal`, `wood`, `plastic`, `ceramic`, `soft`, `organic`, `glass`, `electronic`) sets the sound and the photo texture in the realistic style.
-- `powerUp` makes it a power-up: `{ "kind": "turbo", "durationSec": 7 }`. The kinds are `magnet`, `turbo` and `size-surge`.
+- `powerUp` makes it a power-up: `{ "kind": "turbo", "durationSec": 7 }`. The kinds are `magnet`, `turbo` and `size-surge`. An optional `strength` from 0.5 to 2 makes the effect weaker or stronger.
 - `easterEgg` makes it a hidden relic: `{ "nod": "what it refers to" }` plus the tag `easter-egg`.
 
 ### Character
 
 `rigStyle` is `stiff` (steps like a toy) or `articulated` (smooth). Name the model's nodes `Hips`, `Torso`, `Head`, `LeftArm`, `RightArm`, `LeftLeg`, `RightLeg` and the
-game animates them, and players can recolor them. The model stands on y = 0 and looks along +Z. A model without these names still works; it
-bobs as one piece.
+game animates them, and players can recolor them. Each part is its own mesh under its node; meshes bent by an armature (skinning) are not animated.
+The model stands on y = 0, looks along +Z and is about 0.27 m tall, like the characters of the game. If yours has another size, set `model.scale`
+(0.15 for a person of 1.8 m). A model without these names still works; it bobs as one piece.
 
 ### Ball skin
 
@@ -113,13 +114,14 @@ Centre objects on their middle.
 | Limit | Value |
 |---|---|
 | whole pack | 12 MB as download, 40 MB unpacked, 1,000 files |
-| one model | 3 MB, 512 nodes, 256 primitives, 100,000 vertices |
+| one model | 3 MB, 512 nodes, 256 primitives, 100,000 vertices to draw |
 | one image | 1.5 MB, 1024x1024, PNG, JPEG or WebP |
 | all images of a pack | 32 megapixels |
 | one JSON file | 512 KB |
 | one level | 1,500 objects, 400 surfaces, 200 m, 60 minutes |
 
-Buffers and images must be inside the model file. Links to other files or web addresses are refused, and so are Draco, Meshopt and KTX2 compression.
+Buffers and images must be inside the model file. Links to other files or web addresses are refused, and so are Draco, Meshopt and KTX2 compression,
+lights and shape keys.
 
 ## 4. Check
 
@@ -127,8 +129,15 @@ Buffers and images must be inside the model file. Links to other files or web ad
 npx --package @jeffscottward/katamari-schema katamari-validate ./my-pack
 ```
 
-This is the same check the game runs, so a pack that passes here is not refused there. When a level uses objects of another pack, give that
-folder too. Then try it: `npm pack` makes a `.tgz`, and Gallery, **Install a .tgz file** installs it on your device only.
+This is the same check the game runs. When your levels use objects of another pack, also the game's own ones, get that pack and name its folder with `--with`:
+
+```bash
+npm install @jeffscottward/katamari-schema @jeffscottward/katamari-pack-starter
+npx katamari-validate ./my-pack --with node_modules/@jeffscottward/katamari-pack-starter
+```
+
+Then try it: `npm pack` makes a `.tgz`, and Gallery, **Install a .tgz file** installs it on your device only. The game also loads every model once during
+the install and refuses the pack when one cannot be shown.
 
 ## Publish
 
@@ -143,4 +152,5 @@ npm search can take a while to list a new package. Until then, players can type 
 
 For a new version raise `version` in both files. Do not remove objects that people may use in their levels: the game then keeps the old version for them.
 
-**Rights:** publish only what you made or may share, and name your sources in `CREDITS.md`. Packs with content of other games are blocked.
+**Rights:** publish only what you made or may share, and name your sources in `CREDITS.md`. An exported copy of a level or character keeps the license and the
+name of the original author; when that license forbids changed copies, the export is off. Packs with content of other games are blocked.

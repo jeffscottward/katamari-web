@@ -3,7 +3,7 @@ import { LOW_POLY } from '@jeffscottward/katamari-engine';
 import type { InstallSource, NpmSearchHit } from '@jeffscottward/katamari-mods';
 import { PackError, isNewerVersion, searchPacks } from '@jeffscottward/katamari-mods';
 import type { KatamariLevelDef } from '@jeffscottward/katamari-schema';
-import { h } from './dom.js';
+import { h, keepFocus } from './dom.js';
 import { drawLevelMap, fitLevel } from './level-map.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
 
@@ -143,6 +143,9 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
     if (tab === 'browse') render();
   };
 
+  const sameItem = (kind: string, id: string) =>
+    [...body.querySelectorAll<HTMLImageElement>('img.mod-thumb')].filter((el) => el.dataset.kind === kind && el.dataset.id === id);
+
   /** One picture at a time, only for cards that scroll into view. */
   const watcher = new IntersectionObserver((seen) => {
     for (const entry of seen) {
@@ -153,14 +156,15 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
       const key = `${kind}|${id}`;
       let picture = thumbs.get(key);
       if (!picture) {
-        const job = thumbQueue.then(() => (root.isConnected && img.isConnected ? game.renderThumbnail(kind, id) : ''));
+        const job = thumbQueue.then(() => (sameItem(kind, id).length > 0 ? game.renderThumbnail(kind, id) : ''));
         picture = job.catch(() => '');
         thumbQueue = picture;
         thumbs.set(key, picture);
       }
       void picture.then((url) => {
-        if (url) img.src = url;
-        else thumbs.delete(key);
+        if (!url) thumbs.delete(key);
+        // The cards may have been drawn again meanwhile.
+        else for (const el of [img, ...sameItem(kind, id)]) el.src = url;
       });
     }
   });
@@ -276,7 +280,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
         if (f) void f.arrayBuffer().then((b) => install({ tgz: new Uint8Array(b) }, f.name));
       },
     });
-    const cards = hits.map((hit) => {
+    const cards = hits.filter((hit) => !mods.blocked.has(hit.name)).map((hit) => {
       const installed = mods.installed.find((p) => p.stored.name === hit.name);
       const builtIn = mods.isBuiltIn(hit.name);
       const update = installed?.stored.source === 'npm' && isNewerVersion(hit.version, installed.stored.version);
@@ -297,8 +301,8 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
       return card({
         id: hit.name,
         title: hit.title ?? hit.name,
-        badge: builtIn ? 'Built in' : installed ? `Installed ${installed.stored.version}` : own ? 'By the game' : 'Community, unreviewed',
-        lines: [hit.description, `${hit.name}${hit.version ? ` ${hit.version}` : ''}${hit.publisher ? `, by ${hit.publisher}` : ''}`],
+        badge: builtIn ? 'Built in' : own ? 'By the game' : 'Community, unreviewed',
+        lines: [installed ? `Installed: ${installed.stored.version}` : '', hit.description, `${hit.name}${hit.version ? ` ${hit.version}` : ''}${hit.publisher ? `, by ${hit.publisher}` : ''}`],
         actions,
       });
     });
@@ -386,10 +390,10 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
               id: l.id,
               title: l.name,
               picture: levelPicture(l),
-              badge: own.has(l.id) ? 'Yours' : undefined,
+              badge: own.has(l.id) ? (mods.isPlayable(l) ? 'Yours' : 'Your draft') : undefined,
               lines: [l.description, `${l.startDiameterCm} cm to ${l.targetDiameterCm} cm in ${Math.round(l.timeLimitSec / 60)} min, ${l.placements.length} objects`],
               actions: [
-                { label: 'Play', main: true, testid: `play-${l.id}`, run: () => void ctx.playLevel(l.id) },
+                { label: 'Play', main: true, testid: `play-${l.id}`, disabled: own.has(l.id) && !mods.isPlayable(l), run: () => void ctx.playLevel(l.id) },
                 { label: own.has(l.id) ? 'Edit' : 'Edit a copy', testid: `edit-${l.id}`, run: () => ctx.openEditor(l.id) },
               ],
             }),
@@ -471,6 +475,15 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
         : h('span'),
       grid(
         [
+          ...mods.leftOutCharacters.map((c) =>
+            card({
+              id: c.id,
+              title: c.def.name,
+              badge: 'Switched off',
+              lines: ['Your character, left out because the last start did not finish.'],
+              actions: [{ label: 'Delete', run: () => void mods.deleteCharacter(c.id).then(render, sayError) }],
+            }),
+          ),
           ...mods.broken.map((b) =>
             card({
               id: b.name,
@@ -505,7 +518,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
               lines: [
                 manifest.description ?? '',
                 counts,
-                `${stored.name}, ${manifest.license}, by ${manifest.author}, ${(stored.bytes / 1048576).toFixed(1)} MB${stored.source === 'file' ? ', from a file' : ''}`,
+                `${stored.name}, ${manifest.license}, by ${manifest.author}${stored.name.startsWith(SCOPE) && stored.source === 'npm' ? '' : ' (community, unreviewed)'}, ${(stored.bytes / 1048576).toFixed(1)} MB${stored.source === 'file' ? ', from a file' : ''}`,
               ],
               actions: [
                 ...pack.levels.slice(0, 3).map((l) => ({ label: `Play ${l.name}`, main: true, run: () => void ctx.playLevel(l.id) })),
@@ -521,7 +534,10 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
   };
 
   function render(): void {
-    if (!root.classList.contains('active')) return;
+    if (root.classList.contains('active')) keepFocus(root, draw);
+  }
+
+  function draw(): void {
     const scroll = body.scrollTop;
     tabBar.replaceChildren(
       ...TABS.map(([id, label]) =>
@@ -559,6 +575,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
       if (id && TABS.some(([t]) => t === id)) tab = id as Tab;
       say('');
       render();
+      void mods.refreshBlocked().then(render);
       void runSearch();
     },
     close: () => {

@@ -88,7 +88,7 @@ from `@katamari/<x>` to `@jeffscottward/katamari-<x>`.
 | `controls`, `engine`, `net` | renamed | input, renderer + simulation, online | MIT | yes | yes |
 | `mods` | new | npm source, `.tgz` read and write, install, storage | MIT | yes | yes |
 | `pack-starter`, `pack-story`, `level-living-room` | renamed | built-in content | CC0-1.0 | yes | yes |
-| `pack-realistic` | new | CC0 photo textures | CC0-1.0 | yes | addresses only; images load on first use |
+| `pack-realistic` | new | CC0 photo textures | CC0-1.0 | yes | addresses only; images load when first shown |
 | `pack-carnival` | new | example pack | CC0-1.0 | yes | **no** |
 | `web` | renamed | the site | none | no (private) | is the app |
 
@@ -129,7 +129,8 @@ Install from npm:
 3. The tarball is streamed with a byte cap and its SHA-512 is compared with `integrity`. This proves the file is the one npm lists; it does not prove that the author is honest.
 4. It is unpacked with a second byte cap. Only `.json, .gltf, .glb, .png, .jpg, .jpeg, .webp, .md` and `LICENSE` files are kept; JavaScript is dropped unread.
 5. `validatePackFiles` runs, then `checkLevel` for each level against the objects of the pack and of installed packs.
-6. Only when everything passes, the pack is stored and registered.
+6. The game loads each model once with the real loader.
+7. Only when everything passes, the pack is stored and registered. Tabs take turns (Web Locks) and first read what other tabs have stored.
 
 | Rule | Requirement |
 |---|---|
@@ -139,8 +140,8 @@ Install from npm:
 | Schema and IDs | every entry valid; IDs unique; prefix rule (5.3) |
 | GLTF format | version 2.0, at least one mesh, valid JSON or GLB container |
 | GLTF buffers and images | embedded only; images PNG, JPEG or WebP by header |
-| GLTF extensions required | `KHR_materials_unlit, _emissive_strength, _specular, _ior, _clearcoat, _sheen, _transmission, _volume`, `KHR_texture_transform, KHR_mesh_quantization, KHR_lights_punctual` |
-| GLTF size | at most 512 nodes, 256 primitives, 100,000 vertices; no node cycles; accessors inside their buffers |
+| GLTF extensions required | `KHR_materials_unlit, _emissive_strength, _specular, _ior, _clearcoat, _sheen, _transmission, _volume`, `KHR_texture_transform, KHR_mesh_quantization`; Draco and lights are refused also when only mentioned |
+| GLTF size | at most 512 nodes, 256 primitives, 100,000 vertices to draw (the longer of positions and indexes); no node cycles; accessors aligned and inside their buffers; no shape keys; a GLB has one JSON part |
 | Images | at most 1024x1024; at most 32 megapixels decoded per pack |
 | Levels | at most 1,500 placements, 400 surfaces, 200 m per side, 60 min; every object known; at most 20,000 primitives and 3 million vertices in total |
 | Installed | at most 30 packs, 100 MB |
@@ -154,7 +155,7 @@ Other protection: `/blocked-packs.json` on our site lists refused npm names and 
 carry an "unreviewed" label. All pack text is written with `textContent` or `escapeHtml`. The page has a strict
 Content-Security-Policy without `'unsafe-eval'`; for that, the Ajv validators are generated as plain code at build time.
 A "loading mods" flag is set before saved mods are applied. It is cleared after 5 seconds of rendered frames on any screen, or when the page is
-hidden or closed. If it is still set at the next start, the last start crashed: the game starts with mods off and says so.
+hidden or closed. Each tab has its own flag and holds a lock while it lives. A flag without a living tab means that start crashed: the game starts with mods off and says so.
 
 ### 5.5 Storage
 
@@ -176,13 +177,14 @@ A top-down 2D canvas for mouse and one finger. Tools: object, platform, ramp, ru
 can be moved, rotated (surfaces in 90 degree steps), resized, duplicated and deleted. Settings: name, description, room
 size, start size, goal, time, colors, music. Undo keeps 50 steps. Scatter adds random objects. Problems are shown in words on each change,
 including "goal cannot be reached", found by rolling up reachable objects from small to large with the 0.78 pickup ratio.
-Actions: Test play (returns to the editor), Save, Open, Copy, Delete, Export JSON, Export pack (`.tgz`), Import JSON. Heights come from the surface under the
+Actions: Test play (returns to the editor), Save, Open, Copy, Delete, Export JSON, Export pack (`.tgz`), Import JSON. A copy keeps the license and names the
+original author; opening another level asks first when changes are not saved. Heights come from the surface under the
 point, with the same function the simulation uses. The simulation now treats a wall inside the room as solid; walls on the room's edge change nothing.
 
 ### 5.8 Character and ball
 
 The customizer uses the game's own canvas as a showroom with the panel beside it. Colors go to the largest material of the node (`Torso`, `Head`, both arms, both legs);
-controls are off when a model lacks these nodes. Materials are cloned first. `bodyScale` scales `Torso` in width and depth and is divided out of its
+each control is off when the model lacks its node. Materials are cloned first. `bodyScale` scales `Torso` in width and depth and is divided out of its
 children; `limbScale` scales legs and arms and lifts the hips by the same amount. Accessories are built-in low-poly meshes on `Head`.
 
 A run, ghost or room with a custom or installed character is sent as `starter:cosmic-roller`, or as the built-in character it is based on.
@@ -191,7 +193,7 @@ Ball skins build the core from `shape` and two colors, or a GLTF scaled to radiu
 
 ### 5.9 Realistic mode
 
-Visual style is `low-poly` or a texture pack ID. "Realistic" is the built-in pack `realistic`; its images are downloaded on first use; Use on any installed texture
+Visual style is `low-poly` or a texture pack ID. "Realistic" is the built-in pack `realistic`; its images are downloaded when it is first used (the gallery's Textures tab shows four of them); Use on any installed texture
 pack selects that one. Models have no UV coordinates, and their triangles are flat, so the engine computes box-projected UVs per triangle once, in object space:
 one texture read, standard materials, and the texture sticks to rolling objects. Surfaces pick a material by `materialTag`, then `kind`; objects by `sfxCategory`.
 Normals are smoothed at shallow angles and a neutral room environment adds reflections. Switching swaps materials and geometry in place.
@@ -256,9 +258,9 @@ checkLevel(level, lookupObject): GateIssue[]   // used by the CLI, the installer
 parsePackSpec(text): { name: string; version: string } | null
 interface StoredPack { name; version; source: 'npm' | 'file'; integrity; installedAt; bytes; files: Record<string, Uint8Array> }
 interface ModStore { persistent: boolean; list(table); put(table, value); delete(table, key) }   // tables: packs, levels, characters
-preparePackInstall(input: { spec } | { tgz }, env: { fetch; builtIns; installed; blocked }): Promise<{ stored; pack }>  // throws PackError { issues, needs: string[] }
+preparePackInstall(input: { spec } | { tgz }, env: { fetch; builtIns; lookupBuiltIn; installed; savedLevels; blocked }): Promise<{ stored; pack }>  // throws PackError { issues, needs: string[] }
 simulateMaxDiameter(level, lookupObject): number
-buildPackTgz(files): Promise<Uint8Array>
+readTgz(bytes): Promise<Map<string, Uint8Array>>; writeTgz(files): Promise<Uint8Array>
 // engine
 ContentPackBundle += texturePacks?, music?, imageUrls?   // registerPack: check all, then commit; owner map for every ID and model path
 registry.unregisterPack(packId); getAllBallSkins(); resolveBallSkinGltf(id); getAllTexturePacks(); getTexturePack(id); getAllMusic()
@@ -283,7 +285,7 @@ and glass stone, soft fabric, organic paper. Material tags are mapped from the t
 
 ### Tests
 
-Gate: one case at the limit and one over it for each rule; a hash mismatch; a tarball with `..`; a missing dependency leaves store and registry unchanged; two reloads without playing keep mods on. Registry: a
+Gate: one case over the limit for each rule, and one at the limit where the two are easy to mix up; files that readers count differently; a hash mismatch; a tarball with `..`; a missing dependency leaves store and registry unchanged; two reloads without playing keep mods on. Registry: a
 failed `registerPack` changes nothing; unregister then reinstall. Simulation: equal snapshots across skins and characters. Mutation check: remove the hash, path and ID
 prefix rules one at a time; the suite must fail each time.
 

@@ -80,6 +80,9 @@ importers:
       '@jeffscottward/katamari-schema':
         specifier: workspace:*
         version: link:../schema
+      '@types/three':
+        specifier: ^0.175.0
+        version: 0.175.0
       three:
         specifier: ^0.175.0
         version: 0.175.0
@@ -93,9 +96,6 @@ importers:
       '@jeffscottward/katamari-pack-story':
         specifier: workspace:*
         version: link:../pack-story
-      '@types/three':
-        specifier: ^0.175.0
-        version: 0.175.0
 
   packages/level-living-room:
     dependencies:

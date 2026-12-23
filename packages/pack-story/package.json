@@ -13,7 +13,12 @@
     "./meta": {
       "types": "./dist/meta.d.ts",
       "import": "./dist/meta.js"
-    }
+    },
+    "./pack.json": "./pack.json",
+    "./objects/*": "./objects/*",
+    "./levels/*": "./levels/*",
+    "./characters/*": "./characters/*",
+    "./models/*": "./models/*"
   },
   "scripts": {
     "generate": "node scripts/generate-story-pack.mjs",

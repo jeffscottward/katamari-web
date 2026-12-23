@@ -295,7 +295,7 @@ test('customizer: look and ball survive a reload, and scores still count', async
   expect(state.characterId).toMatch(/^local:char-/);
 
   // Play a real run on a built-in level and hand in the score.
-  await page.evaluate(() => window.__KATAMARI__!.startMission('story:sunbeam-study'));
+  await page.evaluate(() => window.__KATAMARI__!.startMission('story:starlight-market'));
   await page.keyboard.down('KeyW');
   // The server refuses runs under 3 seconds.
   await expect.poll(() => page.evaluate(() => window.__KATAMARI__!.getSnapshot().elapsedSec), { timeout: 60_000 }).toBeGreaterThan(4);
@@ -332,6 +332,116 @@ test('realistic style loads its photos on first use and switches during a missio
   await ready(page);
   await expect.poll(async () => (await mods(page)).style).toBe('realistic:photo');
   expect(problems).toEqual([]);
+});
+
+test('after a crash mods stay off once and the bad pack can be removed', async ({ page, context }) => {
+  await openGame(page);
+  await page.getByTestId('btn-gallery').click();
+  await page.getByTestId('gallery-file').setInputFiles({ name: 'x.tgz', mimeType: 'application/gzip', buffer: Buffer.from(await packTgz()) });
+  await expect(page.getByTestId('gallery-message')).toContainText('is installed');
+
+  // A second tab is not a crash: the first one is alive while both load.
+  const second = await context.newPage();
+  await second.goto('/');
+  await ready(second);
+  expect(await mods(second)).toMatchObject({ safeMode: false, packs: ['katamari-pack-demo@1.0.0'] });
+  await second.close();
+
+  // The flag of a tab that no longer exists.
+  await page.evaluate(() => localStorage.setItem('katamari:mods-loading:gone', '1'));
+  await page.reload();
+  await ready(page);
+  expect(await mods(page)).toMatchObject({ safeMode: true, packs: [], broken: ['katamari-pack-demo'] });
+  await page.getByTestId('btn-gallery').click();
+  await page.getByTestId('gallery-tab-installed').click();
+  await page.getByTestId('card-katamari-pack-demo').getByText('Remove').click();
+  await expect(page.getByTestId('gallery-body')).toContainText('No packs installed yet');
+  await page.reload();
+  await ready(page);
+  expect(await mods(page)).toMatchObject({ safeMode: false, packs: [], broken: [] });
+});
+
+test('two tabs do not overwrite each other', async ({ page, context }) => {
+  const other = await context.newPage();
+  await openGame(page);
+  await openGame(other);
+  // Tab two would continue the open draft of tab one, so it starts a level of its own.
+  other.on('dialog', (d) => void d.accept());
+  const make = async (p: Page, name: string) => {
+    await p.getByTestId('btn-editor').click();
+    await p.getByTestId('editor-panel-files').click();
+    await p.getByTestId('btn-editor-new').click();
+    await p.getByTestId('editor-panel-objects').click();
+    await p.getByTestId('btn-editor-scatter').click();
+    await p.getByTestId('editor-panel-level').click();
+    await p.getByTestId('editor-name').fill(name);
+    await p.getByTestId('editor-name').blur();
+    await p.getByTestId('btn-editor-save').click();
+    await expect(p.getByTestId('editor-title')).toHaveText(name);
+  };
+  await make(page, 'From tab one');
+  await make(other, 'From tab two');
+  expect((await mods(other)).levels).toHaveLength(2);
+
+  // Tab two opens the level of tab one; tab one saves again; then tab two must not win silently.
+  const [first] = (await mods(page)).levels;
+  await other.getByTestId('editor-panel-files').click();
+  await other.getByTestId(`editor-open-${first}`).click();
+  await page.getByTestId('editor-name').fill('Newer');
+  await page.getByTestId('editor-name').blur();
+  await page.getByTestId('btn-editor-save').click();
+  await expect(page.getByTestId('editor-title')).toHaveText('Newer');
+  await other.getByTestId('btn-editor-save').click();
+  await expect(other.getByTestId('hud-toast')).toContainText('changed in another tab');
+});
+
+test('a character whose model does not load falls back instead of stopping the game', async ({ page }) => {
+  await openGame(page);
+  await page.getByTestId('btn-customize').click();
+  await page.getByTestId('btn-custom-save').click();
+  await expect(page.getByTestId('custom-status')).toContainText('is saved');
+  // Damage the stored model in a way only the loader notices.
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok) => (indexedDB.open('katamari-mods').onsuccess = (e) => ok((e.target as IDBOpenDBRequest).result)));
+    const store = db.transaction('characters', 'readwrite').objectStore('characters');
+    const row = await new Promise<{ model: Uint8Array }>((ok) => (store.getAll().onsuccess = (e) => ok((e.target as IDBRequest).result[0])));
+    const doc = JSON.parse(new TextDecoder().decode(row.model));
+    doc.animations = [{ channels: [{ sampler: 9, target: { node: 0, path: 'rotation' } }], samplers: [] }];
+    row.model = new TextEncoder().encode(JSON.stringify(doc));
+    await new Promise((ok) => (store.put(row).onsuccess = ok));
+    db.close();
+  });
+  await page.reload();
+  await ready(page);
+  expect((await mods(page)).characterId).toBe('starter:cosmic-roller');
+  await page.evaluate(() => window.__KATAMARI__!.startMission('story:sunbeam-study'));
+  expect(await screen(page)).toBe('playing');
+});
+
+test('editor: a draft without objects survives a reload, and copies resize', async ({ page }) => {
+  await openGame(page);
+  await page.getByTestId('btn-editor').click();
+  await page.getByTestId('editor-tool-platform').click();
+  const box = (await page.getByTestId('editor-canvas').boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 3);
+  await expect(page.getByTestId('editor-title')).toHaveText('My level *');
+  await page.reload();
+  await ready(page);
+  await page.getByTestId('btn-editor').click();
+  await expect(page.getByTestId('editor-title')).toHaveText('My level *');
+  // Unsaved work is only replaced after a yes.
+  page.once('dialog', (d) => void d.dismiss());
+  await page.getByTestId('btn-editor-back').click();
+  await page.getByTestId('btn-gallery').click();
+  await page.getByTestId('gallery-tab-levels').click();
+  await page.getByTestId('edit-story:sunbeam-study').click();
+  await expect(page.getByTestId('editor-title')).toHaveText('My level *');
+  await page.getByTestId('btn-editor-back').click();
+  await page.getByTestId('btn-gallery').click();
+  page.once('dialog', (d) => void d.accept());
+  await page.getByTestId('edit-story:sunbeam-study').click();
+  await expect(page.getByTestId('editor-title')).toHaveText('Sunbeam Study copy *');
+  await expect(page.getByTestId('editor-problems')).toContainText('Ready to play');
 });
 
 for (const size of SIZES) {

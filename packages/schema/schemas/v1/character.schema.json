@@ -52,7 +52,8 @@
         },
         "scale": {
           "type": "number",
-          "exclusiveMinimum": 0
+          "exclusiveMinimum": 0,
+          "maximum": 1000
         }
       }
     },

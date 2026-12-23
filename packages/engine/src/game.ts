@@ -220,6 +220,8 @@ export class KatamariGame {
     if (!level) {
       throw new Error(`Level "${levelId}" not found in registered packs`);
     }
+    // Throws for a level with unknown objects, before anything on screen changes.
+    const nextSim = new KatamariSimulation(level, this.registry);
     const token = ++this.loadToken;
     this.isLoadingMission = true;
     this.controls.setGameplayEnabled(false);
@@ -228,7 +230,6 @@ export class KatamariGame {
       this.activeCharacterId = opts.characterId;
     }
 
-    const nextSim = new KatamariSimulation(level, this.registry);
     if (typeof opts?.spawnSlot === 'number') {
       nextSim.setSpawnSlot(opts.spawnSlot, opts.spawnTotal ?? 4);
     }
@@ -257,7 +258,8 @@ export class KatamariGame {
     this.setMode(nextMode);
 
     const levelTrack = level.story?.musicTrackId ?? level.musicTrackId;
-    if (levelTrack && this.music.getCurrentTrack().source !== 'local') {
+    const known = this.music.getPlaylist().some((t) => t.id === levelTrack);
+    if (levelTrack && known && this.music.getCurrentTrack().source !== 'local') {
       this.music.selectTrack(levelTrack, nextMode === 'playing');
     } else if (nextMode === 'playing') {
       this.music.setPlaying(true);
@@ -281,11 +283,8 @@ export class KatamariGame {
   /** Adds or replaces a content pack while the game runs. Throws, and changes nothing, when it is not valid. */
   addPack(bundle: ContentPackBundle): void {
     this.registry.registerPack(bundle);
-    this.packContentChanged([
-      ...(bundle.objects ?? []),
-      ...(bundle.characters ?? []),
-      ...(bundle.ballSkins ?? []),
-    ].map((d) => d.id));
+    const { objects = [], characters = [], ballSkins = [], texturePacks = [] } = bundle;
+    this.packContentChanged([...objects, ...characters, ...ballSkins, ...texturePacks].map((d) => d.id));
   }
 
   removePack(packId: string): void {
@@ -295,11 +294,11 @@ export class KatamariGame {
   private packContentChanged(ids: string[]): void {
     this.sceneRenderer.evictModels(ids);
     this.music.setPackTracks(this.registry.getAllMusic());
-    // Something on screen came from a pack that is gone: go back to the default look.
+    // What is on screen came from a pack that was replaced or is gone: load it again, or the default.
     const skin = this.sceneRenderer.getActiveBallSkinId();
     if (ids.includes(skin)) void this.setBallSkin(skin);
     const style = this.sceneRenderer.getVisualStyle();
-    if (style !== 'low-poly' && !this.registry.getTexturePack(style)) void this.setVisualStyle('low-poly');
+    if (ids.includes(style)) void this.setVisualStyle(style);
   }
 
   setBallSkin(skinId: string): Promise<void> {
@@ -312,7 +311,7 @@ export class KatamariGame {
   }
 
   /** Shows a character and a ball on the customizer stage instead of the level. */
-  showInShowroom(subjects: ShowroomSubjects): Promise<CharacterRegion[]> {
+  showInShowroom(subjects: ShowroomSubjects): Promise<CharacterRegion[] | null> {
     if (this.mode !== 'showroom') this.setMode('showroom');
     return this.sceneRenderer.showInShowroom(subjects, this.registry);
   }

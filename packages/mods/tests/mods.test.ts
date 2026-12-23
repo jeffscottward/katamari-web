@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -8,6 +9,7 @@ import type { InstallEnv, InstalledPack } from '../src/index.js';
 import {
   MemoryModStore,
   PackError,
+  adoptRoom,
   applyRoom,
   characterPackFiles,
   createBlankLevel,
@@ -174,6 +176,21 @@ describe('preparePackInstall', () => {
     expect((await refusal(preparePackInstall({ spec: 'katamari-pack-demo' }, env({ installed, fetch: npm.fetch })))).message).toContain('from a file');
   });
 
+  it('keeps to 30 packs and 100 MB', async () => {
+    const one = await preparePackInstall({ tgz: await packTgz() }, env());
+    const others = (n: number, bytes = 1): InstalledPack[] =>
+      Array.from({ length: n }, (_, i) => ({
+        stored: { ...one.stored, name: `p${i}`, bytes },
+        pack: { ...one.pack, manifest: { ...one.pack.manifest, id: `p${i}` } },
+      }));
+    const tgz = await packTgz();
+    await preparePackInstall({ tgz }, env({ installed: others(PACK_LIMITS.installedPacks - 1) }));
+    const full = env({ installed: others(PACK_LIMITS.installedPacks) });
+    expect((await refusal(preparePackInstall({ tgz }, full))).message).toContain('Remove a pack first');
+    const heavy = env({ installed: others(1, PACK_LIMITS.installedBytes) });
+    expect((await refusal(preparePackInstall({ tgz }, heavy))).message).toContain('Remove a pack first');
+  });
+
   it('refuses a package that is not a pack', async () => {
     const tgz = await writeTgz(new Map([['package.json', new TextEncoder().encode('{"name":"left-pad","version":"1.0.0"}')]]));
     expect((await refusal(preparePackInstall({ tgz }, env()))).message).toContain('not a Katamari pack');
@@ -231,7 +248,37 @@ describe('level drafts', () => {
   });
 });
 
+describe('copies of finished levels', () => {
+  const levels = ['level-living-room/levels/living-room', 'pack-story/levels/sunbeam-study', 'pack-story/levels/clover-courtyard', 'pack-story/levels/starlight-market', 'pack-carnival/levels/midway'];
+  it.each(levels)('%s can be resized: one floor, four outer walls, nothing left standing inside', (file) => {
+    const source = JSON.parse(fs.readFileSync(path.join(REPO, `packages/${file}.json`), 'utf8')) as KatamariLevelDef;
+    const copy = adoptRoom(source);
+    expect(roomOf(copy)).toMatchObject({ wallHeightM: source.bounds.wallHeight });
+    const inner = (l: KatamariLevelDef) => l.surfaces.filter((s) => s.kind !== 'floor' && s.kind !== 'wall').map((s) => s.id);
+    expect(inner(copy)).toEqual(source.surfaces.filter((s) => ['rug', 'platform', 'ramp'].includes(s.kind)).map((s) => s.id));
+    const wide = applyRoom(copy, { ...roomOf(copy), widthM: 60, floorColor: '#123456' });
+    expect(wide.surfaces.filter((s) => s.kind === 'floor').map((s) => s.color)).toEqual(['#123456']);
+    expect(wide.surfaces.filter((s) => s.kind === 'wall')).toHaveLength(4);
+    expect(wide.surfaces.filter((s) => s.kind === 'wall').every((s) => s.id.startsWith('room-wall-'))).toBe(true);
+    expect(wide.bounds.maxX - wide.bounds.minX).toBeCloseTo(59.6);
+    const tag = source.surfaces.find((s) => s.kind === 'floor')?.materialTag;
+    expect(wide.surfaces[0]?.materialTag).toBe(tag);
+    expect(validateLevel(wide).errors).toEqual([]);
+  });
+});
+
 describe('export', () => {
+  it('keeps the license and the name of the original author', () => {
+    const alice = { ...createBlankLevel('Hill'), author: 'Alice', license: 'CC-BY-NC-4.0' };
+    const files = levelPackFiles(alice, { title: 'Hill 2', author: 'Bob' }, () => undefined);
+    const read = (p: string) => JSON.parse(new TextDecoder().decode(files.get(p))) as Record<string, string>;
+    expect(read('package.json').license).toBe('CC-BY-NC-4.0');
+    expect(read('pack.json').license).toBe('CC-BY-NC-4.0');
+    expect(read('levels/level.json').author).toBe('Bob, after a level by Alice');
+    expect(new TextDecoder().decode(files.get('CREDITS.md'))).toContain('Alice');
+    expect(() => levelPackFiles({ ...alice, license: 'CC-BY-ND-4.0' }, { title: 'x', author: 'Bob' }, () => undefined)).toThrow(/does not allow/);
+  });
+
   it('turns names into free pack IDs', () => {
     expect(toPackId('  Möon Räcer!! ')).toMatch(/^mo-?on-ra-?cer$/);
     expect(toPackId('Starter')).toBe('my-starter');

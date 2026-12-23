@@ -3,11 +3,37 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { KatamariLevelDef } from '../src/index.js';
-import { PACK_LIMITS, checkLevel, isSafePackPath, readImageInfo, validateMusic, validatePackFiles, validateTexturePack } from '../src/index.js';
+import { PACK_LIMITS, checkLevel, inspectGltf, isSafePackPath, readImageInfo, validateMusic, validatePackFiles, validateTexturePack } from '../src/index.js';
 import type { Files, LooseGltf } from '../../mods/tests/fixtures.js';
 import { gltf, level, object, packFiles } from '../../mods/tests/fixtures.js';
 
 const SCHEMA_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/** A GLB file from raw parts. */
+function glb(parts: Array<[type: number, body: Uint8Array]>, version = 2): Uint8Array {
+  const chunks = parts.map(([type, body]) => {
+    const size = Math.ceil(body.length / 4) * 4;
+    const chunk = new Uint8Array(8 + size).fill(type === 0x4e4f534a ? 32 : 0, 8);
+    new DataView(chunk.buffer).setUint32(0, size, true);
+    new DataView(chunk.buffer).setUint32(4, type, true);
+    chunk.set(body, 8);
+    return chunk;
+  });
+  const out = new Uint8Array(12 + chunks.reduce((n, c) => n + c.length, 0));
+  const v = new DataView(out.buffer);
+  v.setUint32(0, 0x46546c67, true);
+  v.setUint32(4, version, true);
+  v.setUint32(8, out.length, true);
+  let at = 12;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
+}
+const JSON_PART = 0x4e4f534a;
+const BIN_PART = 0x004e4942;
+const glbRules = (bytes: Uint8Array) => inspectGltf(bytes, true).problems.map((p) => p.rule);
 
 /** A PNG header is enough: the gate reads the size and never decodes the picture. */
 export function png(width: number, height: number): Uint8Array {
@@ -82,8 +108,38 @@ describe('safety gate: what a pack may contain', () => {
     ['too many primitives', 'gltf-size', model((d) => (d.meshes[0].primitives = Array(PACK_LIMITS.modelPrimitives + 1).fill(d.meshes[0].primitives[0])))],
     ['too many vertices without data', 'gltf-size', model((d) => (d.accessors[0] = { componentType: 5126, count: PACK_LIMITS.modelVertices + 1, type: 'VEC3' }))],
   ];
-  it.each(cases)('refuses %s', (_name, rule, change) => {
+  // Files that one reader counts differently from the other. Each of these once passed the gate.
+  const tricks: Array<[string, string, Change]> = [
+    ['primitives as an object with a length', 'gltf-format', model((d) => (d.meshes[0].primitives = { length: 2000, 0: d.meshes[0].primitives[0] }))],
+    ['nodes as an object', 'gltf-format', model((d) => (d.nodes = { 0: { mesh: 0 }, length: 1 }))],
+    ['children as an object', 'gltf-nodes', model((d) => (d.nodes[0].children = { length: 1, 0: 0 }))],
+    ['images as an object', 'gltf-format', model((d) => (d.images = { 0: { uri: 'https://evil.example/a.png' } }))],
+    ['a long index list over few points', 'gltf-size', model((d) => { d.accessors.push({ componentType: 5125, count: 200_000, type: 'SCALAR' }); d.meshes[0].primitives[0].indices = 1; })],
+    ['shape keys', 'gltf-format', model((d) => (d.meshes[0].primitives[0].targets = [{ POSITION: 0 }]))],
+    ['lights', 'gltf-extension', model((d) => (d.extensionsUsed = ['KHR_lights_punctual']))],
+    ['Draco that is only mentioned', 'gltf-extension', model((d) => (d.extensionsUsed = ['KHR_draco_mesh_compression']))],
+    ['an extension name that is not text', 'gltf-format', model((d) => (d.extensionsRequired = [{ toString: 1 }]))],
+    ['no scene', 'gltf-format', model((d) => { delete d.scenes; delete d.scene; })],
+    ['a scene with a missing node', 'gltf-nodes', model((d) => (d.scenes = [{ nodes: [7] }]))],
+    ['a missing material', 'gltf-format', model((d) => (d.meshes[0].primitives[0].material = 3))],
+    ['a missing texture', 'gltf-format', model((d) => (d.materials = [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }]))],
+    ['numbers that are not aligned', 'gltf-buffer', model((d) => { d.accessors[0].byteOffset = 1; d.accessors[0].count = 2; })],
+    ['a number that JSON reads as infinite', 'schema', (f) => void f.set('objects/a.json', new TextEncoder().encode(JSON.stringify(object('demo:a')).replace('"weightGrams":5', '"weightGrams":1e999')))],
+  ];
+  it.each([...cases, ...tricks])('refuses %s', (_name, rule, change) => {
     expect(rules(change)).toContain(rule);
+  });
+
+  it('reads a GLB with one JSON part and refuses any other layout', () => {
+    const small = gltf();
+    const big = gltf((d) => (d.nodes = Array.from({ length: 400 }, () => ({ mesh: 0 }))));
+    expect(glbRules(glb([[JSON_PART, small]]))).toEqual([]);
+    expect(glbRules(glb([[JSON_PART, small], [BIN_PART, new Uint8Array(4)]]))).toEqual([]);
+    expect(glbRules(glb([[JSON_PART, small], [JSON_PART, big]]))).toEqual(['gltf-format']);
+    expect(glbRules(glb([[BIN_PART, new Uint8Array(4)], [JSON_PART, small]]))).toEqual(['gltf-format']);
+    expect(glbRules(glb([[JSON_PART, small], [BIN_PART, new Uint8Array(4)], [BIN_PART, new Uint8Array(4)]]))).toEqual(['gltf-format']);
+    expect(glbRules(glb([[JSON_PART, small]], 1))).toEqual(['gltf-format']);
+    expect(glbRules(glb([[JSON_PART, small]]).subarray(0, 40))).toEqual(['gltf-format']);
   });
 
   it('names the file and gives a reason in words', () => {

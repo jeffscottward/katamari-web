@@ -17,6 +17,7 @@ export function toPackId(name: string): string {
 
 export interface ExportInfo {
   title: string;
+  /** Who exports. The author of the original stays named next to them. */
   author: string;
   description?: string;
   version?: string;
@@ -25,8 +26,20 @@ export interface ExportInfo {
 const json = (v: unknown) => new TextEncoder().encode(`${JSON.stringify(v, null, 2)}\n`);
 const text = (v: string) => new TextEncoder().encode(v);
 
+/** Licenses that do not allow a changed copy to be shared. */
+const CLOSED_LICENSE = /\bND\b|no.?deriv|all rights reserved|unlicensed|proprietary/i;
+
+export function mayShare(license: string): boolean {
+  return !CLOSED_LICENSE.test(license);
+}
+
+function requireShareable(license: string): void {
+  if (!mayShare(license)) throw new Error(`The original has the license "${license}", which does not allow sharing changed copies.`);
+}
+
 function packFiles(
   id: string,
+  license: string,
   info: ExportInfo,
   packType: KatamariPackManifest['packType'],
   entries: KatamariPackManifest['entries'],
@@ -43,7 +56,7 @@ function packFiles(
     packType,
     description,
     entries,
-    license: 'CC0-1.0',
+    license,
     author: info.author,
     creditsFile: 'CREDITS.md',
   };
@@ -55,7 +68,7 @@ function packFiles(
         version,
         description,
         keywords: [PACK_KEYWORD],
-        license: 'CC0-1.0',
+        license,
         author: info.author,
       }),
     ],
@@ -79,13 +92,21 @@ export function levelPackFiles(
 ): Map<string, Uint8Array> {
   const id = toPackId(info.title);
   const deps = new Set(level.placements.map((p) => ownerOf(p.objectId)).filter((n): n is string => Boolean(n)));
-  const out: KatamariLevelDef = { ...level, id: `${id}:level`, packDependencies: [...deps].sort(), author: info.author };
+  requireShareable(level.license);
+  const original = level.author === 'player' || level.author === info.author ? '' : level.author;
+  const out: KatamariLevelDef = {
+    ...level,
+    id: `${id}:level`,
+    packDependencies: [...new Set([...level.packDependencies, ...deps])].sort(),
+    author: original ? `${info.author}, after a level by ${original}` : info.author,
+  };
   return packFiles(
     id,
+    level.license,
     info,
     'levels',
     { levels: ['levels/level.json'] },
-    `# Credits\n\nLevel by ${info.author}. CC0-1.0.\n\nObjects come from: ${[...deps].join(', ') || 'none'}.\n`,
+    `# Credits\n\nLevel by ${out.author}. License: ${level.license}.\n\nObjects come from: ${[...deps].join(', ') || 'none'}.\n`,
     [['levels/level.json', json(out)]],
   );
 }
@@ -98,15 +119,17 @@ export function characterPackFiles(
   info: ExportInfo,
 ): Map<string, Uint8Array> {
   const id = toPackId(info.title);
+  requireShareable(def.license);
   const ext = def.model.gltf.endsWith('.glb') ? 'glb' : 'gltf';
   const out: KatamariCharacterDef = {
     ...def,
     id: `${id}:character`,
     model: { ...def.model, gltf: `models/character.${ext}` },
-    author: info.author,
+    author: def.author === info.author ? info.author : `${info.author}, model by ${def.author}`,
   };
   return packFiles(
     id,
+    def.license,
     info,
     'characters',
     { characters: ['characters/character.json'] },

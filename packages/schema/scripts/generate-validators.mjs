@@ -27,6 +27,7 @@ export function generate() {
   const ajv = new Ajv2020.default({
     allErrors: true,
     strict: false,
+    strictNumbers: true, // refuses 1e999, which JSON.parse reads as Infinity
     code: { source: true, esm: true },
   });
   const refs = {};

@@ -121,8 +121,8 @@ export class IndexedDbModStore implements ModStore {
       try {
         const tx = this.db.transaction(table, 'readwrite');
         tx.oncomplete = () => resolve();
+        // Only here the reason is known; an error event comes earlier and always ends in an abort.
         tx.onabort = () => fail(tx.error);
-        tx.onerror = () => fail(tx.error);
         action(tx.objectStore(table));
       } catch (err) {
         fail(err as DOMException);

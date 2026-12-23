@@ -303,6 +303,8 @@ async function bootstrap(): Promise<void> {
   let selectedCharacterId = prefs.characterId;
   /** Level that was started from the editor, or null. */
   let testPlayLevelId: string | null = null;
+  /** Counts screen changes, so a screen that loads late does not cover a newer one. */
+  let navigation = 0;
   const openModScreens = new Map<ModScreenId, AppScreen>();
   let minimapRotateWithCamera = true;
   let userTouchOverlayPref: boolean | null = null;
@@ -649,7 +651,7 @@ async function bootstrap(): Promise<void> {
       const activeEl = document.activeElement;
       if (activeEl instanceof HTMLInputElement && activeEl.type === 'range') {
         const delta = ui.right ? 5 : -5;
-        const nextVal = Math.max(0, Math.min(100, Number(activeEl.value) + delta));
+        const nextVal = Math.max(Number(activeEl.min || 0), Math.min(Number(activeEl.max || 100), Number(activeEl.value) + delta));
         activeEl.value = String(nextVal);
         activeEl.dispatchEvent(new Event('input', { bubbles: true }));
         game.sound.playUi('click');
@@ -718,18 +720,20 @@ async function bootstrap(): Promise<void> {
   /** Mission list: built-in levels, then the player's own, then those of installed packs. */
   const allMissions = (): Array<{ level: KatamariLevelDef; tag: string }> => [
     ...builtInMissions.map((level) => ({ level, tag: level.story ? `Chapter ${level.story.chapter}` : 'Free Roll' })),
-    ...mods.levels
-      .filter((l) => game.registry.getLevel(l.id) !== undefined)
-      .map((l) => ({ level: l.level, tag: 'Your level' })),
+    ...mods.playableLevels().map((level) => ({ level, tag: 'Your level' })),
     ...mods.packLevels().map(({ level, packName }) => ({ level, tag: packName })),
   ];
 
   const chooseCharacter = async (id: string) => {
-    const known = game.registry.getCharacter(id) ? id : DEFAULT_CHARACTER_ID;
-    selectedCharacterId = known;
-    prefs.characterId = known;
+    // Set first, so a mission that starts meanwhile already uses it.
+    selectedCharacterId = game.registry.getCharacter(id) ? id : DEFAULT_CHARACTER_ID;
+    const wanted = selectedCharacterId;
+    await game.setCharacter(wanted);
+    if (selectedCharacterId !== wanted) return;
+    // The renderer falls back to a built-in character when a model does not load.
+    selectedCharacterId = game.sceneRenderer.getActiveCharacterId() ?? DEFAULT_CHARACTER_ID;
+    prefs.characterId = selectedCharacterId;
     savePrefs(prefs);
-    await game.setCharacter(known);
   };
   const chooseSkin = async (id: string) => {
     await game.setBallSkin(id);
@@ -740,7 +744,9 @@ async function bootstrap(): Promise<void> {
     const failed = await game.setVisualStyle(id);
     prefs.style = game.sceneRenderer.getVisualStyle();
     savePrefs(prefs);
-    if (failed.length > 0) showToast(`Some textures did not load: ${failed.slice(0, 3).join(', ')}`, 'knockoff');
+    if (id !== LOW_POLY && prefs.style === LOW_POLY) {
+      showToast('The textures did not load. Check your connection and try again.', 'knockoff');
+    } else if (failed.length > 0) showToast(`Some textures did not load: ${failed.slice(0, 3).join(', ')}`, 'knockoff');
     refreshStyleSelect();
   };
   const refreshStyleSelect = () => {
@@ -767,7 +773,11 @@ async function bootstrap(): Promise<void> {
   const isModScreen = (id: ScreenId): id is ModScreenId => id in modScreenEls;
   const playFromMenu = async (levelId: string) => {
     game.sound.unlock();
-    await startMission(levelId, selectedCharacterId);
+    try {
+      await startMission(levelId, selectedCharacterId);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'This level did not start.', 'knockoff');
+    }
   };
   const screenContext: ScreenContext = {
     game,
@@ -789,26 +799,37 @@ async function bootstrap(): Promise<void> {
     chooseSkin,
     chooseStyle,
   };
+  const loadModScreen = async (id: ModScreenId): Promise<AppScreen> => {
+    const root = modScreenEls[id];
+    if (id === 'gallery') return (await import('./gallery-screen.js')).createGalleryScreen(root, screenContext);
+    if (id === 'editor') return (await import('./editor-screen.js')).createEditorScreen(root, screenContext);
+    return (await import('./customizer-screen.js')).createCustomizerScreen(root, screenContext);
+  };
+  const modScreenLoads = new Map<ModScreenId, Promise<AppScreen>>();
   const openModScreen = async (id: ModScreenId, item?: string) => {
-    let screen = openModScreens.get(id);
-    if (!screen) {
-      try {
-        screen =
-          id === 'gallery'
-            ? (await import('./gallery-screen.js')).createGalleryScreen(modScreenEls.gallery, screenContext)
-            : id === 'editor'
-              ? (await import('./editor-screen.js')).createEditorScreen(modScreenEls.editor, screenContext)
-              : (await import('./customizer-screen.js')).createCustomizerScreen(modScreenEls.customize, screenContext);
-      } catch {
-        showToast('This screen did not load. Check your connection and try again.', 'knockoff');
-        return;
-      }
-      openModScreens.set(id, screen);
+    const mine = ++navigation;
+    let load = modScreenLoads.get(id);
+    if (!load) {
+      load = loadModScreen(id);
+      modScreenLoads.set(id, load);
     }
-    setScreen(id);
-    screen.open(item);
+    try {
+      const screen = await load;
+      openModScreens.set(id, screen);
+      if (mine !== navigation) return; // the player went somewhere else while it loaded
+      setScreen(id);
+      screen.open(item);
+    } catch (err) {
+      modScreenLoads.delete(id);
+      console.warn(err);
+      if (mine === navigation) showToast('This screen did not load. Check your connection and try again.', 'knockoff');
+    }
   };
   const setTestPlay = (levelId: string | null) => {
+    if (testPlayLevelId !== null && levelId === null) {
+      mods.dropDraft(testPlayLevelId);
+      if (!allMissions().some((m) => m.level.id === selectedLevelId)) selectedLevelId = builtInMissions[0]!.id;
+    }
     testPlayLevelId = levelId;
     pauseEditorBtn.hidden = levelId === null;
     resultsEditorBtn.hidden = levelId === null;
@@ -828,6 +849,8 @@ async function bootstrap(): Promise<void> {
   };
 
   const setScreen = (next: ScreenId) => {
+    navigation += 1;
+    if (next === 'splash' || next === 'select' || next === 'multiplayer' || isModScreen(next)) setTestPlay(null);
     if (isModScreen(currentScreen) && currentScreen !== next) openModScreens.get(currentScreen)?.close();
     currentScreen = next;
     appEl.dataset.screen = next;
@@ -890,7 +913,7 @@ async function bootstrap(): Promise<void> {
       online.leaveRoom();
     }
     lastMpStandings = null;
-    setTestPlay(null);
+    if (levelId !== testPlayLevelId) setTestPlay(null);
     selectedLevelId = levelId;
     selectedCharacterId = characterId;
     setModal('none');
@@ -1145,7 +1168,8 @@ async function bootstrap(): Promise<void> {
   handleResultsDisplay = (summary: MissionResultSummary) => {
     lastFinishedSummary = summary;
     const finalSnap = game.getSnapshot();
-    void online.finalizeRecording(summary, finalSnap, currentNickname, onlineCharacterId(selectedCharacterId));
+    // Test plays from the editor would push real ghosts out of the vault.
+    if (testPlayLevelId === null) void online.finalizeRecording(summary, finalSnap, currentNickname, onlineCharacterId(selectedCharacterId));
     resultsNickInput.value = currentNickname;
     const ranked = isOnlineLevel(summary.levelId);
     resultsSubmitStatusEl.textContent = ranked
@@ -1180,7 +1204,8 @@ async function bootstrap(): Promise<void> {
       progress.bestDiameterByLevel[summary.levelId] = Number(summary.finalDiameterCm.toFixed(1));
     }
     for (const egg of summary.easterEggsFound) {
-      if (!progress.discoveredEasterEggs.includes(egg.objectId)) {
+      // The counter shows the five relics of the story; relics of packs only count in the run.
+      if (egg.objectId.startsWith('story:') && !progress.discoveredEasterEggs.includes(egg.objectId)) {
         progress.discoveredEasterEggs.push(egg.objectId);
       }
     }
@@ -1418,7 +1443,6 @@ async function bootstrap(): Promise<void> {
     btn.addEventListener('click', () => {
       const levelId = testPlayLevelId;
       game.sound.playUi('back');
-      setTestPlay(null);
       void openModScreen('editor', levelId ?? undefined);
     });
   }
@@ -1432,7 +1456,7 @@ async function bootstrap(): Promise<void> {
   mustEl('btn-launch-mission').addEventListener('click', () => {
     game.sound.unlock();
     game.sound.playUi('confirm');
-    void startMission(selectedLevelId, selectedCharacterId);
+    void playFromMenu(selectedLevelId);
   });
 
   // Gameplay HUD buttons
@@ -1542,8 +1566,7 @@ async function bootstrap(): Promise<void> {
   });
   mustEl('btn-replay-mission').addEventListener('click', () => {
     game.sound.playUi('confirm');
-    const editorLevelId = testPlayLevelId;
-    void startMission(selectedLevelId, selectedCharacterId).then(() => setTestPlay(editorLevelId));
+    void playFromMenu(selectedLevelId);
   });
   mustEl('btn-results-select').addEventListener('click', () => {
     game.sound.playUi('click');
@@ -1823,6 +1846,16 @@ async function bootstrap(): Promise<void> {
     selectedCharacterId = DEFAULT_CHARACTER_ID;
     showToast('The last start did not finish, so your mods are off this time. See Gallery, Installed.', 'knockoff');
   }
+  // Five seconds of drawn frames without a crash: the mods are fine.
+  let stableMs = 0;
+  let lastFrame = performance.now();
+  const watchFrames = (now: number) => {
+    stableMs += Math.min(250, now - lastFrame);
+    lastFrame = now;
+    if (stableMs < 5000) requestAnimationFrame(watchFrames);
+    else mods.markStable();
+  };
+  requestAnimationFrame(watchFrames);
   refreshAudioUi();
   renderSelectScreen();
 
@@ -1833,7 +1866,8 @@ async function bootstrap(): Promise<void> {
     mpRoomCodeInput.value = inviteCode;
     setScreen('multiplayer');
     mpStatusNoteEl.textContent = `Invite code ${inviteCode} ready — click Join Room!`;
-  } else {
+  } else if (currentScreen === 'splash') {
+    // The menu already works while mods load; do not pull the player out of what they started.
     setScreen('splash');
   }
 

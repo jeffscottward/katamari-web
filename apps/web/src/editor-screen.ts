@@ -1,11 +1,13 @@
 import { surfaceTopAt } from '@jeffscottward/katamari-engine';
 import {
   LOCAL_PREFIX,
+  adoptRoom,
   applyRoom,
   createBlankLevel,
   draftProblems,
   isRoomSurface,
   levelPackFiles,
+  mayShare,
   newLocalId,
   roomOf,
   simulateMaxDiameter,
@@ -14,9 +16,10 @@ import {
 import type { RoomStyle } from '@jeffscottward/katamari-mods';
 import type { KatamariLevelDef, LevelSurfaceDef, RampDirection } from '@jeffscottward/katamari-schema';
 import { PACK_LIMITS, validateLevel } from '@jeffscottward/katamari-schema';
-import { h, saveFile } from './dom.js';
+import { h, keepFocus, saveFile } from './dom.js';
 import type { MapSelection, MapView } from './level-map.js';
 import { drawLevelMap, fitLevel } from './level-map.js';
+import { savePrefs } from './prefs.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
 
 type Tool = 'select' | 'object' | 'platform' | 'ramp' | 'rug' | 'wall' | 'spawn' | 'erase';
@@ -46,6 +49,18 @@ const NEW_SURFACES: Record<'platform' | 'ramp' | 'rug' | 'wall', Omit<LevelSurfa
 };
 const UNDO_STEPS = 50;
 const DRAFT_KEY = 'katamari:editor-draft';
+
+/** Reads a stored draft. Unlike a finished level it may have no objects yet. */
+function readDraft(raw: string | null): KatamariLevelDef | null {
+  try {
+    const level = JSON.parse(raw ?? 'null') as KatamariLevelDef | null;
+    if (!level) return null;
+    const probe = { ...level, placements: level.placements.length > 0 ? level.placements : [{ objectId: 'any', position: [0, 0, 0] }] };
+    return validateLevel(probe).valid ? level : null;
+  } catch {
+    return null;
+  }
+}
 
 const snap = (n: number) => Math.round(n * 20) / 20;
 
@@ -127,9 +142,9 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     // Things stand on whatever is below them now.
     for (const p of level.placements) p.position[1] = groundAt(p.position[0], p.position[2]);
     level.playerSpawn.position[1] = groundAt(level.playerSpawn.position[0], level.playerSpawn.position[2]);
-    level.packDependencies = [
-      ...new Set(level.placements.map((p) => mods.ownerOf(p.objectId)).filter((n): n is string => Boolean(n))),
-    ].sort();
+    const owners = level.placements.map((p) => mods.ownerOf(p.objectId));
+    if (level.musicTrackId) owners.push(mods.ownerOf(level.musicTrackId, 'music'));
+    level.packDependencies = [...new Set(owners.filter((n): n is string => Boolean(n)))].sort();
     keepDraft();
     draw();
     if (all) render();
@@ -164,6 +179,12 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     draw();
     render();
   };
+
+  /** True when the open level is saved, untouched and empty, or the player agrees to drop it. */
+  const mayReplace = () =>
+    saved ||
+    (undo.length === 0 && level.placements.length === 0 && level.surfaces.every(isRoomSurface)) ||
+    window.confirm(`"${level.name}" has changes that are not saved. Open another level anyway?`);
 
   const place = (def: KatamariLevelDef['placements'][number]) => {
     if (level.placements.length >= PACK_LIMITS.levelPlacements) {
@@ -254,6 +275,8 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
 
   type Drag = { mode: 'move'; dx: number; dz: number; started: boolean } | { mode: 'pan'; x: number; y: number };
   let drag: Drag | null = null;
+  /** The first finger of this gesture already changed the level. */
+  let gestureEdited = false;
   const pointers = new Map<number, { x: number; y: number }>();
   let pinch = 0;
 
@@ -266,11 +289,20 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 2) {
+      // Two fingers zoom. Take back what the first one did when it came down, and finish a move.
+      if (gestureEdited) {
+        const before = undo.pop();
+        if (before !== undefined) level = JSON.parse(before) as KatamariLevelDef;
+        selected = null;
+        changed();
+      } else if (drag?.mode === 'move' && drag.started) changed();
+      gestureEdited = false;
       drag = null;
       pinch = 0;
       return;
     }
     if (pointers.size > 2) return;
+    gestureEdited = false;
     const at = toWorld(e);
     const inside = at.x > level.bounds.minX && at.x < level.bounds.maxX && at.z > level.bounds.minZ && at.z < level.bounds.maxZ;
 
@@ -287,7 +319,10 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     }
     if (tool === 'erase') {
       const target = hit(at.x, at.z);
-      if (target && target.kind !== 'spawn') edit(() => erase(target));
+      if (target && target.kind !== 'spawn') {
+        edit(() => erase(target));
+        gestureEdited = true;
+      }
       return;
     }
     const x = snap(clampX(at.x));
@@ -305,6 +340,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
         selected = { kind: 'surface', index: level.surfaces.length - 1 };
       }
     });
+    gestureEdited = true;
     drag = { mode: 'move', dx: 0, dz: 0, started: true };
   });
 
@@ -434,6 +470,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
       if (file.size > PACK_LIMITS.jsonBytes) throw new Error('The file is larger than 512 KB.');
       const res = validateLevel(JSON.parse(await file.text()));
       if (!res.valid || !res.data) throw new Error(res.errors.slice(0, 3).map((e) => `${e.path} ${e.message}`).join('; '));
+      if (!mayReplace()) return;
       use(copyOf(res.data, res.data.name), false);
       ctx.toast(`"${level.name}" is open. Save it to keep it.`, 'goal');
     } catch (err) {
@@ -443,14 +480,14 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
   /** A level from the game or a pack as a new level of the player. Online spawns and story text do not apply. */
   const copyOf = (source: KatamariLevelDef, name: string): KatamariLevelDef => {
     const { story, multiplayerSpawns: _spawns, ...rest } = structuredClone(source);
-    return {
+    return adoptRoom({
       ...rest,
       id: newLocalId('level'),
       name: name.slice(0, 100),
       ...(story ? { musicTrackId: story.musicTrackId } : {}),
       objectives: [],
       tags: ['player-made'],
-    };
+    });
   };
 
   // ---- panels -------------------------------------------------------------
@@ -481,8 +518,8 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
       label,
       h('input', { type: 'color', value, onchange: (e) => edit(() => set((e.target as HTMLInputElement).value)) }),
     );
-  const button = (label: string, run: () => void, testid?: string, accent = '') =>
-    h('button', { type: 'button', class: `icon-btn ${accent}`, 'data-testid': testid, onclick: run }, label);
+  const button = (label: string, run: () => unknown, testid?: string, accent = '') =>
+    h('button', { type: 'button', class: `icon-btn ${accent}`, 'data-testid': testid, onclick: () => void run() }, label);
 
   const objectsPanel = (): Node[] => {
     const list = h('div', { class: 'mod-chips editor-objects' });
@@ -687,17 +724,20 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
       value: prefs.author,
       placeholder: 'Your name for the credits',
       onchange: () => {
+        const before = prefs.author || 'player';
         prefs.author = author.value.trim();
-        level.author = prefs.author || 'player';
+        // A copy of someone else's level keeps their name.
+        if (level.author === before || level.author === 'player') level.author = prefs.author || 'player';
+        savePrefs(prefs);
       },
     });
     return [
       h(
         'div',
         { class: 'mod-actions' },
-        button('New level', () => use(createBlankLevel('My level', prefs.author || 'player'), false), 'btn-editor-new'),
+        button('New level', () => mayReplace() && use(createBlankLevel('My level', prefs.author || 'player'), false), 'btn-editor-new'),
         button('Export JSON', () => saveFile(`${slug()}.json`, JSON.stringify(level, null, 2), 'application/json'), 'btn-editor-export-json'),
-        h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-editor-export-pack', disabled: findProblems().length > 0, onclick: () => void exportPack() }, 'Export npm pack (.tgz)'),
+        h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-editor-export-pack', disabled: findProblems().length > 0 || !mayShare(level.license), onclick: () => void exportPack() }, 'Export npm pack (.tgz)'),
         h('label', { class: 'icon-btn mod-file-label' }, 'Import JSON', file),
       ),
       h('label', { class: 'mod-field mod-field-wide' }, 'Author', author),
@@ -711,8 +751,8 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
           h(
             'div',
             { class: 'mod-actions' },
-            button('Open', () => use(structuredClone(l.level), true), `editor-open-${l.id}`),
-            button('Copy', () => use(copyOf(l.level, `${l.level.name} copy`), false)),
+            button('Open', () => mayReplace() && use(structuredClone(l.level), true), `editor-open-${l.id}`),
+            button('Copy', () => mayReplace() && use(copyOf(l.level, `${l.level.name} copy`), false)),
             button('Delete', () => void mods.deleteLevel(l.id).then(render, () => ctx.toast('Not deleted.', 'knockoff')), undefined, 'icon-btn-accent'),
           ),
         ),
@@ -734,7 +774,9 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     );
   }
 
-  function render(): void {
+  const render = () => keepFocus(root, drawPanels);
+
+  function drawPanels(): void {
     renderHead();
     toolbar.replaceChildren(
       ...TOOLS.map(([id, label]) =>
@@ -780,19 +822,16 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
   let opened = false;
   return {
     open: (id) => {
+      if (!opened) {
+        // Bring back what was open when the page was closed.
+        const draft = readDraft(window.localStorage.getItem(DRAFT_KEY));
+        if (draft) use(draft, mods.levels.some((l) => JSON.stringify(l.level) === JSON.stringify(draft)));
+      }
       const own = id ? mods.levels.find((l) => l.id === id) : undefined;
       const other = id && !own ? game.registry.getLevel(id) : undefined;
-      if (own && level.id !== own.id) use(structuredClone(own.level), true);
-      else if (other && !id?.startsWith(LOCAL_PREFIX)) use(copyOf(other, `${other.name} copy`), false);
-      else if (!opened && !own) {
-        // Bring back what was open when the page was closed.
-        try {
-          const res = validateLevel(JSON.parse(window.localStorage.getItem(DRAFT_KEY) ?? 'null'));
-          if (res.valid && res.data) use(res.data, mods.levels.some((l) => JSON.stringify(l.level) === JSON.stringify(res.data)));
-        } catch {
-          // No usable draft: start with the empty room.
-        }
-      }
+      if (own && level.id !== own.id) {
+        if (mayReplace()) use(structuredClone(own.level), true);
+      } else if (other && !id?.startsWith(LOCAL_PREFIX) && mayReplace()) use(copyOf(other, `${other.name} copy`), false);
       opened = true;
       fit();
       draw();
