@@ -850,7 +850,7 @@ for (const lvl of LEVELS) {
 const packJson = {
   schemaVersion: '1.0.0',
   id: 'pack-story',
-  name: 'Katamari Story & Relics Pack',
+  name: 'Workshop Secrets Pack',
   version: '0.4.1',
   packType: 'mixed',
   description: '3 original rigged characters, 3 power-ups, 5 workshop secrets, 10 garden/market objects, and 3 story levels (100% CC0-1.0).',

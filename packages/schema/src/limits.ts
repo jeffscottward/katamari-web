@@ -30,6 +30,8 @@ export const PACK_LIMITS = {
 
 /** ID prefixes and pack IDs that belong to the game or to the player's own content. */
 export const RESERVED_PACK_IDS: ReadonlySet<string> = new Set([
+  'bundlebop',
+  'bundlebop-pack',
   'starter',
   'story',
   'level',

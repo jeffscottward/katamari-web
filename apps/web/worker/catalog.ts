@@ -1,3 +1,4 @@
+import { BUNDLEBOP_CHARACTER_IDS } from '@jeffscottward/bundlebop-pack/meta';
 import { LIVING_ROOM_LEVEL } from '@jeffscottward/katamari-level-living-room';
 import { buildLevelScoreCatalog } from '@jeffscottward/katamari-net';
 import { STARTER_CHARACTERS, STARTER_OBJECTS } from '@jeffscottward/katamari-pack-starter/meta';
@@ -10,5 +11,5 @@ import { STORY_CHARACTERS, STORY_LEVELS, STORY_OBJECTS } from '@jeffscottward/ka
 export const WORKER_CATALOG = buildLevelScoreCatalog(
   [...STORY_LEVELS, LIVING_ROOM_LEVEL],
   [...STARTER_OBJECTS, ...STORY_OBJECTS],
-  [...STARTER_CHARACTERS, ...STORY_CHARACTERS].map((c) => c.id),
+  [...BUNDLEBOP_CHARACTER_IDS, ...[...STARTER_CHARACTERS, ...STORY_CHARACTERS].map((c) => c.id)],
 );

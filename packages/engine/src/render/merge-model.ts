@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 /**
  * Bakes the part colors of a plain model into its vertices, so the whole object is one draw call.
- * Returns null for models with glass, light, textures or several materials per mesh; those stay as they are.
+ * Returns null for models with glass, metal, light, textures, open faces or several materials per mesh; those stay as they are.
  */
 export function mergeModel(root: THREE.Object3D): THREE.Group | null {
   root.updateMatrixWorld(true);
@@ -14,7 +14,7 @@ export function mergeModel(root: THREE.Object3D): THREE.Group | null {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh || !plain) return;
     const mat = mesh.material as THREE.MeshStandardMaterial;
-    if (Array.isArray(mesh.material) || !mat.isMeshStandardMaterial || mat.transparent || mat.map || mat.vertexColors || mat.emissive.getHex() !== 0) {
+    if (Array.isArray(mesh.material) || !mat.isMeshStandardMaterial || mat.transparent || mat.map || mat.vertexColors || mat.emissive.getHex() !== 0 || mat.metalness > 0.1 || mat.side !== THREE.FrontSide) {
       plain = false;
       return;
     }

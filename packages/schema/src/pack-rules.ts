@@ -99,6 +99,12 @@ export function checkLevel(
     }
   }
 
+  const pathInside = (origin: readonly number[], motion: { points: readonly (readonly number[])[] } | undefined) =>
+    !motion || motion.points.every((p) => inside(p.map((n, i) => n + origin[i]!), 0.5));
+  if (![...level.surfaces, ...level.placements].every((s) => pathInside(s.position, s.motion))) {
+    bad('level-layout', 'a motion path leaves the room');
+  }
+
   const unknown = new Set<string>();
   const instanceIds = new Set<string>();
   let outside = 0;

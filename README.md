@@ -1,4 +1,4 @@
-# Katamari Web
+# Bundlebop
 
 A rolling-ball game for the browser, made of parts anyone can replace. Every object, level, character, ball, texture set and music track is
 a data file in an npm package. Play it at **[katamari.jeffscott.world](https://katamari.jeffscott.world)** on a phone, tablet or computer.

@@ -18,6 +18,7 @@ import {
   sanitizeNickname,
   validateScoreSubmission,
 } from '../packages/net/dist/index.js';
+import { BUNDLEBOP_CHARACTER_IDS } from '../packages/pack-bundlebop/dist/meta.js';
 import { STARTER_CHARACTERS, STARTER_OBJECTS } from '../packages/pack-starter/dist/meta.js';
 import { STORY_CHARACTERS, STORY_LEVELS, STORY_OBJECTS } from '../packages/pack-story/dist/meta.js';
 
@@ -29,7 +30,7 @@ const HOST = process.env.HOST ?? '127.0.0.1';
 const CATALOG = buildLevelScoreCatalog(
   [...STORY_LEVELS, LIVING_ROOM_LEVEL],
   [...STARTER_OBJECTS, ...STORY_OBJECTS],
-  [...STARTER_CHARACTERS, ...STORY_CHARACTERS].map((c) => c.id),
+  [...BUNDLEBOP_CHARACTER_IDS, ...[...STARTER_CHARACTERS, ...STORY_CHARACTERS].map((c) => c.id)],
 );
 
 const MIME = {

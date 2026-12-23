@@ -762,7 +762,9 @@ export class KatamariSimulation {
     let nextZ = prevZ + this.velocity.z * dt;
 
     // Check platform vertical step-wall blocking before finalizing XZ
-    const stepResult = this.resolvePlatformSteps(prevX, prevZ, nextX, nextZ, prevGround.groundY, prevGround.onRamp);
+    // A ball in the air clears every platform below its own height.
+    const footY = Math.max(prevGround.groundY, this.position.y - this.coreRadiusM);
+    const stepResult = this.resolvePlatformSteps(prevX, prevZ, nextX, nextZ, footY, prevGround.onRamp);
     nextX = stepResult.x;
     nextZ = stepResult.z;
 
@@ -777,7 +779,9 @@ export class KatamariSimulation {
     const ground = this.sampleGround(this.position.x, this.position.z, currentFootY);
     const targetY = ground.groundY + this.coreRadiusM;
     const launcher = this.climbSurfaces.find((s) => s.kind === 'launcher' && s.id === ground.surfaceId);
-    const touching = this.position.y <= targetY + 0.015 && this.velocity.y <= 0.15;
+    // Rolling down a ramp keeps contact; only a real edge lets the ball fall.
+    const downhill = this.grounded && ground.onRamp && this.position.y - targetY < 0.12;
+    const touching = (downhill || this.position.y <= targetY + 0.015) && this.velocity.y <= 0.15;
 
     if (touching && launcher) {
       this.position.y = targetY;
@@ -1168,6 +1172,7 @@ export class KatamariSimulation {
             horizDist <= magnetRadius &&
             Math.abs(mdy) <= Math.max(0.85, this.compositeRadiusM * 2.5)
           ) {
+            item.motion = null;
             const targetVx = (mdx / horizDist) * magnetPullSpeed;
             const targetVz = (mdz / horizDist) * magnetPullSpeed;
             item.velocity.x += (targetVx - item.velocity.x) * magnetBlend;

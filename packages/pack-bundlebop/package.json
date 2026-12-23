@@ -10,7 +10,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./pack.json": "./pack.json"
+    "./pack.json": "./pack.json",
+    "./meta": {
+      "types": "./dist/meta.d.ts",
+      "import": "./dist/meta.js"
+    }
   },
   "scripts": {
     "generate": "node scripts/generate-pack.mjs",

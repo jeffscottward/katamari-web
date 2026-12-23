@@ -651,7 +651,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await waitForAppReady(page);
 
     // 1. Play a real run (>= 3.5s, collect >= 3 items) so anti-cheat accepts it with ghost proof
-    await page.evaluate(() => window.__KATAMARI__!.startMission('story:sunbeam-study', 'starter:cosmic-roller'));
+    await page.evaluate(() => window.__KATAMARI__!.startMission('story:sunbeam-study', 'bundlebop:mopsy'));
     await expect(page.getByTestId('hud-gameplay')).toBeVisible();
 
     await page.keyboard.down('KeyW');

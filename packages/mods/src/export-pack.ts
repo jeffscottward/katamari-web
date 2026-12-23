@@ -78,7 +78,7 @@ function packFiles(
     [
       'README.md',
       text(
-        `# ${info.title}\n\nA content pack for [Katamari Web](https://katamari.jeffscott.world).\n\nPublish it with \`npm publish <this file>.tgz --access public\`. Then players find it in the game under Gallery.\n`,
+        `# ${info.title}\n\nA content pack for [Bundlebop](https://katamari.jeffscott.world).\n\nPublish it with \`npm publish <this file>.tgz --access public\`. Then players find it in the game under Gallery.\n`,
       ),
     ],
     ...content,
