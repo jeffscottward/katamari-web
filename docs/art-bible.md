@@ -27,9 +27,9 @@ The Mending Crew rolls loose things into one big bundle so that the workshop can
 
 | Kind | Maximum triangles |
 |---|---|
-| Small object | 80 |
-| Normal object | 150 |
-| People, animals, vehicles | 300 |
+| Small object (below 20 cm) | 80 |
+| Normal object, also people and animals that stand still | 150 |
+| People, animals and vehicles that move | 300 |
 | Pusher character | 300 |
 | Ball core with bumps | 900 |
 
@@ -45,7 +45,7 @@ A round sphere, 20 x 14 segments, in cream and tomato quilt panels.
 | Mopsy | A walking mop: a wide fringe over two boots, no visible neck | Fringe swings side to side |
 | Kettle | A squat boiler with a spout nose and a rattling lid | Lid hops on each step |
 | Twill | A tall folded kite with a long ribbon tail | Leans far forward, tail streams back |
-| Bobbin | A thread spool on stubby legs with a needle antenna | Spool turns while pushing |
+| Bobbin | A thread spool on stubby legs with a needle antenna | Spool twists left and right with each step |
 
 ## Movers (at least 10 kinds)
 

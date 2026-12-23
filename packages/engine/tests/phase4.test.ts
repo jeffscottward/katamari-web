@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { EMPTY_CONTROL_FRAME } from '@jeffscottward/katamari-controls';
 import { LIVING_ROOM_LEVEL } from '@jeffscottward/katamari-level-living-room';
 import { STARTER_BALL_SKINS, STARTER_PACK } from '@jeffscottward/katamari-pack-starter';
+import { STORY_PACK } from '@jeffscottward/katamari-pack-story';
 import type { KatamariMusicDef } from '@jeffscottward/katamari-schema';
 import {
   ContentRegistry,
@@ -14,6 +15,7 @@ import {
   buildBallSkin,
   customizableRegions,
   surfaceTopAt,
+  tintVertexColors,
 } from '../src/index.js';
 import { chooseEdges } from '../src/render/antialias.js';
 
@@ -192,5 +194,26 @@ describe('edge smoothing', () => {
     ]) {
       expect(chooseEdges(other, 3), other).toEqual({ antialias: true, pixelRatio: 1.5 });
     }
+  });
+});
+
+describe('photo styles on models with baked colors', () => {
+  const tint = (value: number) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([0.2, 0.4, 0.1]), 3));
+    tintVertexColors(geo, new THREE.Color(1, 1, 1), new THREE.Color(0.5, 0.5, 0.5), value);
+    return [...(geo.getAttribute('color').array as Float32Array)].map((v) => Number(v.toFixed(3)));
+  };
+  it('tint 0 leaves the photo as it is, 1 gives it the color of the part', () => {
+    expect(tint(0)).toEqual([1, 1, 1]);
+    expect(tint(1)).toEqual([0.4, 0.8, 0.2]);
+    expect(tint(0.5)).toEqual([0.7, 0.9, 0.6]);
+  });
+});
+
+describe('content of version 0.5', () => {
+  it('keeps the IDs of the hidden relics, which saved levels, packs and progress use', () => {
+    const relics = STORY_PACK.objects.filter((o) => o.easterEgg).map((o) => o.id).sort();
+    expect(relics).toEqual(['story:egg-block-blade', 'story:egg-heart-cube', 'story:egg-mystery-block', 'story:egg-prism-gem', 'story:egg-tri-shard']);
   });
 });

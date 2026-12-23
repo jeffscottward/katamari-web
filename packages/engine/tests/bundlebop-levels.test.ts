@@ -116,6 +116,71 @@ describe('Bundlebop levels', () => {
     expect(highest).toBeGreaterThan(y + sy / 2 - 0.12);
   });
 
+  it.each(each((s) => s.kind === 'ramp'))('%s cannot be entered through its side or its high end', (_id, level, ramp) => {
+    const flat = level.surfaces.filter((s) => s.kind !== 'ramp' && !s.motion);
+    const [x, y, z] = ramp.position;
+    const alongX = ramp.rampDirection![1] === 'x';
+    const uphill = ramp.rampDirection![0] === '+' ? 1 : -1;
+    const [length, width] = alongX ? [ramp.size[0], ramp.size[2]] : [ramp.size[2], ramp.size[0]];
+    const gap = 0.6;
+    // Position along the ramp and across it, and the direction of the push.
+    const starts = [
+      ...[0.1, 0.3, 0.45].flatMap((t) => [1, -1].map((side) => ({ a: uphill * t * length, b: side * (width / 2 + gap), da: 0, db: -side }))),
+      { a: uphill * (length / 2 + gap), b: 0, da: -uphill, db: 0 },
+    ];
+    for (const { a, b, da, db } of starts) {
+      const [px, pz] = alongX ? [x + a, z + b] : [x + b, z + a];
+      const [dx, dz] = alongX ? [da, db] : [db, da];
+      const { minX, maxX, minZ, maxZ } = level.bounds;
+      if (px < minX + 0.2 || px > maxX - 0.2 || pz < minZ + 0.2 || pz > maxZ - 0.2) continue;
+      const foot = surfaceTopAt(flat, px, pz).y;
+      const rampY = y - ramp.size[1] / 2 + (0.5 + Math.min(0.5, (a * uphill) / length)) * ramp.size[1];
+      if (rampY < foot + 0.4) continue; // low enough to roll on, or reached from a platform
+      const sim = new KatamariSimulation(empty(level), registry);
+      drop(sim, px, pz, foot);
+      sim.facingYaw = Math.atan2(-dx, -dz);
+      for (let i = 0; i < 150; i++) {
+        sim.stepFixed({ ...EMPTY_CONTROL_FRAME, throttle: 1 });
+        expect(sim.position.y - sim.coreRadiusM, `from ${px.toFixed(1)}, ${pz.toFixed(1)}`).toBeLessThan(foot + 0.3);
+      }
+    }
+  });
+
+  it('a ball next to a ramp slides off its side without a jump', () => {
+    const level = BUNDLEBOP_LEVELS.find((l) => l.id === 'bundlebop:pillowfort-room')!;
+    const ramp = level.surfaces.find((s) => s.id === 'ruler-ramp')!;
+    const sim = new KatamariSimulation(empty(level), registry);
+    drop(sim, ramp.position[0] - ramp.size[0] / 2 - 0.03, ramp.position[2] + ramp.size[2] / 2, 0);
+    for (let i = 0; i < 180; i++) {
+      const before = { ...sim.position };
+      const speed = Math.hypot(sim.velocity.x, sim.velocity.z);
+      sim.stepFixed({ ...EMPTY_CONTROL_FRAME, throttle: 1 });
+      expect(Math.abs(sim.position.x - before.x)).toBeLessThan(speed / 60 + 0.03);
+    }
+    expect(sim.position.y - sim.coreRadiusM).toBeLessThan(0.3);
+  });
+
+  it('an item that lies on a moving platform goes with it', () => {
+    const city = BUNDLEBOP_LEVELS.find((l) => l.id === 'bundlebop:buttonhook-city')!;
+    const tram = city.surfaces.find((s) => s.id === 'tram')!;
+    const [x, , z] = tram.position;
+    const sim = new KatamariSimulation({ ...city, placements: [
+      { objectId: 'bundlebop:button', position: [x, 0, z] },
+      { objectId: 'bundlebop:button', position: [x + 0.5, 0, z] },
+    ] }, registry);
+    const [lying, thrown] = sim.items;
+    thrown!.velocity = { x: 0, y: 1.5, z: 0 };
+    const offset = () => {
+      const { offset: o } = pathPoseAt(tram.motion!, sim.getSnapshot().elapsedSec);
+      return [lying!, thrown!].map((i) => [i.position.x - x - o.x, i.position.y - i.radiusM - top(tram) - o.y, i.position.z - z - o.z]);
+    };
+    for (let i = 0; i < 90; i++) sim.stepFixed(EMPTY_CONTROL_FRAME);
+    const before = offset();
+    expect(before[1]![1]).toBeCloseTo(0, 5);
+    for (let i = 0; i < 600; i++) sim.stepFixed(EMPTY_CONTROL_FRAME);
+    offset().flat().forEach((v, i) => expect(v).toBeCloseTo(before.flat()[i]!, 5));
+  });
+
   it.each(each((s) => Boolean(s.motion)))('%s carries the ball', (_id, level, carrier) => {
     const sim = new KatamariSimulation(empty(level), registry);
     drop(sim, carrier.position[0], carrier.position[2], top(carrier));

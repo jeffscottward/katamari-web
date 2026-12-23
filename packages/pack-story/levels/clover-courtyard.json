@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "id": "story:clover-courtyard",
   "name": "Clover Courtyard",
-  "description": "Chapter 2: Roll across sunlit lawns, stepped garden terraces, and stone paths for a 110 cm garden bundle.",
+  "description": "Roll across sunlit lawns, stepped garden terraces, and stone paths for a 110 cm garden bundle.",
   "startDiameterCm": 32,
   "targetDiameterCm": 110,
   "timeLimitSec": 210,
@@ -841,7 +841,7 @@
       "rotationY": 0
     },
     {
-      "objectId": "story:secret-clockwork-egg",
+      "objectId": "story:egg-tri-shard",
       "position": [
         0,
         0.32,
@@ -850,7 +850,7 @@
       "rotationY": 0
     },
     {
-      "objectId": "story:secret-singing-pear",
+      "objectId": "story:egg-prism-gem",
       "position": [
         -8.4,
         0.24,
@@ -873,8 +873,8 @@
     }
   ],
   "story": {
-    "chapter": 2,
-    "order": 2,
+    "chapter": 5,
+    "order": 5,
     "musicTrackId": "clover-waltz",
     "briefing": [
       "Selvedge: \"The second quilt was a garden. I need 110 cm of garden, roots included.\"",

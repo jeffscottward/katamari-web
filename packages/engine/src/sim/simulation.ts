@@ -32,6 +32,8 @@ import {
 export const FIXED_TIMESTEP_SEC = 1 / 60;
 const MAX_FRAME_DT_SEC = 0.05;
 const GRAVITY_MPS2 = 14.5;
+/** The foot is a little below a slope while the ball climbs it. */
+const STEP_TOLERANCE_M = 0.05;
 const KNOCKOFF_COOLDOWN_SEC = 0.45;
 const RE_PICKUP_COOLDOWN_SEC = 1.5;
 const FLIP_DURATION_SEC = 0.28;
@@ -54,6 +56,8 @@ export interface WorldItemState {
   /** Path the item follows until the ball touches it. */
   motion: MotionPathDef | null;
   motionOrigin: Vec3;
+  /** Moving platform the item lies on. */
+  carrierId: string | null;
   scaleMultiplier: number;
   sizeCm: number;
   radiusM: number;
@@ -190,6 +194,18 @@ interface SurfaceQueryResult {
   onRamp: boolean;
 }
 
+/** Height of a ramp at a point. Beside the ramp it is the height of the nearest end. */
+function rampTopAt(s: LevelSurfaceDef, x: number, z: number): number {
+  const [cx, cy, cz] = s.position;
+  const [sx, sy, sz] = s.size;
+  let t = 0;
+  if (s.rampDirection === '+x') t = (x - cx) / sx + 0.5;
+  else if (s.rampDirection === '-x') t = (cx - x) / sx + 0.5;
+  else if (s.rampDirection === '+z') t = (z - cz) / sz + 0.5;
+  else if (s.rampDirection === '-z') t = (cz - z) / sz + 0.5;
+  return cy - sy * 0.5 + Math.max(0, Math.min(1, t)) * sy;
+}
+
 /** Height of the highest rug, platform or ramp above a point; 0 is the floor. */
 export function surfaceTopAt(
   surfaces: readonly LevelSurfaceDef[],
@@ -205,15 +221,7 @@ export function surfaceTopAt(
     const halfX = sx * 0.5;
     const halfZ = sz * 0.5;
     if (wx < cx - halfX || wx > cx + halfX || wz < cz - halfZ || wz > cz + halfZ) continue;
-    let t = 1;
-    if (s.kind === 'ramp') {
-      t = 0;
-      if (s.rampDirection === '+x') t = (wx - (cx - halfX)) / sx;
-      else if (s.rampDirection === '-x') t = (cx + halfX - wx) / sx;
-      else if (s.rampDirection === '+z') t = (wz - (cz - halfZ)) / sz;
-      else if (s.rampDirection === '-z') t = (cz + halfZ - wz) / sz;
-    }
-    const top = cy - sy * 0.5 + Math.max(0, Math.min(1, t)) * sy;
+    const top = s.kind === 'ramp' ? rampTopAt(s, wx, wz) : cy + sy * 0.5;
     if (top >= y) {
       y = top;
       surface = s;
@@ -229,7 +237,7 @@ export class KatamariSimulation {
   readonly items: WorldItemState[] = [];
   private readonly stuckOrder: WorldItemState[] = [];
   private readonly climbSurfaces: LevelSurfaceDef[] = [];
-  /** Platforms (block until the ball can step up) and walls that stand inside the room (always block). */
+  /** Platforms and ramp sides (block until the ball can step up) and walls that stand inside the room (always block). */
   private readonly blockers: LevelSurfaceDef[] = [];
   /** Own copies of the moving platforms; their position changes every step. */
   private readonly carriers: Array<{ surface: LevelSurfaceDef; origin: Vec3; delta: Vec3 }> = [];
@@ -307,7 +315,7 @@ export class KatamariSimulation {
       const [x, , z] = s.position;
       // The outer walls lie on or behind the bounds, which already stop the ball.
       const inside = x > minX && x < maxX && z > minZ && z < maxZ;
-      if (s.kind === 'platform' || (s.kind === 'wall' && inside)) this.blockers.push(s);
+      if (s.kind === 'platform' || s.kind === 'ramp' || (s.kind === 'wall' && inside)) this.blockers.push(s);
     }
     const floorColor = level.surfaces.find((s) => s.kind === 'floor')?.color ?? '#64748b';
     this.exploration = new ExplorationGrid(level.bounds, (wx, wz) =>
@@ -401,7 +409,8 @@ export class KatamariSimulation {
       const radiusM = (sizeCm * 0.5) / 100;
       const [px, py, pz] = p.position;
       // Rest on the surface under the item; a placement can never float above it or sink into it.
-      const restY = surfaceTopAt(this.climbSurfaces, px, pz).y;
+      const rest = surfaceTopAt(this.climbSurfaces, px, pz);
+      const restY = rest.y;
       if (!def.powerUp) {
         this.collectibleTotal += 1;
       }
@@ -415,6 +424,7 @@ export class KatamariSimulation {
         motion: p.motion ?? null,
         // Flying items keep their authored height; everything else travels on the surface.
         motionOrigin: { x: px, y: (p.motion?.style === 'fly' ? py : restY) + radiusM, z: pz },
+        carrierId: rest.surface?.motion ? rest.surface.id : null,
         scaleMultiplier: scaleMult,
         sizeCm,
         radiusM,
@@ -894,42 +904,11 @@ export class KatamariSimulation {
           onRamp = false;
         }
       } else if (s.kind === 'ramp') {
-        const baseY = cy - sy * 0.5;
-        const height = sy;
-        let t = 0;
-        let nx = 0;
-        let nz = 0;
-        switch (s.rampDirection) {
-          case '+x': {
-            t = (x - (cx - halfX)) / sx;
-            const slope = height / sx;
-            nx = -slope;
-            break;
-          }
-          case '-x': {
-            t = (cx + halfX - x) / sx;
-            const slope = height / sx;
-            nx = slope;
-            break;
-          }
-          case '+z': {
-            t = (z - (cz - halfZ)) / sz;
-            const slope = height / sz;
-            nz = -slope;
-            break;
-          }
-          case '-z': {
-            t = (cz + halfZ - z) / sz;
-            const slope = height / sz;
-            nz = slope;
-            break;
-          }
-          default:
-            break;
-        }
-        const clampedT = Math.max(0, Math.min(1, t));
-        const rampY = baseY + clampedT * height;
-        if (rampY > bestY) {
+        const rampY = rampTopAt(s, x, z);
+        // A ramp far above the foot is a wall or a bridge, not the ground.
+        if (rampY <= currentFootY + this.getMaxStepClimbM(true) + STEP_TOLERANCE_M && rampY > bestY) {
+          const nx = s.rampDirection === '+x' ? -sy / sx : s.rampDirection === '-x' ? sy / sx : 0;
+          const nz = s.rampDirection === '+z' ? -sy / sz : s.rampDirection === '-z' ? sy / sz : 0;
           const nLen = Math.hypot(nx, 1, nz);
           bestY = rampY;
           bestNormal = { x: nx / nLen, y: 1 / nLen, z: nz / nLen };
@@ -939,7 +918,7 @@ export class KatamariSimulation {
       } else if (s.kind === 'platform' || s.kind === 'launcher') {
         const topY = cy + sy * 0.5;
         const maxClimbHeight = this.getMaxStepClimbM(false);
-        if (topY <= currentFootY + maxClimbHeight + 0.05 && topY > bestY) {
+        if (topY <= currentFootY + maxClimbHeight + STEP_TOLERANCE_M && topY > bestY) {
           bestY = topY;
           bestNormal = { x: 0, y: 1, z: 0 };
           bestId = s.id;
@@ -967,9 +946,19 @@ export class KatamariSimulation {
     for (const s of this.blockers) {
       const [cx, cy, cz] = s.position;
       const [sx, sy, sz] = s.size;
-      const topY = cy + sy * 0.5;
+      const isRamp = s.kind === 'ramp';
+      // The side of a ramp is as high as its nearest point, so the ball can still roll on at the lower end.
+      const topY = isRamp
+        ? rampTopAt(
+            s,
+            Math.max(cx - sx * 0.5, Math.min(cx + sx * 0.5, x)),
+            Math.max(cz - sz * 0.5, Math.min(cz + sz * 0.5, z)),
+          ) - STEP_TOLERANCE_M
+        : cy + sy * 0.5;
       // If katamari is already high enough or big enough to climb the ledge, allow entry!
       if (s.kind !== 'wall' && topY <= currentFootY + maxStep) continue;
+      // The ball fits below a ramp that bridges a gap.
+      if (isRamp && currentFootY + r * 2 <= cy - sy * 0.5) continue;
 
       const minX = cx - sx * 0.5 - r;
       const maxX = cx + sx * 0.5 + r;
@@ -1003,6 +992,12 @@ export class KatamariSimulation {
         const impactSpeed = -(this.velocity.x * nx + this.velocity.z * nz);
         if (impactSpeed > 0) {
           this.handleHardImpact(nx, nz, impactSpeed, 'wood');
+        }
+        if (isRamp) {
+          // Along the ramp the side grows out of the ground, so the ball slides off it without a jump.
+          const limit = Math.hypot(nextX - prevX, nextZ - prevZ) + 0.02;
+          x = Math.max(nextX - limit, Math.min(nextX + limit, x));
+          z = Math.max(nextZ - limit, Math.min(nextZ + limit, z));
         }
         // Keep prevX/prevZ valid if still inside
         if (Math.abs(x - prevX) > 2) x = prevX;
@@ -1157,6 +1152,13 @@ export class KatamariSimulation {
         item.position.y = item.motionOrigin.y + pose.offset.y;
         item.position.z = item.motionOrigin.z + pose.offset.z;
         item.rotationY = pose.yaw;
+      } else if (item.carrierId !== null) {
+        const carrier = this.carriers.find((c) => c.surface.id === item.carrierId);
+        if (carrier) {
+          item.position.x += carrier.delta.x;
+          item.position.y += carrier.delta.y;
+          item.position.z += carrier.delta.z;
+        }
       }
 
       // Magnet power-up: damped velocity attraction on eligible nearby collectibles (no orbiting!)
@@ -1205,7 +1207,9 @@ export class KatamariSimulation {
 
         const g = this.sampleGround(item.position.x, item.position.z, item.position.y - item.radiusM);
         const floorY = g.groundY + item.radiusM;
+        item.carrierId = null;
         if (item.position.y <= floorY) {
+          if (this.carriers.some((c) => c.surface.id === g.surfaceId)) item.carrierId = g.surfaceId;
           item.position.y = floorY;
           item.velocity.y = 0;
           item.velocity.x *= Math.exp(-6 * dt);
@@ -1293,6 +1297,7 @@ export class KatamariSimulation {
     item.state = 'stuck';
     // Once caught, an item never returns to its path, also after a knock-off.
     item.motion = null;
+    item.carrierId = null;
     item.velocity = { x: 0, y: 0, z: 0 };
 
     // Transform contact offset into katamari local space and embed nicely onto shell

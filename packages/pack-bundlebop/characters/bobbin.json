@@ -3,6 +3,7 @@
   "id": "bundlebop:bobbin",
   "name": "Bobbin",
   "rigStyle": "stiff",
+  "walk": "twist",
   "heightCm": 24,
   "model": {
     "gltf": "models/bobbin.gltf",

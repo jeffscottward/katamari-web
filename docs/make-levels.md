@@ -40,9 +40,11 @@ Own levels have no online rooms and no global leaderboard, because the server ca
 | Field | Meaning |
 |---|---|
 | `bounds` | inside of the room; the ball cannot leave it |
-| `surfaces` | boxes given by centre and size. The ball rolls on `platform`, `ramp` and `rug`; a `ramp` rises in `rampDirection`. A `wall` whose centre is inside the bounds stops the ball. `decor` is only visible |
+| `surfaces` | boxes given by centre and size. The ball rolls on `platform`, `ramp` and `rug`; a `ramp` rises in `rampDirection`, and its sides and high end stop the ball like a platform. A `launcher` throws the ball up. A `wall` whose centre is inside the bounds stops the ball. `decor` is only visible |
+| `surfaces[].launchSpeedMps` | how fast a `launcher` throws the ball up, in metres per second |
+| `surfaces[].motion`, `placements[].motion` | a closed path: `points` are offsets from its position in metres, `speedMps` the speed, `phase` (0 to 1) where it starts, `style` how the model moves on the way. Example: `{ "points": [[0, 0, 0], [6, 0, 0], [6, 0, 4]], "speedMps": 1.2, "style": "walk" }` |
 | `surfaces[].materialTag` | what the realistic style shows here, for example `grass`, `walnut`, `stone-path` |
-| `placements` | `objectId`, position (the object always rests on the surface under it, so y is ignored), `rotationY` in radians, `scaleMultiplier` |
+| `placements` | `objectId`, position (the object always rests on the surface under it, so y is ignored; only an object with `motion.style` `fly` keeps its y), `rotationY` in radians, `scaleMultiplier` |
 | `playerSpawn`, `multiplayerSpawns` | start points |
 | `story` | chapter number, briefing and closing lines |
 | `musicTrackId` | track for levels without a story block |

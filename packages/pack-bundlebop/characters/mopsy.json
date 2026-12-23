@@ -3,6 +3,7 @@
   "id": "bundlebop:mopsy",
   "name": "Mopsy",
   "rigStyle": "stiff",
+  "walk": "swing",
   "heightCm": 26,
   "model": {
     "gltf": "models/mopsy.gltf",

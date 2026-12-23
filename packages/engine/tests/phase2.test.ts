@@ -288,6 +288,23 @@ describe('Katamari Web Phase 2 — Story Packs, Power-Ups, Exploration, Easter E
     hips.add(torso, leftLeg, rightLeg);
     root.add(hips);
 
+    // Each walk adds its own movement to the plain stride.
+    head.position.y = 0.1;
+    const poses = ([undefined, 'swing', 'hop', 'lean', 'twist'] as const).map((walk) => {
+      head.position.y = 0.1;
+      animator.bind(root, 'stiff', walk);
+      for (let i = 0; i < 4; i++) animator.update(pivot, { ...sim.getSnapshot(), speedMps: 2 }, 0.05);
+      return { lean: torso.rotation.x, twist: torso.rotation.y, sway: Math.abs(torso.rotation.z), headY: head.position.y };
+    });
+    const [plain, swing, hop, lean, twist] = poses;
+    expect(plain!.twist).toBe(0);
+    expect(plain!.headY).toBe(0.1);
+    expect(swing!.sway).toBeGreaterThan(plain!.sway * 2);
+    expect(hop!.headY).toBeGreaterThan(0.11);
+    expect(lean!.lean).toBeGreaterThan(plain!.lean + 0.2);
+    expect(Math.abs(twist!.twist)).toBeGreaterThan(0.1);
+    head.position.y = 0;
+
     animator.bind(root, 'stiff');
     expect(animator.hasHierarchicalRig()).toBe(true);
     const movingSnap = { ...sim.getSnapshot(), speedMps: 2.0 };

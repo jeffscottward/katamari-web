@@ -12,11 +12,11 @@ No copyrighted Bandai Namco assets, music, sound effects, models, or textures ar
 - **Star Magnet** (`story:power-magnet`, `models/power-magnet.gltf`) — Original GLTF 2.0 low-poly model (power-up) — CC0-1.0
 - **Hyper Bolt** (`story:power-turbo`, `models/power-turbo.gltf`) — Original GLTF 2.0 low-poly model (power-up) — CC0-1.0
 - **Mega Bloom** (`story:power-bloom`, `models/power-bloom.gltf`) — Original GLTF 2.0 low-poly model (power-up) — CC0-1.0
-- **Moth Lamp** (`story:secret-moth-lamp`, `models/secret-moth-lamp.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
-- **Singing Pear** (`story:secret-singing-pear`, `models/secret-singing-pear.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
-- **Pocket Whale** (`story:secret-pocket-whale`, `models/secret-pocket-whale.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
-- **The Left Glove** (`story:secret-left-glove`, `models/secret-left-glove.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
-- **Clockwork Egg** (`story:secret-clockwork-egg`, `models/secret-clockwork-egg.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
+- **Moth Lamp** (`story:egg-mystery-block`, `models/secret-moth-lamp.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
+- **Singing Pear** (`story:egg-prism-gem`, `models/secret-singing-pear.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
+- **Pocket Whale** (`story:egg-heart-cube`, `models/secret-pocket-whale.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
+- **The Left Glove** (`story:egg-block-blade`, `models/secret-left-glove.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
+- **Clockwork Egg** (`story:egg-tri-shard`, `models/secret-clockwork-egg.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
 - **Four-Leaf Clover** (`story:clover-tuft`, `models/clover-tuft.gltf`) — Original GLTF 2.0 low-poly model (garden) — CC0-1.0
 - **Spotted Toadstool** (`story:red-mushroom`, `models/red-mushroom.gltf`) — Original GLTF 2.0 low-poly model (garden) — CC0-1.0
 - **Festival Bento** (`story:bento-box`, `models/bento-box.gltf`) — Original GLTF 2.0 low-poly model (market) — CC0-1.0

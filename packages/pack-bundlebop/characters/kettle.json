@@ -3,6 +3,7 @@
   "id": "bundlebop:kettle",
   "name": "Kettle",
   "rigStyle": "stiff",
+  "walk": "hop",
   "heightCm": 25,
   "model": {
     "gltf": "models/kettle.gltf",

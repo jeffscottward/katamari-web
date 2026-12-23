@@ -35,6 +35,16 @@
         "articulated"
       ]
     },
+    "walk": {
+      "type": "string",
+      "enum": [
+        "swing",
+        "hop",
+        "lean",
+        "twist"
+      ],
+      "description": "Own movement while pushing: the body swings side to side, the head hops, the body leans far forward, or the body twists."
+    },
     "heightCm": {
       "type": "number",
       "exclusiveMinimum": 0

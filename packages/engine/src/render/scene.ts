@@ -663,7 +663,7 @@ export class KatamariSceneRenderer {
     this.releasePusher = next.release;
     this.pusherModel.rotation.y = Math.PI;
     this.pusherPivot.add(this.pusherModel);
-    this.characterAnimator.bind(this.pusherModel, next.def.rigStyle);
+    this.characterAnimator.bind(this.pusherModel, next.def.rigStyle, next.def.walk);
     this.activeCharacterId = next.def.id;
     this.styler.styleObject(this.pusherModel, 'soft', 0.26);
   }

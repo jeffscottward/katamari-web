@@ -55,6 +55,28 @@ export function boxProjectedGeometry(source: THREE.BufferGeometry, tileM: number
   return geo;
 }
 
+/** Color to multiply an image with: `tint` 0 leaves the image as it is, 1 gives it the color of the object. */
+function tintOver(color: THREE.Color, average: THREE.Color, tint: number): THREE.Color {
+  const tinted = new THREE.Color(
+    color.r / Math.max(0.08, average.r),
+    color.g / Math.max(0.08, average.g),
+    color.b / Math.max(0.08, average.b),
+  );
+  return new THREE.Color(1, 1, 1).lerp(tinted, tint);
+}
+
+/** Does the same per vertex, for models whose part colors are baked into their vertices. */
+export function tintVertexColors(geo: THREE.BufferGeometry, base: THREE.Color, average: THREE.Color, tint: number): void {
+  const source = geo.getAttribute('color');
+  if (!source) return;
+  const out = new Float32Array(source.count * 3);
+  const c = new THREE.Color();
+  for (let i = 0; i < source.count; i += 1) {
+    tintOver(c.fromBufferAttribute(source, i).multiply(base), average, tint).toArray(out, i * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(out, 3));
+}
+
 /** Swaps the materials of meshes between their own flat look and the textures of one texture pack. */
 export class SurfaceStyler {
   private def: KatamariTexturePackDef | null = null;
@@ -158,7 +180,9 @@ export class SurfaceStyler {
     if (!this.def) return;
     const tag = surface.materialTag;
     const byTag = tag !== undefined && Object.hasOwn(this.def.materialTags ?? {}, tag) ? this.def.materialTags![tag] : undefined;
-    this.apply(root, byTag ?? this.def.surfaces[surface.kind], null);
+    // A launch pad looks like a prop, so its color still shows that it is one.
+    const byKind = surface.kind === 'launcher' ? this.def.surfaces.decor : this.def.surfaces[surface.kind];
+    this.apply(root, byTag ?? byKind, null);
   }
 
   /** `sizeM` is the size of the object, so that small and large things both show about one tile. */
@@ -179,23 +203,20 @@ export class SurfaceStyler {
       this.originals.set(mesh, { geometry: mesh.geometry, material: mesh.material });
 
       const tile = tileM ?? spec.repeatM;
-      const geoKey = `${mesh.geometry.uuid}|${tile}`;
+      const geoKey = `${mesh.geometry.uuid}|${tile}${base.vertexColors ? `|${name}` : ''}`;
       let geo = this.geometries.get(geoKey);
       if (!geo) {
         geo = boxProjectedGeometry(mesh.geometry, tile, tileM !== null);
+        if (base.vertexColors) tintVertexColors(geo, base.color, loaded.average, spec.tint);
         this.geometries.set(geoKey, geo);
       }
       const matKey = `${base.uuid}|${name}`;
       let mat = this.materials.get(matKey);
       if (!mat) {
-        const tinted = base.color.clone();
-        tinted.r /= Math.max(0.08, loaded.average.r);
-        tinted.g /= Math.max(0.08, loaded.average.g);
-        tinted.b /= Math.max(0.08, loaded.average.b);
         mat = new THREE.MeshStandardMaterial({
           map: loaded.map,
           normalMap: loaded.normalMap,
-          color: new THREE.Color(1, 1, 1).lerp(tinted, spec.tint),
+          color: base.vertexColors ? new THREE.Color(1, 1, 1) : tintOver(base.color, loaded.average, spec.tint),
           roughness: spec.roughness,
           metalness: spec.metalness,
           vertexColors: base.vertexColors,

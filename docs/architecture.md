@@ -56,7 +56,7 @@ An arrow means "is used by". `schema` depends on nothing at run time. `mods` and
 2. At every start `ModsService` downloads these files, runs the gate again and registers the content next to that of the core packs. Nothing is stored.
 3. When one does not load within 8 seconds, the game starts without it and the gallery says why.
 
-The four core packs in `packages/` are different only in one point: `main.ts` imports them, so they are there before the first picture is drawn.
+The five core packs in `packages/` are different only in one point: `main.ts` imports them, so they are there before the first picture is drawn.
 
 ## Life of a pack file
 

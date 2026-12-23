@@ -3,6 +3,7 @@
   "id": "bundlebop:twill",
   "name": "Twill",
   "rigStyle": "stiff",
+  "walk": "lean",
   "heightCm": 30,
   "model": {
     "gltf": "models/twill.gltf",

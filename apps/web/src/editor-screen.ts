@@ -144,8 +144,8 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
   /** Call after a change. */
   const changed = (all = true) => {
     saved = false;
-    // Things stand on whatever is below them now.
-    for (const p of level.placements) p.position[1] = groundAt(p.position[0], p.position[2]);
+    // Things stand on whatever is below them now; only flying things keep their height.
+    for (const p of level.placements) if (p.motion?.style !== 'fly') p.position[1] = groundAt(p.position[0], p.position[2]);
     level.playerSpawn.position[1] = groundAt(level.playerSpawn.position[0], level.playerSpawn.position[2]);
     const owners = level.placements.map((p) => mods.ownerOf(p.objectId));
     if (level.musicTrackId) owners.push(mods.ownerOf(level.musicTrackId, 'music'));

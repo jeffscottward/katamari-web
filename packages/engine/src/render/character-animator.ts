@@ -1,3 +1,4 @@
+import type { KatamariCharacterDef } from '@jeffscottward/katamari-schema';
 import type * as THREE from 'three';
 import type { KatamariSnapshot } from '../sim/simulation.js';
 
@@ -10,6 +11,7 @@ interface RigNodes {
   leftLeg: THREE.Object3D;
   rightLeg: THREE.Object3D;
   restHipsY: number;
+  restHeadY: number;
 }
 
 /**
@@ -21,15 +23,17 @@ interface RigNodes {
 export class CharacterAnimator {
   private model: THREE.Object3D | null = null;
   private rigStyle: 'stiff' | 'articulated' = 'stiff';
+  private walk: KatamariCharacterDef['walk'];
   private nodes: RigNodes | null = null;
   private stridePhase = 0;
   private idlePhase = 0;
   private victoryBurstLeft = 0;
   private lastGoalReachedEver = false;
 
-  bind(model: THREE.Object3D, rigStyle: 'stiff' | 'articulated'): void {
+  bind(model: THREE.Object3D, rigStyle: 'stiff' | 'articulated', walk?: KatamariCharacterDef['walk']): void {
     this.model = model;
     this.rigStyle = rigStyle;
+    this.walk = walk;
     this.stridePhase = 0;
     this.idlePhase = 0;
     this.victoryBurstLeft = 0;
@@ -53,6 +57,7 @@ export class CharacterAnimator {
         leftLeg,
         rightLeg,
         restHipsY: hips.position.y,
+        restHeadY: head.position.y,
       };
     } else {
       this.nodes = null;
@@ -147,7 +152,8 @@ export class CharacterAnimator {
 
     // Hierarchical rig pose (smooth 60fps flip on model, joint poses on Hips/Torso/Limbs)
     this.model.rotation.set(hopPitch, Math.PI, 0);
-    const { hips, torso, head, leftArm, rightArm, leftLeg, rightLeg, restHipsY } = this.nodes;
+    const { hips, torso, head, leftArm, rightArm, leftLeg, rightLeg, restHipsY, restHeadY } = this.nodes;
+    head.position.y = restHeadY;
 
     if (snapshot.flipActive) {
       hips.position.y = restHipsY;
@@ -209,6 +215,21 @@ export class CharacterAnimator {
       rightArm.rotation.set(0.08, 0, -0.06);
       leftLeg.rotation.set(0, 0, 0);
       rightLeg.rotation.set(0, 0, 0);
+      return;
+    }
+
+    // The character's own movement comes on top of the stride.
+    if (this.walk === 'swing') {
+      torso.rotation.z += swing * 0.24;
+      head.rotation.z -= swing * 0.16;
+    } else if (this.walk === 'hop') {
+      head.position.y += Math.abs(swing) * restHeadY * 0.55;
+    } else if (this.walk === 'lean') {
+      torso.rotation.x += 0.3;
+      head.rotation.x -= 0.2;
+    } else if (this.walk === 'twist') {
+      torso.rotation.y = swing * 0.5;
+      head.rotation.y = -swing * 0.5;
     }
   }
 }

@@ -111,6 +111,8 @@ export class CircularMinimap {
           ctx.fillStyle = 'rgba(52, 211, 153, 0.42)';
         } else if (meta?.kind === 'ramp') {
           ctx.fillStyle = 'rgba(251, 191, 36, 0.5)';
+        } else if (meta?.kind === 'launcher') {
+          ctx.fillStyle = 'rgba(244, 114, 182, 0.6)';
         } else if (meta?.kind === 'rug') {
           ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
         } else {

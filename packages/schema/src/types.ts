@@ -193,6 +193,8 @@ export interface KatamariCharacterDef {
   id: string;
   name: string;
   rigStyle: 'stiff' | 'articulated';
+  /** Own movement while pushing; without it the character only strides. */
+  walk?: 'swing' | 'hop' | 'lean' | 'twist';
   heightCm: number;
   model: {
     gltf: string;

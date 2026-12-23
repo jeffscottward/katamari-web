@@ -83,7 +83,7 @@ test.describe('packs', () => {
     await page.keyboard.up('KeyW');
     await finish(page);
     await expect(page.getByTestId('btn-submit-score')).toBeDisabled();
-    await expect(page.locator('#results-submit-status')).toContainText('Only the story chapters');
+    await expect(page.locator('#results-submit-status')).toContainText('The global leaderboard has these levels: ');
     expect(outside.filter((url) => !url.includes('cloudflareinsights.com'))).toEqual([]);
     expect(problems).toEqual([]);
   });
@@ -471,6 +471,25 @@ test('editor: a draft without objects survives a reload, and copies resize', asy
   await page.getByTestId('editor-panel-files').click();
   await expect(page.getByTestId('btn-editor-new')).toBeVisible();
   await expect(page.getByTestId('editor-title')).toHaveText('Renamed *');
+});
+
+test('editor: paper planes keep flying in a copy of Buttonhook City', async ({ page }) => {
+  await openGame(page);
+  await page.getByTestId('btn-gallery').click();
+  await page.getByTestId('gallery-tab-levels').click();
+  await page.getByTestId('edit-bundlebop:buttonhook-city').click();
+  await expect(page.getByTestId('editor-problems')).toContainText('Ready to play');
+  await page.getByTestId('editor-panel-level').click();
+  await page.getByTestId('editor-goal').fill('150');
+  await page.getByTestId('editor-goal').blur();
+  await expect(page.getByTestId('editor-title')).toHaveText('Buttonhook City copy *');
+  const heights = await page.evaluate(() => {
+    const { level } = JSON.parse(localStorage.getItem('katamari:editor-draft')!) as { level: { targetDiameterCm: number; placements: Array<{ position: number[]; motion?: { style?: string } }> } };
+    return { goal: level.targetDiameterCm, y: level.placements.filter((p) => p.motion?.style === 'fly').map((p) => p.position[1]!) };
+  });
+  expect(heights.goal).toBe(150);
+  expect(heights.y.length).toBeGreaterThan(0);
+  expect(Math.min(...heights.y)).toBeGreaterThan(1);
 });
 
 for (const size of SIZES) {

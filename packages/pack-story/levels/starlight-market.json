@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "id": "story:starlight-market",
   "name": "Starlight Night Market",
-  "description": "Chapter 3: Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets for a 150 cm market bundle.",
+  "description": "Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets for a 150 cm market bundle.",
   "startDiameterCm": 40,
   "targetDiameterCm": 150,
   "timeLimitSec": 240,
@@ -833,7 +833,7 @@
       "rotationY": 0
     },
     {
-      "objectId": "story:secret-left-glove",
+      "objectId": "story:egg-block-blade",
       "position": [
         0,
         0.36,
@@ -842,7 +842,7 @@
       "rotationY": 0.2
     },
     {
-      "objectId": "story:secret-moth-lamp",
+      "objectId": "story:egg-mystery-block",
       "position": [
         8.6,
         0.28,
@@ -865,8 +865,8 @@
     }
   ],
   "story": {
-    "chapter": 3,
-    "order": 3,
+    "chapter": 6,
+    "order": 6,
     "musicTrackId": "neon-lantern",
     "briefing": [
       "Selvedge: \"Last quilt. The night market has lanterns, cabinets and nobody counting them.\"",

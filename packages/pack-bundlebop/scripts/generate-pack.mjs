@@ -52,7 +52,7 @@ const OBJECTS = [
   ['yarn', 'Yarn Ball', 13, 12, 'soft', () => t().S(0.45, 0, 0, 0, PINK).C(0.47, 0.47, 0.1, 0, 0, 0, PLUM, 8, 0.6)],
   ['snail', 'Garden Snail', 13, 16, 'organic', () => t().B(0.2, 0.12, 0.8, 0, 0.06, 0, OAT).S(0.26, 0, 0.32, -0.06, GOLD).B(0.04, 0.24, 0.04, -0.06, 0.24, 0.36, INK).B(0.04, 0.24, 0.04, 0.06, 0.24, 0.36, INK)],
   ['sandwich', 'Triangle Sandwich', 14, 14, 'soft', () => t().C(0.5, 0.5, 0.12, 0, -0.12, 0, OAT, 3).C(0.54, 0.54, 0.1, 0, 0, 0, LEAF, 3).C(0.5, 0.5, 0.12, 0, 0.12, 0, OAT, 3)],
-  ['paint-tin', 'Paint Tin', 18, 18, 'metal', () => t().C(0.36, 0.36, 0.6, 0, 0, 0, CREAM, 8).C(0.37, 0.37, 0.22, 0, 0, 0, TEAL, 8).C(0.32, 0.32, 0.04, 0, 0.32, 0, GOLD, 8)],
+  ['paint-tin', 'Paint Tin', 18, 18, 'metal', () => t().C(0.36, 0.36, 0.6, 0, 0, 0, CREAM).C(0.37, 0.37, 0.22, 0, 0, 0, TEAL).C(0.32, 0.32, 0.04, 0, 0.32, 0, GOLD)],
   ['toy-block', 'Wooden Block', 18, 18, 'wood', () => t().B(0.8, 0.8, 0.8, 0, 0, 0, GOLD).B(0.4, 0.4, 0.84, 0, 0, 0, TOMATO).B(0.84, 0.4, 0.4, 0, 0, 0, TEAL)],
   ['pigeon', 'Fat Pigeon', 20, 24, 'soft', () => t().S(0.32, 0, 0.32, 0, DUSK).S(0.16, 0, 0.66, 0.2, '#5d7db5').C(0, 0.06, 0.16, 0, 0.64, 0.38, GOLD, 4).B(0.24, 0.06, 0.34, 0, 0.36, -0.36, '#5d7db5')],
   ['boot', 'Lost Boot', 22, 22, 'soft', () => t().C(0.2, 0.18, 0.6, 0, 0.3, -0.1, GOLD).B(0.32, 0.22, 0.66, 0, 0.06, 0.1, GOLD).B(0.36, 0.08, 0.7, 0, -0.08, 0.1, INK)],
@@ -72,7 +72,7 @@ const OBJECTS = [
   ['tuba-player', 'Tuba Player', 115, 140, 'metal', () => person(t(), 0, TOMATO, INK).C(0.3, 0.06, 0.5, 0.2, 0.72, 0.12, GOLD, 8, -0.4)],
   ['cow', 'Patchwork Cow', 130, 160, 'soft', () => beast(t(), CREAM, PINK, { h: 0.36, len: 0.8 }).B(0.3, 0.14, 0.3, 0, 0.45, -0.1, PLUM).C(0, 0.04, 0.16, -0.12, 0.76, 0.44, GOLD, 4).C(0, 0.04, 0.16, 0.12, 0.76, 0.44, GOLD, 4)],
   ['post-box', 'Parcel Box', 120, 125, 'metal', () => t().B(0.5, 0.8, 0.42, 0, 0, 0, PLUM).C(0.21, 0.21, 0.5, 0, 0.4, 0, PLUM, 8, Math.PI / 2).B(0.34, 0.06, 0.04, 0, 0.22, 0.22, CREAM)],
-  ['fruit-stall', 'Fruit Stall', 190, 230, 'wood', () => t().B(1, 0.36, 0.5, 0, 0, 0, WOOD).B(0.05, 0.6, 0.05, -0.46, 0.46, 0, CREAM).B(0.05, 0.6, 0.05, 0.46, 0.46, 0, CREAM).B(0.36, 0.08, 0.7, -0.36, 0.8, 0, TOMATO).B(0.36, 0.08, 0.7, 0, 0.8, 0, CREAM).B(0.36, 0.08, 0.7, 0.36, 0.8, 0, TOMATO).S(0.13, -0.25, 0.24, 0, GOLD).S(0.13, 0.05, 0.24, 0, LEAF).S(0.13, 0.3, 0.24, 0, PINK)],
+  ['fruit-stall', 'Fruit Stall', 190, 230, 'wood', () => t().B(1, 0.36, 0.5, 0, 0, 0, WOOD).B(0.05, 0.6, 0.05, -0.46, 0.46, 0, CREAM).B(0.05, 0.6, 0.05, 0.46, 0.46, 0, CREAM).B(0.36, 0.08, 0.7, -0.36, 0.8, 0, TOMATO).B(0.36, 0.08, 0.7, 0, 0.8, 0, CREAM).B(0.36, 0.08, 0.7, 0.36, 0.8, 0, TOMATO).O(0.15, -0.25, 0.26, 0, GOLD).O(0.15, 0.05, 0.26, 0, LEAF).O(0.15, 0.32, 0.26, 0, PINK)],
   ['round-tree', 'Pom-pom Tree', 220, 240, 'wood', () => t().C(0.07, 0.1, 0.6, 0, 0, 0, WOOD).S(0.36, 0, 0.55, 0, LEAF).S(0.22, 0.2, 0.82, 0.05, '#7cc46b')],
   ['cone-tree', 'Paper Pine', 240, 250, 'wood', () => t().C(0.06, 0.08, 0.3, 0, 0, 0, WOOD).C(0.08, 0.36, 0.44, 0, 0.34, 0, TEAL).C(0, 0.27, 0.44, 0, 0.7, 0, '#2fb3a4')],
   ['street-lamp', 'Tulip Lamp', 230, 220, 'metal', () => t().C(0.03, 0.05, 1.2, 0, 0, 0, INK).C(0.16, 0.05, 0.2, 0, 0.68, 0, GOLD).C(0.12, 0.14, 0.06, 0, -0.6, 0, INK)],
@@ -93,8 +93,9 @@ const MOVERS = [
   ['pie-waiter', 'Pie Waiter', 112, 190, 'ceramic', () => person(t(), 0, INK, CREAM).B(0.05, 0.4, 0.05, 0.24, 0.6, 0.1, INK).C(0.26, 0.2, 0.08, 0.24, 0.84, 0.1, WOOD, 8).S(0.16, 0.24, 0.9, 0.1, GOLD, 0.6)],
 ];
 const SIZE = {};
-const addObject = (kind, max) => ([id, name, sizeCm, points, sfx, build]) => {
+const addObject = (kind, budget) => ([id, name, sizeCm, points, sfx, build]) => {
   const b = build();
+  const max = budget(sizeCm);
   if (triangles(b) > max) throw new Error(`${id}: ${triangles(b)} triangles, budget ${max}`);
   SIZE[id] = sizeCm;
   const gltf = `models/${id}.gltf`;
@@ -108,8 +109,8 @@ const addObject = (kind, max) => ([id, name, sizeCm, points, sfx, build]) => {
   });
   entries.objects.push(`objects/${id}.json`);
 };
-OBJECTS.forEach(addObject('prop', 300));
-MOVERS.forEach(addObject('mover', 300));
+OBJECTS.forEach(addObject('prop', (sizeCm) => (sizeCm < 20 ? 80 : 150)));
+MOVERS.forEach(addObject('mover', () => 300));
 
 // === The Mending Crew ===
 const limb = (color, end) => ({
@@ -120,23 +121,24 @@ const fringe = () => { const b = t(); for (let i = 0; i < 7; i++) { const a = (i
 const eyes = (b, y, z, gap = 0.08) => b.B(0.06, 0.09, 0.03, -gap, y, z, INK).B(0.06, 0.09, 0.03, gap, y, z, INK);
 const CREW = [
   ['mopsy', 'Mopsy', PINK, 26, 'A walking mop who tidies the world by rolling all of it into one place.', limb(PLUM, GOLD),
-    () => fringe(), () => eyes(t().C(0.1, 0.3, 0.2, 0, 0.06, 0, PINK, 8), 0.03, 0.28).C(0.04, 0.04, 0.42, 0, 0.36, 0, WOOD).S(0.08, 0, 0.6, 0, TEAL)],
+    () => fringe(), () => eyes(t().C(0.1, 0.3, 0.2, 0, 0.06, 0, PINK, 8), 0.03, 0.28).C(0.04, 0.04, 0.42, 0, 0.36, 0, WOOD).S(0.08, 0, 0.6, 0, TEAL), 'swing'],
   ['kettle', 'Kettle', TEAL, 25, 'A small boiler with a big temper. The lid jumps when the bundle grows.', limb(INK, TOMATO),
-    () => t().C(0.24, 0.32, 0.44, 0, 0.22, 0, TEAL, 8).C(0.33, 0.33, 0.06, 0, 0.06, 0, GOLD, 8),
-    () => eyes(t().C(0.22, 0.24, 0.16, 0, 0.06, 0, TEAL, 8), 0.08, 0.23, 0.12).B(0.09, 0.09, 0.26, 0, 0.02, 0.32, GOLD).C(0.06, 0.27, 0.12, 0, 0.24, 0, TOMATO, 8).S(0.07, 0, 0.34, 0, CREAM)],
+    () => eyes(t().C(0.24, 0.32, 0.44, 0, 0.22, 0, TEAL, 8).C(0.33, 0.33, 0.06, 0, 0.06, 0, GOLD, 8).C(0.22, 0.24, 0.16, 0, 0.56, 0, TEAL, 8), 0.58, 0.23, 0.12).B(0.09, 0.09, 0.26, 0, 0.52, 0.32, GOLD),
+    // Only the lid is the head, so it can hop on its own.
+    () => t().C(0.06, 0.27, 0.12, 0, 0.24, 0, TOMATO, 8).S(0.07, 0, 0.34, 0, CREAM), 'hop'],
   ['twill', 'Twill', GOLD, 30, 'A folded kite who is always in a hurry and never quite on the ground.', limb(TEAL, INK),
     () => t().O(0.26, 0, 0.24, 0, GOLD, 1.25).B(0.1, 0.1, 0.3, 0, 0.1, -0.3, TOMATO).B(0.1, 0.1, 0.3, 0.06, 0.06, -0.56, CREAM).B(0.1, 0.1, 0.3, -0.04, 0.02, -0.82, TOMATO),
-    () => eyes(t().O(0.24, 0, 0.18, 0, TOMATO, 1.5), 0.18, 0.2, 0.06)],
+    () => eyes(t().O(0.24, 0, 0.18, 0, TOMATO, 1.5), 0.18, 0.2, 0.06), 'lean'],
   ['bobbin', 'Bobbin', PLUM, 24, 'A thread spool who keeps the crew together and counts everything twice.', limb(WOOD, INK),
     () => t().C(0.3, 0.3, 0.08, 0, 0.04, 0, WOOD, 8).C(0.23, 0.23, 0.36, 0, 0.24, 0, PLUM, 8).C(0.3, 0.3, 0.08, 0, 0.44, 0, WOOD, 8),
-    () => eyes(t().S(0.17, 0, 0.12, 0, OAT), 0.14, 0.16, 0.07).B(0.03, 0.44, 0.03, 0.05, 0.42, 0, DUSK, -0.25)],
+    () => eyes(t().S(0.17, 0, 0.12, 0, OAT), 0.14, 0.16, 0.07).B(0.03, 0.44, 0.03, 0.05, 0.42, 0, DUSK, -0.25), 'twist'],
 ];
-for (const [id, name, accentColor, heightCm, bio, l, torso, head] of CREW) {
+for (const [id, name, accentColor, heightCm, bio, l, torso, head, walk] of CREW) {
   const rig = { hipY: 0.3, neckY: 0.5, shoulderX: 0.27, shoulderY: 0.3, hipX: 0.11, torso: torso(), head: head(), leftArm: l.arm(), rightArm: l.arm(), leftLeg: l.leg(), rightLeg: l.leg() };
   const total = ['torso', 'head', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'].reduce((n, k) => n + triangles(rig[k]), 0);
   if (total > 300) throw new Error(`${id}: ${total} triangles, budget 300`);
   write(`models/${id}.gltf`, buildRiggedCharacterGltf(id, heightCm / 100, rig, GENERATOR), false);
-  write(`characters/${id}.json`, { schemaVersion: '1.0.0', id: `bundlebop:${id}`, name, rigStyle: 'stiff', heightCm, model: { gltf: `models/${id}.gltf`, scale: 1 }, accentColor, bio, ...BASE });
+  write(`characters/${id}.json`, { schemaVersion: '1.0.0', id: `bundlebop:${id}`, name, rigStyle: 'stiff', walk, heightCm, model: { gltf: `models/${id}.gltf`, scale: 1 }, accentColor, bio, ...BASE });
   entries.characters.push(`characters/${id}.json`);
 }
 

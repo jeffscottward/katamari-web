@@ -11,12 +11,14 @@ a data file in this repository. Play it at **[katamari.jeffscott.world](https://
 | **add my own level, object or character to the game** | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 | make a pack with my own models | [docs/make-packs.md](./docs/make-packs.md) |
 | make a level | [docs/make-levels.md](./docs/make-levels.md) |
+| match the look of the game | [docs/art-bible.md](./docs/art-bible.md) |
 | understand or change the code | [docs/architecture.md](./docs/architecture.md) |
 | see what may come next | [docs/v2-roadmap.md](./docs/v2-roadmap.md) |
 
 ## What is in the game
 
-- Three story chapters, a free-roll level, power-ups, hidden relics, grades, a circular minimap and a 3D map of explored areas on the pause screen.
+- Six story chapters, a free-roll level, with people, animals and vehicles that move, ramps, launch pads and platforms that carry the ball.
+- Power-ups, hidden relics, grades, a circular minimap and a 3D map of explored areas on the pause screen.
 - Online rooms for up to 8 players, a global leaderboard that checks scores, and ghost races that also work offline.
 - A gallery of all packs, a level editor for mouse and touch, a character and ball customizer, and a realistic
   style with photo textures.
@@ -28,13 +30,14 @@ Content packs. A new folder in `packs/` is in the game without any other change.
 
 | Folder | What it is |
 |---|---|
+| [`packages/pack-bundlebop`](./packages/pack-bundlebop) | the first three chapters (city, park, kids room), the Mending Crew, the quilt ball, 45 objects, three music tracks |
 | [`packages/pack-starter`](./packages/pack-starter) | 30 objects, one character, five balls |
-| [`packages/pack-story`](./packages/pack-story) | three chapters, 18 objects, three characters |
+| [`packages/pack-story`](./packages/pack-story) | chapters four to six, 18 objects, three characters |
 | [`packages/level-living-room`](./packages/level-living-room) | the free-roll level |
 | [`packages/pack-realistic`](./packages/pack-realistic) | CC0 photo textures |
 | [`packs/carnival`](./packs/carnival) | a night level, 14 objects, a character, two balls, a music track |
 
-The first four are core packs: the site compiles them in, so the title screen and the story start at once.
+The first five are core packs: the site compiles them in, so the title screen and the story start at once.
 
 Code, as packages of one pnpm workspace. None of them is published to a registry.
 
@@ -73,5 +76,5 @@ For maintainers: merge to `main`, wait until CI is green on that commit, then `p
 ## License
 
 Code is under the [MIT license](./LICENSE). The content packs in this repository are CC0-1.0 unless their `pack.json` names another license; each pack has a `CREDITS.md`. All models, levels, sounds and music are original work, and the photos of the
-realistic style are CC0 textures from [ambientCG](https://ambientcg.com). This is a fan-made homage: it contains no assets of the Katamari Damacy
-games and is not connected to Bandai Namco.
+realistic style are CC0 textures from [ambientCG](https://ambientcg.com). Bundlebop is an original game with its own name, cast,
+objects, levels and music; see the [art bible](./docs/art-bible.md). It is not connected to any other game or company.

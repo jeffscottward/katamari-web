@@ -297,7 +297,7 @@ async function bootstrap(): Promise<void> {
     mustEl('vfx-confetti-layer'),
   );
 
-  // The levels the server knows: 3 story chapters + Sunny Living Room. Only these have online rooms and scores.
+  // The levels the server knows: story chapters 4 to 6 and Sunny Living Room. Only these have online rooms and scores.
   const onlineMissions: readonly KatamariLevelDef[] = [...STORY_LEVELS, LIVING_ROOM_LEVEL];
   const builtInMissions: readonly KatamariLevelDef[] = [...BUNDLEBOP_LEVELS, ...onlineMissions];
   const isOnlineLevel = (levelId: string) => onlineMissions.some((m) => m.id === levelId);
@@ -1195,7 +1195,7 @@ async function bootstrap(): Promise<void> {
     const ranked = isOnlineLevel(summary.levelId);
     resultsSubmitStatusEl.textContent = ranked
       ? 'Run auto-saved locally as an offline ghost. Submit to post globally!'
-      : 'Run saved on this device. Only the story chapters and the living room have a global leaderboard.';
+      : `Run saved on this device. The global leaderboard has these levels: ${onlineMissions.map((m) => m.name).join(', ')}.`;
     resultsSubmitStatusEl.className = 'results-submit-status';
     submitScoreBtn.disabled = !ranked;
 

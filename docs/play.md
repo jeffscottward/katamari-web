@@ -3,6 +3,8 @@
 Roll the ball over things that are smaller than it. They stick, the ball grows, and larger things come within reach. Reach the goal size before
 the time is up.
 
+Ramps lead to roofs, beds and treehouses. Launch pads throw the ball up, and trams, ferries and trays carry it. A ball that lands hard bounces.
+
 ## Controls
 
 | Action | Keyboard | Gamepad | Touch |
@@ -13,16 +15,16 @@ the time is up.
 | Charge dash | hold `Shift`, release | alternate the sticks fast, or hold `RT` / `LT` / `A` | hold `DASH`, release |
 | Hop over the ball and face back | `Q`, `Space` or `F` | press both sticks, or `Y` | `180` button |
 | Pause and 3D map | `Esc` or `P` | `Start` | `Pause`, or tap the minimap |
-| Finish early once the goal is met | `Enter` | see the button on screen | `Launch Star` |
+| Finish early once the goal is met | `Enter` | see the button on screen | `Deliver Bundle` |
 
 Touch sticks appear by themselves on phones and tablets; **Options** can force them on or off.
 
 ## Modes
 
-- **Start Story Mode**: three chapters with a briefing and a grade (S, A, B, C).
+- **Start Story Mode**: six chapters with a briefing and a grade (S, A, B, C).
 - **Single Player & Missions**: any level, also your own and those from packs.
-- **Multiplayer Arena**: up to 8 players in one room; share the code or the link. The largest ball wins. Built-in levels only.
-- **Global Scores & Ghosts**: top runs per built-in level. **Save Offline** keeps a ghost so you can race it without a connection.
+- **Multiplayer Arena**: up to 8 players in one room; share the code or the link. The largest ball wins. Chapters four to six and Sunny Living Room only.
+- **Global Scores & Ghosts**: top runs for chapters four to six and Sunny Living Room. **Save Offline** keeps a ghost so you can race it without a connection.
 
 Power-ups: Star Magnet pulls small things in, Hyper Bolt makes you faster, Mega Bloom lets you pick up larger things for a short time.
 

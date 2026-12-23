@@ -132,6 +132,7 @@ const CHARACTER_SPECS = [
   },
 ];
 
+// `savedId` is the ID that levels, packs and progress saved by version 0.5 use. It never changes; `id` names the files.
 const OBJECT_SPECS = [
   // === 3 POWER-UPS ===
   {
@@ -190,6 +191,7 @@ const OBJECT_SPECS = [
   // === 5 WORKSHOP SECRETS (original designs) ===
   {
     id: 'secret-moth-lamp',
+    savedId: 'egg-mystery-block',
     name: 'Moth Lamp',
     category: 'easter-egg',
     sizeCm: 18,
@@ -210,6 +212,7 @@ const OBJECT_SPECS = [
   },
   {
     id: 'secret-singing-pear',
+    savedId: 'egg-prism-gem',
     name: 'Singing Pear',
     category: 'easter-egg',
     sizeCm: 16,
@@ -230,6 +233,7 @@ const OBJECT_SPECS = [
   },
   {
     id: 'secret-pocket-whale',
+    savedId: 'egg-heart-cube',
     name: 'Pocket Whale',
     category: 'easter-egg',
     sizeCm: 20,
@@ -250,6 +254,7 @@ const OBJECT_SPECS = [
   },
   {
     id: 'secret-left-glove',
+    savedId: 'egg-block-blade',
     name: 'The Left Glove',
     category: 'easter-egg',
     sizeCm: 24,
@@ -272,6 +277,7 @@ const OBJECT_SPECS = [
   },
   {
     id: 'secret-clockwork-egg',
+    savedId: 'egg-tri-shard',
     name: 'Clockwork Egg',
     category: 'easter-egg',
     sizeCm: 20,
@@ -508,7 +514,7 @@ for (const spec of OBJECT_SPECS) {
 
   const objJson = {
     schemaVersion: '1.0.0',
-    id: `story:${spec.id}`,
+    id: `story:${spec.savedId ?? spec.id}`,
     name: spec.name,
     category: spec.category,
     sizeCm: spec.sizeCm,
@@ -574,7 +580,7 @@ const LEVELS = [
       schemaVersion: '1.0.0',
       id: 'story:sunbeam-study',
       name: 'Sunbeam Study',
-      description: 'Chapter 1: Roll up scattered desk treasures, crafts, and cozy furniture for the first bundle of the day.',
+      description: 'Roll up scattered desk treasures, crafts, and cozy furniture for the first bundle of the day.',
       startDiameterCm: 24,
       targetDiameterCm: 70,
       timeLimitSec: 180,
@@ -637,16 +643,17 @@ const LEVELS = [
         { objectId: 'story:power-magnet', position: [0, 0.02, -0.9], rotationY: 0 },
         { objectId: 'story:power-bloom', position: [-4.0, 0, 2.8], rotationY: 0 },
         // Easter eggs!
-        { objectId: 'story:secret-moth-lamp', position: [5.2, 0.28, -3.4], rotationY: 0.4 },
-        { objectId: 'story:secret-pocket-whale', position: [-5.6, 0.2, -5.2], rotationY: 0.8 },
+        { objectId: 'story:egg-mystery-block', position: [5.2, 0.28, -3.4], rotationY: 0.4 },
+        { objectId: 'story:egg-heart-cube', position: [-5.6, 0.2, -5.2], rotationY: 0.8 },
       ],
       objectives: [
         { kind: 'diameterCm', targetValue: 70, label: 'Grow your bundle to 70 cm' },
         { kind: 'tagCount', tag: 'easter-egg', targetValue: 1, label: 'Bonus: Discover a hidden relic' },
       ],
       story: {
-        chapter: 1,
-        order: 1,
+        // Chapters 1 to 3 are the Bundlebop levels.
+        chapter: 4,
+        order: 4,
         musicTrackId: 'sunny-tatami',
         briefing: [
           'Selvedge: "Morning. The roof leaked and three whole quilts came apart. We need stuffing, thread and a great deal of stuff."',
@@ -668,7 +675,7 @@ const LEVELS = [
       schemaVersion: '1.0.0',
       id: 'story:clover-courtyard',
       name: 'Clover Courtyard',
-      description: 'Chapter 2: Roll across sunlit lawns, stepped garden terraces, and stone paths for a 110 cm garden bundle.',
+      description: 'Roll across sunlit lawns, stepped garden terraces, and stone paths for a 110 cm garden bundle.',
       startDiameterCm: 32,
       targetDiameterCm: 110,
       timeLimitSec: 210,
@@ -724,16 +731,16 @@ const LEVELS = [
         { objectId: 'story:power-magnet', position: [-7.8, 0.24, 3.2], rotationY: 0 },
         { objectId: 'story:power-bloom', position: [6.4, 0, -2.5], rotationY: 0 },
         // Easter eggs
-        { objectId: 'story:secret-clockwork-egg', position: [0, 0.32, -8.2], rotationY: 0 },
-        { objectId: 'story:secret-singing-pear', position: [-8.4, 0.24, 0.0], rotationY: 0.6 },
+        { objectId: 'story:egg-tri-shard', position: [0, 0.32, -8.2], rotationY: 0 },
+        { objectId: 'story:egg-prism-gem', position: [-8.4, 0.24, 0.0], rotationY: 0.6 },
       ],
       objectives: [
         { kind: 'diameterCm', targetValue: 110, label: 'Grow your bundle to 110 cm' },
         { kind: 'tagCount', tag: 'easter-egg', targetValue: 1, label: 'Bonus: Uncover a courtyard relic' },
       ],
       story: {
-        chapter: 2,
-        order: 2,
+        chapter: 5,
+        order: 5,
         musicTrackId: 'clover-waltz',
         briefing: [
           'Selvedge: "The second quilt was a garden. I need 110 cm of garden, roots included."',
@@ -755,7 +762,7 @@ const LEVELS = [
       schemaVersion: '1.0.0',
       id: 'story:starlight-market',
       name: 'Starlight Night Market',
-      description: 'Chapter 3: Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets for a 150 cm market bundle.',
+      description: 'Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets for a 150 cm market bundle.',
       startDiameterCm: 40,
       targetDiameterCm: 150,
       timeLimitSec: 240,
@@ -814,16 +821,16 @@ const LEVELS = [
         { objectId: 'story:power-turbo', position: [-5.6, 0, 2.4], rotationY: 0 },
         { objectId: 'story:power-bloom', position: [8.4, 0.28, 1.0], rotationY: 0 },
         // Easter eggs
-        { objectId: 'story:secret-left-glove', position: [0, 0.36, -7.8], rotationY: 0.2 },
-        { objectId: 'story:secret-moth-lamp', position: [8.6, 0.28, -1.6], rotationY: 0.5 },
+        { objectId: 'story:egg-block-blade', position: [0, 0.36, -7.8], rotationY: 0.2 },
+        { objectId: 'story:egg-mystery-block', position: [8.6, 0.28, -1.6], rotationY: 0.5 },
       ],
       objectives: [
         { kind: 'diameterCm', targetValue: 150, label: 'Grow your bundle to 150 cm' },
         { kind: 'tagCount', tag: 'easter-egg', targetValue: 1, label: 'Bonus: Claim a night-market relic' },
       ],
       story: {
-        chapter: 3,
-        order: 3,
+        chapter: 6,
+        order: 6,
         musicTrackId: 'neon-lantern',
         briefing: [
           'Selvedge: "Last quilt. The night market has lanterns, cabinets and nobody counting them."',
@@ -878,7 +885,7 @@ const creditsLines = [
   ...CHARACTER_SPECS.map((c) => `- **${c.name}** (\`story:${c.id}\`, \`models/${c.id}.gltf\`) — Original hierarchical GLTF 2.0 low-poly rig (${c.rigStyle}) — CC0-1.0`),
   '',
   '## Power-Ups & Easter Eggs & Collectibles (CC0-1.0)',
-  ...OBJECT_SPECS.map((o) => `- **${o.name}** (\`story:${o.id}\`, \`models/${o.id}.gltf\`) — Original GLTF 2.0 low-poly model (${o.category}) — CC0-1.0`),
+  ...OBJECT_SPECS.map((o) => `- **${o.name}** (\`story:${o.savedId ?? o.id}\`, \`models/${o.id}.gltf\`) — Original GLTF 2.0 low-poly model (${o.category}) — CC0-1.0`),
   '',
   '## Story Levels (CC0-1.0)',
   ...LEVELS.map((l) => `- **${l.data.name}** (\`${l.data.id}\`, \`levels/${l.file}\`) — Original story mission layout & dialogue — CC0-1.0`),

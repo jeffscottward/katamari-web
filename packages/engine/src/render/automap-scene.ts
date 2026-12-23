@@ -178,6 +178,8 @@ export class PauseAutomapScene {
           color.set('#34d399');
         } else if (meta?.kind === 'ramp') {
           color.set('#fbbf24');
+        } else if (meta?.kind === 'launcher') {
+          color.set('#f472b6');
         } else if (meta?.kind === 'rug') {
           color.set('#38bdf8');
         } else {

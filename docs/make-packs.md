@@ -85,6 +85,7 @@ The exact rules are JSON Schema files in [`packages/schema/schemas/v1`](../packa
 game animates them, and players can recolor them. Each part is its own mesh under its node; meshes bent by an armature (skinning) are not animated.
 The model stands on y = 0, looks along +Z and is about 0.27 m tall, like the characters of the game. If yours has another size, set `model.scale`
 (0.15 for a person of 1.8 m). A model without these names still works; it bobs as one piece.
+`walk` adds an own movement while pushing: `swing` (body side to side), `hop` (the `Head` node hops), `lean` (far forward) or `twist` (body turns left and right).
 
 ### Ball skin
 
