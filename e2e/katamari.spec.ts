@@ -180,7 +180,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     // 2. Story Mode Select + Selvedge briefing + Character Pick
     await page.getByTestId('btn-start-story').click();
     await expect(page.getByTestId('screen-select')).toBeVisible();
-    await expect(page.getByTestId('nova-briefing')).toContainText('The workshop needs a city');
+    await expect(page.getByTestId('nova-briefing')).toContainText('The workshop needs a town');
     await page.getByTestId('char-card-story:prism-scout').click();
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase2-story-select-desktop.png') });
 
@@ -205,7 +205,8 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await page.keyboard.up('KeyW');
 
     const afterRoll = await getSnap(page);
-    expect(afterRoll.position.z).toBeLessThan(startSnap.position.z - 0.6);
+    // Stitch Lane runs along X.
+    expect(afterRoll.position.x).toBeGreaterThan(startSnap.position.x + 0.6);
     expect(afterRoll.collectedCount).toBeGreaterThanOrEqual(3);
     expect(afterRoll.diameterCm).toBeGreaterThan(startSnap.diameterCm + 0.1);
     expect(afterRoll.exploredCount).toBeGreaterThan(startSnap.exploredCount);

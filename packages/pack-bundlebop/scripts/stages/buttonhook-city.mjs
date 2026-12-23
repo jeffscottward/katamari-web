@@ -198,12 +198,12 @@ const scene = (zoneId, id, members) => patterns.push({ id, zoneId, kind: 'scene'
 const loop = (w, d, speedMps, phase = 0, style = 'walk') => ({ points: [[0, 0, 0], [w, 0, 0], [w, 0, d], [0, 0, d]], speedMps, phase, style });
 
 // 1 Stitch Lane: small things in lines, then toys and garden things in front of the houses
-trail('stitch-lane', 'lane-line-1', ['button', 'bottle-cap', 'chalk'], [[-26.8, 22], [-22, 21.3], [-20, 21.7]], 0.4);
+trail('stitch-lane', 'lane-line-1', ['button', 'bottle-cap', 'chalk'], [[-26.8, 22], [-22, 21.3], [-20, 21.7]], 0.42, { scale: 2 });
 trail('stitch-lane', 'lane-line-2', ['tin-can', 'apple', 'doughnut', 'jam-jar'], [[-19.6, 21.8], [-16, 22.6], [-13, 22]], 0.42);
 trail('stitch-lane', 'lane-line-3', ['yarn', 'toy-block', 'milk-bottle', 'football'], [[-12.6, 21.9], [-10, 21.4], [-4, 22.4]], 0.48);
 row('stitch-lane', 'lane-blocks', ['toy-block', 'paint-tin'], [-10, 22.35], [-4.4, 23.3], 11); row('stitch-lane', 'lane-buckets', ['toy-bucket', 'football'], [-9.4, 20.5], [-3, 21.2], 11);
-ring('stitch-lane', 'chalk-ring', ['chalk', 'strawberry'], [-26.6, 23.2], 1.15, 12, { face: 'along' });
-row('stitch-lane', 'hopscotch-caps', 'bottle-cap', [-24.6, 21.5], [-19.4, 21.5], 8);
+ring('stitch-lane', 'chalk-ring', ['chalk', 'strawberry'], [-26.6, 23.2], 1.15, 12, { face: 'along', scale: 1.7 });
+row('stitch-lane', 'hopscotch-caps', 'bottle-cap', [-24.6, 20.95], [-19.4, 20.95], 8, { scale: 2 });
 row('stitch-lane', 'milk-round-1', 'milk-bottle', [-30, 18.7], [-26.2, 18.7], 6); row('stitch-lane', 'milk-round-2', 'milk-bottle', [-23.6, 18.7], [-19.8, 18.7], 6); row('stitch-lane', 'milk-round-3', 'juice-bottle', [-12.6, 18.8], [-7.6, 18.8], 7);
 row('stitch-lane', 'wall-cans', 'tin-can', [-30, 25.6], [-25, 25.6], 9); row('stitch-lane', 'wall-books', ['story-book', 'school-book'], [-22.8, 25.4], [-16.6, 25.4], 8, { yaw: 0.4 }); row('stitch-lane', 'hedge-mushrooms', 'mushroom', [-10.8, 25.8], [-2, 25.8], 12);
 trail('stitch-lane', 'south-pegs', ['clothes-peg', 'thimble', 'acorn'], [[-24, 23.3], [-18, 23.6], [-12, 23.1], [-6, 23.6], [0, 23.2]], 0.62);

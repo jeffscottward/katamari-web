@@ -13,7 +13,7 @@ import { modelBaseDrop, placeOnSurface } from './placement.js';
 import { mergeModel } from './merge-model.js';
 import { applyMotionStyle } from './mover-style.js';
 import { pathPoseAt } from '../sim/motion.js';
-import { chooseEdges, readRendererName } from './antialias.js';
+import { chooseEdges, isSoftwareRenderer, readRendererName } from './antialias.js';
 import type { AutomapViewState } from './automap-scene.js';
 import { PauseAutomapScene } from './automap-scene.js';
 import { KatamariCameraController } from './camera.js';
@@ -183,7 +183,8 @@ export class KatamariSceneRenderer {
     const width = Math.max(container.clientWidth, 320);
     const height = Math.max(container.clientHeight, 240);
 
-    const edges = chooseEdges(readRendererName(), window.devicePixelRatio);
+    const driver = readRendererName();
+    const edges = chooseEdges(driver, window.devicePixelRatio);
     this.renderer = new THREE.WebGLRenderer({
       antialias: edges.antialias,
       powerPreference: 'high-performance',
@@ -191,7 +192,7 @@ export class KatamariSceneRenderer {
     });
     this.renderer.setPixelRatio(edges.pixelRatio);
     this.renderer.setSize(width, height);
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !isSoftwareRenderer(driver);
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.06;

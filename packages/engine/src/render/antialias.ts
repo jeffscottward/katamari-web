@@ -7,6 +7,11 @@ export function hasDepthFlicker(rendererName: string): boolean {
   return /ANGLE \(NVIDIA.*OpenGL/i.test(rendererName);
 }
 
+/** Drawing without a graphics card. Shadows would take most of the time there. */
+export function isSoftwareRenderer(rendererName: string): boolean {
+  return /swiftshader|llvmpipe|software|basic render/i.test(rendererName);
+}
+
 /** Name of the graphics driver path, read from a small context that is freed again. */
 export function readRendererName(): string {
   const gl = document.createElement('canvas').getContext('webgl2');
