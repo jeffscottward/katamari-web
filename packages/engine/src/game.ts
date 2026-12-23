@@ -293,11 +293,13 @@ export class KatamariGame {
   /** Adds or replaces a content pack while the game runs. Throws, and changes nothing, when it is not valid. */
   addPack(bundle: ContentPackBundle): void {
     this.registry.registerPack(bundle);
+    this.sceneRenderer.evictScenery(bundle.manifest.id);
     const { objects = [], characters = [], ballSkins = [], texturePacks = [] } = bundle;
     this.packContentChanged([...objects, ...characters, ...ballSkins, ...texturePacks].map((d) => d.id));
   }
 
   removePack(packId: string): void {
+    this.sceneRenderer.evictScenery(packId);
     this.packContentChanged(this.registry.unregisterPack(packId));
   }
 

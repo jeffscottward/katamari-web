@@ -4,6 +4,7 @@ import {
   DEFAULT_VOLUME_FACTOR,
   checkLevel,
   diameterFromVolumeCm3,
+  isStageLevel,
   sphereVolumeCm3,
   validateLevel,
 } from '@jeffscottward/katamari-schema';
@@ -27,8 +28,8 @@ export interface RoomStyle {
 const ROOM_IDS = new Set(['room-floor', 'room-wall-n', 'room-wall-s', 'room-wall-w', 'room-wall-e']);
 export const isRoomSurface = (s: LevelSurfaceDef) => ROOM_IDS.has(s.id);
 
-/** A level that paints its own ground. Its floor and walls belong to that picture, so the editor leaves them alone. */
-export const isStage = (level: KatamariLevelDef) => level.ground !== undefined;
+/** The floor and walls of a stage belong to its picture, so the editor leaves them alone. */
+export const isStage = isStageLevel;
 
 /** Changes the height of a surface. The edge of a pond and the foot of a hill stay where they are; the rest stands on the floor. */
 export function setSurfaceHeight(s: LevelSurfaceDef, heightM: number): void {

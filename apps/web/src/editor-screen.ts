@@ -150,6 +150,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     for (const p of level.placements) if (p.motion?.style !== 'fly') p.position[1] = groundAt(p.position[0], p.position[2]);
     level.playerSpawn.position[1] = groundAt(level.playerSpawn.position[0], level.playerSpawn.position[2]);
     const owners = level.placements.map((p) => mods.ownerOf(p.objectId));
+    for (const s of [...(level.scenery ?? []), ...level.surfaces]) if (s.model) owners.push(mods.ownerOf(s.model, 'scenery'));
     if (level.musicTrackId) owners.push(mods.ownerOf(level.musicTrackId, 'music'));
     level.packDependencies = [...new Set(owners.filter((n): n is string => Boolean(n)))].sort();
     keepDraft();

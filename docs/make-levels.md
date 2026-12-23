@@ -66,13 +66,13 @@ Points on the ground are `[x, z]` in metres.
 ]
 ```
 
-**`lines`**: painted lines. `dashM` makes dashes, `closed` joins the last point to the first.
+**`lines`**: painted lines. `dashM` makes dashes of at least 5 cm, `closed` joins the last point to the first.
 
 ```json
 "lines": [{ "points": [[0, -20], [0, 20]], "widthM": 0.12, "color": "#f7f4ea", "dashM": 1 }]
 ```
 
-**`scenery`**: models that never stick to the ball. `forest:oak` is the file `models/oak.gltf` of the pack `forest`. The ball rolls through scenery, so put a
+**`scenery`**: models that never stick to the ball. They are drawn with plain material colors and ground patterns; a model with image textures is refused. `forest:oak` is the file `models/oak.gltf` of the pack `forest`. The ball rolls through scenery, so put a
 hidden `wall` or `platform` where it must stop. Up to 600 pieces, at most 120 m outside the room. `scale` is one number or `[x, y, z]`.
 
 ```json

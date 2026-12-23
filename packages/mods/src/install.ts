@@ -1,5 +1,5 @@
 import type { KatamariLevelDef, ObjectCost, ValidPack } from '@jeffscottward/katamari-schema';
-import { PACK_LIMITS, checkLevel, objectLookup, validatePackFiles } from '@jeffscottward/katamari-schema';
+import { PACK_LIMITS, checkLevel, objectLookup, sceneryLookup, validatePackFiles } from '@jeffscottward/katamari-schema';
 import { PackError } from './errors.js';
 import { readPackageJson } from './package-json.js';
 import type { StoredPack } from './store.js';
@@ -21,7 +21,9 @@ export interface InstallEnv {
 }
 
 const usesPack = (level: KatamariLevelDef, packId: string) =>
-  level.placements.some((p) => p.objectId.startsWith(`${packId}:`));
+  [...level.placements.map((p) => p.objectId), ...[...(level.scenery ?? []), ...level.surfaces].map((s) => s.model)].some((name) =>
+    name?.startsWith(`${packId}:`),
+  );
 
 /** Names of the packs and saved levels that would break without this pack. */
 export function findDependents(
@@ -46,8 +48,12 @@ export function recheckStoredPack(stored: StoredPack): ValidPack {
 }
 
 /** Levels can only be checked once the objects of every installed pack are known. */
-export function checkPackLevels(pack: ValidPack, lookup: (id: string) => ObjectCost | undefined): void {
-  const issues = pack.levels.flatMap((l) => checkLevel(l, lookup));
+export function checkPackLevels(
+  pack: ValidPack,
+  lookup: (id: string) => ObjectCost | undefined,
+  sceneryVertices?: (model: string) => number | undefined,
+): void {
+  const issues = pack.levels.flatMap((l) => checkLevel(l, lookup, sceneryVertices));
   if (issues.length > 0) throw new PackError('A level in this pack cannot be played.', issues);
 }
 
@@ -64,9 +70,10 @@ export function packsThatFit<T extends { pack: ValidPack }>(
   for (let before = -1; before !== fit.length; ) {
     before = fit.length;
     const objects = objectLookup(fit.map((i) => i.pack));
+    const scenery = sceneryLookup(fit.map((i) => i.pack));
     fit = fit.filter((item) => {
       try {
-        checkPackLevels(item.pack, (id) => lookupBuiltIn(id) ?? objects(id));
+        checkPackLevels(item.pack, (id) => lookupBuiltIn(id) ?? objects(id), scenery);
         return true;
       } catch (err) {
         refused.push({ item, error: err as PackError });
@@ -118,7 +125,7 @@ export async function preparePackInstall(tgz: Uint8Array, env: InstallEnv): Prom
 
   const installedObjects = objectLookup([...others.map((p) => p.pack), pack]);
   const lookup = (id: string) => installedObjects(id) ?? env.lookupBuiltIn(id);
-  checkPackLevels(pack, lookup);
+  checkPackLevels(pack, lookup, sceneryLookup([...others.map((p) => p.pack), pack]));
 
   if (old) {
     const levels = [...others.flatMap((p) => p.pack.levels), ...env.savedLevels];

@@ -119,7 +119,7 @@ Centre objects on their middle.
 | one image | 1.5 MB, 1024x1024, PNG, JPEG or WebP |
 | all images of a pack | 32 megapixels |
 | one JSON file | 512 KB |
-| one level | 1,500 objects, 400 surfaces, 600 scenery pieces, 300 pieces of ground, 200 m, 60 minutes |
+| one level | 1,500 objects, 400 surfaces, 600 scenery pieces, 300 pieces of ground, 20,000 pieces of painted line, 200 m, 60 minutes |
 
 Buffers and images must be inside the model file. Links to other files or web addresses are refused, and so are Draco, Meshopt and KTX2 compression,
 lights, shape keys, animations, skins and cameras: export the model without them. A file has one scene.

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { GroundTexture, KatamariLevelDef, LevelGroundDef, LevelSurfaceDef } from '@jeffscottward/katamari-schema';
+import { isStageLevel, type GroundTexture, type KatamariLevelDef, type LevelGroundDef, type LevelSurfaceDef } from '@jeffscottward/katamari-schema';
 import { surfaceTopAt } from '../sim/simulation.js';
 import { WATER_DROP_M, insidePolygon, roundTopAt } from '../sim/terrain.js';
 import { createStageMaterial, createWaterMaterial, textureIndex } from './stage-material.js';
@@ -115,10 +115,7 @@ export class StageSet {
   }
 
   static isStage(level: KatamariLevelDef): boolean {
-    return (
-      (level.ground?.length ?? 0) + (level.scenery?.length ?? 0) > 0 ||
-      level.surfaces.some((s) => s.kind === 'hill' || s.kind === 'pond')
-    );
+    return isStageLevel(level);
   }
 
   /** Model names that a level draws. */
@@ -293,7 +290,7 @@ export class StageSet {
       chunkAt(s.position[0], s.position[2]).model(model, matrix);
     }
     for (const s of level.surfaces) {
-      if (s.hidden || s.model || s.motion || !['platform', 'wall', 'ramp', 'rug', 'decor'].includes(s.kind)) continue;
+      if (s.hidden || (s.model && models.has(s.model)) || s.motion || !['platform', 'wall', 'ramp', 'rug', 'decor'].includes(s.kind)) continue;
       this.buildBox(chunkAt(s.position[0], s.position[2]), s);
     }
     for (const batch of chunks.values()) this.add(batch, 'scenery', true);
@@ -332,8 +329,11 @@ export class StageSet {
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     const sky = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }));
     sky.renderOrder = -10;
-    const { minX, maxX, minZ, maxZ } = level.bounds;
-    sky.position.set((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
+    // It goes with the camera, so that it never leaves the far limit of the view.
+    sky.frustumCulled = false;
+    sky.onBeforeRender = (_renderer, _scene, camera) => {
+      sky.matrixWorld.makeTranslation(camera.matrixWorld.elements[12], 0, camera.matrixWorld.elements[14]);
+    };
     this.group.add(sky);
   }
 }

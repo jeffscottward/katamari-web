@@ -1,4 +1,4 @@
-import type { LevelPlacementDef, MotionPathDef, Vec2Tuple } from './types.js';
+import type { KatamariLevelDef, LevelPlacementDef, MotionPathDef, Vec2Tuple } from './types.js';
 
 interface PatternBase {
   id: string;
@@ -149,4 +149,12 @@ export function expandPattern(p: LevelPatternDef): LevelPlacementDef[] {
       patternId: p.id,
     };
   });
+}
+
+/** A level that brings its own look: painted ground, lines, scenery, or land that is not flat. */
+export function isStageLevel(level: KatamariLevelDef): boolean {
+  return (
+    (level.ground?.length ?? 0) + (level.scenery?.length ?? 0) + (level.lines?.length ?? 0) > 0 ||
+    level.surfaces.some((s) => s.kind === 'hill' || s.kind === 'pond' || s.model !== undefined)
+  );
 }

@@ -2042,10 +2042,7 @@ async function bootstrap(): Promise<void> {
       game.simulation.placeBall(x, z, yaw, diameterCm);
       game.sceneRenderer.cameraController.reset();
     },
-    getRenderStats: () => {
-      const { calls, triangles } = game.sceneRenderer.renderer.info.render;
-      return { calls, triangles };
-    },
+    getRenderStats: () => game.sceneRenderer.lastDraw,
     openMultiplayer: () => setScreen('multiplayer'),
     openLeaderboard: async () => {
       lbSelectedLevelId = selectedLevelId;

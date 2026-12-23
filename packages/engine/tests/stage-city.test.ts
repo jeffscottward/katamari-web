@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import { EMPTY_CONTROL_FRAME } from '@jeffscottward/katamari-controls';
 import { BUNDLEBOP_LEVELS, BUNDLEBOP_PACK } from '@jeffscottward/bundlebop-pack';
 import { expandPattern, type KatamariLevelDef, type LevelPatternDef } from '@jeffscottward/katamari-schema';
+import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { KatamariCameraController } from '../src/render/camera.js';
 import { ContentRegistry, KatamariSimulation, boxToPoint, rampTopAt, roundTopAt, surfaceTopAt } from '../src/index.js';
 import { driveRoute } from './drive.js';
 
@@ -294,5 +296,61 @@ describe('People', () => {
     const onPlatform = run(12, -20, 12, -17.9 - 0.9, 170, 300).item;
     expect(onPlatform.position.y - onPlatform.radiusM).toBeCloseTo(0.9, 2);
     expect(rampTopAt(city.surfaces.find((s) => s.id === 'school-ramp')!, 21.5, -9.3)).toBeCloseTo(0, 1);
+  });
+});
+
+describe('walls hold', () => {
+  const solid = city.surfaces.filter((s) => s.kind === 'wall' && !s.motion);
+  const wallAt = (x: number, y: number, z: number) =>
+    solid.find((s) => [x, y, z].every((v, i) => Math.abs(v - s.position[i]!) < s.size[i]! / 2 - 0.01));
+
+  it('people who run from the ball never enter a wall', () => {
+    const people = city.placements.filter((p) => registry.getObject(p.objectId)!.tags.includes('flees'));
+    const sim = new KatamariSimulation(only(people), registry);
+    let ran = 0;
+    // The ball appears beside each person in turn, on all four sides.
+    for (const target of sim.items) {
+      for (let side = 0; side < 4; side += 1) {
+        if (target.state !== 'world') break;
+        const a = (side * Math.PI) / 2;
+        const before = { ...target.position };
+        sim.placeBall(target.position.x + Math.cos(a) * 1.6, target.position.z + Math.sin(a) * 1.6, 0, 150);
+        for (let i = 0; i < 40; i += 1) {
+          sim.stepFixed(EMPTY_CONTROL_FRAME);
+          if (target.state !== 'world') break;
+          if (!target.fleeing) continue;
+          const { x, y, z } = target.position;
+          expect(wallAt(x, y, z)?.id, `${target.objectId} at ${x.toFixed(2)}, ${z.toFixed(2)}`).toBeUndefined();
+        }
+        if (Math.hypot(target.position.x - before.x, target.position.z - before.z) > 0.3) ran += 1;
+      }
+    }
+    expect(ran).toBeGreaterThan(40);
+  });
+
+  it('the camera stays out of the houses when the ball touches a wall', () => {
+    const camera = new KatamariCameraController(16 / 9);
+    camera.setBlockers(city.surfaces);
+    const sim = new KatamariSimulation(only([FAR]), registry);
+    const houses = solid.filter((s) => s.hidden && s.size[1] > 2 && s.size[0] > 3 && s.size[2] > 3);
+    const { minX, maxX, minZ, maxZ } = city.bounds;
+    let checked = 0;
+    for (const h of houses) {
+      for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const x = h.position[0] + nx * (h.size[0] / 2 + 0.16);
+        const z = h.position[2] + nz * (h.size[2] / 2 + 0.16);
+        if (x < minX + 1 || x > maxX - 1 || z < minZ + 1 || z > maxZ - 1) continue;
+        // Houses in a row touch each other.
+        if (wallAt(x, 0.15, z)) continue;
+        // Looking away from the wall puts the camera behind the ball, where the house is.
+        sim.placeBall(x, z, Math.atan2(-nx, -nz), 30);
+        camera.reset();
+        for (let i = 0; i < 90; i += 1) camera.update(sim.getSnapshot(), city.bounds, 1 / 60);
+        const at: THREE.Vector3 = camera.camera.position;
+        expect(wallAt(at.x, at.y, at.z)?.id, `camera at ${at.x.toFixed(2)}, ${at.y.toFixed(2)}, ${at.z.toFixed(2)}`).toBeUndefined();
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThan(8);
   });
 });

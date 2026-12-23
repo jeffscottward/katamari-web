@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 
 /** Node names of the parts that move, as numbers for the shader. Animals use a suffix, for example `LeftLegBack`. */
-const LIMBS = ['Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'] as const;
+const LIMBS = ['Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'].map((name) => new RegExp(`^${name}(Back|Front|Stilt)?(_\\d+)?$`));
 
 /** The limb that a part belongs to: 0 for the body, else 1 to 5, and the point it turns around. */
 export function limbOf(part: THREE.Object3D): { index: number; pivot: THREE.Vector3 } {
   for (let o: THREE.Object3D | null = part; o; o = o.parent) {
-    const index = LIMBS.findIndex((name) => o!.name.startsWith(name)) + 1;
+    const index = LIMBS.findIndex((name) => name.test(o!.name)) + 1;
     if (index > 0) return { index, pivot: new THREE.Vector3().setFromMatrixPosition(o.matrixWorld) };
   }
   return { index: 0, pivot: new THREE.Vector3() };

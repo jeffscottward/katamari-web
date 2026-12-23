@@ -39,7 +39,7 @@ const ribbon = (pts, w) => {
 };
 const POND = { x: -1.5, z: 10, w: 15, d: 10.5, depth: 0.42 };
 const HILL = { x: 6, z: -0.6, w: 11, d: 9.2, h: 1.7 };
-const pondPath = Array.from({ length: 33 }, (_, i) => { const a = PI * 0.47 + (i / 32) * PI * 1.985; return [POND.x + Math.cos(a) * 8.3, POND.z + Math.sin(a) * 6.1]; });
+const pondPath = Array.from({ length: 33 }, (_, i) => { const a = PI * 0.47 + (i / 32) * PI * 1.985; return [POND.x + Math.cos(a) * 8.45, POND.z + Math.sin(a) * 6.25]; });
 
 // === Ground ===
 const kerb = { widthM: 0.2, heightM: 0.09, color: '#d9d3c7' };
@@ -58,7 +58,7 @@ export const ground = [
   { texture: 'grass', color: '#9cc277', points: rect(-31, -5.2, -17.6, 2.6), layer: 2 },
   // Park
   { texture: 'grass', color: '#9ac56f', points: rect(-13.7, -5.4, 11.9, 17.9), layer: 2 },
-  { texture: 'dirt', color: '#d9c19b', points: ribbon(pondPath, 1.9), layer: 3 },
+  { texture: 'dirt', color: '#d9c19b', points: ribbon(pondPath, 1.7), layer: 3 },
   { texture: 'dirt', color: '#d9c19b', points: ribbon([[0, 18.2], [0, 17], [-0.4, 15.9]], 3.4), layer: 3 },
   { texture: 'dirt', color: '#d9c19b', points: ribbon([[-7.4, 5.2], [-8.6, 3.4], [-9.4, 0], [-9.6, -5.5]], 2.1), layer: 3 },
   { texture: 'sand', color: '#ead6a6', points: rounded(-13.1, -3.9, -4.4, 3.3, 1.6), layer: 4, border: { widthM: 0.16, heightM: 0.1, color: '#b98a5a' } },

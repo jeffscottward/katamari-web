@@ -137,6 +137,8 @@ export class KatamariSceneRenderer {
   private readonly styler: SurfaceStyler;
   private readonly showroom: Showroom;
   private readonly itemStage = new ItemStage();
+  /** What the last picture of the level cost, without the pickup card. */
+  lastDraw = { calls: 0, triangles: 0 };
   private readonly surfaceMeshes: Array<{ mesh: THREE.Object3D; surface: LevelSurfaceDef }> = [];
   private readonly itemLooks = new Map<string, { objectId: string; category?: SfxCategory; sizeM: number }>();
   private gridHelper: THREE.GridHelper | null = null;
@@ -386,7 +388,7 @@ export class KatamariSceneRenderer {
     }
     this.itemStage.evict(ids);
     for (const id of ids) {
-      for (const kind of ['obj', 'char', 'skin', 'set']) {
+      for (const kind of ['obj', 'char', 'skin']) {
         const key = `${kind}::${id}`;
         const template = this.gltfTemplateCache.get(key);
         if (!template) continue;
@@ -394,6 +396,15 @@ export class KatamariSceneRenderer {
         this.mergedTemplates.delete(id);
         this.disposeTemplate(template);
       }
+    }
+  }
+
+  /** Drops the scenery models of a pack that was updated or removed. */
+  evictScenery(packId: string): void {
+    for (const [key, template] of this.gltfTemplateCache) {
+      if (!key.startsWith(`set::${packId}:`)) continue;
+      this.gltfTemplateCache.delete(key);
+      this.disposeTemplate(template);
     }
   }
 
@@ -1421,6 +1432,7 @@ export class KatamariSceneRenderer {
     // 6. Update camera and render frame
     this.cameraController.update(snapshot, level.bounds, dtSec);
     this.renderer.render(this.scene, this.cameraController.camera);
+    this.lastDraw = { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
     this.itemStage.render(this.renderer, dtSec);
   }
 

@@ -418,3 +418,32 @@ describe('new formats', () => {
 it('the generated validators match the schemas and need no eval', () => {
   execFileSync(process.execPath, ['scripts/generate-validators.mjs', '--check'], { cwd: SCHEMA_ROOT });
 });
+
+describe('stages that would be too heavy or look wrong', () => {
+  const issues = (extra: object, vertices?: number) =>
+    checkLevel(level('demo:l', ['demo:a'], extra) as KatamariLevelDef, () => undefined, () => vertices)
+      .filter((i) => i.rule !== 'level-objects')
+      .map((i) => i.message)
+      .join('; ');
+  const tree = { model: 'demo:tree', position: [0, 0, 0] };
+
+  it('counts the vertices of scenery', () => {
+    expect(issues({ scenery: Array(600).fill(tree) }, 1_000)).toBe('');
+    expect(issues({ scenery: Array(600).fill(tree) }, 100_000)).toContain('too heavy to draw');
+    expect(issues({ scenery: [{ ...tree, scale: [1, 1e9, 1] }] }, 10)).toContain('scaled more than 50 times');
+  });
+
+  it('limits the pieces of painted lines', () => {
+    const line = { points: [[0, 0], [5, 0]], widthM: 0.1, color: '#ffffff' };
+    expect(issues({ lines: [line, { ...line, dashM: 0.5 }] })).toBe('');
+    expect(issues({ lines: [{ ...line, dashM: 1e-9 }] })).toContain('painted lines');
+  });
+
+  it('refuses ground whose edge runs through a pond', () => {
+    const { surfaces } = level('demo:l', []) as KatamariLevelDef;
+    const pond = { id: 'pond', kind: 'pond', position: [0, -0.2, 0], size: [2, 0.4, 2], color: '#8899aa' };
+    const square = (x0: number, x1: number) => ({ texture: 'grass', color: '#88aa66', points: [[x0, -2], [x1, -2], [x1, 2], [x0, 2]] });
+    expect(issues({ surfaces: [...surfaces, pond], ground: [square(-2, 2), square(1.1, 2)] })).toBe('');
+    expect(issues({ surfaces: [...surfaces, pond], ground: [square(-2, 0.5)] })).toContain('would cover the water');
+  });
+});

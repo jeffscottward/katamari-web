@@ -1363,9 +1363,12 @@ export class KatamariSimulation {
       const a = away + turn;
       const x = item.position.x + Math.sin(a) * FLEE_SPEED_MPS * dt;
       const z = item.position.z + Math.cos(a) * FLEE_SPEED_MPS * dt;
-      const ahead = { x: item.position.x + Math.sin(a) * 0.4, z: item.position.z + Math.cos(a) * 0.4 };
+      // The step itself and the way ahead, close enough together for a thin fence.
+      const blocked = [FLEE_SPEED_MPS * dt, 0.15, 0.28, 0.4].some(
+        (d) => !this.isFree(item.position.x + Math.sin(a) * d, item.position.z + Math.cos(a) * d, rest),
+      );
       const { y, surface } = surfaceTopAt(this.climbSurfaces, x, z);
-      if (Math.abs(y - rest) > 0.06 || surface?.motion || surface?.kind === 'pond' || !this.isFree(ahead.x, ahead.z, rest)) continue;
+      if (Math.abs(y - rest) > 0.06 || surface?.motion || surface?.kind === 'pond' || blocked) continue;
       item.position = { x, y: y + item.radiusM, z };
       item.rotationY = a;
       return;

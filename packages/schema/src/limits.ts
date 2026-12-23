@@ -22,6 +22,10 @@ export const PACK_LIMITS = {
   levelSurfaces: 400,
   levelScenery: 600,
   levelGround: 300,
+  /** Painted lines are cut into pieces: one for each dash, or each 0.7 m. */
+  levelLinePieces: 20_000,
+  /** Vertices counted for a scenery model whose pack is not at hand. */
+  unknownSceneryVertices: 3_000,
   levelSideM: 200,
   levelTimeSec: 3600,
   levelPrimitives: 20_000,

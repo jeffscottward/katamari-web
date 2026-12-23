@@ -47,23 +47,31 @@ export class KatamariCameraController {
   private freeShare(from: THREE.Vector3, to: THREE.Vector3): number {
     let nearest = 1;
     for (const s of this.blockers) {
-      let enter = 0;
-      let leave = 1;
-      for (let axis = 0; axis < 3; axis += 1) {
-        const half = s.size[axis]! / 2 + 0.25;
-        const start = from.getComponent(axis) - s.position[axis]!;
-        const delta = to.getComponent(axis) - from.getComponent(axis);
-        if (Math.abs(delta) < 1e-6) {
-          if (Math.abs(start) > half) leave = -1;
-          continue;
-        }
-        const [a, b] = [(-half - start) / delta, (half - start) / delta];
-        enter = Math.max(enter, Math.min(a, b));
-        leave = Math.min(leave, Math.max(a, b));
-      }
-      if (enter < leave && enter > 0) nearest = Math.min(nearest, enter);
+      // A ball that touches the wall is inside the margin already; then the wall itself counts.
+      let enter = this.entry(s, from, to, 0.25);
+      if (enter <= 0) enter = this.entry(s, from, to, 0.05);
+      nearest = Math.min(nearest, Math.max(0, enter));
     }
     return nearest;
+  }
+
+  /** Where the line enters a building with this margin around it: 0 or less when it starts inside, 1 when it never does. */
+  private entry(s: LevelSurfaceDef, from: THREE.Vector3, to: THREE.Vector3, margin: number): number {
+    let enter = -1;
+    let leave = 1;
+    for (let axis = 0; axis < 3; axis += 1) {
+      const half = s.size[axis]! / 2 + margin;
+      const start = from.getComponent(axis) - s.position[axis]!;
+      const delta = to.getComponent(axis) - from.getComponent(axis);
+      if (Math.abs(delta) < 1e-6) {
+        if (Math.abs(start) > half) return 1;
+        continue;
+      }
+      const [a, b] = [(-half - start) / delta, (half - start) / delta];
+      enter = Math.max(enter, Math.min(a, b));
+      leave = Math.min(leave, Math.max(a, b));
+    }
+    return enter < leave && leave > 0 ? enter : 1;
   }
 
   addShake(intensity: number): void {
@@ -155,16 +163,18 @@ export class KatamariCameraController {
       this.free = share < this.free ? share : this.free + (share - this.free) * (1 - Math.exp(-2.5 * dt));
       if (this.free < 0.999) {
         // Closer, but also steeper, so that the ball does not cover the way ahead.
-        const keep = Math.max(0.3, this.free * 0.96);
+        const keep = this.free * 0.96;
         desiredX = ball.x + (desiredX - ball.x) * keep;
         desiredZ = ball.z + (desiredZ - ball.z) * keep;
-        desiredY = ball.y + (desiredY - ball.y) * Math.max(keep, 0.75) + r * (1 - keep);
+        desiredY = ball.y + (desiredY - ball.y) * Math.max(keep, 0.6) + r * (1 - keep);
       }
     }
 
-    const ahead = r * (inTown ? 3.4 : 1.6);
+    // Close to a wall behind it the camera looks down, so that the ball stays in the picture.
+    const open = inTown ? Math.min(1, 0.3 + this.free * 1.2) : 1;
+    const ahead = r * (inTown ? 3.4 : 1.6) * open;
     const lookX = snapshot.position.x - backX * ahead;
-    const lookY = snapshot.position.y + r * (upright ? 0.1 : inTown ? 1.5 : 0.45);
+    const lookY = snapshot.position.y + r * (upright ? 0.1 : inTown ? 1.5 * open - 0.6 * (1 - open) : 0.45);
     const lookZ = snapshot.position.z - backZ * ahead;
 
     const posAlpha = 1 - Math.exp(-9.5 * dt);

@@ -127,6 +127,7 @@ Pillowfort Room is a child's room at floor height: a toy railway on the rug, a c
 | Levels from players and other packs | The pack check inspects scenery models like item models, limits the number of scenery and ground pieces, and accepts only `pack:name` as a model name |
 | A copy of a stage in the level editor | The editor keeps scenery and ground, and locks the room size |
 | Going back to version 0.6 | Levels that players saved with new fields would be refused by 0.6. Copies of stage 1 are the only such levels |
+| Ten people and vans of 0.7 now add less to the ball | A level that a player built from them needs a lower goal when that goal is now out of reach. The editor says so and keeps the level. With the old weight, stage 1 would reach its goal in 80 s and the ball would outgrow the town |
 | Download size | 0.99 MB instead of 0.53 MB, compressed. Models load with the game, so there is no wait before a stage |
 | Old records | Best size and grade of stage 1 stay, although the goal is now 240 cm instead of 170 cm |
 
@@ -187,7 +188,7 @@ Surface kinds `hill` and `pond` are ellipses inside their box. With `d` from 0 i
 
 ### Simulation
 
-- `model.colliderExtents` is the full width, height and depth in metres before `scaleMultiplier`. The box turns with the object. Blocking and picking up use the same box. Objects without it stay spheres, so levels of other packs do not change.
+- `model.colliderExtents` is the full width, height and depth in metres before `scaleMultiplier`. The box turns with the object. Blocking and picking up use the same box. Objects without it stay spheres, so objects of other packs behave as before.
 - An object with the tag `flees` runs when it could be picked up and the ball is closer than 3 m, and stops at 6 m. It runs straight away at 1.9 m/s, tries 40 and 80 degrees to each side when something is in the way, and stands still when nothing is free. It never changes its height by more than 6 cm, never enters water or a wall, and does not go back to its old path.
 
 ### Rendering
@@ -195,7 +196,7 @@ Surface kinds `hill` and `pond` are ellipses inside their box. With `d` from 0 i
 - One material draws all ground patterns from the position. The photo style replaces it per pattern through `materialTags`.
 - A model part named `Head`, `LeftArm`, `RightArm`, `LeftLeg` or `RightLeg` turns around the origin of its node. The movements are idle, walk, flee and stuck.
 - An item leaves its shared draw call when it moves, sticks or is taken, and then has its own mesh.
-- The camera comes closer when a building of more than 1.2 m height stands between it and the ball.
+- The camera comes closer when a building of more than 1.2 m height stands between it and the ball. With a wall right behind the ball it looks down.
 - The shadow map has 2048 pixels and covers 13 m plus 16 ball radii around the ball.
 
 ### Order

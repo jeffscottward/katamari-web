@@ -6,6 +6,7 @@ import type {
   KatamariBallSkinDef,
   KatamariCharacterDef,
   KatamariLevelDef,
+  LevelSurfaceDef,
   KatamariMusicDef,
   KatamariObjectDef,
   KatamariPackManifest,
@@ -67,10 +68,23 @@ export function isSafePackPath(p: string): boolean {
   return p.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
 }
 
+/** Whether the edge of a piece of ground runs through a pond. Ground around the whole pond gets a hole and is fine. */
+function crossesPond(points: readonly (readonly [number, number])[], pond: LevelSurfaceDef): boolean {
+  // In these coordinates the shore is a circle with radius 1.
+  const at = points.map(([x, z]) => [(x - pond.position[0]) / (pond.size[0] / 2), (z - pond.position[2]) / (pond.size[2] / 2)] as const);
+  return at.some(([bx, bz], i) => {
+    const [ax, az] = at[(i + at.length - 1) % at.length]!;
+    const [dx, dz] = [bx - ax, bz - az];
+    const t = Math.max(0, Math.min(1, -(ax * dx + az * dz) / (dx * dx + dz * dz || 1)));
+    return Math.hypot(ax + dx * t, az + dz * t) < 0.999;
+  });
+}
+
 /** Level rules that JSON Schema cannot express. `lookup` returns undefined for an unknown object. */
 export function checkLevel(
   level: KatamariLevelDef,
   lookup: (objectId: string) => ObjectCost | undefined,
+  sceneryVertices: (model: string) => number | undefined = () => undefined,
   file = level.id,
 ): GateIssue[] {
   const issues: GateIssue[] = [];
@@ -116,6 +130,23 @@ export function checkLevel(
   const lost = (level.scenery ?? []).find((s) => !inside(s.position, SCENERY_MARGIN_M));
   if (lost) bad('level-layout', `scenery "${lost.model}" stands more than ${SCENERY_MARGIN_M} m outside the room`);
 
+  if ((level.scenery ?? []).some((s) => Math.max(...[s.scale ?? 1].flat()) > 50)) {
+    bad('level-layout', 'a scenery piece is scaled more than 50 times');
+  }
+  const linePieces = (level.lines ?? []).reduce((sum, line) => {
+    const points = line.closed ? [...line.points, line.points[0]!] : line.points;
+    return points.reduce((n, p, i) => {
+      const [x, z] = points[i - 1] ?? p;
+      return n + Math.ceil(Math.hypot(p[0] - x, p[1] - z) / Math.max(1e-6, line.dashM ?? 0.7)) + 1;
+    }, sum);
+  }, 0);
+  if (linePieces > L.levelLinePieces) bad('level-size', `the painted lines have ${linePieces} pieces; the limit is ${L.levelLinePieces}`);
+  for (const pond of level.surfaces.filter((s) => s.kind === 'pond')) {
+    if ((level.ground ?? []).some((g) => Math.abs(g.y ?? 0) <= 0.01 && crossesPond(g.points, pond))) {
+      bad('level-layout', `pond "${pond.id}" crosses the edge of a piece of ground, which would cover the water`);
+    }
+  }
+
   const pathInside = (origin: readonly number[], motion: { points: readonly (readonly number[])[] } | undefined) =>
     !motion || motion.points.every((p) => inside(p.map((n, i) => n + origin[i]!), 0.5));
   if (![...level.surfaces, ...level.placements].every((s) => pathInside(s.position, s.motion))) {
@@ -141,6 +172,10 @@ export function checkLevel(
     primitives += cost.primitives;
     vertices += cost.vertices;
   });
+  // Scenery is joined into a few large parts, so only its size counts.
+  for (const { model } of [...(level.scenery ?? []), ...level.surfaces]) {
+    if (model) vertices += sceneryVertices(model) ?? L.unknownSceneryVertices;
+  }
   if (unknown.size > 0) bad('level-objects', `unknown objects: ${[...unknown].slice(0, 5).join(', ')}`);
   if (outside > 0) bad('level-layout', `${outside} objects are outside the room`);
   if (primitives > L.levelPrimitives || vertices > L.levelVertices) {
@@ -246,6 +281,7 @@ export function validatePackFiles(
     }
   };
 
+  const pictured = new Set<string>();
   const readModel = (path: string, usedBy: string) => {
     if (pack.models.has(path)) return;
     if (!isSafePackPath(path)) {
@@ -264,6 +300,7 @@ export function validatePackFiles(
     const report = inspectGltf(bytes, path.endsWith('.glb'));
     for (const p of report.problems) bad(path, p.rule, p.message);
     pixels += report.pixels;
+    if (report.pixels > 0) pictured.add(path);
     pack.models.set(path, { bytes, primitives: report.primitives, vertices: report.vertices });
   };
 
@@ -302,7 +339,9 @@ export function validatePackFiles(
       // Models of other packs come from those packs.
       if (!model?.startsWith(`${manifest.id}:`)) continue;
       const path = `models/${model.slice(manifest.id.length + 1)}`;
-      readModel(!files.has(`${path}.gltf`) && files.has(`${path}.glb`) ? `${path}.glb` : `${path}.gltf`, f);
+      const file = !files.has(`${path}.gltf`) && files.has(`${path}.glb`) ? `${path}.glb` : `${path}.gltf`;
+      readModel(file, f);
+      if (pictured.has(file)) bad(file, 'scenery-picture', 'scenery is drawn with plain colors and ground patterns; this model has image textures');
     }
   });
   readEntries(entries.characters, validateCharacter, pack.characters, (c, f) => readModel(c.model.gltf, f));
@@ -323,6 +362,18 @@ export function validatePackFiles(
   }
   if (ids.size === 0 && issues.length === 0) bad('pack.json', 'empty', 'the pack has no content');
   return issues.length > 0 ? refuse() : { ok: true, pack };
+}
+
+/** Looks up the vertices of the scenery models of checked packs, for `checkLevel`. */
+export function sceneryLookup(packs: Iterable<ValidPack>): (model: string) => number | undefined {
+  const map = new Map<string, number>();
+  for (const pack of packs) {
+    for (const [path, cost] of pack.models) {
+      const name = /^models\/(.+)\.gl(?:tf|b)$/.exec(path)?.[1];
+      if (name) map.set(`${pack.manifest.id}:${name}`, cost.vertices);
+    }
+  }
+  return (model) => map.get(model);
 }
 
 /** Looks up the objects of checked packs, for `checkLevel`. */

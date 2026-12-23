@@ -178,9 +178,9 @@ export class ModsService {
   readonly lookup = (objectId: string): ObjectCost | undefined =>
     this.builtInObjects.get(objectId) ?? objectLookup(this.installed.map((p) => p.pack))(objectId);
 
-  /** Package name of the pack an object or a music track comes from. */
-  readonly ownerOf = (id: string, kind: 'object' | 'music' = 'object'): string | undefined => {
-    const packId = this.game.registry.getOwner(kind, id);
+  /** Package name of the pack that an object, a scenery model or a music track comes from. */
+  readonly ownerOf = (id: string, kind: 'object' | 'scenery' | 'music' = 'object'): string | undefined => {
+    const packId = kind === 'scenery' ? id.split(':')[0] : this.game.registry.getOwner(kind, id);
     return (
       this.builtIns.find((b) => b.bundle.manifest.id === packId)?.packageName ??
       this.installed.find((p) => p.pack.manifest.id === packId)?.stored.name
