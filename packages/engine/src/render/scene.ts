@@ -48,6 +48,7 @@ export class KatamariSceneRenderer {
   private activeCharacterId: string | null = null;
   private levelLoadToken = 0;
   private charLoadToken = 0;
+  private disposed = false;
   private dashTrailAccum = 0;
   private visualTimeSec = 0;
   private contextLostHandler: ((e: Event) => void) | null = null;
@@ -187,6 +188,10 @@ export class KatamariSceneRenderer {
       }
     });
 
+    if (this.disposed) {
+      this.disposeGroupResources(gltf.scene);
+      return gltf.scene;
+    }
     this.gltfTemplateCache.set(cacheKey, gltf.scene);
     return gltf.scene;
   }
@@ -209,7 +214,7 @@ export class KatamariSceneRenderer {
         }
       }),
     );
-    if (token !== this.levelLoadToken) return;
+    if (this.disposed || token !== this.levelLoadToken) return;
 
     this.clearLevel();
     this.automapScene.invalidate();
@@ -297,7 +302,7 @@ export class KatamariSceneRenderer {
     const targetCharId = characterId ?? this.activeCharacterId ?? registry.getAllCharacters()[0]?.id;
     if (targetCharId) {
       await this.setCharacter(targetCharId, registry);
-      if (token !== this.levelLoadToken) return;
+      if (this.disposed || token !== this.levelLoadToken) return;
     }
 
     this.cameraController.reset();
@@ -311,7 +316,7 @@ export class KatamariSceneRenderer {
     const charSrc = registry.resolveCharacterGltf(def.id);
     if (!charSrc) return;
     const charTpl = await this.loadGltfTemplate(`char::${def.id}`, charSrc);
-    if (token !== this.charLoadToken) return;
+    if (this.disposed || token !== this.charLoadToken) return;
     if (this.pusherModel) {
       this.pusherPivot.remove(this.pusherModel);
       this.pusherModel = null;
@@ -707,6 +712,9 @@ export class KatamariSceneRenderer {
   }
 
   dispose(): void {
+    this.disposed = true;
+    this.levelLoadToken += 1;
+    this.charLoadToken += 1;
     this.clearLevel();
     this.automapScene.dispose();
     for (const template of this.gltfTemplateCache.values()) {

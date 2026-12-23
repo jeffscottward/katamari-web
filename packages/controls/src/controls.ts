@@ -187,8 +187,7 @@ export class KatamariControls {
    */
   setGameplayEnabled(enabled: boolean): void {
     if (this.gameplayEnabled === enabled) return;
-    const hadFlipHeld =
-      this.pressedKeys.has('Space') || this.pressedKeys.has('KeyQ') || this.pressedKeys.has('KeyF');
+    const heldFlipKeys = ['Space', 'KeyQ', 'KeyF'].filter((code) => this.pressedKeys.has(code));
     this.gameplayEnabled = enabled;
     this.reset();
     if (enabled) {
@@ -196,7 +195,10 @@ export class KatamariControls {
       if (pad && Boolean(pad.buttons[0]?.pressed)) {
         this.waitReleaseGamepadDash = true;
       }
-      if (hadFlipHeld) {
+      if (heldFlipKeys.length > 0) {
+        for (const code of heldFlipKeys) {
+          this.pressedKeys.add(code);
+        }
         this.waitReleaseKeyboardFlip = true;
       }
     }

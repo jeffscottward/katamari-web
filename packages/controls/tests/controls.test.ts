@@ -186,12 +186,16 @@ describe('@katamari/controls', () => {
     const resumeFresh = controls.poll(1 / 60);
     expect(resumeFresh.dashCharging).toBe(true);
 
-    // Keyboard flip latch: Space held during menu -> gameplay resume must NOT fire flip until released
+    // Keyboard flip latch: Space held during menu -> gameplay resume must NOT clear latch on frame 1 or fire on repeat
     controls.setGameplayEnabled(false);
     controls.setKey('Space', true);
     controls.setGameplayEnabled(true);
+    // Frame 1 immediately after resume (before OS repeat): latch stays active, no flip
+    expect(controls.poll(1 / 60).flip180Triggered).toBe(false);
+    // Subsequent OS key-repeat while still physically held: still no flip
     controls.setKey('Space', true);
     expect(controls.poll(1 / 60).flip180Triggered).toBe(false);
+    // Only after physical key release + fresh press does 180 flip fire
     controls.setKey('Space', false);
     controls.poll(1 / 60);
     controls.setKey('Space', true);

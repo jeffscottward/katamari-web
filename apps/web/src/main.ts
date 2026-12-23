@@ -609,9 +609,10 @@ async function bootstrap(): Promise<void> {
     missionListEl.innerHTML = allMissions
       .map((lvl) => {
         const chapterLabel = lvl.story ? `Chapter ${lvl.story.chapter}` : 'Free Roll';
-        const bestGrade = progress.bestGradeByLevel[lvl.id];
+        const rawGrade = progress.bestGradeByLevel[lvl.id];
+        const bestGrade = rawGrade && rawGrade in GRADE_RANK ? rawGrade : undefined;
         const gradeHtml = bestGrade
-          ? `<span class="mission-grade-badge">Best: ${bestGrade === 'TRY_AGAIN' ? 'Try' : bestGrade}</span>`
+          ? `<span class="mission-grade-badge">Best: ${escapeHtml(bestGrade === 'TRY_AGAIN' ? 'Try' : bestGrade)}</span>`
           : '';
         const safeId = escapeHtml(lvl.id);
         return `
