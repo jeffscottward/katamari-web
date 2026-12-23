@@ -64,9 +64,9 @@ test('phone: one tap starts sound, pickups are audible, and no HUD panel covers 
       return box.width * box.height > 2500;
     });
     const labels = [...document.querySelectorAll('#hud-gameplay *')].filter((el) =>
-      el.matches('.powerup-pill, .mp-hud-row, .goal-pill, .icon-btn, .hud-toast'),
+      el.matches('.powerup-pill, .mp-hud-row, .goal-pill, .icon-btn'),
     );
-    return [...large, ...labels, ...document.querySelectorAll('.vfx-pop')].filter(paints).map((el) => el.id || el.className);
+    return [...large, ...labels, ...document.querySelectorAll('.vfx-pop, .hud-toast')].filter(paints).map((el) => el.id || el.className);
   });
   expect(panels).toEqual([]);
   expect(problems).toEqual([]);

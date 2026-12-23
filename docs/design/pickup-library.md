@@ -148,12 +148,12 @@ screenshots, (5) collection, browser tests, (6) frame times, docs.
 | `apps/web/src/item-library.ts` (new) | `ItemLibrary`: `collect(instanceId, objectId, stage)` returns true for the first of a kind, `revoke(instanceId)`, `startRun()`, `takeOver(objectIds)`, `get(objectId)`, `save()`, `isSaved`; `parseLibrary(raw)` |
 | `apps/web/src/library-screen.ts` (new) | `createLibraryScreen(root, { game, mods, library, close })` returns `open`, `close`, `move(dir)` |
 | `apps/web/src/thumbs.ts` (new), `apps/web/src/gallery-screen.ts` | picture queue shared by both; one picture per frame |
-| `apps/web/src/main.ts` | `recordPickup` for `pickup` and `powerUpStart` events (`easterEgg` comes in addition to `pickup` and is not counted); the toast and the floating text of the `pickup` event go away; `library.startRun()` when `snap.elapsedSec` is lower than in the last update; `onItemRejected` calls `revoke`; modal `library` in `ModalId`, `setModal`, `getFocusableButtons` and `handleUiActions`; `setScreen` closes it; the end of the start no longer opens the title again, because the player may be in a menu; saving; test handle `getShownItemId` |
+| `apps/web/src/main.ts` | `recordPickup` for `pickup` and `powerUpStart` events (`easterEgg` comes in addition to `pickup` and is not counted); the toast and the floating text of the `pickup` event go away; `library.startRun()` when `snap.elapsedSec` is lower than in the last update; `onItemRejected` calls `revoke`; modal `library` in `ModalId`, `setModal`, `getFocusableButtons` and `handleUiActions`; `setScreen` closes it; the end of the start no longer opens the title again, because the player may be in a menu; saving; test plays no longer save story relics; test handle `getShownItemId` |
 | `apps/web/index.html`, `apps/web/src/style.css`, `apps/web/src/mods.css` | card, buttons on title and pause, modal; the message line moves out of the HUD, because in the menus nobody could see it; floating texts make room for the card |
 | `packages/schema/src/node.ts` | `isReadableItemName`: two letters in a row, no `_`, `:` or `/`, not an ID like `jam-jar`, not a word like "Object 3", "Untitled" or "test". `checkRepoPacks` refuses others in `packages/` and `packs/`. All 107 names pass |
 | `scripts/capture-library.mjs` (new) | screenshots on a real GPU |
 | `docs/play.md`, `architecture.md`, `make-packs.md` | the new screen, files and name rule |
-| tests | `apps/web/tests/pickup-queue.test.ts`, `item-library.test.ts`, `packages/schema/tests/pack-rules.test.ts`, `e2e/library.spec.ts` |
+| tests | `apps/web/tests/pickup-queue.test.ts`, `item-library.test.ts`, `packages/schema/tests/pack-rules.test.ts`, `packages/engine/tests/phase2.test.ts`, `e2e/library.spec.ts`, `e2e/playability.spec.ts` |
 
 ### Verification
 
@@ -161,4 +161,5 @@ screenshots, (5) collection, browser tests, (6) frame times, docs.
 - `pnpm validate:packs`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:e2e`.
 - `e2e/library.spec.ts`: the card at 375x812, 812x375 and 1440x900 against the HUD parts, messages and floating text, with the longest names; the collection from pause, after a reload, with keyboard and gamepad.
 - Frame times on a real GPU without a frame limit: the version before and this one in turn, four rounds of 12 s each in Buttonhook City at 1440x810.
+  Result on 2026-12-23 (GeForce RTX 3080 Ti, Chrome): median 4.8 ms before and 5.0 ms after, 95th percentile 10.0 and 9.8 ms, no frame above 50 ms in either.
 - `node scripts/capture-library.mjs <url> <folder>`: screenshots at three sizes, also on the live site after the deploy.

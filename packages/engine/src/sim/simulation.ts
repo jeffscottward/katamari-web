@@ -507,18 +507,23 @@ export class KatamariSimulation {
       this.points = Math.max(0, this.points - item.def.points);
       this.goalReached = this.diameterCm >= this.level.targetDiameterCm;
       item.state = 'consumed';
-      if (this.discoveredEasterEggIds.has(item.objectId) && !this.stuckOrder.some((it) => it.objectId === item.objectId)) {
-        this.discoveredEasterEggIds.delete(item.objectId);
-        this.discoveredEasterEggs.splice(this.discoveredEasterEggs.findIndex((e) => e.objectId === item.objectId), 1);
-      }
+      this.forgetRelic(item.objectId);
       this.updateCompositeShape();
       return true;
     }
     if (item.state === 'world') {
+      // It was knocked off before the answer came.
       item.state = 'consumed';
+      this.forgetRelic(item.objectId);
       return true;
     }
     return false;
+  }
+
+  /** The results do not list a relic that another player got, unless another one of its kind is on the ball. */
+  private forgetRelic(objectId: string): void {
+    if (this.stuckOrder.some((it) => it.objectId === objectId) || !this.discoveredEasterEggIds.delete(objectId)) return;
+    this.discoveredEasterEggs.splice(this.discoveredEasterEggs.findIndex((e) => e.objectId === objectId), 1);
   }
 
   private revealAroundKatamari(): void {

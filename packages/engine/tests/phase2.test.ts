@@ -268,6 +268,14 @@ describe('Katamari Web Phase 2 — Story Packs, Power-Ups, Exploration, Easter E
     expect(sim.getResultsSummary().easterEggsFound).toHaveLength(1);
     sim.revertRejectedItemClaim(egg.instanceId);
     expect(sim.getResultsSummary().easterEggsFound).toEqual([]);
+
+    // Also when a hard hit knocked it off before the room answered.
+    sim.reset();
+    Reflect.get(sim, 'attachItem').call(sim, egg);
+    egg.state = 'world';
+    Reflect.get(sim, 'stuckOrder').splice(0);
+    sim.revertRejectedItemClaim(egg.instanceId);
+    expect(sim.getResultsSummary().easterEggsFound).toEqual([]);
   });
 
   it('animates hierarchical stiff/articulated rigs + fallback and manages MusicPlayer pause & local tracks safely', () => {
