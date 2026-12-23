@@ -28,6 +28,17 @@ Touch sticks appear by themselves on phones and tablets; **Options** can force t
 
 Power-ups: Star Magnet pulls small things in, Hyper Bolt makes you faster, Mega Bloom lets you pick up larger things for a short time.
 
+## Collection
+
+When you pick something up, a card below the size gauge shows it: a turning model, its name, size and points. "New!" marks the first one you ever found,
+and "×4" is how many of its kind you have collected in all your games.
+
+**Collection**, on the title screen and on the pause screen, shows every kind of item in the levels. Items you have found have a picture, a name, a count and the levels where
+you found them. The others are only a shape, with a level to look in. Choose an item to see its model turn; drag it, or use the right stick, to turn it yourself.
+Arrow keys and the gamepad move through the items; Escape or B goes back, and a paused mission waits as you left it.
+
+The collection is saved on this device. An item that falls off and is rolled up again counts once per run. Test plays from the level editor do not count.
+
 ## Gallery
 
 **Gallery** on the title screen shows every character, ball, object, level, texture set and music track you have.

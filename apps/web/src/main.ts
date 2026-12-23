@@ -19,13 +19,16 @@ import { normalizeRoomCode } from '@jeffscottward/katamari-net';
 import type { KatamariLevelDef } from '@jeffscottward/katamari-schema';
 import { REPO_MODULES } from 'virtual:repo-modules';
 import { escapeHtml } from './dom.js';
+import { ItemLibrary } from './item-library.js';
 import { CircularMinimap } from './minimap.js';
 import type { BuiltInPack } from './mods-service.js';
 import { ModsService } from './mods-service.js';
 import type { MultiplayerViewState } from './online-controller.js';
 import { OnlineController, loadSavedNickname, saveNickname } from './online-controller.js';
+import { PickupCard } from './pickup-card.js';
 import { DEFAULT_CHARACTER_ID, loadPrefs, savePrefs } from './prefs.js';
 import { REALISTIC_PACK } from './realistic-pack.js';
+import type { LibraryScreen, MoveDirection } from './library-screen.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
 import { bindDualTouchControls } from './touch-ui.js';
 import { VfxOverlay } from './vfx-overlay.js';
@@ -42,7 +45,7 @@ export type ScreenId =
   | 'paused'
   | 'results'
   | ModScreenId;
-type ModalId = 'none' | 'options' | 'credits' | 'leaderboard';
+type ModalId = 'none' | 'options' | 'credits' | 'leaderboard' | 'library';
 
 interface StoryProgressStore {
   bestGradeByLevel: Record<string, MissionGrade>;
@@ -58,6 +61,8 @@ interface KatamariWindowHandle {
   getAutomapState: () => AutomapViewState;
   getAudioLog: () => readonly string[];
   getResultsSummary: () => MissionResultSummary;
+  /** The item whose turning model is on screen, or null. */
+  getShownItemId: () => string | null;
   /** Audio context state, loudest sample now playing (0 to 1), and whether music runs. */
   getAudioOutput: () => { state: string; peak: number; musicPlaying: boolean };
   startMission: (levelId?: string, characterId?: string) => Promise<KatamariSnapshot>;
@@ -170,6 +175,14 @@ function loadStoryProgress(): StoryProgressStore {
   }
 }
 
+function deviceStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null; // blocked by the browser
+  }
+}
+
 function saveStoryProgress(store: StoryProgressStore): void {
   try {
     window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(store));
@@ -193,6 +206,7 @@ async function bootstrap(): Promise<void> {
   const modalOptions = mustEl<HTMLElement>('modal-options');
   const modalCredits = mustEl<HTMLElement>('modal-credits');
   const modalLeaderboard = mustEl<HTMLElement>('modal-leaderboard');
+  const modalLibrary = mustEl<HTMLElement>('modal-library');
 
   // Gameplay HUD elements
   const diameterEl = mustEl<HTMLSpanElement>('hud-diameter');
@@ -303,6 +317,7 @@ async function bootstrap(): Promise<void> {
   const isOnlineLevel = (levelId: string) => onlineMissions.some((m) => m.id === levelId);
   const prefs = loadPrefs();
   const progress = loadStoryProgress();
+  const library = new ItemLibrary(deviceStorage());
 
   let currentScreen: ScreenId = 'splash';
   let activeModal: ModalId = 'none';
@@ -310,6 +325,8 @@ async function bootstrap(): Promise<void> {
   let selectedCharacterId = prefs.characterId;
   /** Level that was started from the editor, or null. */
   let testPlayLevelId: string | null = null;
+  /** Mission clock at the last frame; it falls when a new run starts. */
+  let lastElapsedSec = 0;
   /** Counts screen changes, so a screen that loads late does not cover a newer one. */
   let navigation = 0;
   const openModScreens = new Map<ModScreenId, AppScreen>();
@@ -405,6 +422,7 @@ async function bootstrap(): Promise<void> {
     },
     onItemRejected: (instanceId) => {
       game.revertRejectedItemClaim(instanceId);
+      library.revoke(instanceId);
     },
     onHostChanged: (newHostName, isLocalHost) => {
       showToast(
@@ -446,7 +464,27 @@ async function bootstrap(): Promise<void> {
       .join('');
   };
 
+  /** Puts a pickup into the collection and on the corner card. Test plays from the editor are only shown. */
+  const recordPickup = (ev: SimulationEvent, snap: KatamariSnapshot) => {
+    if (!ev.instanceId || !ev.objectId || !ev.objectName) return;
+    const isNew =
+      testPlayLevelId === null && library.collect(ev.instanceId, ev.objectId, { id: snap.levelId, name: snap.levelName });
+    pickupCard.push({
+      objectId: ev.objectId,
+      name: ev.objectName,
+      sizeCm: ev.sizeCm ?? 0,
+      points: ev.points ?? 0,
+      count: library.get(ev.objectId)?.count ?? 0,
+      isNew,
+    });
+  };
+
   const updateHud = (snap: KatamariSnapshot, events: readonly SimulationEvent[]) => {
+    if (snap.elapsedSec < lastElapsedSec) {
+      library.startRun();
+      pickupCard.clear();
+    }
+    lastElapsedSec = snap.elapsedSec;
     diameterEl.textContent = snap.diameterCm.toFixed(1);
     levelNameEl.textContent = snap.levelName;
     collectedCountEl.textContent = String(snap.collectedCount);
@@ -581,6 +619,7 @@ async function bootstrap(): Promise<void> {
       } else if (ev.type === 'powerUpStart' && ev.objectName) {
         showToast(`⚡ ${ev.objectName} activated!`, 'goal');
         vfx.spawnFloatingText(`⚡ ${ev.objectName}`, 'powerup');
+        recordPickup(ev, snap);
       } else if (ev.type === 'milestone' && ev.milestoneCm) {
         vfx.spawnFloatingText(`SIZE UP · ${ev.milestoneCm} cm!`, 'milestone');
       } else if (ev.type === 'knockoff') {
@@ -589,18 +628,13 @@ async function bootstrap(): Promise<void> {
           'knockoff',
         );
         vfx.spawnFloatingText(`-${ev.count ?? 1} KNOCK-OFF!`, 'knockoff');
-      } else if (ev.type === 'pickup' && ev.objectName) {
-        showToast(
-          `+ ${ev.objectName} · ${(ev.sizeCm ?? 0).toFixed(1)} cm · +${ev.points ?? 0} pts`,
-          'pickup',
-        );
-        if ((ev.points ?? 0) >= 85) {
-          vfx.spawnFloatingText(`+${ev.points} ${ev.objectName}`, 'pickup');
-        }
+      } else if (ev.type === 'pickup') {
+        recordPickup(ev, snap);
       } else if (ev.type === 'missionComplete') {
         handleResultsDisplay(game.getResultsSummary());
       }
     }
+    if (currentScreen === 'playing') pickupCard.update();
   };
 
   // Focus helper for Gamepad D-pad menu navigation
@@ -609,6 +643,7 @@ async function bootstrap(): Promise<void> {
     if (activeModal === 'options') root = modalOptions;
     else if (activeModal === 'credits') root = modalCredits;
     else if (activeModal === 'leaderboard') root = modalLeaderboard;
+    else if (activeModal === 'library') root = modalLibrary;
     else if (currentScreen === 'splash') root = screenSplash;
     else if (currentScreen === 'select') root = screenSelect;
     else if (currentScreen === 'multiplayer') root = screenMultiplayer;
@@ -673,7 +708,13 @@ async function bootstrap(): Promise<void> {
       }
     }
 
-    if (ui.up || ui.down || ui.left || ui.right) {
+    const dir: MoveDirection | null = ui.up ? 'up' : ui.down ? 'down' : ui.left ? 'left' : ui.right ? 'right' : null;
+    if (dir && activeModal === 'library' && libraryScreen?.move(dir)) {
+      game.sound.playUi('click');
+      return;
+    }
+
+    if (dir) {
       const items = getFocusableButtons();
       if (items.length === 0) return;
       const curIdx = items.indexOf(document.activeElement as HTMLElement);
@@ -710,6 +751,14 @@ async function bootstrap(): Promise<void> {
     onStateChange: updateHud,
     onUiActions: handleUiActions,
     onAudioNotice: (msg) => showToast(msg, 'knockoff'),
+  });
+
+  const pickupCard = new PickupCard(game, {
+    card: mustEl('pickup-card'),
+    model: mustEl('pickup-model'),
+    badge: mustEl('pickup-badge'),
+    name: mustEl('pickup-name'),
+    meta: mustEl('pickup-meta'),
   });
 
   const mods = new ModsService(game, corePacks, REPO_MODULES);
@@ -856,8 +905,30 @@ async function bootstrap(): Promise<void> {
     resultsEditorBtn.hidden = levelId === null;
   };
 
+  let libraryScreen: LibraryScreen | null = null;
+  /** Opens over the title or the pause screen, so the mission below stays as it is. */
+  const openLibrary = async () => {
+    const mine = navigation;
+    try {
+      const { createLibraryScreen } = await import('./library-screen.js');
+      libraryScreen ??= createLibraryScreen(modalLibrary, { game, mods, library, close: () => setModal('none') });
+    } catch (err) {
+      console.warn(err);
+      showToast('The collection did not load. Check your connection and try again.', 'knockoff');
+      return;
+    }
+    if (mine === navigation && activeModal === 'none') setModal('library');
+  };
+
   const setModal = (modal: ModalId) => {
+    const leftLibrary = activeModal === 'library' && modal !== 'library';
     activeModal = modal;
+    appEl.dataset.modal = modal;
+    modalLibrary.classList.toggle('active', modal === 'library');
+    if (leftLibrary) {
+      libraryScreen?.close();
+      mustEl(currentScreen === 'paused' ? 'btn-pause-library' : 'btn-library').focus();
+    }
     modalOptions.classList.toggle('active', modal === 'options');
     modalCredits.classList.toggle('active', modal === 'credits');
     modalLeaderboard.classList.toggle('active', modal === 'leaderboard');
@@ -865,14 +936,22 @@ async function bootstrap(): Promise<void> {
       refreshAudioUi();
     } else if (modal === 'leaderboard') {
       void renderLeaderboardModal();
+    } else if (modal === 'library') {
+      libraryScreen?.open();
     }
     syncTouchOverlayVisibility();
   };
 
   const setScreen = (next: ScreenId) => {
     navigation += 1;
+    // An online match can end or start while the collection is open.
+    if (activeModal === 'library') setModal('none');
     if (next === 'splash' || next === 'select' || next === 'multiplayer' || isModScreen(next)) setTestPlay(null);
     if (isModScreen(currentScreen) && currentScreen !== next) openModScreens.get(currentScreen)?.close();
+    if (currentScreen === 'playing' && next !== 'playing') {
+      pickupCard.clear();
+      library.save();
+    }
     currentScreen = next;
     appEl.dataset.screen = next;
     screenSplash.classList.toggle('active', next === 'splash');
@@ -1450,6 +1529,12 @@ async function bootstrap(): Promise<void> {
     game.sound.playUi('click');
     void openModScreen('gallery');
   });
+  for (const id of ['btn-library', 'btn-pause-library']) {
+    mustEl(id).addEventListener('click', () => {
+      game.sound.playUi('click');
+      void openLibrary();
+    });
+  }
   mustEl('btn-editor').addEventListener('click', () => {
     game.sound.playUi('click');
     void openModScreen('editor');
@@ -1848,6 +1933,9 @@ async function bootstrap(): Promise<void> {
     }
   });
 
+  // Phones end a page in the background without any other notice.
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && library.save());
+  window.addEventListener('pagehide', () => library.save());
   window.addEventListener('resize', syncTouchOverlayVisibility);
   window.addEventListener('beforeunload', () => {
     window.removeEventListener('resize', syncTouchOverlayVisibility);
@@ -1913,6 +2001,7 @@ async function bootstrap(): Promise<void> {
       musicPlaying: game.music.isPlaying(),
     }),
     getResultsSummary: () => game.getResultsSummary(),
+    getShownItemId: () => game.sceneRenderer.getShownItemId(),
     startMission,
     selectCharacter: chooseCharacter,
     togglePause,

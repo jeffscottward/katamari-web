@@ -31,7 +31,7 @@ export function gltf(change: (doc: LooseGltf) => void = () => {}): Uint8Array {
 export const object = (id: string, sizeCm = 5, extra = {}) => ({
   ...base,
   id,
-  name: id,
+  name: `Wooden Toy ${id}`.replace(/:/g, ' '),
   category: 'test',
   sizeCm,
   weightGrams: 5,

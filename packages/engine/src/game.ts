@@ -6,6 +6,7 @@ import { ContentRegistry } from './content/registry.js';
 import { MusicPlayer } from './audio/music-player.js';
 import { SoundEngine } from './audio/sound-engine.js';
 import type { AutomapViewState } from './render/automap-scene.js';
+import type { ItemView } from './render/item-stage.js';
 import type {
   GhostVisualState,
   RemotePlayerVisualState,
@@ -143,6 +144,7 @@ export class KatamariGame {
       // Always poll gamepad menu/pause/orbit actions on every RAF tick
       const uiActions = this.controls.pollUiActions(dtSec);
       this.onUiActions?.(uiActions, dtSec);
+      this.spinItem(uiActions.orbitX * 2.6 * dtSec);
 
       if (!this.isLoadingMission) {
         if (this.mode === 'playing') {
@@ -324,6 +326,15 @@ export class KatamariGame {
 
   renderThumbnail(kind: ThumbnailKind, id: string): Promise<string> {
     return this.sceneRenderer.renderThumbnail(kind, id, this.registry);
+  }
+
+  /** Shows one item, slowly turning, in a part of the screen; `null` ends it. See `ItemView`. */
+  showItem(view: ItemView | null): void {
+    this.sceneRenderer.showItem(view, this.registry);
+  }
+
+  spinItem(deltaRad: number): void {
+    this.sceneRenderer.spinItem(deltaRad);
   }
 
   getMode(): GameMode {

@@ -1986,7 +1986,7 @@ body,
 @media (max-height: 440px) {
   /* Left of the power-ups, below the size gauge, above the toast. */
   .vfx-pop {
-    left: 20%;
+    left: 27%;
     top: 68px;
     max-width: 32vw;
   }
@@ -2155,4 +2155,86 @@ body,
 
 .touch-knob {
   opacity: 0.8;
+}
+
+/* ================================================================
+   PICKUP CARD: below the size gauge, away from the ball, the sticks and the online standings.
+   The game draws the turning model into .pickup-model, so nothing here may paint a background.
+   ================================================================ */
+.pickup-card {
+  position: fixed;
+  top: 92px;
+  left: max(14px, env(safe-area-inset-left));
+  width: 136px;
+  display: none;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: var(--hud-outline);
+  pointer-events: none;
+  z-index: 12;
+}
+
+.pickup-card.visible {
+  display: block;
+}
+
+.pickup-model {
+  width: 100%;
+  height: 124px;
+}
+
+.pickup-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.pickup-badge.new {
+  color: #fde047;
+}
+
+.pickup-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.pickup-meta {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .pickup-card {
+    top: 126px;
+    left: 6px;
+    width: 104px;
+  }
+
+  .pickup-model {
+    height: 88px;
+  }
+
+  .pickup-name {
+    font-size: 0.78rem;
+  }
+
+  .pickup-meta {
+    font-size: 0.66rem;
+  }
+}
+
+@media (max-height: 440px) {
+  .pickup-card {
+    top: 56px;
+    width: 112px;
+  }
+
+  .pickup-model {
+    height: 84px;
+  }
 }

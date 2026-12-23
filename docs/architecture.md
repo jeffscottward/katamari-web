@@ -27,7 +27,7 @@ An arrow means "is used by". `schema` depends on nothing at run time. `mods` and
 2. **One gate.** `validatePackFiles` in `schema` decides what a pack may contain. The build, `pnpm validate:packs`, the start of the game and the button for pack files all call it.
 3. **The simulation is alone.** `KatamariSimulation` runs at fixed 1/60 s steps without a screen. It takes a level, a registry and input, and does not know the
    character, the ball skin or the visual style.
-4. **One WebGL context.** Game, pause map, customizer stage and gallery pictures share one renderer.
+4. **One WebGL context.** Game, pause map, customizer stage, gallery pictures and the pickup card share one renderer.
 5. **The server trusts nothing.** It checks each score and ghost against its own catalog of built-in levels.
 6. **Pack text is text.** It reaches the page through `textContent` (`h` in `dom.ts`) or `escapeHtml`. The page allows no scripts from other origins and no `eval`.
 
@@ -47,6 +47,8 @@ An arrow means "is used by". `schema` depends on nothing at run time. `mods` and
 | rules for packs in this repository | `checkRepoPacks` in `packages/schema/src/node.ts` |
 | how `packs/*` get into the site | `apps/web/vite-repo-modules.ts` (build), `loadModules` in `apps/web/src/mods-service.ts` (start) |
 | pack files of a player | `packages/mods/src/install.ts` (decides), `apps/web/src/mods-service.ts` (stores and registers) |
+| pickup card | `apps/web/src/pickup-queue.ts` (what to show), `pickup-card.ts` (page), `packages/engine/src/render/item-stage.ts` (model); see [the design](./design/pickup-library.md) |
+| collection | `apps/web/src/item-library.ts` (counts and saves), `library-screen.ts` (screen) |
 | gallery, editor, customizer | `apps/web/src/*-screen.ts`; each is loaded when first opened |
 | title, play, pause and results screens | `apps/web/index.html`, `apps/web/src/main.ts` |
 

@@ -93,7 +93,10 @@
                 Customize
               </button>
             </div>
-            <div class="splash-menu-row">
+            <div class="splash-menu-row splash-menu-last">
+              <button id="btn-library" class="menu-btn menu-btn-compact" type="button" data-testid="btn-library">
+                Collection
+              </button>
               <button id="btn-options" class="menu-btn menu-btn-compact" type="button" data-testid="btn-options">
                 Options &amp; Music
               </button>
@@ -315,6 +318,14 @@
         <!-- Pickup / Event Ticker -->
         <div id="hud-toast" class="hud-toast" aria-live="polite" data-testid="hud-toast"></div>
 
+        <!-- What was just picked up; the turning model is drawn by the game under pickup-model -->
+        <div id="pickup-card" class="pickup-card" data-testid="pickup-card">
+          <div id="pickup-model" class="pickup-model"></div>
+          <div id="pickup-badge" class="pickup-badge" data-testid="pickup-badge"></div>
+          <div id="pickup-name" class="pickup-name" aria-live="polite" data-testid="pickup-name"></div>
+          <div id="pickup-meta" class="pickup-meta" data-testid="pickup-meta"></div>
+        </div>
+
         <!-- GTA 6-Style Circular Corner Minimap (Click/Tap opens 3D Pause Automap) -->
         <button
           id="minimap-wrap"
@@ -425,6 +436,9 @@
           </button>
           <button id="btn-pause-restart" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-restart">
             Restart
+          </button>
+          <button id="btn-pause-library" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-library">
+            Collection
           </button>
           <button id="btn-pause-options" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-options">
             Options &amp; Music
@@ -625,6 +639,9 @@
           </div>
         </div>
       </section>
+
+      <!-- Collection of picked up items; its contents are built in TypeScript -->
+      <section id="modal-library" class="modal-backdrop modal-library" aria-label="Collection" data-testid="modal-library"></section>
 
       <!-- ================================================================
            MODAL 2: CREDITS & CC0 ASSET LICENSES

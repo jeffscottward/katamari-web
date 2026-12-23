@@ -125,6 +125,14 @@ export function validateLevelsTogether(packs: readonly NamedPack[], extra: reado
 /** Licenses that let the game and everybody else use and change a contributed pack. */
 const REPO_LICENSES = /^(CC0-1\.0|CC-BY-4\.0|MIT)$/;
 
+/** The game shows the name of every item: on the pickup card and in the collection. */
+const PLACEHOLDER_NAME = /^(item|object|thing|model|mesh|cube|name|new|test|todo|tbd|placeholder|unnamed|untitled)[\s\d.-]*$/i;
+
+/** Names a player could read. "jam-jar", "demo:a", "Object 3" and "x" are none. */
+export function isReadableItemName(name: string): boolean {
+  return /\p{L}{2}/u.test(name) && !/[_:/]/.test(name) && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(name) && !PLACEHOLDER_NAME.test(name.trim());
+}
+
 const PACK_DOCS = new Set(['README.md', 'CREDITS.md']);
 
 export interface RepoPacks {
@@ -193,5 +201,10 @@ export function checkRepoPacks(repoDir: string): RepoPacks {
     return named(report).map((p) => ({ ...p, folder, dir }));
   });
   issues.push(...validateLevelsTogether([...corePacks, ...modules]));
+  for (const { packageName, pack } of [...corePacks, ...modules]) {
+    for (const { id, name } of pack.objects) {
+      if (!isReadableItemName(name)) issues.push({ path: packageName, message: `${id}: "${name}" is no name a player can read, like "Jam Jar"` });
+    }
+  }
   return { core, modules, issues };
 }

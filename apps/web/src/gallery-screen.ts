@@ -1,4 +1,3 @@
-import type { ThumbnailKind } from '@jeffscottward/katamari-engine';
 import { LOW_POLY } from '@jeffscottward/katamari-engine';
 import { PackError } from '@jeffscottward/katamari-mods';
 import type { KatamariLevelDef, KatamariTexturePackDef } from '@jeffscottward/katamari-schema';
@@ -6,6 +5,7 @@ import { h, keepFocus } from './dom.js';
 import { drawLevelMap, fitLevel } from './level-map.js';
 import type { BuiltInPack } from './mods-service.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
+import { createThumbs } from './thumbs.js';
 
 type Tab = 'modules' | 'characters' | 'balls' | 'objects' | 'levels' | 'textures' | 'music' | 'installed';
 const TABS: ReadonlyArray<readonly [Tab, string]> = [
@@ -25,8 +25,6 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
   const { game, mods, prefs } = ctx;
   let tab: Tab = 'modules';
   let working = '';
-  const thumbs = new Map<string, Promise<string>>();
-  let thumbQueue: Promise<unknown> = Promise.resolve();
 
   const tabBar = h('div', { class: 'mod-tabs', role: 'tablist', 'aria-label': 'Gallery sections' });
   const messages = h('div', { class: 'mod-messages', 'aria-live': 'polite', 'data-testid': 'gallery-message' });
@@ -99,36 +97,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
     render();
   };
 
-  const sameItem = (kind: string, id: string) =>
-    [...body.querySelectorAll<HTMLImageElement>('img.mod-thumb')].filter((el) => el.dataset.kind === kind && el.dataset.id === id);
-
-  /** One picture at a time, only for cards that scroll into view. */
-  const watcher = new IntersectionObserver((seen) => {
-    for (const entry of seen) {
-      if (!entry.isIntersecting) continue;
-      const img = entry.target as HTMLImageElement;
-      watcher.unobserve(img);
-      const { kind, id } = img.dataset as { kind: ThumbnailKind; id: string };
-      const key = `${kind}|${id}`;
-      let picture = thumbs.get(key);
-      if (!picture) {
-        const job = thumbQueue.then(() => (sameItem(kind, id).length > 0 ? game.renderThumbnail(kind, id) : ''));
-        picture = job.catch(() => '');
-        thumbQueue = picture;
-        thumbs.set(key, picture);
-      }
-      void picture.then((url) => {
-        if (!url) thumbs.delete(key);
-        // The cards may have been drawn again meanwhile.
-        else for (const el of [img, ...sameItem(kind, id)]) el.src = url;
-      });
-    }
-  });
-  const thumb = (kind: ThumbnailKind, id: string) => {
-    const img = h('img', { class: 'mod-thumb', alt: '', 'data-kind': kind, 'data-id': id, width: 96, height: 96 });
-    watcher.observe(img);
-    return img;
-  };
+  const { thumb, clear: clearThumbs } = createThumbs(game, body);
 
   const packNameOf = (packId: string | undefined) =>
     packId === 'local' ? 'Made by you' : (game.registry.getPacks().find((p) => p.id === packId)?.name ?? '');
@@ -498,7 +467,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
 
   mods.onChange(() => {
     // Pictures may show content that was updated or removed.
-    thumbs.clear();
+    clearThumbs();
     render();
   });
 

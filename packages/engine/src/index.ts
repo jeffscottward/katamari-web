@@ -5,6 +5,7 @@ export * from './audio/music-player.js';
 export * from './render/camera.js';
 export * from './render/character-animator.js';
 export * from './render/automap-scene.js';
+export type { ItemRect, ItemView } from './render/item-stage.js';
 export * from './render/scene.js';
 export * from './render/placement.js';
 export * from './render/ball-skin.js';

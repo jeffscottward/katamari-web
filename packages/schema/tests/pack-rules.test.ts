@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { KatamariLevelDef } from '../src/index.js';
 import { PACK_LIMITS, checkLevel, inspectGltf, isSafePackPath, readImageInfo, validateMusic, validatePackFiles, validateTexturePack } from '../src/index.js';
-import { checkRepoPacks, validateLevelsTogether } from '../src/node.js';
+import { checkRepoPacks, isReadableItemName, validateLevelsTogether } from '../src/node.js';
 import type { Files, LooseGltf } from '../../mods/tests/fixtures.js';
 import { gltf, level, object, packFiles } from '../../mods/tests/fixtures.js';
 
@@ -319,8 +319,16 @@ describe('packs of the repository', () => {
     ['packs/demo: the license "CC-BY-NC-4.0" is not one of', (_f, set) => set('objects/a.json', object('demo:a', 5, { license: 'CC-BY-NC-4.0' }))],
     ['demo:l: uses objects of "toys"; add it', (_f, set) => set('levels/l.json', level('demo:l', ['toys:a', 'demo:a']))],
     ['packs/demo: pack.json: ', (f) => f.delete('pack.json')],
+    ['demo:a: "Object 1" is no name', (_f, set) => set('objects/a.json', object('demo:a', 5, { name: 'Object 1' }))],
   ])('names the pack and the reason: %s', (message, change) => {
     expect(messages(change)).toContain(message);
+  });
+
+  it('knows a readable item name from a placeholder', () => {
+    for (const name of ['Jam Jar', 'Wind-up Robot', 'Retro CRT TV', 'AA Battery', 'Öllampe', 'Die']) expect(isReadableItemName(name), name).toBe(true);
+    for (const name of ['', ' ', 'x', '12', 'jam-jar', 'demo:a', 'jam_jar', 'Untitled', 'Object 3', 'test', 'TODO']) {
+      expect(isReadableItemName(name), name).toBe(false);
+    }
   });
 
   it('wants the pack ID as folder name, so an ID cannot be there twice', () => {

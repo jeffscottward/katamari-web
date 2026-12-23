@@ -20,6 +20,8 @@ import { KatamariCameraController } from './camera.js';
 import { DEFAULT_BALL_SKIN_ID, buildBallSkin } from './ball-skin.js';
 import { CharacterAnimator } from './character-animator.js';
 import { applyCustomization, customizableRegions } from './character-style.js';
+import type { ItemView } from './item-stage.js';
+import { ItemStage } from './item-stage.js';
 import { Showroom } from './showroom.js';
 import { LOW_POLY, SurfaceStyler } from './surface-style.js';
 
@@ -125,10 +127,13 @@ export class KatamariSceneRenderer {
   private readonly remoteEntries = new Map<string, RemoteVisualEntry>();
   private ghostEntry: GhostVisualEntry | null = null;
   private readonly effects: BurstEffect[] = [];
+  /** Materials of ended effects. Disposing the last one would drop its shader, and the next pickup would build it again. */
+  private readonly freeFxMaterials: THREE.MeshBasicMaterial[] = [];
   private readonly styler: SurfaceStyler;
   private readonly showroom: Showroom;
+  private readonly itemStage = new ItemStage();
   private readonly surfaceMeshes: Array<{ mesh: THREE.Object3D; surface: LevelSurfaceDef }> = [];
-  private readonly itemLooks = new Map<string, { category?: SfxCategory; sizeM: number }>();
+  private readonly itemLooks = new Map<string, { objectId: string; category?: SfxCategory; sizeM: number }>();
   private gridHelper: THREE.GridHelper | null = null;
   private lights: { ambient: THREE.HemisphereLight; sun: THREE.DirectionalLight; level: KatamariLevelDef } | null = null;
   private environment: THREE.WebGLRenderTarget | null = null;
@@ -331,11 +336,17 @@ export class KatamariSceneRenderer {
       ambient.intensity = level.lighting.ambientIntensity * (photo ? 0.35 : 1);
       sun.intensity = level.lighting.sunIntensity * (photo ? 1.1 : 1);
     }
-    if (!photo) return;
+    if (photo) this.applyPhotoLook();
+    this.itemStage.warmUp(this.renderer);
+  }
+
+  private applyPhotoLook(): void {
     for (const { mesh, surface } of this.surfaceMeshes) this.styler.styleSurface(mesh, surface);
     for (const [id, look] of this.itemLooks) {
       const obj = this.worldItemMeshes.get(id);
       if (obj) this.styler.styleObject(obj, look.category, look.sizeM);
+      const onCard = this.itemStage.getModel(look.objectId);
+      if (onCard) this.styler.styleObject(onCard, look.category, look.sizeM);
     }
     this.styler.styleObject(this.katamariCoreGroup, 'plastic', 2);
     if (this.pusherModel) this.styler.styleObject(this.pusherModel, 'soft', 0.26);
@@ -351,7 +362,12 @@ export class KatamariSceneRenderer {
   }
 
   /** Drops cached models, so a pack that was updated or removed never shows its old look. */
-  evictModels(ids: Iterable<string>): void {
+  evictModels(ids: readonly string[]): void {
+    for (const id of ids) {
+      const onCard = this.itemStage.getModel(id);
+      if (onCard) this.styler.release(onCard);
+    }
+    this.itemStage.evict(ids);
     for (const id of ids) {
       for (const kind of ['obj', 'char', 'skin']) {
         const key = `${kind}::${id}`;
@@ -457,6 +473,40 @@ export class KatamariSceneRenderer {
 
   renderShowroom(dtSec: number): void {
     this.showroom.render(this.renderer, dtSec);
+  }
+
+  /**
+   * Shows one item, slowly turning, in a part of the canvas: over the game, or alone. A model that is not
+   * loaded yet appears when it is. `null` ends it.
+   */
+  showItem(view: ItemView | null, registry: ContentRegistry): void {
+    const key = `obj::${view?.objectId}`;
+    const template = this.gltfTemplateCache.get(key);
+    this.itemStage.show(view, template);
+    const source = view && !template ? registry.resolveObjectGltf(view.objectId) : undefined;
+    if (!source) return;
+    this.loadGltfTemplate(key, source).then(
+      (loaded) => {
+        if (!this.disposed) this.itemStage.ready(view!.objectId, loaded);
+      },
+      (err: unknown) => console.warn(`Model of "${view!.objectId}" did not load`, err),
+    );
+  }
+
+  spinItem(deltaRad: number): void {
+    this.itemStage.spin(deltaRad);
+  }
+
+  /** The item whose model is on screen now, or null. */
+  getShownItemId(): string | null {
+    return this.itemStage.objectId;
+  }
+
+  /** Draws the item that has the canvas for itself. False when there is none. */
+  private renderItemAlone(dtSec: number): boolean {
+    if (!this.itemStage.alone) return false;
+    this.itemStage.render(this.renderer, dtSec);
+    return true;
   }
 
   /** A small picture (PNG data URL) of one item, or an empty string when its model cannot be drawn. */
@@ -631,6 +681,7 @@ export class KatamariSceneRenderer {
       this.worldItemMeshes.set(item.instanceId, meshObj);
       if (!item.def.powerUp) {
         this.itemLooks.set(item.instanceId, {
+          objectId: item.objectId,
           category: item.def.sounds.sfxCategory,
           sizeM: item.def.sizeCm / 100 / (item.def.model.scale ?? 1),
         });
@@ -645,6 +696,10 @@ export class KatamariSceneRenderer {
       if (this.disposed || token !== this.levelLoadToken) return;
     }
 
+    for (const id of uniqueObjIds) {
+      const template = this.gltfTemplateCache.get(`obj::${id}`);
+      if (template) this.itemStage.add(id, template);
+    }
     this.applyVisualStyle();
     this.cameraController.reset();
   }
@@ -683,8 +738,7 @@ export class KatamariSceneRenderer {
 
   clearFx(): void {
     for (const fx of this.effects) {
-      this.fxGroup.remove(fx.mesh);
-      (fx.mesh.material as THREE.Material).dispose();
+      this.endEffect(fx);
     }
     this.effects.length = 0;
     this.fxGroup.clear();
@@ -769,8 +823,7 @@ export class KatamariSceneRenderer {
 
   private clearLevel(): void {
     for (const fx of this.effects) {
-      this.fxGroup.remove(fx.mesh);
-      (fx.mesh.material as THREE.Material).dispose();
+      this.endEffect(fx);
     }
     this.effects.length = 0;
     this.fxGroup.clear();
@@ -1245,6 +1298,7 @@ export class KatamariSceneRenderer {
     // 6. Update camera and render frame
     this.cameraController.update(snapshot, level.bounds, dtSec);
     this.renderer.render(this.scene, this.cameraController.camera);
+    this.itemStage.render(this.renderer, dtSec);
   }
 
   /** Renders a gentle orbiting scenic backdrop for Splash & Select screens (no simulation tick). */
@@ -1254,6 +1308,7 @@ export class KatamariSceneRenderer {
     level: KatamariLevelDef,
     dtSec: number,
   ): void {
+    if (this.renderItemAlone(dtSec)) return;
     this.visualTimeSec += Math.min(0.05, Math.max(0.001, dtSec));
     this.katamariGroup.position.set(snapshot.position.x, snapshot.position.y, snapshot.position.z);
     this.katamariCoreGroup.scale.setScalar(snapshot.coreRadiusM);
@@ -1277,6 +1332,7 @@ export class KatamariSceneRenderer {
     exploration: ExplorationGrid,
     dtSec: number,
   ): void {
+    if (this.renderItemAlone(dtSec)) return;
     this.automapScene.render(this.renderer, level, snapshot, items, exploration, dtSec);
   }
 
@@ -1284,14 +1340,21 @@ export class KatamariSceneRenderer {
     return this.automapScene.getState(active);
   }
 
+  private fxMaterial(color: number, side: THREE.Side, opacity: number): THREE.MeshBasicMaterial {
+    const at = this.freeFxMaterials.findIndex((m) => m.side === side);
+    const mat = this.freeFxMaterials.splice(at, at < 0 ? 0 : 1)[0] ?? new THREE.MeshBasicMaterial({ side, transparent: true });
+    mat.color.setHex(color);
+    mat.opacity = opacity;
+    return mat;
+  }
+
+  private endEffect(fx: BurstEffect): void {
+    this.fxGroup.remove(fx.mesh);
+    this.freeFxMaterials.push(fx.mesh.material as THREE.MeshBasicMaterial);
+  }
+
   private spawnRingBurst(pos: { x: number; y: number; z: number }, colorHex: number, scale: number): void {
-    const mat = new THREE.MeshBasicMaterial({
-      color: colorHex,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.9,
-    });
-    const mesh = new THREE.Mesh(this.ringGeo, mat);
+    const mesh = new THREE.Mesh(this.ringGeo, this.fxMaterial(colorHex, THREE.DoubleSide, 0.9));
     mesh.position.set(pos.x, pos.y + 0.03, pos.z);
     mesh.rotation.x = -Math.PI / 2;
     mesh.scale.setScalar(scale * 0.5);
@@ -1307,12 +1370,7 @@ export class KatamariSceneRenderer {
 
   private spawnDustPuffs(pos: { x: number; y: number; z: number }, colorHex: number, count: number): void {
     for (let i = 0; i < count; i++) {
-      const mat = new THREE.MeshBasicMaterial({
-        color: colorHex,
-        transparent: true,
-        opacity: 0.8,
-      });
-      const mesh = new THREE.Mesh(this.puffGeo, mat);
+      const mesh = new THREE.Mesh(this.puffGeo, this.fxMaterial(colorHex, THREE.FrontSide, 0.8));
       mesh.position.set(pos.x, pos.y + 0.04, pos.z);
       const a = (i / Math.max(count, 1)) * Math.PI * 2 + Math.random();
       this.fxGroup.add(mesh);
@@ -1331,8 +1389,7 @@ export class KatamariSceneRenderer {
       const fx = this.effects[i]!;
       fx.age += dtSec;
       if (fx.age >= fx.lifetime) {
-        this.fxGroup.remove(fx.mesh);
-        (fx.mesh.material as THREE.Material).dispose();
+        this.endEffect(fx);
         this.effects.splice(i, 1);
         continue;
       }
@@ -1359,6 +1416,7 @@ export class KatamariSceneRenderer {
     this.leaveShowroom();
     this.showroom.dispose();
     this.styler.deactivate();
+    this.itemStage.dispose();
     this.environment?.dispose();
     this.automapScene.dispose();
     for (const template of this.gltfTemplateCache.values()) {
@@ -1366,6 +1424,7 @@ export class KatamariSceneRenderer {
     }
     this.gltfTemplateCache.clear();
     if (this.ownsSkinResources) this.disposeGroupResources(this.katamariCoreGroup);
+    for (const m of this.freeFxMaterials) m.dispose();
     this.ringGeo.dispose();
     this.puffGeo.dispose();
     this.auraGeo.dispose();
