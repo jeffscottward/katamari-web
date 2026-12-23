@@ -55,7 +55,7 @@ We studied eight gameplay videos of the games that founded this genre: house, to
 |---|---|
 | Stage 1 has at least 4 named zones, 2 heights and a pond | `stage-city.test.ts`, "laid out on purpose" |
 | At least 80% of the items stand where a pattern puts them, and at least 60% come from rows, rings, grids, spirals or trails | The test computes every pattern again and compares positions |
-| A ball below a gate size cannot reach the zone behind it from any side | A search over the whole map at 90% and at 104% of each gate size |
+| A ball below a gate size cannot roll into the zone behind it from any side | A search over the whole map at 90% and at 104% of each gate size. Jumps, falls from high places and rides on a train are tested one by one in `stage-edge.test.ts` |
 | A player who follows the items meets every gate with an open way | Drive test: at least 5% above the gate size on arrival |
 | At least 10 kinds of people with at least 12 colored parts each and five moving limbs | Test of the model files, and pictures |
 | 60 frames per second (median) at 1440 x 810 and 375 x 812 | `scripts/capture-levels.mjs` on the test computer (NVIDIA RTX 3080 Ti, Chrome) |
@@ -118,12 +118,12 @@ The map is 68 x 56 m. The stage starts at 30 cm; the goal is 250 cm in 330 s. Th
 | Zone | Opens at | Closed by | Drive test arrives with | after |
 |---|---|---|---|---|
 | Gingham Lawn | start | | 30 cm | 0 s |
-| Allotments | 50 cm | cool boxes | 60 cm | 16 s |
-| Boating Lake | 78 cm | beehives | 99 cm | 36 s |
-| Fun Fair | 112 cm | turnstiles | 124 cm | 63 s |
-| Hayloft Farm | 140 cm | hay bales | 157 cm | 80 s |
-| Rose Garden | 156 cm | road barriers | 177 cm | 93 s |
-| Bandstand Hill | 156 cm | ramp from the garden | 187 cm | 100 s |
+| Allotments | 50 cm | cool boxes | 58 cm | 15 s |
+| Boating Lake | 78 cm | beehives | 97 cm | 36 s |
+| Fun Fair | 112 cm | turnstiles | 121 cm | 62 s |
+| Hayloft Farm | 140 cm | hay bales | 154 cm | 78 s |
+| Rose Garden | 156 cm | road barriers | 177 cm | 92 s |
+| Bandstand Hill | 156 cm | ramp from the garden | 186 cm | 98 s |
 
 | Zone | Set pieces | Item patterns |
 |---|---|---|
@@ -137,7 +137,7 @@ The map is 68 x 56 m. The stage starts at 30 cm; the goal is 250 cm in 330 s. Th
 
 Two more gates are short cuts for later laps: from the lawn to the fair at 124 cm, and from the allotments to the hill at 172 cm.
 
-The stage has 1,433 items; 94% belong to one of 149 patterns. Ten people live only here, for example a beekeeper, a boat captain, a showman and a clown.
+The stage has 1,460 items; 94% belong to one of 153 patterns. Eleven people live only here, for example a beekeeper, a boat captain, a showman and a clown.
 
 ## Stage 3: Pillowfort Room
 
@@ -152,8 +152,8 @@ A child's room of 40 x 36 m, seen from the floor. The stage starts at 20 cm, bec
 | Under the Bed | 38 cm | slippers | 49 cm | 39 s |
 | Crayon Crossing | 48 cm | pencil pots | 71 cm | 51 s |
 | Homework Desk | 60 cm | books | 83 cm | 66 s |
-| Shelf Street | 76 cm | dinosaurs | 101 cm | 87 s |
-| Pillow Fort | 96 cm | cushions | 122 cm | 101 s |
+| Shelf Street | 76 cm | dinosaurs | 100 cm | 90 s |
+| Pillow Fort | 96 cm | cushions | 121 cm | 103 s |
 
 | Zone | Set pieces | Item patterns |
 |---|---|---|
@@ -165,7 +165,7 @@ A child's room of 40 x 36 m, seen from the floor. The stage starts at 20 cm, bec
 | Shelf Street, +0.55 m | Bookcase with three shops | Toys, bears and books on the shelf, drums along the fence |
 | Pillow Fort, +2.1 m | Hill of cushions below a roof of blankets | Rings of cushions and bears, a feast at the top |
 
-The stage has 1,407 items; 94% belong to one of 121 patterns. The people of this stage are toys: a tin drummer, a dancer, a moon explorer, a knight, a pirate, a paper queen, a wizard and a ranger.
+The stage has 1,422 items; 94% belong to one of 122 patterns. Two more gates are short cuts: from the rug to the crossing at 72 cm, and from the rug to the shelf at 76 cm. The people of this stage are toys: a tin drummer, a dancer, a moon explorer, a knight, a pirate, a paper queen, a wizard and a ranger.
 
 ## Risks and mitigations
 
@@ -176,9 +176,9 @@ The stage has 1,407 items; 94% belong to one of 121 patterns. The people of this
 | Old levels break | Every new field is optional. Old levels keep their camera, light and objects. New people replace the old ones under the same IDs in all three levels |
 | Levels from players and other packs | The pack check inspects scenery models like item models, limits the number of scenery and ground pieces, and accepts only `pack:name` as a model name |
 | A copy of a stage in the level editor | The editor keeps scenery and ground, and locks the room size |
-| Going back to version 0.6 | Levels that players saved with new fields would be refused by 0.6. Copies of stage 1 are the only such levels |
+| Going back to an older version | Copies of stages that players saved are refused by a version that does not know their fields: copies of stage 1 by 0.6, copies of stages 2 and 3 (field `growth`) by 0.8. Nothing is deleted; they work again after the next update |
 | Ten people and vans of 0.7 now add less to the ball | A level that a player built from them needs a lower goal when that goal is now out of reach. The editor says so and keeps the level. With the old weight, stage 1 would reach its goal in 80 s and the ball would outgrow the town |
-| Download size | 1.70 MB, compressed, for all three stages; 1.02 MB in version 0.8, 0.55 MB before. Models load with the game, so there is no wait before a stage |
+| Download size | 1.72 MB, compressed, for all three stages; 1.02 MB in version 0.8, 0.55 MB before. Models load with the game, so there is no wait before a stage |
 | Old records | Best size and grade of all three stages stay, although the goals are now 240, 250 and 150 cm instead of 170 cm |
 
 ## Detailed Implementation Plan
@@ -202,7 +202,7 @@ The stage has 1,407 items; 94% belong to one of 121 patterns. The people of this
 | `packages/pack-bundlebop/scripts/models/*.mjs` | New: people, town objects, scenery |
 | `packages/pack-bundlebop/scripts/lib/stage-kit.mjs` | Helpers that every stage source uses |
 | `packages/pack-bundlebop/scripts/stages/*.mjs` | New: one source for each stage |
-| `packages/engine/tests/stage-city.test.ts`, `stage-park-room.test.ts`, `drive.ts`, `reach.ts` | New tests |
+| `packages/engine/tests/stage-city.test.ts`, `stage-park-room.test.ts`, `stage-edge.test.ts`, `drive.ts`, `reach.ts` | New tests |
 
 ### Level format
 

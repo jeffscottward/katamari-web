@@ -29,10 +29,13 @@ export function createStage() {
   /** The footprint of a building: it stops the ball and is not drawn. */
   const solid = (x, z, w, d, h, { y = 0, kind = 'wall', color = '#c9b79c', id } = {}) => surfaces.push({ id: id ?? `block-${++n}`, kind, position: [x, y + h / 2, z], size: [w, h, d], color, hidden: true, ...(kind === 'platform' ? { climbable: true } : {}) });
   const put = (model, x, z, rotationY = 0, y = 0, scale) => scenery.push({ model: P(model), position: [x, y, z], ...(rotationY ? { rotationY: Number(rotationY.toFixed(4)) } : {}), ...(scale ? { scale } : {}) });
-  /** Repeats a 2 m piece from a to b, and blocks the way there. A ball that is much larger than the fence rolls over it. */
-  const fence = (model, x0, z0, x1, z1, h, { y = 0, kind = 'platform' } = {}) => {
+  /**
+   * Repeats a 2 m piece from a to b, and blocks the way there. A ball that is much larger than the fence
+   * rolls over it, and one that flies clears it. `kind: 'wall'` stops both. `stretch` makes the pieces higher.
+   */
+  const fence = (model, x0, z0, x1, z1, h, { y = 0, kind = 'platform', stretch = 1 } = {}) => {
     const len = Math.hypot(x1 - x0, z1 - z0), count = Math.max(1, Math.round(len / 2)), alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
-    for (let i = 0; i < count; i++) { const t = (i + 0.5) / count; put(model, Number((x0 + (x1 - x0) * t).toFixed(3)), Number((z0 + (z1 - z0) * t).toFixed(3)), alongX ? 0 : PI / 2, y, [len / count / 2, 1, 1]); }
+    for (let i = 0; i < count; i++) { const t = (i + 0.5) / count; put(model, Number((x0 + (x1 - x0) * t).toFixed(3)), Number((z0 + (z1 - z0) * t).toFixed(3)), alongX ? 0 : PI / 2, y, [len / count / 2, stretch, 1]); }
     solid((x0 + x1) / 2, (z0 + z1) / 2, alongX ? len : 0.24, alongX ? 0.24 : len, h, { y, kind, color: '#8fae7a' });
   };
   const add = (zoneId, id, kind, objects, rest) => patterns.push({ id, zoneId, kind, objects: list(objects), ...rest });

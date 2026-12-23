@@ -88,9 +88,14 @@ put('room-wall-window', 0, -18.3); put('room-wall-door', 0, 18.3, PI); put('room
 fence('brick-wall', -7, 4.4, -7, 9.5, 0.9); fence('brick-wall', -7, 12.5, -7, 18, 0.9);
 fence('book-wall', -20, 4.4, -14.6, 4.4, 0.96); fence('book-wall', -11.4, 4.4, -6.6, 4.4, 0.96); fence('pencil-fence', -6.5, 4.4, 1.4, 4.4, 0.95); fence('pencil-fence', 4.6, 4.4, 12, 4.4, 0.95);
 fence('book-wall', -6.5, -18, -6.5, -2.5, 0.96); fence('book-wall', -6.5, 0.6, -6.5, 4.3, 0.96);
-fence('cushion-wall', -6.3, -2.6, -1, -2.6, 1); fence('cushion-wall', 3, -2.6, 8, -2.6, 1); fence('cushion-wall', 8, -18, 8, -2.7, 1); fence('book-wall', 11.4, -2.6, 20, -2.6, 0.96);
+fence('cushion-wall', -6.3, -2.6, -1, -2.6, 1); fence('cushion-wall', 3, -2.6, 8, -2.6, 1); fence('cushion-wall', 8, -4.6, 8, -2.7, 1);
+// Beside the book stairs the cushions are piled higher than the desk, so that no ball falls into the fort before its gate
+for (const y of [0, 1.04, 2.08, 3.12]) for (let i = 0; i < 7; i++) put('cushion-wall', 8, -17.04 + i * 1.9, PI / 2, y, [0.95, 1, 1]);
+solid(8, -11.3, 0.3, 13.4, 4.2, { id: 'cushion-pile' });
+ fence('book-wall', 11.4, -2.6, 20, -2.6, 0.96);
 fence('pencil-fence', 12, -2.4, 12, -0.6, 0.95); fence('pencil-fence', 12, 2.6, 12, 13.4, 0.95); fence('pencil-fence', 12, 16.6, 12, 18, 0.95);
-sign(30, -6.4, 9.2, PI / 2); sign(38, -14.9, 5.1, 0); sign(38, -11.1, 3.8, PI); sign(48, -7.2, 0.9, -PI / 2); sign(48, -5.9, 1, PI / 2); sign(60, 8.1, -1.9, 0); sign(72, 1.1, 5.1, 0); sign(72, 4.9, 3.8, PI); sign(76, 11.4, -0.9, -PI / 2); sign(76, 11.4, 13.1, -PI / 2); sign(76, 12.6, 16.9, PI / 2); sign(96, -1.3, -1.9, 0);
+// The size signs stand at least 1 m beside the way, or the camera of a large ball looks at their back.
+sign(30, -6.6, 8.5, PI / 2); sign(38, -15.6, 4.9, 0); sign(38, -10.4, 3.9, PI); sign(48, -7, 2.9, -PI / 2); sign(48, -6, 1.9, PI / 2); sign(60, 7.4, -2.1, 0); sign(72, 0.4, 4.9, 0); sign(72, 5.6, 3.9, PI); sign(76, 11.6, 3.7, -PI / 2); sign(76, 11.6, 12.6, -PI / 2); sign(76, 12.5, 17.4, PI / 2); sign(96, -2, -2.1, 0);
 // Rug
 put('toy-railway', TRACK.x, TRACK.z, 0, 0.02); put('toy-station', 2.4, 13.5); solid(2.4, 13.5, 3, 1.3, 1.6);
 put('toy-tunnel', TRACK.x + TRACK.rx, TRACK.z, 0, 0, 0.8); for (const s of [-1, 1]) solid(TRACK.x + TRACK.rx + s * 0.96, TRACK.z, 0.42, 1.5, 1.25);
@@ -107,10 +112,10 @@ for (const x of [-5.5, 5.5]) for (const z of [-9.2, 9.2]) solid(BED.x + x, BED.z
 put('sleeping-cat', 9, 2.9, PI); solid(9, 2.9, 3.6, 2.2, 1.5);
 // Desk with book stairs and a ruler
 put('big-desk', 15.6, -13.6); solid(15.6, -13.6, 8.2, 9, 2.6, { kind: 'platform', id: 'desk', color: '#c89a68' });
-put('book-landing', 9.8, -11.5); solid(9.85, -11.5, 3.3, 3, 2.6, { kind: 'platform', id: 'book-landing', color: '#4c9c94' });
+put('book-landing', 9.85, -11.5); put('book-landing', 9.85, -14.5, PI); put('book-landing', 9.85, -16.7, 0, -0.01); solid(9.85, -14.1, 3.3, 8.2, 2.6, { kind: 'platform', id: 'book-landing', color: '#4c9c94' });
 surfaces.push({ id: 'book-ramp', kind: 'ramp', position: [9.8, 1.3, -7.3], size: [3, 2.6, 5.4], color: CREAM, rampDirection: '-z', climbable: true, hidden: true }, { id: 'ruler-ramp', kind: 'ramp', position: [17.4, 1.3, -6.4], size: [2, 2.6, 5.4], color: GOLD, rampDirection: '-z', climbable: true, hidden: true });
 put('book-ramp', 9.8, -7.3); put('ruler-ramp', 17.4, -6.4);
-put('desk-lamp', 18.6, -17, PI, 2.6); solid(18.6, -17, 1.5, 1.5, 1.6, { y: 2.6 }); put('desk-chair', 14.2, -6.2, PI); solid(14.2, -6.2, 1.8, 1.8, 4); put('paper-basket', 12.9, -8.1); solid(12.9, -8.1, 1.6, 1.6, 1.8);
+put('desk-lamp', 18.6, -17, PI, 2.6); solid(18.6, -17, 1.5, 1.5, 1.6, { y: 2.6 }); put('desk-chair', 14.2, -6.2, PI); solid(14.2, -6.2, 1.8, 1.8, 4); put('paper-basket', 12.9, -8.1); solid(12.9, -8.1, 1.6, 1.6, 1.8, { kind: 'platform', id: 'paper-basket' });
 // Shelf: its lowest board is a street of its own
 put('bookcase', 18.5, 7.7); solid(18.4, 7.7, 3.1, 17.2, 0.55, { kind: 'platform', id: 'low-shelf', color: '#4c9c94' }); for (const z of [-1, 16.4]) solid(18.5, z, 3, 0.26, 3.6);
 solid(18.5, 7.7, 3, 17.6, 6.8, { y: 3.8, id: 'upper-shelves' });
@@ -163,7 +168,7 @@ ring('under-the-bed', 'dust-ring', 'dust-bunny', [-14, -8.6], [2.6, 2.2], 14, { 
 row('under-the-bed', 'sock-wall-w', ['sock', 'sock', 'sock-teal', 'sock-teal'], [-19.5, 3.4], [-19.5, -14], 28, { yaw: PI / 2 }); row('under-the-bed', 'book-wall-n', ['fairy-book', 'atlas', 'school-book', 'story-book'], [-18.6, -17.6], [-9.4, -17.6], 14, { yaw: 0 }); row('under-the-bed', 'boxes', 'storage-box', [-7.5, -15.6], [-7.5, -5.9], 8, { yaw: -PI / 2 });
 grid('under-the-bed', 'card-house', 'playing-card', [-17.8, -4.2], 3, 4, 0.36, 0.42, { scale: 1.15 }); row('under-the-bed', 'marble-row', ['marble-red', 'marble-green', 'marble-blue'], [-16.2, -4], [-9.2, -4.4], 24, { scale: 2 }); row('under-the-bed', 'shoe-row', 'trainer', [-18.6, 3.7], [-15, 3.7], 9, { yaw: PI }); row('under-the-bed', 'slipper-row', 'slipper', [-10.8, 3.7], [-7.4, 3.7], 9, { yaw: PI });
 spiral('under-the-bed', 'yarn-spiral', ['yarn', 'spinning-top'], [-11.4, 0.4], 0.3, 1.5, 1.7, 14, { scale: 1.4 }); scene('under-the-bed', 'lost-things', [['toy-phone', -18.4, -1, 1], ['skittle', -18.2, -10.6, 0.3], ['skittle', -18.6, -11.2, 0], ['skittle', -18, -11.4, 0], ['guitar', -18.6, -14.8, 1], ['backpack', -16.6, -16.4, 0.4], ['tin-drummer', -11.2, -11.4, 1.2], ['dino-green', -16.4, 1.6, 2.2], ['teddy-grey', -9, -16, -0.6]]);
-scene('under-the-bed', 'bed-walks', [['mouse', -18.8, -13, 0, 1.2, { points: [[0, 0, 0], [0, 0, 14]], speedMps: 1.4, phase: 0.1, style: 'walk' }], ['mouse', -18.8, -13, 0, 1.2, { points: [[0, 0, 0], [0, 0, 14]], speedMps: 1.4, phase: 0.13, style: 'walk' }], ['mouse', -18.8, -13, 0, 1.2, { points: [[0, 0, 0], [0, 0, 14]], speedMps: 1.4, phase: 0.16, style: 'walk' }], ['windup-robot', -12.4, -13, 0, 1, loop(-3, 1, 0.5, 0, 'hop')], ['black-cat', -9.4, -9.4, 0, 1.4, loop(-0.6, 5, 0.7)]]);
+scene('under-the-bed', 'bed-walks', [['mouse', -18.8, -13, 0, 1.2, { points: [[0, 0, 0], [0, 0, 13.6]], speedMps: 1.4, phase: 0.1, style: 'walk' }], ['mouse', -18.8, -13, 0, 1.2, { points: [[0, 0, 0], [0, 0, 13.6]], speedMps: 1.4, phase: 0.13, style: 'walk' }], ['mouse', -18.8, -13, 0, 1.2, { points: [[0, 0, 0], [0, 0, 13.6]], speedMps: 1.4, phase: 0.16, style: 'walk' }], ['windup-robot', -12.4, -13, 0, 1, loop(-3, 1, 0.5, 0, 'hop')], ['black-cat', -9.4, -9.4, 0, 1.4, loop(-0.6, 5, 0.7)]]);
 row('under-the-bed', 'gate-pencil-pots', 'pencil-pot', [-6.5, -2.3], [-6.5, 0.4], 9, { scale: 1.27 });
 
 // 4 Crayon Crossing: crayons along the drawings, books in rows
@@ -177,7 +182,7 @@ row('crayon-crossing', 'cat-yarn', 'yarn', [6.4, 1.9], [6.4, 3.3], 4, { scale: 2
 trail('homework-desk', 'desk-line-1', ['calculator', 'mug', 'alarm-clock', 'snow-globe'], [[11.9, -11.2], [18.2, -11.3], [18.6, -14.8]], 0.8, { scale: 1.3 }); trail('homework-desk', 'desk-line-2', ['scissors', 'pencil-pot', 'school-book', 'globe'], [[18, -15.6], [15, -16.4], [12.6, -14.4]], 0.85, { scale: 1.15 });
 row('homework-desk', 'desk-pencils', ['pencil', 'crayon', 'glue-stick'], [13.6, -13.1], [16, -13.2], 9, { yaw: 0.2, scale: 2 }); row('homework-desk', 'desk-books', ['atlas', 'fairy-book', 'atlas'], [12, -17.6], [16.8, -17.6], 10); row('homework-desk', 'desk-stacks', 'book-stack', [11.95, -16.6], [11.95, -13.2], 4); grid('homework-desk', 'desk-clips', ['paperclip', 'push-pin', 'coin', 'eraser'], [13.7, -15.4], 6, 3, 0.34, 0.5, { scale: 2.4 });
 row('homework-desk', 'desk-edge', ['snow-globe', 'rubber-duck', 'mug'], [12.6, -9.7], [16, -9.7], 8, { yaw: 0, scale: 1.2 }); row('homework-desk', 'desk-east', ['night-light', 'toy-plane'], [19.3, -15.4], [19.3, -10], 8, { yaw: -PI / 2, scale: 1.1 }); scene('homework-desk', 'desk-people', [['astronaut', 14.2, -11.9, 0.6, 1.1], ['toy-rocket', 17.4, -13.6, 0.3], ['astronaut', 16.6, -13.2, 1, 1.1], ['ballerina', 13, -15.2, 0.4, 1.1], ['globe', 17.2, -15.2, 0]]);
-row('homework-desk', 'stair-books', ['book-stack', 'story-book'], [8.7, -12.7], [11, -12.7], 5); row('homework-desk', 'nook-balls', 'football', [11.8, -6.9], [11.8, -4], 6, { scale: 1.2 }); row('homework-desk', 'nook-bags', 'backpack', [15.9, -8.4], [15.9, -5.4], 4, { yaw: -PI / 2, scale: 1.1 }); ring('homework-desk', 'chair-ring', ['sock', 'comic', 'sock-teal'], [14.2, -6.2], 1.45, 8, { scale: 1.2 });
+row('homework-desk', 'stair-books', ['book-stack', 'story-book'], [8.7, -12.7], [11, -12.7], 5); row('homework-desk', 'stair-globes', ['globe', 'pencil-pot'], [8.8, -16.9], [11, -16.9], 4); grid('homework-desk', 'stair-paint', ['paint-tin', 'glue-stick', 'sticky-tape'], [9, -15.6], 4, 3, 0.62, 0.62, { scale: 1.7 }); row('homework-desk', 'nook-balls', 'football', [11.8, -6.9], [11.8, -4], 6, { scale: 1.2 }); row('homework-desk', 'nook-bags', 'backpack', [15.9, -8.4], [15.9, -5.4], 4, { yaw: -PI / 2, scale: 1.1 }); ring('homework-desk', 'chair-ring', ['sock', 'comic', 'sock-teal'], [14.2, -6.2], 1.45, 8, { scale: 1.2 });
 trail('homework-desk', 'nook-line', ['yarn', 'football', 'toy-bucket'], [[16.6, -3.3], [12.6, -3.4]], 0.75, { scale: 1.3 }); scene('homework-desk', 'desk-walks', [['windup-robot', 13.2, -10.5, 0, 1.1, { points: [[0, 0, 0], [3.4, 0, 0]], speedMps: 0.6, style: 'hop' }], ['toy-train', 12.4, -16.9, 0, 0.6, loop(5, 4.6, 1.2, 0, 'roll')]]);
 
 // 6 Shelf Street: toys in shop windows, a parade in the street
@@ -197,8 +202,8 @@ ring('pillow-fort', 'fort-council', ['queen-doll', 'knight', 'wizard', 'pirate',
 row('pillow-fort', 'night-lights', 'night-light', [-3.8, -3.6], [-1.6, -3.6], 4, { scale: 1.6 }); scene('pillow-fort', 'fort-walks', [['toy-helicopter', -4, -15, 0, 1.3, loop(9, 8, 1.8, 0, 'fly'), 3.4], ['skate-cat', -2.8, -4.4, 0, 1.2, { points: [[0, 0, 0], [3.4, 0, 0]], speedMps: 1.3, style: 'roll' }]]);
 
 // Things for the largest balls: letter blocks as high as a person
-scene('rug-railway', 'giant-blocks-rug', [['abc-block-a', -0.6, 13.3, 0.2, 5], ['abc-block-c', 6.8, 12.7, -0.3, 5]]); scene('shelf-street', 'giant-blocks-street', [['abc-block-b', 13.1, -1.7, 0.1, 5.2], ['abc-block-a', 14.7, -1.7, -0.1, 5.2], ['abc-block-c', 16.2, -1.9, 0.1, 4.6]]);
-scene('under-the-bed', 'giant-blocks-bed', [['abc-block-b', -7.7, -4, 0.1, 5], ['abc-block-a', -17.4, -14.8, 0.2, 5]]); scene('homework-desk', 'giant-block-nook', [['abc-block-c', 18.9, -7.6, 0.2, 5]]);
+scene('rug-railway', 'giant-blocks-rug', [['abc-block-a', -0.6, 13.3, 0.2, 5], ['abc-block-c', 6.8, 12.7, -0.3, 5]]); scene('shelf-street', 'giant-blocks-street', [['abc-block-b', 13.1, -1.65, 0.1, 5.6], ['abc-block-a', 14.75, -1.65, -0.1, 5.6], ['abc-block-c', 16.3, -1.75, 0.1, 5.4]]);
+scene('under-the-bed', 'giant-blocks-bed', [['abc-block-b', -7.7, -4, 0.1, 5], ['abc-block-a', -17.4, -14.8, 0.2, 5]]);
 
 /** Small filler between the patterns: [zone, objects, count, x0, z0, x1, z1]. These items have no pattern. */
 export const loose = [

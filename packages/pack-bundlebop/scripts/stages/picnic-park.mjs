@@ -27,7 +27,7 @@ export const route = [
   [-3.6, 17.4], [-8.4, 20.4], [-6.4, 24.4], [0, 25.4], [6, 23.6], [8, 18.6], [14, 17.2], [19.4, 19], [20, 24], [25, 22.6], [29.6, 20.6], [26.4, 15.6], [26, 9.6],
   [21.4, 6], [21, 0], [21.4, -6], [25.6, -9.2], [31, -7], [25.4, -9.4], [21, -13], [20.6, -19], [15.8, -18.6], [15.6, -24.4], [10, -25.6], [8, -21], [8.4, -16.4],
   [4.4, -16.1], [-4, -16.1], [-14, -16.1], [-22, -16.1], [-30, -16.4], [-30.4, -20.4], [-22, -20.4], [-14, -20.4], [-5, -20.6], [-4.4, -25], [-12, -25], [-17.4, -25],
-  [-17.4, -20.4], [-17.8, -16], [-19, -12], [-22, -6], [-22, 6], [-22, 11], [-18, 19], [-14, 20], [-10, 20], [-1, 17], [10, 18], [26, 20], [25.6, 9.4], [21.6, 5], [21.4, -7], [28, -8.4], [21.4, -8.4], [21.4, 4],
+  [-17.4, -20.4], [-17.8, -16], [-19, -12], [-22, -6], [-22, 6], [-22.4, 11], [-22.8, 15], [-18, 19.6], [-14, 20], [-10, 20], [-1, 17], [10, 18], [26, 20], [25.6, 9.4], [21.6, 5], [21.4, -7], [28, -8.4], [21.4, -8.4], [21.4, 4],
 ];
 
 const LAKE = { x: 3, z: -0.5, w: 22, d: 15, depth: 0.6 };
@@ -71,15 +71,16 @@ export const ground = [
   { texture: 'gravel', color: '#ecdfc6', points: rect(2.6, -18.2, 7, -14.2), layer: 3 },
   // Terraces
   { texture: 'grass', color: '#9ccb74', points: rect(-27, -18.1, -1.1, -14.1), y: 1, layer: 1 }, { texture: 'sand', color: '#ead7ae', points: rect(-23.4, -17.1, -1, -15.1), y: 1, layer: 2 },
-  { texture: 'grass', color: '#a9d480', points: rect(-33.9, -27.9, -12, -14.1), y: 2, layer: 1 }, { texture: 'sand', color: '#ead7ae', points: [[-31.4, -15.4], [-27, -15.4], [-27, -17.4], [-29.4, -17.4], [-29.4, -19.4], [-12, -19.4], [-12, -21.4], [-31.4, -21.4]], y: 2, layer: 2 },
+  { texture: 'grass', color: '#a9d480', points: [[-33.9, -27.9], [-5.1, -27.9], [-5.1, -18.3], [-27.1, -18.3], [-27.1, -14.1], [-33.9, -14.1]], y: 2, layer: 1 }, { texture: 'sand', color: '#ead7ae', points: [[-31.4, -15.4], [-27, -15.4], [-27, -17.4], [-29.4, -17.4], [-29.4, -19.4], [-12, -19.4], [-12, -21.4], [-31.4, -21.4]], y: 2, layer: 2 },
   { texture: 'grass', color: '#b6dd8c', points: [[-26, -27.9], [-1.1, -27.9], [-1.1, -18.3], [-8.4, -18.3], [-8.4, -22.7], [-26, -22.7]], y: 3, layer: 1 }, { texture: 'paving', color: '#ece0cb', points: rounded(-25.4, -27.6, -14, -23.1, 0.8), y: 3, layer: 2 },
 ];
 
 /** Checked cloth: crossing stripes, darker where they meet. */
 const gingham = (x0, z0, x1, z1, light, dark, w = 0.4) => {
   const out = [], [nx, nz] = [Math.floor((x1 - x0) / (2 * w)), Math.floor((z1 - z0) / (2 * w))];
-  for (let i = 0; i < nz; i++) out.push({ points: [[x0, z0 + w * (2 * i + 1)], [x1, z0 + w * (2 * i + 1)]], widthM: w, color: light });
-  for (let i = 0; i < nx; i++) { const x = x0 + w * (2 * i + 1); out.push({ points: [[x, z0], [x, z1]], widthM: w, color: light, dashM: w }); for (let j = 0; j < nz; j++) out.push({ points: [[x, z0 + w * (2 * j + 0.5)], [x, z0 + w * (2 * j + 1.5)]], widthM: w, color: dark, dashM: w }); }
+  // Each square is painted once. Two layers at one height would flicker.
+  for (let i = 0; i < nz; i++) { const z = z0 + w * (2 * i + 1.5); out.push({ points: [[x0, z], [x1, z]], widthM: w, color: light, dashM: w }); }
+  for (let i = 0; i < nx; i++) { const x = x0 + w * (2 * i + 1.5); out.push({ points: [[x, z0], [x, z1]], widthM: w, color: light, dashM: w }, { points: [[x, z0 + w], [x, z1]], widthM: w, color: dark, dashM: w }); }
   return out;
 };
 export const lines = [
@@ -104,11 +105,15 @@ const tree = (m, x, z, y = 0) => { put(m, x, z, x + z, y); solid(x, z, 0.5, 0.5,
 // Around the park: hedges, then trees and hills
 fence('hedge', -34, 28.3, 34, 28.3, 1); fence('hedge', -34.3, -14, -34.3, 28, 1); fence('hedge', 34.3, -28, 34.3, 28, 1); fence('hedge', -1, -28.3, 34, -28.3, 1); fence('balustrade', -34, -28.2, -1, -28.2, 0.9, { y: 2 });
 // Between the zones
-fence('hedge', -34, 8, -24.1, 8, 1); fence('hedge', -19.9, 8, -12, 8, 1);
-fence('hedge', -12, 8, -12, 17.9, 1); fence('hedge', -12, 22.1, -12, 28, 1); fence('hedge', -12, -2.1, -12, 8, 1); fence('hedge', -12, -14, -12, -5.9, 1);
-fence('plank-fence', -12, 12, -0.3, 12, 0.95); fence('plank-fence', 4.3, 12, 18, 12, 0.95); fence('plank-fence', 18, 12, 23.7, 12, 0.95); fence('plank-fence', 28.3, 12, 34, 12, 0.95);
-fence('hedge', 18, -14, 18, 12, 1); fence('hedge', 18, -28, 18, -21.2, 1); fence('hedge', 18, -16.8, 18, -14, 1); fence('hedge', -1, -14, 18, -14, 1);
-sign(50, -24.6, 8.9, 0); sign(50, -19.4, 7.2, PI); sign(78, -12.8, -6.4, PI / 2 + PI); sign(78, -11.3, -1.6, PI / 2); sign(112, -0.8, 11.2, PI); sign(140, 28.8, 12.9, 0); sign(140, 23.2, 11.2, PI); sign(156, 18.8, -16.3, PI / 2); sign(172, -21.8, -9.4, 0); sign(124, -12.9, 22.6, -PI / 2); sign(124, -11.2, 17.5, PI / 2);
+// A ball that jumps off a trampoline does not clear the hedges of the lawn and of the fair.
+fence('hedge', -34, 8, -24.1, 8, 1, { kind: 'wall' }); fence('hedge', -19.9, 8, -12, 8, 1, { kind: 'wall' });
+fence('hedge', -12, 8, -12, 17.9, 1, { kind: 'wall' }); fence('hedge', -12, 22.1, -12, 28, 1, { kind: 'wall' }); fence('hedge', -12, -2.1, -12, 8, 1);
+fence('plank-fence', -12, 12, -0.3, 12, 0.95); fence('plank-fence', 4.3, 12, 18, 12, 0.95); fence('plank-fence', 18, 12, 23.7, 12, 0.95, { kind: 'wall' }); fence('plank-fence', 28.3, 12, 34, 12, 0.95, { kind: 'wall' });
+// Higher where the park train passes, or a ball could climb over from a wagon.
+const high = { stretch: 1.6 };
+fence('hedge', -12, -14, -12, -5.9, 1.6, high); fence('hedge', 18, -14, 18, -8, 1.6, high); fence('hedge', 18, -8, 18, 12, 1); fence('hedge', 18, -28, 18, -21.2, 1); fence('hedge', 18, -16.8, 18, -14, 1); fence('hedge', -1, -14, 18, -14, 1.6, high);
+// The size signs stand at least 1 m beside the way, or the camera of a large ball looks at their back.
+sign(50, -25.2, 8.6, 0); sign(50, -18.8, 7.4, PI); sign(78, -12.7, -7.1, -PI / 2); sign(78, -11.4, -0.9, PI / 2); sign(112, -1.6, 11.3, PI); sign(140, 29.7, 12.7, 0); sign(140, 22.4, 11.3, PI); sign(156, 18.7, -15.6, PI / 2); sign(172, -22.4, -9.2, 0); sign(124, -12.8, 23.4, -PI / 2); sign(124, -11.3, 23, PI / 2);
 
 // Lawn
 put('picnic-arch', -32.6, 24.4, PI / 2); for (const z of [21.8, 27]) solid(-32.6, z, 0.4, 0.4, 3);
@@ -142,8 +147,9 @@ fence('rail-fence', 26.3, 5.5, 33.9, 5.5, 0.95); fence('rail-fence', 26.3, -2, 2
 tree('tree-round', 19.4, 10.2); tree('tree-tall', 19.4, -11); tree('tree-pink', 33, -26.8);
 // Rose garden
 put('fountain', 12, -21); solid(12, -21, 3.4, 3.4, 3); put('rose-pergola', 5, -16.2, PI / 2); for (const z of [-18.1, -14.3]) solid(5, z, 1.1, 0.24, 3);
-[['tree-pink', 2, -25.6], ['tree-pink', 3.6, -21.6], ['tree-pink', 0.6, -21]].forEach(([m, x, z]) => tree(m, x, z));
-fence('hedge', -0.9, -19, 6, -19, 1); fence('hedge', 6, -28, 6, -19, 1);
+[['tree-pink', 2, -25.6], ['tree-pink', 5.1, -21.4], ['tree-pink', 0.4, -21]].forEach(([m, x, z]) => tree(m, x, z));
+// The orchard below the top terrace is open to the south, so that a ball that falls down there gets out
+fence('hedge', -0.9, -19, 1.2, -19, 1); fence('hedge', 5.2, -19, 6, -19, 1); fence('hedge', 6, -28, 6, -19, 1);
 // Hill: a way that winds up over three terraces
 const terrace = (id, x0, z0, x1, z1, top, color) => surfaces.push({ id, kind: 'platform', position: [(x0 + x1) / 2, top / 2, (z0 + z1) / 2], size: [x1 - x0, top, z1 - z0], color, texture: 'blocks', climbable: true });
 // The upper terraces end 2 cm further in, so that no two walls lie in one plane.
@@ -195,7 +201,7 @@ spiral('gingham-lawn', 'ant-spiral', ['ladybird', 'strawberry'], [-28.9, 16.5], 
 row('gingham-lawn', 'gate-cool-boxes', 'cool-box', [-23.75, 8.05], [-20.25, 8.05], 7, { scale: 0.99 });
 row('gingham-lawn', 'lawn-turnstiles', 'turnstile', [-12, 18.35], [-12, 21.65], 5, { yaw: PI / 2, scale: 1.1 });
 row('gingham-lawn', 'lawn-benches', 'park-bench', [-28.4, 20.4], [-30.8, 20.8], 2, { yaw: PI }); row('gingham-lawn', 'lawn-deck-chairs', 'deck-chair', [-32.9, 17], [-32.9, 19.6], 3, { yaw: PI / 2 });
-scene('gingham-lawn', 'lawn-walks', [['kite-runner', -20, 17, 0, 1, loop(4.4, -0.8, 1.4)], ['puppy', -31, 22, 0, 1.1, loop(7, 0.4, 1.7, 0.2)], ['dog-walker', -30, 26.8, 0, ADULT, { points: [[0, 0, 0], [4, 0, 0]], speedMps: 0.7, style: 'walk' }], ['butterfly', -27, 19, 0, 1.4, loop(9, 5, 1.2, 0.1, 'fly'), 0.9], ['butterfly', -19, 11, 0, 1.4, loop(-9, 6, 1.1, 0.6, 'fly'), 0.8], ['paper-plane', -30, 12, 0, 1, loop(15, 12, 2.6, 0, 'fly'), 3.4]]);
+scene('gingham-lawn', 'lawn-walks', [['kite-runner', -20, 17, 0, 1, loop(4.4, -0.8, 1.4)], ['puppy', -31, 22, 0, 1.1, loop(7, 0.4, 1.7, 0.2)], ['dog-walker', -30, 26.8, 0, ADULT, { points: [[0, 0, 0], [3.4, 0, 0]], speedMps: 0.7, style: 'walk' }], ['butterfly', -27, 20.4, 0, 1.4, loop(9, 4, 1.2, 0.1, 'fly'), 0.9], ['butterfly', -19, 11, 0, 1.4, loop(-9, 6, 1.1, 0.6, 'fly'), 0.8], ['paper-plane', -30, 12, 0, 1, loop(15, 12, 2.6, 0, 'fly'), 3.4]]);
 scene('gingham-lawn', 'park-painter', [['painter', -15.6, 11.8, -PI / 2, ADULT], ['sun-hat', -14.8, 12.6], ['paint-tin', -14.9, 11.1], ['paint-tin', -15.4, 10.8]]);
 
 // 2 Allotments: one crop in each bed, bees, water and a crowd of scarecrows
@@ -221,7 +227,7 @@ trail('boating-lake', 'lake-line-ne', ['thermos', 'candy-floss', 'watering-can',
 trail('boating-lake', 'lake-line-se', ['life-ring', 'suitcase', 'mail-sack'], arc(1.9, PI * 0.02, PI * 0.4), 1.1, { scale: 1.05 }); trail('boating-lake', 'lake-line-sw', ['football', 'beach-ball', 'pumpkin'], arc(1.9, PI * 0.6, PI * 0.97), 0.95, { scale: 1.2 });
 ring('boating-lake', 'shore-tulips', ['tulip-gold', 'tulip-gold', 'tulip-pink', 'tulip-pink', 'daisy', 'daisy'], [LAKE.x, LAKE.z], [11.5, 8], 60, { startDeg: 285, sweepDeg: 330, scale: 1.2 });
 ring('boating-lake', 'lily-ring', ['lily-pad', 'lily-pad', 'paper-boat'], [LAKE.x, LAKE.z], [7.6, 5.2], 26, { startDeg: 290, sweepDeg: 320, scale: 1.3 }); ring('boating-lake', 'frog-ring', 'frog', [LAKE.x, LAKE.z], [9.9, 6.7], 18, { startDeg: 290, sweepDeg: 320, face: 'in', scale: 1.7 });
-row('boating-lake', 'bridge-lanterns', 'lantern', [3, -7.6], [3, -2.8], 7); ring('boating-lake', 'island-gnomes', 'gnome', [3, -0.2], [2.3, 2], 9, { face: 'out', startDeg: 300, sweepDeg: 300 }); scene('boating-lake', 'island-treasure', [['toy-chest', 3.7, 0.7, 0.3], ['scout', 4.6, -0.4, -1.4, CHILD], ['flamingo', 2.4, -1.2, 0.6], ['flamingo', 3.3, -0.7, 2]]);
+row('boating-lake', 'bridge-lanterns', 'lantern', [3, -7.6], [3, -2.8], 7); ring('boating-lake', 'island-gnomes', 'gnome', [3, -0.2], [1.85, 1.6], 7, { face: 'out', startDeg: 185, sweepDeg: 280 }); scene('boating-lake', 'island-treasure', [['toy-chest', 3.7, 0.7, 0.3], ['scout', 4.6, -0.4, -1.4, CHILD], ['flamingo', 2.4, -1.2, 0.6], ['flamingo', 3.3, -0.7, 2]]);
 row('boating-lake', 'swan-row', 'swan-boat', [8.1, 1.4], [8.1, -1.6], 2, { yaw: 2.9 }); row('boating-lake', 'row-boats', 'rowing-boat', [-2.5, 0.6], [-2.1, -2.3], 2, { yaw: 0.2 });
 row('boating-lake', 'shore-deck-chairs', 'deck-chair', [-3.6, 11.1], [-0.9, 11.1], 3, { yaw: PI }); row('boating-lake', 'shore-deck-chairs-e', 'deck-chair', [17, -6], [17, 4.6], 7, { yaw: -PI / 2 }); row('boating-lake', 'shore-benches', 'park-bench', [-11.2, -0.4], [-11.2, 3.4], 3, { yaw: PI / 2 });
 row('boating-lake', 'halt-cases', ['suitcase', 'backpack', 'picnic-basket'], [7, -11.2], [15.4, -11.2], 10); row('boating-lake', 'halt-queue', ['shopper', 'pupil-c', 'grandma', 'commuter-2'], [9.4, -9.4], [12.6, -9.4], 4, { yaw: PI, scale: ADULT });
@@ -242,7 +248,7 @@ grid('fun-fair', 'prize-teddies', ['teddy', 'bunny-plush'], [17.9, 25.4], 5, 1, 
 row('fun-fair', 'ticket-queue', ['pupil-a', 'shopper', 'pupil-c', 'grandpa', 'pupil-d', 'commuter'], [23.4, 24.9], [27, 24.5], 6, { yaw: PI / 2, scale: ADULT }); row('fun-fair', 'tent-queue', ['toddler', 'pupil-b', 'shopkeeper', 'pupil-a'], [-9.6, 18.2], [-6.4, 18.2], 5, { yaw: PI, scale: ADULT });
 row('fun-fair', 'fence-tables', 'picnic-table', [12.6, 13.4], [16.4, 13.4], 2, { yaw: 0 }); row('fun-fair', 'fence-bins', 'wheelie-bin', [-5.4, 12.7], [-1.4, 12.7], 5); row('fun-fair', 'fence-cones', 'traffic-cone', [29.2, 14.4], [33.2, 14.4], 6); row('fun-fair', 'east-bumpers', 'bumper-car', [32.6, 16.6], [32.6, 18.2], 2, { yaw: -PI / 2 });
 scene('fun-fair', 'fair-carts', [['popcorn-cart', 5.4, 19.8, -0.5], ['popcorn-cart', 23.6, 19.2, 2.8], ['fruit-cart', -4.4, 14.6, 0.3], ['vending-machine', 17.2, 14.6, 0], ['ice-cream-seller', 4.6, 21.4, -1.4, ADULT], ['balloon-seller', 5.2, 15.4, -0.6, 1.1], ['showman', -1, 13.8, 0.6, ADULT], ['showman', 19, 20.9, -1.2, ADULT], ['tuba-player', 12.2, 15.8, 0.2, ADULT], ['clown', 29, 18.6, -0.8, ADULT], ['phone-box', 33, 27, -PI / 2]]);
-row('fun-fair', 'fair-lamps', 'town-lamp', [-7.6, 27.2], [33.2, 23.6], 2); row('fun-fair', 'gate-hay-bales', 'hay-bale', [24.4, 12], [27.6, 12], 3, { scale: 0.99 });
+row('fun-fair', 'fair-lamps', 'town-lamp', [-7.6, 27.2], [23.4, 15.2], 2); row('fun-fair', 'gate-hay-bales', 'hay-bale', [24.4, 12], [27.6, 12], 3, { scale: 0.99 });
 scene('fun-fair', 'fair-walks', [['stilt-walker', 22, 16.6 + 2, 0, 1, loop(6, 1.4, 0.8)], ['unicycle-juggler', 9, 19.4, 0, 1, { points: [[0, 0, 0], [0, 0, 5]], speedMps: 1, style: 'roll' }], ['pie-waiter', -9.6, 19, 0, ADULT, loop(3, 3.4, 0.8)], ['balloon-seller', 21.6, 25, 0, 1.1, { points: [[0, 0, 0], [0, 0, -5]], speedMps: 0.6, style: 'walk' }]]);
 
 // 5 Hayloft Farm: bales, a pumpkin field, a paddock and the yard in front of the barn
@@ -250,7 +256,7 @@ trail('hayloft-farm', 'farm-line-1', ['cargo-crate', 'milk-churn', 'wheat-sheaf'
 trail('hayloft-farm', 'farm-line-3', ['hay-bale', 'wheelbarrow'], [[21.2, -11], [21, -16.4]], 1.8);
 grid('hayloft-farm', 'pumpkin-field', 'pumpkin', [23.2, 1.1], 4, 5, 0.8, 0.95, { scale: 1.5 }); row('hayloft-farm', 'corn-row', 'corn-stalk', [18.8, 8.4], [18.8, -9.6], 15); row('hayloft-farm', 'arch-sunflowers', 'sunflower', [19.4, 11.2], [23, 11.2], 4);
 grid('hayloft-farm', 'sheep-flock', 'sheep', [28, 1.4], 4, 3, 1.3, 1.3, { yaw: PI / 2, scale: 1.4 }); row('hayloft-farm', 'cow-row', 'cow', [28.2, -1.4], [32.4, -1.4], 3, { yaw: 0, scale: 1.1 }); row('hayloft-farm', 'pony-row', 'pony', [28.4, -4.4], [32.4, -4.4], 3, { yaw: PI });
-ring('hayloft-farm', 'pig-ring', 'pig', [24.4, -12.6], 1.2, 6, { face: 'in' }); scene('hayloft-farm', 'pig-lunch', [['turnip', 24.4, -12.6, 0, 1.4], ['corn-cob', 24.1, -12.2, 1, 1.3], ['corn-cob', 24.8, -12.9, 2, 1.3]]);
+row('hayloft-farm', 'yard-crates', ['lunch-crate', 'watering-can', 'turnip'], [22.9, -10.6], [26.6, -10.9], 7, { scale: 1.5 }); grid('hayloft-farm', 'yard-eggs', 'egg', [28.4, 11.1], 6, 2, 0.5, 0.4, { scale: 2.2 }); ring('hayloft-farm', 'silo-sheaves', 'wheat-sheaf', [22.4, -25.8], 1.95, 4, { startDeg: 60, sweepDeg: 62 }); ring('hayloft-farm', 'pig-ring', 'pig', [24.4, -12.6], 1.2, 6, { face: 'in' }); scene('hayloft-farm', 'pig-lunch', [['turnip', 24.4, -12.6, 0, 1.4], ['corn-cob', 24.1, -12.2, 1, 1.3], ['corn-cob', 24.8, -12.9, 2, 1.3]]);
 row('hayloft-farm', 'barn-bales', 'hay-bale', [24.8, -18.4], [32, -18.4], 5); row('hayloft-farm', 'barn-rolls', 'hay-roll', [20, -23.6], [20, -27], 3); row('hayloft-farm', 'hen-row', 'hen', [27.4, -10.6], [33, -10.6], 8, { scale: 1.3 }); row('hayloft-farm', 'silo-churns', 'milk-churn', [24.2, -24], [24.2, -27.4], 5, { scale: 1.1 });
 scene('hayloft-farm', 'farm-yard', [['tractor', 24.6, -15.6, 1.9], ['farmer', 22.6, -14.6, 0.6, ADULT], ['farmer', 26.4, 8, 2.6, ADULT], ['scarecrow', 24.4, 6.3, 0], ['baker', 27, -11.6, 0.4, ADULT], ['wheelbarrow', 28.4, 9.8, 2], ['fruit-stall', 27.9, 7.2, 0]]);
 scene('hayloft-farm', 'farm-walks', [['goose-parade', 22, -10.2, 0, 1.2, loop(8, 1, 0.7)], ['puppy', 22.4, -2, 0, 1.2, loop(3, 1.6, 1.6)], ['delivery-van', 20.4, 4, 0, 1, { points: [[0, 0, 0], [0, 0, -9]], speedMps: 1.4, style: 'roll' }]]);
@@ -264,17 +270,17 @@ trail('rose-garden', 'garden-line', ['sundial', 'planter', 'garden-chair'], [[16
 scene('rose-garden', 'garden-guests', [['queen-doll', 7.4, -21, PI / 2, 2.6], ['gardener', 10.4, -15.8, 2.4, ADULT], ['bird-watcher', 14.2, -26.2, 3, ADULT], ['sundial', 7.4, -15.4], ['commuter', 8.2, -22.8, 1.2, ADULT], ['butterfly', 9, -24, 0, 1.6, loop(6, 6, 1.2, 0.4, 'fly'), 1.4]]);
 
 // 7 Bandstand Hill: up over three terraces to the concert
-trail('bandstand-hill', 'terrace-1-line', ['park-bench', 'planter', 'urn', 'planter'], [[-3, -16.1], [-21.4, -16.1]], 1.55, { scale: 1.2 }); row('bandstand-hill', 'terrace-1-tulips', ['tulip-red', 'tulip-gold', 'tulip-pink'], [-26, -14.6], [-2, -14.6], 40, { scale: 1.2 }); row('bandstand-hill', 'terrace-1-topiary', 'topiary-ball', [-21.6, -17.7], [-2, -17.7], 11);
+trail('bandstand-hill', 'hill-foot-line', ['planter', 'suitcase', 'urn'], [[5.4, -16.3], [2.6, -16.1], [-1.6, -16.1]], 1.3, { scale: 1.25 }); trail('bandstand-hill', 'terrace-1-line', ['park-bench', 'planter', 'urn', 'planter'], [[-3, -16.1], [-21.4, -16.1]], 1.55, { scale: 1.2 }); row('bandstand-hill', 'terrace-1-tulips', ['tulip-red', 'tulip-gold', 'tulip-pink'], [-26, -14.6], [-2, -14.6], 40, { scale: 1.2 }); row('bandstand-hill', 'terrace-1-topiary', 'topiary-ball', [-21.6, -17.7], [-2, -17.7], 11);
 trail('bandstand-hill', 'terrace-2-line', ['suitcase', 'deck-chair', 'picnic-basket', 'cargo-crate'], [[-29.8, -16.4], [-30.4, -20.4], [-13, -20.4]], 1.45, { scale: 1.2 }); row('bandstand-hill', 'terrace-2-roses', ['rose-red', 'rose-white'], [-26, -22.1], [-9, -22.1], 18, { scale: 1.2 }); row('bandstand-hill', 'terrace-2-swirls', 'topiary-swirl', [-33.3, -19], [-33.3, -16.6], 3);
 grid('bandstand-hill', 'concert-chairs', 'garden-chair', [-17.6, -26.9], 6, 4, 1, 1.05, { yaw: -PI / 2, scale: 1.1 }); row('bandstand-hill', 'concert-crowd', ['shopper', 'grandpa', 'commuter-2', 'teacher', 'pupil-b', 'baker'], [-11, -26.8], [-11, -23.6], 4, { yaw: -PI / 2, scale: ADULT });
 scene('bandstand-hill', 'band', [['tuba-player', -21.6, -25.9, PI / 2, ADULT], ['tuba-player', -21.6, -25, PI / 2, ADULT], ['tuba-player', -20.8, -26.3, PI / 2, ADULT], ['showman', -20.2, -25.4, -PI / 2, ADULT], ['trophy', -20.9, -24.6, 0, 1.6], ['toy-drum', -22.3, -24.1, 0, 1.6], ['guitar', -22.2, -26.6, PI / 2]]);
 ring('bandstand-hill', 'band-urns', 'urn', [-21, -25.4], 2.45, 7, { startDeg: 85, sweepDeg: 215 }); row('bandstand-hill', 'summit-pinwheels', 'pinwheel', [-24.6, -23.2], [-20, -23.2], 8, { scale: 1.6 });
 scene('bandstand-hill', 'summit-picnic', [['picnic-table', -4.4, -21.6, 0.3], ['picnic-table', -6.6, -26.4, 1.2], ['picnic-dad', -5.9, -22.4, 1, ADULT], ['scout', -3, -22.6, -1, ADULT], ['scout', -3.2, -24.4, -1.2, ADULT], ['cool-box', -5, -24, 0.4, 1.2], ['kite-runner', -7, -24.4, 0, 1, loop(-3, 1, 0.9)]]);
-row('bandstand-hill', 'foot-lamps', 'town-lamp', [3.6, -18.4], [3.6, -14.8], 2); scene('bandstand-hill', 'hill-walks', [['jogger', -4, -15.4, 0, ADULT, { points: [[0, 0, 0], [-15, 0, 0]], speedMps: 1.5, style: 'walk' }], ['post-lady', -29.6, -19.2, 0, ADULT, { points: [[0, 0, 0], [14, 0, 0]], speedMps: 0.8, style: 'walk' }]]);
+row('bandstand-hill', 'foot-lamps', 'town-lamp', [5.8, -18.6], [3.2, -14.6], 2); scene('bandstand-hill', 'hill-walks', [['jogger', -4, -15.4, 0, ADULT, { points: [[0, 0, 0], [-15, 0, 0]], speedMps: 1.5, style: 'walk' }], ['post-lady', -29.6, -19.2, 0, ADULT, { points: [[0, 0, 0], [14, 0, 0]], speedMps: 0.8, style: 'walk' }]]);
 ring('bandstand-hill', 'blossom-mushrooms', 'mushroom', [2, -25.6], 1.1, 10, { scale: 2 }); row('bandstand-hill', 'orchard-crates', 'lunch-crate', [-0.4, -23.6], [2.6, -23.6], 5, { scale: 1.4 }); row('bandstand-hill', 'orchard-wheelbarrows', 'wheelbarrow', [4.6, -27], [4.6, -25], 2);
 
 // Things for the largest balls
-scene('gingham-lawn', 'lawn-trees', [['town-tree', -30.4, 27.2], ['town-tree', -22.4, 12], ['town-tree', -27.6, 9.8]]); scene('boating-lake', 'lake-trees', [['town-tree', -10.6, -7.6], ['town-tree', 16.8, 7.4], ['town-tree', -9, 10.8]]);
+scene('gingham-lawn', 'lawn-trees', [['town-tree', -30.4, 27.2], ['town-tree', -20, 10.8], ['town-tree', -27.6, 9.8]]); scene('boating-lake', 'lake-trees', [['town-tree', -10.6, -7.6], ['town-tree', 16.8, 7.4], ['town-tree', -9, 10.8]]);
 scene('fun-fair', 'car-park', [['small-car', 32.7, 24.6, 0], ['blue-car', 32.7, 20.8, 0]]); scene('bandstand-hill', 'garden-trees', [['town-tree', 4.6, -23.2], ['town-tree', -0.2, -27]]); scene('bandstand-hill', 'hill-trees', [['town-tree', -32.4, -21.4], ['town-tree', -9.6, -27]]);
 
 /** Small filler between the patterns: [zone, objects, count, x0, z0, x1, z1]. These items have no pattern. */

@@ -721,6 +721,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
         number('Start size (cm)', level.startDiameterCm, 2, 5000, 1, (n) => (level.startDiameterCm = n)),
         number('Goal (cm)', level.targetDiameterCm, 3, 10000, 1, (n) => (level.targetDiameterCm = n), 'editor-goal'),
         number('Time (seconds)', level.timeLimitSec, 30, 3600, 10, (n) => (level.timeLimitSec = Math.round(n)), 'editor-time'),
+        number('Growth (1 = normal)', level.growth ?? 1, 0.05, 1, 0.01, (n) => (n === 1 ? delete level.growth : (level.growth = n)), 'editor-growth'),
         ...roomFields,
         color('Sky', level.skyColor, (c) => (level.skyColor = c)),
       ),

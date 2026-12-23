@@ -356,4 +356,15 @@ describe('@jeffscottward/katamari-net — Protocol, Anti-Cheat & Offline Ghosts'
     const list = await store.list('level:living-room');
     expect(list).toHaveLength(1);
   });
+
+  it('the score check follows the growth of a level', () => {
+    const volume = (growth?: number) => {
+      const level = { ...LIVING_ROOM_LEVEL, ...(growth === undefined ? {} : { growth }) };
+      const catalog = buildLevelScoreCatalog([level], STARTER_OBJECTS, []);
+      return { sum: catalog.levels.get(level.id)!.sortedVolumesDesc.reduce((a, b) => a + b, 0), hash: catalog.catalogHash };
+    };
+    expect(volume(0.5).sum).toBeCloseTo(volume().sum / 2, 3);
+    expect(volume(1).sum).toBeCloseTo(volume().sum, 3);
+    expect(volume(0.5).hash).not.toBe(volume().hash);
+  });
 });

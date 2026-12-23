@@ -14,7 +14,7 @@ function barn() {
   // A roof with a knee, with its ridge along Z
   for (const f of [1, -1]) k.prism([[-w / 2, 0], [w / 2, 0], [w * 0.36, 1.7], [0, 2.7], [-w * 0.36, 1.7]], 0.1, 0, 3.6, f * (d / 2 - 0.05), red, { tex: 'planks' });
   for (const s of [-1, 1]) {
-    k.box(0.14, 2.0, d + 0.9, s * w * 0.44, 3.5, 0, '#6f6a72', { rz: s * 0.56, tex: 'planks' }).box(0.14, 3.12, d + 0.9, s * w * 0.19, 5.18, 0, '#6f6a72', { rz: s * 1.23, tex: 'planks' });
+    k.box(0.14, 2.0, d + 0.9, s * w * 0.505, 3.5, 0, '#6f6a72', { rz: s * 0.56, tex: 'planks' }).box(0.14, 3.12, d + 0.9, s * w * 0.365, 5.32, 0, '#6f6a72', { rz: s * 1.23, tex: 'planks' });
     k.at(0, 0, 0, { ry: s > 0 ? 0 : Math.PI }, () => {
       k.box(3.3, 2.9, 0.1, 0, 0, d / 2, CREAM, { skip: 'k' });
       for (const x of [-0.78, 0.78]) { k.box(1.44, 2.66, 0.06, x, 0.06, d / 2 + 0.06, '#a8452f', { skip: 'k', tex: 'planks' }); k.box(0.12, 2.95, 0.05, x, 0.02, d / 2 + 0.11, CREAM, { rz: Math.sign(x) * 0.46 }); }
@@ -67,7 +67,7 @@ function carousel() {
   return k.ball(0.22, 0, 5.0, 0, GOLD, { rings: 4, n: 7 }).box(0.04, 0.7, 0.04, 0, 5.1, 0, INK).prism([[0, 0], [0.7, 0.16], [0, 0.34]], 0.03, 0, 5.45, 0, TOMATO);
 }
 function ferrisWheel() {
-  const k = kit(), r = 4.2, y = 5.4;
+  const k = kit(), r = 4.2, y = 5.8;
   for (const z of [-0.8, 0.8]) {
     for (const s of [-1, 1]) strut(k, s * 2.4, 0, 0, y, z * 1.3, 0.2, BLUE);
     k.box(5.4, 0.2, 0.3, 0, 0, z * 1.3, STONE);
@@ -96,10 +96,11 @@ function tent(stripe, sign) {
 }
 /** Stall with an open front, a striped roof and prizes on the back wall. */
 function fairStall(sign, stripe, wall) {
-  const k = kit().box(3.2, 0.95, 1.6, 0, 0, 0, wall, { tex: 'planks', skip: 'b' }).box(3.3, 0.08, 1.7, 0, 0.95, 0, CREAM).box(3.2, 1.7, 0.1, 0, 0.95, -0.75, wall, { tex: 'planks' }).box(2.2, 0.5, 0.05, 0, 1.6, -0.82, GOLD).text(sign, 0.28, 0, 1.71, -0.85, INK, { ry: Math.PI });
+  const k = kit().box(3.2, 0.95, 1.6, 0, 0, 0, wall, { tex: 'planks', skip: 'b' }).box(3.3, 0.08, 1.7, 0, 0.95, 0, CREAM).box(3.2, 1.7, 0.1, 0, 0.95, -0.75, wall, { tex: 'planks' }).box(3, 0.5, 0.05, 0, 1.6, -0.82, GOLD).text(sign, Math.min(0.28, 2.7 / ((sign.length * 6 - 1) / 5)), 0, 1.71, -0.85, INK, { ry: Math.PI });
   for (const x of [-1.52, 1.52]) k.box(0.1, 1.75, 0.1, x, 0.95, 0.74, CREAM).box(0.08, 1.7, 1.5, x * 1.01, 0.95, 0, wall);
   for (let i = 0; i < 9; i++) k.box(0.4, 0.07, 2.2, -1.6 + i * 0.4, 2.72, 0.16, i % 2 ? CREAM : stripe, { rx: 0.17 }).prism([[-0.2, 0.2], [0, 0], [0.2, 0.2]], 0.04, -1.6 + i * 0.4, 2.36, 1.25, i % 2 ? CREAM : stripe);
-  k.box(2.4, 0.52, 0.1, 0, 3.05, 0.5, GOLD).text(sign, 0.32, 0, 3.15, 0.56, INK);
+  const letters = Math.min(0.32, 2.9 / ((sign.length * 6 - 1) / 5));
+  k.box(3.1, 0.52, 0.1, 0, 3.05, 0.5, GOLD).text(sign, letters, 0, 3.31 - letters / 2, 0.56, INK);
   for (let i = 0; i < 5; i++) k.ball(0.2, -1.1 + i * 0.55, 1.62, -0.56, [PINK, GOLD, TEAL, TOMATO, PLUM][i], { rings: 4, n: 7 }).ball(0.13, -1.1 + i * 0.55, 1.94, -0.54, [PINK, GOLD, TEAL, TOMATO, PLUM][i], { rings: 4, n: 6 });
   return k;
 }
@@ -137,7 +138,7 @@ function willow() {
 function boathouse() {
   const k = kit().box(4.6, 2.5, 3.4, 0, 0, 0, '#dfe6e2', { tex: 'planks', skip: 'b' }).box(4.66, 0.4, 3.46, 0, 0, 0, STONE, { tex: 'blocks' });
   roof(k, 4.6, 3.4, 1.4, 2.5, '#4f7f94', { gable: '#dfe6e2', over: 0.4, tex: 'planks' });
-  k.box(2.0, 2.1, 0.1, -0.9, 0, 1.7, CREAM, { skip: 'k' }).box(1.76, 1.96, 0.05, -0.9, 0, 1.74, INK, { skip: 'k' }).box(2.6, 0.56, 0.08, 0, 2.62, 2.06, TOMATO).text('BOATS', 0.34, 0, 2.73, 2.11, CREAM);
+  k.box(2.0, 2.1, 0.1, -0.9, 0, 1.7, CREAM, { skip: 'k' }).box(1.76, 1.96, 0.05, -0.9, 0, 1.74, INK, { skip: 'k' }).box(2.6, 0.56, 0.08, 0, 2.62, 2.24, TOMATO).text('BOATS', 0.34, 0, 2.73, 2.29, CREAM);
   windowPane(k, 0.9, 0.8, 1.35, 1.1, 1.7, { box: true });
   for (const [x, c] of [[1.9, TOMATO], [2.1, CREAM]]) k.box(0.06, 2.1, 0.06, x, 0, 1.9, WOOD, { rx: -0.1 }).box(0.18, 0.4, 0.05, x, 1.7, 1.72, c, { rx: -0.1 });
   return windowPane(k, 0.9, 0.8, 2.3, 1.1, 0, { ry: HALF });
@@ -166,17 +167,14 @@ const rosePergola = () => { const k = kit(); return k.at(0, 0, 0, { s: [1, 1.5, 
 const reeds = () => { const k = kit(); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.1 + (i % 4) * 0.13; k.box(0.05, 0.9 + (i % 3) * 0.25, 0.03, Math.sin(a) * r, -0.3, Math.cos(a) * r, i % 2 ? LEAF : LEAF2, { rz: (i % 3 - 1) * 0.12, tx: 0.3 }); if (i % 3 === 0) k.cyl(0.05, 0.05, 0.24, Math.sin(a) * r, 0.6 + (i % 2) * 0.2, Math.cos(a) * r, DARKWOOD, { n: 6 }); } return k; };
 const silo = () => { const k = kit().cyl(1.3, 1.3, 6.2, 0, 0, 0, '#cfd6d8', { n: 12 }).lathe([[1.38, 0], [1.0, 0.7], [0.1, 1.1]], 0, 6.2, 0, TOMATO, { n: 12 }); for (let i = 0; i < 6; i++) k.cyl(1.33, 1.33, 0.09, 0, 0.5 + i * 1.05, 0, RAIL, { n: 12 }); for (let i = 0; i < 12; i++) k.box(0.4, 0.05, 0.06, 0, 0.5 + i * 0.48, 1.36, INK); return k.box(0.05, 6, 0.05, -0.2, 0.2, 1.36, INK).box(0.05, 6, 0.05, 0.2, 0.2, 1.36, INK); };
 const farmhouse = () => { const k = kit(), [w, d] = [6.4, 4.4]; k.box(w, 2.7, d, 0, 0, 0, '#f0e6d0', { skip: 'b' }).box(w + 0.05, 0.4, d + 0.05, 0, 0, 0, STONE, { tex: 'blocks' }); roof(k, w, d, 2.2, 2.7, '#a5614c', { gable: '#f0e6d0' }); door(k, 0, 0, d / 2, LEAF2); for (const x of [-2, 2]) windowPane(k, 1.1, 1.0, x, 1.05, d / 2, { shutters: LEAF2, box: true }); for (const s of [-1, 1]) windowPane(k, 0.9, 0.9, (s * w) / 2, 1.1, 0, { ry: s * HALF }); return k.box(0.6, 1.4, 0.6, 1.8, 3.9, -0.6, '#b07a60', { tex: 'brick' }); };
-/** Garden bed of 3 x 1 m made of boards. */
-const parkTable = () => kit().box(3, 0.24, 0.07, 0, 0, 0.5, WOOD).box(3, 0.24, 0.07, 0, 0, -0.5, WOOD).box(0.07, 0.24, 1.07, -1.5, 0, 0, WOOD).box(0.07, 0.24, 1.07, 1.5, 0, 0, WOOD).box(2.94, 0.14, 0.96, 0, 0, 0, '#7a573d');
-const wallStep = () => kit().box(2, 1, 0.3, 0, 0, 0, '#c2b9a8', { tex: 'blocks' });
 
 export const PARK_SCENERY = [
   ['barn', barn], ['windmill', windmill], ['silo', silo], ['farmhouse', farmhouse], ['rail-fence', railFence],
-  ['greenhouse', greenhouse], ['garden-shed', gardenShed], ['board-bed', parkTable],
+  ['greenhouse', greenhouse], ['garden-shed', gardenShed],
   ['carousel', carousel], ['ferris-wheel', ferrisWheel], ['helter-skelter', helterSkelter], ['tent-red', () => tent(TOMATO, 'MAGIC')], ['tent-blue', () => tent(BLUE, 'STARS')], ['tent-gold', () => tent(GOLD)],
   ['stall-toss', () => fairStall('RING TOSS', TEAL, '#d9a18f')], ['stall-sweets', () => fairStall('SWEETS', PINK, '#b9c7a0')], ['stall-prizes', () => fairStall('PRIZES', TOMATO, '#9fb6c9')],
   ['picnic-arch', () => signArch('PICNIC PARK', LEAF2, 2.6, 0.38)], ['fair-arch', () => signArch('FUN FAIR', TOMATO, 2.4, 0.46, 1.7)], ['farm-arch', () => signArch('HAYLOFT FARM', '#a8452f', 2.5, 0.34, 2.4)], ['bunting', bunting],
-  ['fountain', fountain], ['rose-pergola', rosePergola], ['balustrade', balustrade], ['terrace-wall', wallStep],
+  ['fountain', fountain], ['rose-pergola', rosePergola], ['balustrade', balustrade],
   ['willow', willow], ['boathouse', boathouse], ['bridge', bridge], ['reeds', reeds],
   ['mini-track', miniTrack], ['park-loco', parkLoco], ['park-wagon', parkWagon], ['halt', halt],
   ...[50, 78, 112, 124, 140, 172].map(gateSign),

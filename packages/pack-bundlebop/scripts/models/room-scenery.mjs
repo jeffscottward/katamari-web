@@ -18,7 +18,7 @@ function wall(w, extra) {
   return k;
 }
 const poster = (k, x, y, w, h, back, fn) => k.at(x, y, 0.08, {}, () => { k.box(w + 0.24, h + 0.24, 0.05, 0, -0.12, 0, DARKWOOD, { skip: 'k' }).box(w, h, 0.03, 0, 0, 0.03, back, { skip: 'k' }); fn(k); });
-const wallWindow = () => wall(40, (k) => {
+const wallWindow = () => wall(40.7, (k) => {
   k.at(1, 4.2, 0.1, {}, () => {
     k.box(9.4, 7.2, 0.2, 0, -0.3, 0, WHITE, { skip: 'k' }).box(8.6, 6.4, 0.05, 0, 0.1, 0.1, '#bfe3f4', { skip: 'k' });
     // Hills, a cloud and the sun outside
@@ -31,16 +31,16 @@ const wallWindow = () => wall(40, (k) => {
   poster(k, -13.4, 9.4, 3.4, 2.4, '#46567d', () => { k.cyl(0.55, 0.55, 0.02, 0.6, 1.3, 0.05, GOLD, { n: 12, rx: HALF }).box(1.7, 0.1, 0.02, 0.6, 1.22, 0.075, CREAM, { rz: 0.3 }); for (const [x, y] of [[-1.2, 0.5], [-0.8, 1.8], [-0.2, 0.6], [1.4, 2.0]]) k.box(0.13, 0.13, 0.02, x, y, 0.06, WHITE, { rz: 0.78 }); });
   poster(k, 13.6, 6.0, 2.6, 3.4, '#f3d9a4', () => k.text('ABC', 0.5, 0, 2.5, 0.06, TOMATO).text('DEF', 0.5, 0, 1.6, 0.06, TEAL).text('GHI', 0.5, 0, 0.7, 0.06, PLUM));
 });
-const wallDoor = () => wall(40, (k) => {
+const wallDoor = () => wall(40.7, (k) => {
   k.at(-10.5, 0, 0.12, {}, () => {
     k.box(6.2, 11.2, 0.2, 0, 0, 0, WHITE, { skip: 'kb' }).box(5.2, 10.6, 0.12, 0, 0, 0.06, '#c9a37c', { skip: 'kb', tex: 'planks' });
     for (const [y, h] of [[0.9, 3.6], [5.2, 4.4]]) for (const x of [-1.2, 1.2]) k.box(1.8, h, 0.08, x, y, 0.13, '#b88f66', { skip: 'k' }).box(1.4, h - 0.4, 0.08, x, y + 0.2, 0.17, '#c9a37c', { skip: 'k' });
-    k.ball(0.26, 2.1, 5.0, 0.34, GOLD, { rings: 5, n: 9 }).box(1.9, 0.9, 0.1, 0, 7.5, 0.24, PINK).text('KEEP OUT', 0.26, 0, 7.8, 0.3, INK);
+    k.ball(0.26, 2.1, 5.0, 0.34, GOLD, { rings: 5, n: 9 }).box(2.7, 0.9, 0.1, 0, 7.5, 0.24, PINK).text('KEEP OUT', 0.26, 0, 7.8, 0.3, INK);
   });
   poster(k, 2, 6, 3.6, 2.6, '#f6f0dc', () => { k.prism([[-0.8, 0], [0.8, 0], [0.8, 0.9], [0, 1.6], [-0.8, 0.9]], 0.02, -0.4, 0.4, 0.05, TOMATO).box(0.4, 0.7, 0.02, -0.4, 0.4, 0.07, BLUE).cyl(0.3, 0.3, 0.02, 1.2, 2.0, 0.05, GOLD, { n: 9, rx: HALF }).box(3.4, 0.2, 0.02, 0, 0.2, 0.05, LEAF); });
   poster(k, 12.4, 5.6, 3, 4, '#d5e6ef', () => { for (let i = 0; i < 5; i++) k.box(0.9 - i * 0.12, 0.24, 0.02, 0, 0.5 + i * 0.6, 0.05, COVERS[i]); });
 });
-const wallSide = () => wall(36, (k) => {
+const wallSide = () => wall(36.7, (k) => {
   poster(k, -9, 6.6, 3.8, 2.8, '#fbf3df', () => { for (let i = 0; i < 7; i++) { const a = 0.24 + (i / 6) * 2.66; k.box(0.5, 0.2, 0.02, Math.cos(a) * 1.3, 0.5 + Math.sin(a) * 1.5, 0.05, COVERS[i % 5], { rz: a + HALF }); } });
   poster(k, 9, 6, 2.8, 3.6, '#5f7fae', () => { k.lathe([[0.3, 0], [0.42, 0.5], [0.36, 1.4], [0, 2.1]], 0, 0.8, 0.06, WHITE, { n: 8, s: [1, 1, 0.1] }).cyl(0.18, 0.18, 0.02, 0, 1.9, 0.11, TOMATO, { n: 9, rx: HALF }); });
   k.box(7, 0.2, 1, 0, 6.4, 0.5, WOOD).box(0.2, 0.6, 0.8, -3, 5.8, 0.4, DARKWOOD).box(0.2, 0.6, 0.8, 3, 5.8, 0.4, DARKWOOD);
@@ -79,6 +79,10 @@ function deskLamp() {
 function bookcase() {
   const k = kit(), [w, d, h] = [3, 17.6, 10.6];
   k.box(0.14, h, d, w / 2 - 0.07, 0, 0, '#a7c4bb', { skip: 'rb' }).box(w, 0.5, d, 0, 0, 0, TEAL, { skip: 'b' }).box(w, 0.06, d, 0, 0.49, 0, '#8dbdb2');
+  // Wallpaper of the three shops: stripes, dots and small shelves with price cards
+  for (let i = 0; i < 29; i++) { const z = -8.4 + i * 0.6, shop = z < -3 ? 0 : z < 3 ? 1 : 2; k.box(0.02, 3.2, 0.3, w / 2 - 0.16, 0.56, z, ['#e9c9bf', '#eedcb0', '#cdbfd8'][shop], { skip: 'rtb' }); if (i % 3 === 1) k.box(0.04, 0.5, 0.5, w / 2 - 0.2, 2.5 - (i % 2) * 0.7, z, [GOLD, TOMATO, TEAL][shop], { rx: 0.78 }); }
+  for (const z of [-5.8, 0, 5.8]) k.box(0.5, 0.09, 4.4, w / 2 - 0.4, 1.75, z, WOOD);
+  for (let i = 0; i < 18; i++) { const z = -7.6 + i * 0.9; if (Math.abs(Math.abs(z) - 2.9) < 0.75) continue; k.ball(0.2, w / 2 - 0.4, 2.04, z, COVERS[(i * 3) % 8], { rings: 4, n: 7 }).box(0.03, 0.16, 0.26, w / 2 - 0.66, 1.72, z, WHITE); }
   for (const y of [3.8, 6.1, 8.4]) k.box(w, 0.22, d, 0, y, 0, TEAL);
   k.box(w + 0.2, 0.3, d + 0.3, 0, h, 0, TEAL);
   for (const z of [-1, 1]) k.box(w, h, 0.24, 0, 0, z * (d / 2 - 0.12), TEAL);
@@ -117,11 +121,14 @@ function toyTunnel() {
   return k;
 }
 const BRICKS = [TOMATO, GOLD, TEAL, BLUE, PLUM, LEAF];
+/** Buildings of blocks are paler than the toys in front of them. */
+const PALE = { [TOMATO]: '#dd8f7e', [GOLD]: '#e6c587', [TEAL]: '#86b5ad', [BLUE]: '#97aecf', [PLUM]: '#a692ae', [LEAF]: '#a5c491' };
+const pale = (c) => PALE[c] ?? c;
 /** 2 m of wall made of toy bricks with studs. */
 const brickWall = () => { const k = kit(); for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { const x = -0.75 + i * 0.5 + (r % 2 ? 0 : 0); k.box(0.49, 0.29, 0.34, x, r * 0.3, 0, BRICKS[(i * 2 + r * 3) % 6]); if (r === 2) for (const dx of [-0.12, 0.12]) k.cyl(0.07, 0.07, 0.05, x + dx, 0.89, 0, BRICKS[(i * 2 + r * 3) % 6], { n: 7 }); } return k; };
-const block = (k, w, h, d, x, y, z, c, tex) => k.box(w, h, d, x, y, z, c, { tex });
-const arch = (k, w, h, d, x, y, z, c) => { k.box(w * 0.24, h, d, x - w * 0.38, y, z, c).box(w * 0.24, h, d, x + w * 0.38, y, z, c).box(w, h * 0.34, d, x, y + h, z, c); return k; };
-const tri = (k, w, h, d, x, y, z, c, ry = 0) => k.prism([[-w / 2, 0], [w / 2, 0], [0, h]], d, x, y, z, c, { ry });
+const block = (k, w, h, d, x, y, z, c, tex) => k.box(w, h, d, x, y, z, pale(c), { tex });
+const arch = (k, w, h, d, x, y, z, c) => { k.box(w * 0.24, h, d, x - w * 0.38, y, z, pale(c)).box(w * 0.24, h, d, x + w * 0.38, y, z, pale(c)).box(w, h * 0.34, d, x, y + h, z, pale(c)); return k; };
+const tri = (k, w, h, d, x, y, z, c, ry = 0) => k.prism([[-w / 2, 0], [w / 2, 0], [0, h]], d, x, y, z, pale(c), { ry });
 function blockTower() {
   const k = kit();
   block(k, 1.7, 0.8, 1.7, 0, 0, 0, TOMATO); arch(k, 1.6, 0.9, 1.5, 0, 0.8, 0, GOLD); block(k, 1.5, 0.45, 1.5, 0, 2.0, 0, TEAL);
@@ -137,9 +144,9 @@ function blockHouse(c1, c2, c3, letter) {
 }
 function blockCastle() {
   const k = kit();
-  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { k.cyl(0.52, 0.52, 2.3, x * 1.5, 0, z * 1.1, z > 0 ? GOLD : PLUM, { n: 10 }).cyl(0.62, 0.62, 0.22, x * 1.5, 2.3, z * 1.1, CREAM, { n: 10 }).lathe([[0.62, 0], [0, 1.2]], x * 1.5, 2.52, z * 1.1, TOMATO, { n: 10 }); }
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { k.cyl(0.52, 0.52, 2.3, x * 1.5, 0, z * 1.1, pale(z > 0 ? GOLD : PLUM), { n: 10 }).cyl(0.62, 0.62, 0.22, x * 1.5, 2.3, z * 1.1, CREAM, { n: 10 }).lathe([[0.62, 0], [0, 1.2]], x * 1.5, 2.52, z * 1.1, pale(TOMATO), { n: 10 }); }
   for (const z of [-1.1, 1.1]) arch(k, 2.1, 1.15, 0.5, 0, 0, z, TEAL);
-  for (const x of [-1.5, 1.5]) { block(k, 0.5, 1.5, 1.5, x, 0, 0, BLUE); for (const z of [-0.36, 0.36]) k.box(0.04, 0.5, 0.34, x * 1.17, 0.66, z, CREAM).box(0.05, 0.36, 0.2, x * 1.18, 0.73, z, INK); k.prism([[-0.6, 0], [0.6, 0], [0, 0.6]], 0.44, x, 1.5, 0, TOMATO, { ry: HALF }); }
+  for (const x of [-1.5, 1.5]) { block(k, 0.5, 1.5, 1.5, x, 0, 0, BLUE); for (const z of [-0.36, 0.36]) k.box(0.04, 0.5, 0.34, x * 1.17, 0.66, z, CREAM).box(0.05, 0.36, 0.2, x * 1.18, 0.73, z, INK); k.prism([[-0.6, 0], [0.6, 0], [0, 0.6]], 0.44, x, 1.5, 0, pale(TOMATO), { ry: HALF }); }
   for (let i = 0; i < 5; i++) for (const z of [-1.1, 1.1]) block(k, 0.24, 0.24, 0.5, -0.86 + i * 0.43, 1.54, z, CREAM);
   return k;
 }

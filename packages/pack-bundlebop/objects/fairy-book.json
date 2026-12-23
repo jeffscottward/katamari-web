@@ -6,13 +6,13 @@
   "sizeCm": 46,
   "weightGrams": 1631,
   "points": 46,
-  "volumeFactor": 0.182,
+  "volumeFactor": 0.175,
   "model": {
     "gltf": "models/fairy-book.gltf",
     "scale": 1,
     "collider": "box",
     "colliderExtents": [
-      0.36,
+      0.347,
       0.46,
       0.112
     ]

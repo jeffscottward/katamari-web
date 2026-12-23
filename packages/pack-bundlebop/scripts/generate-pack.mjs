@@ -25,8 +25,10 @@ const OAT = '#f0dfbf', DUSK = '#7f9fd1', TOMATO = '#e8553d', GOLD = '#f4b32e';
 const TEAL = '#1f9e96', PLUM = '#7a4b8f', CREAM = '#fff4dc', INK = '#2b2a3d', PINK = '#f58fb0', WOOD = '#b9824f', LEAF = '#5fae57';
 
 const entries = { objects: [], levels: [], characters: [], ballSkins: [], music: [] };
+const written = new Set();
 const write = (rel, data, pretty = true) => {
   const file = path.join(ROOT, rel);
+  written.add(rel);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, pretty ? `${JSON.stringify(data, null, 2)}\n` : JSON.stringify(data));
 };
@@ -244,6 +246,9 @@ authored(picnicPark);
 authored(pillowfortRoom);
 
 write('pack.json', { schemaVersion: '1.0.0', id: 'bundlebop', name: 'Bundlebop', version: '0.9.0', packType: 'mixed', description: `The Mending Crew, the Quilt Bundle, ${entries.objects.length} low-poly objects, three levels and three tunes.`, entries, ...BASE, creditsFile: 'CREDITS.md' });
+
+// Files of things that no longer exist
+for (const folder of ['models', 'objects', 'levels', 'layouts']) for (const f of fs.readdirSync(path.join(ROOT, folder))) if (!written.has(`${folder}/${f}`)) fs.rmSync(path.join(ROOT, folder, f));
 
 // === src/index.ts and the bundled models ===
 const TYPES = { objects: 'KatamariObjectDef', levels: 'KatamariLevelDef', characters: 'KatamariCharacterDef', ballSkins: 'KatamariBallSkinDef', music: 'KatamariMusicDef' };

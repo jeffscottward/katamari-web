@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { ContentRegistry, KatamariSimulation, surfaceTopAt } from '../src/index.js';
 import { driveRoute, type DriveStop } from './drive.js';
 import { reachable } from './reach.js';
+import { insidePolygon } from '../src/sim/terrain.js';
 
 const registry = new ContentRegistry();
 registry.registerPack(BUNDLEBOP_PACK);
@@ -87,6 +88,22 @@ describe.each(STAGES)('$id is laid out on purpose', ({ id, heights, order, behin
     const inside = level.placements.filter((p) => !p.motion && thin.some((s) =>
       Math.abs(p.position[0] - s.position[0]) < s.size[0] / 2 && Math.abs(p.position[2] - s.position[2]) < s.size[2] / 2));
     expect(inside.map((p) => p.instanceId)).toEqual([]);
+  });
+
+  it('painted ground on a height lies on something', () => {
+    const hanging: string[] = [];
+    for (const g of level.ground!.filter((piece) => (piece.y ?? 0) > 0.01)) {
+      const xs = g.points.map((p) => p[0]);
+      const zs = g.points.map((p) => p[1]);
+      for (let x = Math.min(...xs) + 0.1; x < Math.max(...xs); x += 0.4) {
+        for (let z = Math.min(...zs) + 0.1; z < Math.max(...zs); z += 0.4) {
+          if (!insidePolygon(g.points, x, z)) continue;
+          const gap = g.y! - surfaceTopAt(still.filter((s) => s.kind !== 'ramp'), x, z).y;
+          if (gap > 0.05) hanging.push(`${g.texture} at ${x.toFixed(1)}, ${z.toFixed(1)}: ${gap.toFixed(2)} m`);
+        }
+      }
+    }
+    expect(hanging).toEqual([]);
   });
 
   it('has people of its own', () => {

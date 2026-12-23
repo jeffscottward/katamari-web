@@ -172,7 +172,7 @@ export function buildLevelScoreCatalog(
       },
     };
     levelMap.set(level.id, entry);
-    hashParts.push(`${level.id}:${level.placements.length}:${maxPoints}`);
+    hashParts.push(`${level.id}:${level.placements.length}:${maxPoints}${level.growth === undefined ? '' : `:${level.growth}`}`);
   }
 
   return {
