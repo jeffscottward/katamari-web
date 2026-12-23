@@ -280,6 +280,7 @@ function inspect(bytes: Uint8Array, isGlb: boolean): GltfReport {
   const samplerCount = list(doc, 'samplers', bad).length;
   // The graphics card holds one copy of an image for each sampler it is used with.
   const uploads = new Set<string>();
+  const usedImages = new Set<number>();
   textures.forEach((t, i) => {
     if (!isCount(t.source) || t.source >= imageCount) {
       bad('gltf-format', `texture ${i} uses a missing image`);
@@ -288,10 +289,10 @@ function inspect(bytes: Uint8Array, isGlb: boolean): GltfReport {
     if (t.sampler !== undefined && (!isCount(t.sampler) || t.sampler >= samplerCount)) {
       bad('gltf-format', `texture ${i} uses a missing sampler`);
     }
-    const firstUse = ![...uploads].some((u) => u.startsWith(`${t.source}/`));
     const upload = `${t.source}/${String(t.sampler)}`;
-    if (!uploads.has(upload) && !firstUse) report.pixels += imagePixels[t.source] ?? 0;
+    if (!uploads.has(upload) && usedImages.has(t.source)) report.pixels += imagePixels[t.source] ?? 0;
     uploads.add(upload);
+    usedImages.add(t.source);
   });
   // Material values end up in shader code. So only numbers, switches and references may pass, never free text.
   list(doc, 'materials', bad).forEach((material, i) => {

@@ -191,6 +191,17 @@ describe('safety gate: what a pack may contain', () => {
     }
   });
 
+  it('checks the largest texture list in well under a second', () => {
+    const file = gltf((d) => {
+      d.images = Array.from({ length: 200 }, () => ({ uri: dataUri(png(4, 4)) }));
+      d.samplers = Array(200).fill({});
+      d.textures = Array.from({ length: 40_000 }, (_, i) => ({ source: i % 200, sampler: Math.floor(i / 200) }));
+    });
+    const start = performance.now();
+    expect(inspectGltf(file, false)).toMatchObject({ problems: [], pixels: 40_000 * 16 });
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it('reads a GLB with one JSON part and refuses any other layout', () => {
     const small = gltf();
     const big = gltf((d) => (d.nodes = Array.from({ length: 400 }, () => ({ mesh: 0 }))));

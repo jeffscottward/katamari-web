@@ -683,7 +683,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
   const levelPanel = (): Node[] => {
     const room = roomOf(level);
     const setRoom = (next: Partial<RoomStyle>) => {
-      level = applyRoom(level, { ...room, ...next });
+      level = applyRoom(level, { ...roomOf(level), ...next });
       fit();
     };
     const text = (label: string, value: string, max: number, set: (v: string) => void, testid: string) =>
