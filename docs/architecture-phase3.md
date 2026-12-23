@@ -96,7 +96,7 @@ Phase 3 (`game-katamari-3-online`) turns Katamari Web (`v0.3.0`) into a live, co
 - **Hibernation & Free-Tier Guardrails (`RoomDurableObject`)**:
   - Uses `ctx.acceptWebSocket(server, [roleTag])` (`roleTag = 'room' | 'signal'`).
   - Stores per-peer `{ peerId, nickname, characterId, colorIndex, spawnSlot, joinedAt }` in `ws.serializeAttachment()` (`< 512 B`).
-  - Persists low-frequency room state (`roomMeta`, `claimedItems`) in DO SQLite (`kv` table) ONLY on join/leave/start/claim/end — **NEVER** on 15 Hz pose ticks! Rehydrates seamlessly on hibernation wake.
+  - Persists low-frequency room state in DO SQLite (`kv` table): `meta` on join/leave/start/end, and all claims as ONE `claims` JSON row at most every 5 s (forced on start/end/leave) — **NEVER** per claim or on 15 Hz pose ticks. Claims accept only real level instance ids, a socket joins once, and `start_match` has a 10 s cooldown. Rehydrates on hibernation wake; if the host left while hibernated, the new host is announced with a new epoch.
   - Deletes all SQLite rows via `ctx.storage.deleteAll()` when the last room WebSocket disconnects.
   - Bounds-clamps relayed `state` pose (`x, z` inside `level.bounds`, `0 <= diameterCm <= maxDiameter`, `0 <= points <= maxPoints`), rejects frames `> 2 KB` or `> 25 msg/s` per socket, and validates `protocolVersion` + `catalogHash` on `join`.
 
@@ -132,6 +132,8 @@ Phase 3 (`game-katamari-3-online`) turns Katamari Web (`v0.3.0`) into a live, co
   6. `finalDiameterCm`: finite, `>= level.startDiameterCm - 0.1`, `<= maxDiameterForCount(collectedCount)`.
   7. `grade`: recomputed server-side using shared `computeMissionGrade(finalDiameterCm, targetDiameterCm, easterEggsFoundCount)` (100% parity with `KatamariSimulation`).
   8. **Ghost Replay Proof**: Required whenever `collectedCount > 0`. Payload `<= 128 KB`; `frames.length >= Math.max(2, Math.floor(elapsedSec * 1.5))` and `<= Math.ceil((level.timeLimitSec + 5) * 10)`; strictly increasing `t` (`t[i] > t[i-1]`); `t[last] <= elapsedSec + 2.5`; `frames[0]` within `3.5 m` of spawn (or any `multiplayerSpawns`) and within `2.5 cm` of `startDiameterCm`; every `(x, z)` inside `level.bounds` + `1.5 m` margin; step speed `<= 2.65 * Math.pow(Math.max(d, 10) / 12, 0.34) * 2.75 + 2.5 m/s`; minimum XZ path travel `>= 0.5 m` when `collectedCount >= 5`; final frame diameter within `3.0 cm` of `finalDiameterCm`.
+  9. **Rate & growth bounds (review R2)**: `collectedCount <= 8 * elapsedSec + 4`; `|t[last] - elapsedSec| <= 2.5 s`; `t[0] <= 0.6 s`; frame gaps `<= 2 s`; path `>= 0.2 m * collectedCount - 3 m`; per-frame volume gain `<=` the largest `ceil(dt * 20) + 2` item volumes pickable at `1.1 × previous diameter` (pickup ratio up to 1.0 with Mega Bloom). Validated against 700 real `KatamariSimulation` bot runs (0 rejected) while a 3 s max-score forge is rejected on every level. `easterEggsFoundCount <= maxEasterEggs` (not capped by `collectedCount`: a knocked-off egg stays found).
+  - Limits of client-authoritative scoring: a careful forger who fakes a smooth, physically plausible ghost can still pass; the bounds stop obviously impossible runs without ever rejecting real play.
 - **Rate Limits (`429 Too Many Requests` + `Retry-After`)**:
   - Tracked **in DO memory** (zero SQLite row-write burn!) keyed by `SHA-256(cfConnectingIp + ':' + dailyRandomPepper)`.
   - Limits: `3` writes per `15 s` burst, `12` writes per `5 min` window.
