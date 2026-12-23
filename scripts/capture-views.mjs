@@ -2,7 +2,8 @@
 /**
  * Takes fixed pictures of one level in real-GPU headless Chrome.
  * Usage: capture-views.mjs <url> <views.json> <out folder> [desktop|phone]
- * views.json: [{ "name", "level", "ball": [x, z, yaw, diameterCm] | "photo": { "from", "to", "fov" }, "waitMs" }]
+ * views.json: [{ "name", "level", "ball": [x, z, yaw, diameterCm] | "photo": { "from", "to", "fov" }, "waitMs",
+ *   "roll": [[x, z], ...] moves the ball along these points first, so that it has items on it }]
  */
 import fs from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -34,9 +35,18 @@ for (const v of views) {
     level = v.level;
     await page.waitForTimeout(600);
   }
-  await page.evaluate((view) => {
+  await page.evaluate(async (view) => {
     const k = window.__KATAMARI__;
     k.photoView(view.photo ?? null);
+    for (let i = 1; i < (view.roll?.length ?? 0); i += 1) {
+      const [a, b] = [view.roll[i - 1], view.roll[i]];
+      const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.35);
+      for (let n = 0; n < steps; n += 1) {
+        const at = (axis) => a[axis] + ((b[axis] - a[axis]) * n) / steps;
+        k.placeBall(at(0), at(1), Math.atan2(a[0] - b[0], a[1] - b[1]) + n * 0.4, view.ball[3] * 0.92);
+        await new Promise((done) => setTimeout(done, 34));
+      }
+    }
     if (view.ball) k.placeBall(...view.ball);
   }, v);
   await page.waitForTimeout(v.waitMs ?? 700);

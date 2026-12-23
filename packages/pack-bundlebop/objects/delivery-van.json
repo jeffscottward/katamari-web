@@ -2,17 +2,18 @@
   "schemaVersion": "1.0.0",
   "id": "bundlebop:delivery-van",
   "name": "Parcel Van",
-  "category": "mover",
+  "category": "prop",
   "sizeCm": 210,
   "weightGrams": 62399,
   "points": 340,
+  "volumeFactor": 0.05,
   "model": {
     "gltf": "models/delivery-van.gltf",
     "scale": 1,
     "collider": "box",
     "colliderExtents": [
-      1.272,
-      1.907,
+      1.083,
+      1.433,
       2.1
     ]
   },
@@ -23,7 +24,7 @@
     "sfxCategory": "metal"
   },
   "tags": [
-    "mover"
+    "prop"
   ],
   "license": "CC0-1.0",
   "author": "Bundlebop contributors"

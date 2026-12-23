@@ -67,7 +67,6 @@ const OBJECTS = [
 ];
 const GOOSLING = (b, x, z, s) => b.S(0.12 * s, x, 0.14 * s, z, s > 1.4 ? CREAM : GOLD).S(0.07 * s, x, 0.32 * s, z + 0.08 * s, s > 1.4 ? CREAM : GOLD).C(0, 0.04 * s, 0.1 * s, x, 0.31 * s, z + 0.17 * s, TOMATO, 4);
 const MOVERS = [
-  ['delivery-van', 'Parcel Van', 210, 340, 'metal', () => wheels(t().B(0.56, 0.52, 0.8, 0, 0.44, -0.12, GOLD).B(0.54, 0.32, 0.3, 0, 0.32, 0.42, TOMATO).B(0.46, 0.18, 0.04, 0, 0.56, 0.3, DUSK).B(0.3, 0.3, 0.3, 0, 0.84, -0.2, WOOD), 0.13, 0.27, 0.34)],
   ['goose-parade', 'Goose Parade', 80, 170, 'soft', () => { const b = t(); GOOSLING(b, 0, 0.5, 2); for (let i = 0; i < 2; i++) GOOSLING(b, i % 2 ? 0.08 : -0.08, 0.05 - i * 0.3, 1); return b; }],
   ['skate-cat', 'Skateboard Cat', 48, 120, 'wood', () => wheels(t().B(0.26, 0.05, 0.9, 0, 0.14, 0, TEAL), 0.07, 0.1, 0.3).B(0.24, 0.4, 0.24, 0, 0.36, 0, INK).B(0.26, 0.24, 0.24, 0, 0.66, 0.04, INK).C(0, 0.07, 0.14, -0.08, 0.84, 0.04, PINK, 4).C(0, 0.07, 0.14, 0.08, 0.84, 0.04, PINK, 4)],
   ['windup-robot', 'Wind-up Robot', 44, 110, 'electronic', () => t().B(0.5, 0.5, 0.36, 0, 0.42, 0, DUSK).B(0.4, 0.28, 0.32, 0, 0.84, 0, CREAM).B(0.28, 0.08, 0.04, 0, 0.86, 0.17, TOMATO).B(0.16, 0.2, 0.26, -0.14, 0.1, 0.04, INK).B(0.16, 0.2, 0.26, 0.14, 0.1, 0.04, INK).B(0.3, 0.12, 0.05, 0, 0.45, -0.28, GOLD)],

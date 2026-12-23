@@ -25,6 +25,9 @@ const HAT = {
 };
 
 /** One person, 1.6 m in design space. The file is scaled to the real size later. */
+/** Brow angle and mouth. The look of a person decides which one it gets, so it stays the same in every build. */
+const MOODS = [{ brow: 0, mouth: 'smile' }, { brow: 0.14, mouth: 'plain' }, { brow: -0.05, mouth: 'smile' }, { brow: 0, mouth: 'open' }, { brow: 0.08, mouth: 'smile' }];
+
 function person({ skin = 'fair', hair = 'crop', hairColor = '#33291f', hat, hatColor = TOMATO, width = 1, coat, coat2, sleeves = 'long', legs = 'trousers', legColor = '#4a5374', shoes = '#3a3138', eyes = 'open', lips, face, body, carryL, carryR, back, legLength = 1 }) {
   const k = kit();
   const [flesh, shade, blush] = SKIN[skin];
@@ -40,6 +43,7 @@ function person({ skin = 'fair', hair = 'crop', hairColor = '#33291f', hat, hatC
     body?.(k, { w, d, second, flesh });
     back?.(k);
   });
+  const mood = MOODS[[...`${coat}${hair}${skin}`].reduce((sum, c) => sum + c.charCodeAt(0), 0) % MOODS.length];
   k.limb('Head', 0, 1.25 + up, 0, () => k.at(0, 1.25 + up, 0, {}, () => {
     k.box(0.235, 0.12, 0.225, 0, 0.01, 0, flesh, { tx: 1.18, tz: 1.12 });
     k.box(0.28, 0.2, 0.255, 0, 0.13, 0, flesh);
@@ -48,10 +52,12 @@ function person({ skin = 'fair', hair = 'crop', hairColor = '#33291f', hat, hatC
     for (const x of [-0.068, 0.068]) {
       if (eyes === 'open') k.box(0.034, 0.052, 0.012, x, 0.175, 0.129, INK).box(0.012, 0.016, 0.006, x + 0.008, 0.203, 0.137, '#ffffff');
       else k.box(0.05, 0.012, 0.012, x, 0.19, 0.129, INK);
-      k.box(0.056, 0.012, 0.012, x, 0.246, 0.129, hairColor, { rz: x > 0 ? -0.12 : 0.12 });
+      k.box(0.056, 0.012, 0.012, x, 0.246, 0.129, hairColor, { rz: Math.sign(x) * mood.brow });
       k.box(0.05, 0.03, 0.006, x * 1.45, 0.115, 0.129, blush);
     }
-    k.box(0.06, 0.014, 0.01, 0, 0.065, 0.126, lips ?? shade);
+    if (mood.mouth === 'smile') for (const s of [-1, 1]) k.box(0.044, 0.014, 0.01, s * 0.018, 0.064, 0.126, lips ?? shade, { rz: s * 0.42 });
+    else if (mood.mouth === 'open') k.box(0.036, 0.032, 0.01, 0, 0.052, 0.126, lips ?? shade);
+    else k.box(0.06, 0.014, 0.01, 0, 0.065, 0.126, lips ?? shade);
     if (hair !== 'none') HAIR[hair](k, hairColor);
     if (hat) HAT[hat](k, hatColor);
     face?.(k);

@@ -101,6 +101,14 @@ function shop({ sign, wall, trim, stripe, w = 5.4, d = 3.6, h = 5.2, roofline = 
   k.box(w * 0.94, 0.72, 0.14, 0, 3.02, f + 0.03, trim, { skip: 'k' }).text(sign, 0.42, emblem ? 0.35 : 0, 3.17, f + 0.12, CREAM);
   if (emblem) k.at(-w * 0.36, 3.38, f + 0.16, {}, emblem);
   for (const x of [-w * 0.28, w * 0.02, w * 0.3]) windowPane(k, 0.75, 0.85, x, 4.0, f, { frame: CREAM });
+  // The back faces the railway: a yard door, windows, a drain pipe and a fan.
+  k.at(0, 0, 0, { ry: Math.PI }, () => {
+    door(k, -w * 0.3, 0.02, f + 0.01, trim, { w: 0.9, h: 2.05 });
+    windowPane(k, 0.9, 0.8, w * 0.12, 1.3, f, { frame: CREAM });
+    for (const x of [-w * 0.28, w * 0.1]) windowPane(k, 0.7, 0.85, x, 3.6, f, { frame: CREAM });
+    k.box(w + 0.01, 0.12, 0.06, 0, 3.0, f, trim, { skip: 'k' }).cyl(0.06, 0.06, h - 0.5, w * 0.42, 0.45, f + 0.08, DARKSTONE, { n: 6 });
+    k.box(0.55, 0.55, 0.14, w * 0.29, 2.15, f + 0.05, '#cfd6d8', { skip: 'k' }).cyl(0.19, 0.19, 0.03, w * 0.29, 2.42, f + 0.125, INK, { n: 8, rx: Math.PI / 2 });
+  });
   if (roofline === 'flat') k.box(w + 0.2, 0.3, d + 0.2, 0, h - 0.1, 0, trim).box(w - 0.4, 0.22, d - 0.4, 0, h, 0, DARKSTONE);
   else if (roofline === 'gable') roof(k, w, d, 1.5, h, trim, { over: 0.2, gable: wall });
   else k.box(w * 0.98, 0.9, 0.3, 0, h - 0.1, f - 0.15, wall, { tx: 0.6 }).box(w + 0.1, 0.16, d + 0.1, 0, h - 0.1, 0, trim).box(w * 0.62, 0.12, 0.4, 0, h + 0.78, f - 0.15, trim);
@@ -124,7 +132,7 @@ function station() {
     for (const x of [-3.4, -2, 2, 3.4]) windowPane(k, 0.9, 1.5, x, 1.1, d / 2, { frame: CREAM });
     k.box(2.3, 2.7, 0.12, 0, 0, d / 2, CREAM, { skip: 'k' });
     door(k, -0.52, 0, d / 2 + 0.08, '#3f6f8f', { w: 0.95, h: 2.2, step: false }); door(k, 0.52, 0, d / 2 + 0.08, '#3f6f8f', { w: 0.95, h: 2.2, step: false });
-    k.box(5.6, 0.66, 0.12, 0, 2.86, d / 2 + 0.04, '#3f6f8f', { skip: 'k' }).text('BUTTON STATION', 0.36, 0, 3.01, d / 2 + 0.115, CREAM);
+    k.box(5.6, 0.66, 0.12, 0, 2.86, d / 2 + 0.04, '#3f6f8f', { skip: 'k' }).text('BUTTON STATION', 0.31, 0, 3.03, d / 2 + 0.115, CREAM);
   });
   // Clock tower
   k.at(-5.4, 0, 0, {}, () => {
@@ -184,8 +192,10 @@ const SETS = [
   ['plank-fence', () => { const k = kit(); for (let i = 0; i < 8; i++) k.prism([[-0.1, 0], [0.1, 0], [0.1, 0.82], [0, 0.94], [-0.1, 0.82]], 0.04, -0.875 + i * 0.25, 0.04, 0, i % 2 ? '#f4ecdb' : '#e8dec9'); return k.box(2, 0.08, 0.05, 0, 0.26, -0.04, CREAM).box(2, 0.08, 0.05, 0, 0.66, -0.04, CREAM); }],
   ['iron-fence', () => { const k = kit(); for (let i = 0; i < 9; i++) k.box(0.04, 1.3, 0.04, -0.89 + i * 0.222, 0.1, 0, '#4b6a5a'); return k.box(2, 0.06, 0.05, 0, 0.24, 0, '#4b6a5a').box(2, 0.06, 0.05, 0, 1.24, 0, '#4b6a5a').box(2, 0.14, 0.2, 0, 0, 0, STONE); }],
   ['gate-pillar', () => kit().box(0.6, 2.0, 0.6, 0, 0, 0, '#c9a58c', { tex: 'brick' }).box(0.76, 0.16, 0.76, 0, 2.0, 0, CREAM).ball(0.24, 0, 2.36, 0, CREAM, { rings: 5, n: 8 }).box(0.44, 0.3, 0.02, 0, 1.3, 0.31, '#4c7f8c')],
-  ['park-arch', () => { const k = kit(); for (const x of [-2.6, 2.6]) k.box(0.5, 2.7, 0.5, x, 0, 0, '#c9a58c', { tex: 'brick' }).box(0.62, 0.12, 0.62, x, 2.7, 0, CREAM).ball(0.2, x, 2.98, 0, LEAF, { rings: 4, n: 7 }); for (let i = 0; i < 8; i++) { const a = Math.PI * (i + 0.5) / 8; k.box(1.15, 0.16, 0.14, -Math.cos(a) * 2.6, 2.75 + Math.sin(a) * 0.85, 0, TEAL, { rz: Math.atan2(Math.cos(a) * 0.85, Math.sin(a) * 2.6) }); } return k.box(3.2, 0.6, 0.12, 0, 2.85, 0, TEAL).text('DUCK POND PARK', 0.24, 0, 3.03, 0.07, CREAM).text('DUCK POND PARK', 0.24, 0, 3.03, -0.07, CREAM, { ry: Math.PI }); }],
-  ['market-arch', () => { const k = kit(); for (const z of [-2.9, 2.9]) k.cyl(0.16, 0.2, 4.6, 0, 0, z, '#b0584a', { n: 8 }).cyl(0.3, 0.34, 0.4, 0, 0, z, STONE, { n: 8 }).ball(0.24, 0, 4.7, z, GOLD, { rings: 4, n: 8 }); k.box(0.16, 0.9, 6.2, 0, 3.7, 0, '#b0584a').box(0.2, 0.1, 6.4, 0, 4.6, 0, GOLD).box(0.2, 0.1, 6.4, 0, 3.65, 0, GOLD).text('MARKET ROW', 0.52, 0.09, 3.89, 0, CREAM, { ry: Math.PI / 2 }).text('MARKET ROW', 0.52, -0.09, 3.89, 0, CREAM, { ry: -Math.PI / 2 }); for (let i = 0; i < 7; i++) k.lathe([[0.1, 0], [0.17, 0.12], [0.17, 0.26], [0.1, 0.38]], 0, 3.2, -2.4 + i * 0.8, i % 2 ? '#fff2c0' : TOMATO, { n: 7 }); return k; }],
+  ['park-arch', () => { const k = kit(); for (const x of [-2.6, 2.6]) k.box(0.5, 2.7, 0.5, x, 0, 0, '#c9a58c', { tex: 'brick' }).box(0.62, 0.12, 0.62, x, 2.7, 0, CREAM).ball(0.2, x, 2.98, 0, LEAF, { rings: 4, n: 7 }); for (let i = 0; i < 8; i++) { const a = Math.PI * (i + 0.5) / 8; k.box(1.15, 0.16, 0.14, -Math.cos(a) * 2.6, 2.75 + Math.sin(a) * 0.85, 0, TEAL, { rz: Math.atan2(Math.cos(a) * 0.85, Math.sin(a) * 2.6) }); } return k.box(3.2, 0.6, 0.12, 0, 2.85, 0, TEAL).text('DUCK POND PARK', 0.18, 0, 3.06, 0.07, CREAM).text('DUCK POND PARK', 0.18, 0, 3.06, -0.07, CREAM, { ry: Math.PI }); }],
+  // The size that opens a gate, on a post beside it
+  ...[48, 68, 81, 116, 150, 156].map((cm) => [`gate-sign-${cm}`, () => { const k = kit().cyl(0.05, 0.06, 1.5, 0, 0, 0, INK, { n: 6 }).cyl(0.52, 0.52, 0.08, 0, 1.85, -0.04, CREAM, { n: 16, rx: Math.PI / 2 }).cyl(0.45, 0.45, 0.1, 0, 1.85, -0.05, TOMATO, { n: 16, rx: Math.PI / 2 }); for (const ry of [0, Math.PI]) k.at(0, 0, 0, { ry }, () => k.text(String(cm), cm > 99 ? 0.24 : 0.32, 0, 1.79, 0.07, CREAM).text('CM', 0.13, 0, 1.55, 0.07, CREAM)); return k; }]),
+  ['market-arch', () => { const k = kit(); for (const z of [-2.9, 2.9]) k.cyl(0.16, 0.2, 4.6, 0, 0, z, '#b0584a', { n: 8 }).cyl(0.3, 0.34, 0.4, 0, 0, z, STONE, { n: 8 }).ball(0.24, 0, 4.7, z, GOLD, { rings: 4, n: 8 }); k.box(0.16, 0.9, 6.2, 0, 3.7, 0, '#b0584a').box(0.2, 0.1, 6.4, 0, 4.6, 0, GOLD).box(0.2, 0.1, 6.4, 0, 3.65, 0, GOLD).text('MARKET ROW', 0.44, 0.09, 3.93, 0, CREAM, { ry: Math.PI / 2 }).text('MARKET ROW', 0.44, -0.09, 3.93, 0, CREAM, { ry: -Math.PI / 2 }); for (let i = 0; i < 7; i++) k.lathe([[0.1, 0], [0.17, 0.12], [0.17, 0.26], [0.1, 0.38]], 0, 3.2, -2.4 + i * 0.8, i % 2 ? '#fff2c0' : TOMATO, { n: 7 }); return k; }],
   ['pole', pole],
   ['wires', wires],
   ['steps', () => { const k = kit(); for (let i = 0; i < 6; i++) k.box(3, (i + 1) / 6, 0.44, 0, 0, 1.1 - i * 0.44, i % 2 ? '#c4bdb0' : '#b5aea2'); return k.box(0.2, 1.25, 2.7, -1.6, 0, 0, '#a59e92').box(0.2, 1.25, 2.7, 1.6, 0, 0, '#a59e92'); }],
@@ -205,7 +215,7 @@ const SETS = [
 const bogie = (k, x) => { for (const z of [-0.62, 0.62]) for (const dx of [-0.45, 0.45]) k.cyl(0.24, 0.24, 0.12, x + dx, 0.24, z - 0.06, INK, { n: 10, rx: Math.PI / 2 }).cyl(0.1, 0.1, 0.16, x + dx, 0.24, z - 0.08, GOLD, { n: 6, rx: Math.PI / 2 }); return k.box(1.3, 0.16, 1.1, x, 0.26, 0, INK); };
 /** The shuttle train drives along X. */
 const TRAIN = [
-  ['train-loco', () => { const k = kit(); bogie(k, -0.95); bogie(k, 0.95); k.box(3.4, 0.24, 1.7, 0, 0.44, 0, '#8f3f35').box(1.5, 1.5, 1.56, -0.8, 0.68, 0, TOMATO).box(1.75, 0.14, 1.8, -0.8, 2.18, 0, '#54667d'); k.cyl(0.58, 0.58, 1.9, 1.55, 1.25, 0, TEAL, { n: 10, rz: Math.PI / 2 }).cyl(0.6, 0.6, 0.12, 0.6, 1.25, 0, GOLD, { n: 10, rz: Math.PI / 2 }).cyl(0.6, 0.6, 0.12, 1.55, 1.25, 0, GOLD, { n: 10, rz: Math.PI / 2 }); k.lathe([[0.13, 0], [0.13, 0.5], [0.25, 0.7], [0.22, 0.75]], 1.15, 1.75, 0, INK, { n: 8 }).ball(0.2, 0.45, 1.85, 0, GOLD, { rings: 4, n: 8 }); for (const s of [-1, 1]) k.at(-0.8, 1.25, 0, { ry: s > 0 ? 0 : Math.PI }, () => k.box(0.95, 0.62, 0.03, 0, 0, 0.79, GLASS).box(0.05, 0.62, 0.05, 0, 0, 0.79, CREAM)); return k.ball(0.15, 1.72, 1.3, 0, '#fff2c0', { rings: 4, n: 7 }).box(0.2, 0.25, 1.5, 1.78, 0.3, 0, INK, { tx: 0.4 }); }],
+  ['train-loco', () => { const k = kit(); bogie(k, -0.95); bogie(k, 0.95); k.box(3.4, 0.24, 1.7, 0, 0.44, 0, '#8f3f35').box(1.5, 1.5, 1.56, -0.8, 0.68, 0, TOMATO).box(1.75, 0.14, 1.8, -0.8, 2.18, 0, '#54667d'); k.cyl(0.58, 0.58, 1.9, 1.55, 1.25, 0, TEAL, { n: 10, rz: Math.PI / 2 }).cyl(0.6, 0.6, 0.12, 0.6, 1.25, 0, GOLD, { n: 10, rz: Math.PI / 2 }).cyl(0.6, 0.6, 0.12, 1.5, 1.25, 0, GOLD, { n: 10, rz: Math.PI / 2 }); k.lathe([[0.13, 0], [0.13, 0.5], [0.25, 0.7], [0.22, 0.75]], 1.15, 1.75, 0, INK, { n: 8 }).ball(0.2, 0.45, 1.85, 0, GOLD, { rings: 4, n: 8 }); for (const s of [-1, 1]) k.at(-0.8, 1.25, 0, { ry: s > 0 ? 0 : Math.PI }, () => k.box(0.95, 0.62, 0.03, 0, 0, 0.79, GLASS).box(0.05, 0.62, 0.05, 0, 0, 0.79, CREAM)); return k.ball(0.15, 1.72, 1.3, 0, '#fff2c0', { rings: 4, n: 7 }).box(0.2, 0.25, 1.5, 1.78, 0.3, 0, INK, { tx: 0.4 }); }],
   ['train-flat', () => { const k = kit(); bogie(k, -1.05); bogie(k, 1.05); return k.box(3.8, 0.2, 1.9, 0, 0.5, 0, '#6e5a49').box(3.8, 0.12, 1.9, 0, 0.7, 0, '#b98d5f', { tex: 'planks' }).box(3.84, 0.08, 0.08, 0, 0.76, 0.95, GOLD).box(3.84, 0.08, 0.08, 0, 0.76, -0.95, GOLD).box(0.3, 0.1, 0.1, 2.05, 0.4, 0, INK).box(0.3, 0.1, 0.1, -2.05, 0.4, 0, INK); }],
 ];
 

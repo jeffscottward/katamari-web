@@ -128,8 +128,10 @@ export class KatamariCameraController {
     const r = Math.max(snapshot.compositeRadiusM, 0.06);
     // Between houses the camera is lower and looks further ahead, so that the street and the skyline are in view.
     const inTown = this.blockers.length > 0;
-    const baseDist = 0.62 + r * 6.5;
-    const baseHeight = inTown ? 0.3 + r * 2.9 : 0.46 + r * 3.85;
+    // On an upright phone the stick controls cover the lower third, so the ball sits higher and more ground is in view.
+    const upright = inTown && this.camera.aspect < 0.8;
+    const baseDist = (0.62 + r * 6.5) * (upright ? 1.2 : 1);
+    const baseHeight = inTown ? (0.3 + r * 2.9) * (upright ? 1.3 : 1) : 0.46 + r * 3.85;
     const dashPull = snapshot.dashActive ? 0.35 + r * 1.1 : 0;
     const dist = baseDist + dashPull;
     const height = baseHeight + (snapshot.dashActive ? 0.08 : 0);
@@ -162,7 +164,7 @@ export class KatamariCameraController {
 
     const ahead = r * (inTown ? 3.4 : 1.6);
     const lookX = snapshot.position.x - backX * ahead;
-    const lookY = snapshot.position.y + r * (inTown ? 1.5 : 0.45);
+    const lookY = snapshot.position.y + r * (upright ? 0.1 : inTown ? 1.5 : 0.45);
     const lookZ = snapshot.position.z - backZ * ahead;
 
     const posAlpha = 1 - Math.exp(-9.5 * dt);
