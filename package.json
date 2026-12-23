@@ -1,0 +1,37 @@
+{
+  "name": "katamari-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Modular Three.js Katamari rolling-ball game monorepo with npm-installable content packs",
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @katamari/web dev",
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "validate:packs": "pnpm --filter @katamari/schema exec tsx src/cli.ts ../../packages/pack-starter ../../packages/level-living-room",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "deploy:cf": "pnpm build && pnpm --filter @katamari/web deploy:cf"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.0",
+    "eslint": "^9.25.0",
+    "globals": "^16.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.31.0",
+    "vitest": "^3.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

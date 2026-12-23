@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:donut",
+  "name": "Berry Donut",
+  "category": "food",
+  "sizeCm": 11.5,
+  "weightGrams": 95,
+  "points": 50,
+  "model": {
+    "gltf": "models/donut.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "small",
+    "food",
+    "sweet"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

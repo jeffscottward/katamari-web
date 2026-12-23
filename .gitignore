@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.omp-status.md
+.wrangler/
+playwright-report/
+test-results/
+.DS_Store
+*.log

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:bookshelf",
+  "name": "Compact Bookshelf",
+  "category": "furniture",
+  "sizeCm": 128,
+  "weightGrams": 26000,
+  "points": 1250,
+  "model": {
+    "gltf": "models/bookshelf.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "large",
+    "living-room",
+    "furniture"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

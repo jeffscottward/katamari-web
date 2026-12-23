@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:rubber-duck",
+  "name": "Bath Duck",
+  "category": "toys",
+  "sizeCm": 12.5,
+  "weightGrams": 85,
+  "points": 65,
+  "model": {
+    "gltf": "models/rubber-duck.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "small",
+    "toy",
+    "cute"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

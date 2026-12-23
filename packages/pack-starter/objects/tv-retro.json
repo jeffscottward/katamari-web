@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:tv-retro",
+  "name": "Retro CRT TV",
+  "category": "electronics",
+  "sizeCm": 72,
+  "weightGrams": 18500,
+  "points": 520,
+  "model": {
+    "gltf": "models/tv-retro.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_electronic",
+    "bump": "bump_electronic",
+    "drop": "drop_electronic",
+    "sfxCategory": "electronic"
+  },
+  "tags": [
+    "large",
+    "living-room",
+    "retro"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

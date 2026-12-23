@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://katamari.jeffscott.world/schemas/v1/pack.schema.json",
+  "title": "Katamari Content Pack Manifest",
+  "description": "Root manifest for an npm-installable Katamari content pack.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "version",
+    "packType",
+    "entries",
+    "license",
+    "author",
+    "creditsFile"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+    "packType": {
+      "type": "string",
+      "enum": ["objects", "levels", "characters", "ball-skins", "mixed"]
+    },
+    "description": { "type": "string", "maxLength": 500 },
+    "entries": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "objects": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "\\.json$" },
+          "uniqueItems": true
+        },
+        "levels": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "\\.json$" },
+          "uniqueItems": true
+        },
+        "characters": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "\\.json$" },
+          "uniqueItems": true
+        },
+        "ballSkins": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "\\.json$" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "license": { "type": "string", "minLength": 1 },
+    "author": { "type": "string", "minLength": 1 },
+    "creditsFile": { "type": "string", "minLength": 1 }
+  }
+}

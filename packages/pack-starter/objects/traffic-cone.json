@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:traffic-cone",
+  "name": "Safety Cone",
+  "category": "street",
+  "sizeCm": 44,
+  "weightGrams": 1800,
+  "points": 270,
+  "model": {
+    "gltf": "models/traffic-cone.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "medium",
+    "street",
+    "bright"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:thumbtack",
+  "name": "Thumbtack",
+  "category": "stationery",
+  "sizeCm": 2.8,
+  "weightGrams": 2,
+  "points": 10,
+  "model": {
+    "gltf": "models/thumbtack.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "tiny",
+    "desk",
+    "stationery"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:eraser",
+  "name": "Block Eraser",
+  "category": "stationery",
+  "sizeCm": 5.5,
+  "weightGrams": 18,
+  "points": 20,
+  "model": {
+    "gltf": "models/eraser.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "tiny",
+    "desk",
+    "stationery"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

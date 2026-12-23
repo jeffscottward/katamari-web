@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:toaster",
+  "name": "Pop Toaster",
+  "category": "kitchen",
+  "sizeCm": 31,
+  "weightGrams": 1600,
+  "points": 190,
+  "model": {
+    "gltf": "models/toaster.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "medium",
+    "kitchen",
+    "appliance"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:cosmic-roller",
+  "name": "Cosmic Roller",
+  "rigStyle": "stiff",
+  "heightCm": 26,
+  "model": {
+    "gltf": "models/cosmic-roller.gltf",
+    "scale": 1
+  },
+  "accentColor": "#10b981",
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

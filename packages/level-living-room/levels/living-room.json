@@ -1,0 +1,1480 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "level:living-room",
+  "name": "Sunny Living Room",
+  "description": "Roll from tiny desk clutter up the book ramp and veranda ledge until you swallow the furniture!",
+  "startDiameterCm": 12,
+  "targetDiameterCm": 100,
+  "timeLimitSec": 300,
+  "rngSeed": 20261223,
+  "playerSpawn": {
+    "position": [
+      0,
+      0,
+      2.2
+    ],
+    "yaw": 0
+  },
+  "multiplayerSpawns": [
+    {
+      "position": [
+        -3.0,
+        0,
+        3.0
+      ],
+      "yaw": -0.4
+    },
+    {
+      "position": [
+        3.0,
+        0,
+        4.0
+      ],
+      "yaw": 0.4
+    },
+    {
+      "position": [
+        0.0,
+        0,
+        -4.0
+      ],
+      "yaw": 3.14
+    }
+  ],
+  "bounds": {
+    "minX": -11.6,
+    "maxX": 11.6,
+    "minZ": -11.6,
+    "maxZ": 11.6,
+    "wallHeight": 4.2
+  },
+  "skyColor": "#bae6fd",
+  "lighting": {
+    "ambientColor": "#fff7ed",
+    "ambientIntensity": 0.92,
+    "sunColor": "#fef3c7",
+    "sunIntensity": 1.65,
+    "sunPosition": [
+      10,
+      18,
+      9
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "wood-floor",
+      "kind": "floor",
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "size": [
+        24,
+        0.2,
+        24
+      ],
+      "color": "#e5b887",
+      "materialTag": "wood-floor"
+    },
+    {
+      "id": "center-rug-outer",
+      "kind": "rug",
+      "position": [
+        -0.8,
+        0.008,
+        -0.4
+      ],
+      "size": [
+        7.2,
+        0.016,
+        7.2
+      ],
+      "color": "#f97316",
+      "materialTag": "woven-rug"
+    },
+    {
+      "id": "center-rug-inner",
+      "kind": "rug",
+      "position": [
+        -0.8,
+        0.012,
+        -0.4
+      ],
+      "size": [
+        5.8,
+        0.012,
+        5.8
+      ],
+      "color": "#fef3c7",
+      "materialTag": "woven-rug"
+    },
+    {
+      "id": "table-platform",
+      "kind": "platform",
+      "position": [
+        4.1,
+        0.14,
+        0.0
+      ],
+      "size": [
+        2.6,
+        0.28,
+        3.2
+      ],
+      "color": "#a16207",
+      "climbable": true,
+      "materialTag": "walnut"
+    },
+    {
+      "id": "table-ramp",
+      "kind": "ramp",
+      "position": [
+        1.95,
+        0.14,
+        0.0
+      ],
+      "size": [
+        1.7,
+        0.28,
+        1.5
+      ],
+      "color": "#38bdf8",
+      "rampDirection": "+x",
+      "climbable": true,
+      "materialTag": "book-ramp"
+    },
+    {
+      "id": "veranda-platform",
+      "kind": "platform",
+      "position": [
+        0.0,
+        0.18,
+        -9.9
+      ],
+      "size": [
+        19.0,
+        0.36,
+        3.0
+      ],
+      "color": "#d6a46c",
+      "climbable": true,
+      "materialTag": "veranda-wood"
+    },
+    {
+      "id": "veranda-ramp",
+      "kind": "ramp",
+      "position": [
+        0.0,
+        0.18,
+        -7.3
+      ],
+      "size": [
+        2.8,
+        0.36,
+        2.2
+      ],
+      "color": "#f59e0b",
+      "rampDirection": "-z",
+      "climbable": true,
+      "materialTag": "wood-ramp"
+    },
+    {
+      "id": "low-step-west",
+      "kind": "platform",
+      "position": [
+        -5.2,
+        0.06,
+        -0.8
+      ],
+      "size": [
+        2.2,
+        0.12,
+        2.2
+      ],
+      "color": "#34d399",
+      "climbable": true,
+      "materialTag": "tatami-mat"
+    },
+    {
+      "id": "wall-north",
+      "kind": "wall",
+      "position": [
+        0,
+        2.1,
+        -11.9
+      ],
+      "size": [
+        24.2,
+        4.2,
+        0.4
+      ],
+      "color": "#fef9c3"
+    },
+    {
+      "id": "wall-south",
+      "kind": "wall",
+      "position": [
+        0,
+        2.1,
+        11.9
+      ],
+      "size": [
+        24.2,
+        4.2,
+        0.4
+      ],
+      "color": "#fef3c7"
+    },
+    {
+      "id": "wall-west",
+      "kind": "wall",
+      "position": [
+        -11.9,
+        2.1,
+        0
+      ],
+      "size": [
+        0.4,
+        4.2,
+        24.2
+      ],
+      "color": "#ffedd5"
+    },
+    {
+      "id": "wall-east",
+      "kind": "wall",
+      "position": [
+        11.9,
+        2.1,
+        0
+      ],
+      "size": [
+        0.4,
+        4.2,
+        24.2
+      ],
+      "color": "#ffedd5"
+    },
+    {
+      "id": "window-north-left",
+      "kind": "decor",
+      "position": [
+        -4.5,
+        2.2,
+        -11.65
+      ],
+      "size": [
+        4.2,
+        2.0,
+        0.12
+      ],
+      "color": "#7dd3fc"
+    },
+    {
+      "id": "window-north-right",
+      "kind": "decor",
+      "position": [
+        4.5,
+        2.2,
+        -11.65
+      ],
+      "size": [
+        4.2,
+        2.0,
+        0.12
+      ],
+      "color": "#7dd3fc"
+    }
+  ],
+  "placements": [
+    {
+      "instanceId": "lr_001_thumbtack",
+      "objectId": "starter:thumbtack",
+      "position": [
+        0.0,
+        0.0,
+        1.35
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "instanceId": "lr_002_coin",
+      "objectId": "starter:coin",
+      "position": [
+        0.0,
+        0.0,
+        0.85
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "instanceId": "lr_003_dice",
+      "objectId": "starter:dice",
+      "position": [
+        0.05,
+        0.0,
+        0.35
+      ],
+      "rotationY": 0.1
+    },
+    {
+      "instanceId": "lr_004_paperclip",
+      "objectId": "starter:paperclip",
+      "position": [
+        -0.05,
+        0.0,
+        -0.15
+      ],
+      "rotationY": -0.1
+    },
+    {
+      "instanceId": "lr_005_button",
+      "objectId": "starter:button",
+      "position": [
+        0.0,
+        0.0,
+        -0.65
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "instanceId": "lr_006_marble",
+      "objectId": "starter:marble",
+      "position": [
+        0.05,
+        0.0,
+        -1.15
+      ],
+      "rotationY": 0.1
+    },
+    {
+      "instanceId": "lr_007_candy",
+      "objectId": "starter:candy",
+      "position": [
+        -0.05,
+        0.0,
+        -1.65
+      ],
+      "rotationY": -0.1
+    },
+    {
+      "instanceId": "lr_008_lego-brick",
+      "objectId": "starter:lego-brick",
+      "position": [
+        0.0,
+        0.0,
+        -2.2
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "instanceId": "lr_009_eraser",
+      "objectId": "starter:eraser",
+      "position": [
+        0.0,
+        0.0,
+        -2.75
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "instanceId": "lr_010_battery",
+      "objectId": "starter:battery",
+      "position": [
+        0.0,
+        0.0,
+        -3.35
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "instanceId": "lr_011_thumbtack",
+      "objectId": "starter:thumbtack",
+      "position": [
+        0.05,
+        0.0,
+        -0.5
+      ],
+      "rotationY": 0.0
+    },
+    {
+      "instanceId": "lr_012_paperclip",
+      "objectId": "starter:paperclip",
+      "position": [
+        0.011,
+        0.0,
+        0.13
+      ],
+      "rotationY": 0.48
+    },
+    {
+      "instanceId": "lr_013_dice",
+      "objectId": "starter:dice",
+      "position": [
+        -0.351,
+        0.0,
+        0.712
+      ],
+      "rotationY": 0.96
+    },
+    {
+      "instanceId": "lr_014_coin",
+      "objectId": "starter:coin",
+      "position": [
+        -0.992,
+        0.0,
+        1.081
+      ],
+      "rotationY": 1.44
+    },
+    {
+      "instanceId": "lr_015_button",
+      "objectId": "starter:button",
+      "position": [
+        -1.785,
+        0.0,
+        1.107
+      ],
+      "rotationY": 1.92
+    },
+    {
+      "instanceId": "lr_016_marble",
+      "objectId": "starter:marble",
+      "position": [
+        -2.546,
+        0.0,
+        0.733
+      ],
+      "rotationY": 2.4
+    },
+    {
+      "instanceId": "lr_017_candy",
+      "objectId": "starter:candy",
+      "position": [
+        -3.074,
+        0.0,
+        0.002
+      ],
+      "rotationY": 2.88
+    },
+    {
+      "instanceId": "lr_018_eraser",
+      "objectId": "starter:eraser",
+      "position": [
+        -3.206,
+        0.0,
+        -0.945
+      ],
+      "rotationY": 3.36
+    },
+    {
+      "instanceId": "lr_019_lego-brick",
+      "objectId": "starter:lego-brick",
+      "position": [
+        -2.862,
+        0.0,
+        -1.895
+      ],
+      "rotationY": 3.84
+    },
+    {
+      "instanceId": "lr_020_battery",
+      "objectId": "starter:battery",
+      "position": [
+        -2.074,
+        0.0,
+        -2.611
+      ],
+      "rotationY": 4.32
+    },
+    {
+      "instanceId": "lr_021_thumbtack",
+      "objectId": "starter:thumbtack",
+      "position": [
+        -0.99,
+        0.0,
+        -2.891
+      ],
+      "rotationY": 4.8
+    },
+    {
+      "instanceId": "lr_022_paperclip",
+      "objectId": "starter:paperclip",
+      "position": [
+        0.152,
+        0.0,
+        -2.621
+      ],
+      "rotationY": 5.28
+    },
+    {
+      "instanceId": "lr_023_dice",
+      "objectId": "starter:dice",
+      "position": [
+        1.078,
+        0.0,
+        -1.814
+      ],
+      "rotationY": 5.76
+    },
+    {
+      "instanceId": "lr_024_coin",
+      "objectId": "starter:coin",
+      "position": [
+        1.542,
+        0.0,
+        -0.619
+      ],
+      "rotationY": 6.24
+    },
+    {
+      "instanceId": "lr_025_button",
+      "objectId": "starter:button",
+      "position": [
+        1.391,
+        0.0,
+        0.71
+      ],
+      "rotationY": 6.72
+    },
+    {
+      "instanceId": "lr_026_marble",
+      "objectId": "starter:marble",
+      "position": [
+        0.61,
+        0.0,
+        1.861
+      ],
+      "rotationY": 7.2
+    },
+    {
+      "instanceId": "lr_027_candy",
+      "objectId": "starter:candy",
+      "position": [
+        -0.665,
+        0.0,
+        2.543
+      ],
+      "rotationY": 7.68
+    },
+    {
+      "instanceId": "lr_028_eraser",
+      "objectId": "starter:eraser",
+      "position": [
+        -2.166,
+        0.0,
+        2.556
+      ],
+      "rotationY": 8.16
+    },
+    {
+      "instanceId": "lr_029_lego-brick",
+      "objectId": "starter:lego-brick",
+      "position": [
+        -3.549,
+        0.0,
+        1.846
+      ],
+      "rotationY": 8.64
+    },
+    {
+      "instanceId": "lr_030_battery",
+      "objectId": "starter:battery",
+      "position": [
+        -4.477,
+        0.0,
+        0.531
+      ],
+      "rotationY": 9.12
+    },
+    {
+      "instanceId": "lr_031_thumbtack",
+      "objectId": "starter:thumbtack",
+      "position": [
+        -4.696,
+        0.0,
+        -1.119
+      ],
+      "rotationY": 9.6
+    },
+    {
+      "instanceId": "lr_032_paperclip",
+      "objectId": "starter:paperclip",
+      "position": [
+        -4.106,
+        0.0,
+        -2.733
+      ],
+      "rotationY": 10.08
+    },
+    {
+      "instanceId": "lr_033_dice",
+      "objectId": "starter:dice",
+      "position": [
+        -2.795,
+        0.0,
+        -3.927
+      ],
+      "rotationY": 10.56
+    },
+    {
+      "instanceId": "lr_034_coin",
+      "objectId": "starter:coin",
+      "position": [
+        -1.027,
+        0.0,
+        -4.391
+      ],
+      "rotationY": 11.04
+    },
+    {
+      "instanceId": "lr_035_button",
+      "objectId": "starter:button",
+      "position": [
+        0.808,
+        0.0,
+        -3.971
+      ],
+      "rotationY": 11.52
+    },
+    {
+      "instanceId": "lr_036_marble",
+      "objectId": "starter:marble",
+      "position": [
+        2.281,
+        0.0,
+        -2.713
+      ],
+      "rotationY": 12.0
+    },
+    {
+      "instanceId": "lr_037_teacup",
+      "objectId": "starter:teacup",
+      "position": [
+        5.48,
+        0.0,
+        3.305
+      ],
+      "rotationY": 1.243
+    },
+    {
+      "instanceId": "lr_038_rubber-duck",
+      "objectId": "starter:rubber-duck",
+      "position": [
+        3.4,
+        0.0,
+        3.098
+      ],
+      "rotationY": 1.439
+    },
+    {
+      "instanceId": "lr_039_soda-can",
+      "objectId": "starter:soda-can",
+      "position": [
+        3.264,
+        0.0,
+        4.427
+      ],
+      "rotationY": 1.635
+    },
+    {
+      "instanceId": "lr_040_pencil",
+      "objectId": "starter:pencil",
+      "position": [
+        2.721,
+        0.0,
+        5.793
+      ],
+      "rotationY": 1.832
+    },
+    {
+      "instanceId": "lr_041_alarm-clock",
+      "objectId": "starter:alarm-clock",
+      "position": [
+        1.105,
+        0.0,
+        4.465
+      ],
+      "rotationY": 2.028
+    },
+    {
+      "instanceId": "lr_042_book",
+      "objectId": "starter:book",
+      "position": [
+        0.255,
+        0.0,
+        5.494
+      ],
+      "rotationY": 2.224
+    },
+    {
+      "instanceId": "lr_043_apple",
+      "objectId": "starter:apple",
+      "position": [
+        -0.956,
+        0.0,
+        6.328
+      ],
+      "rotationY": 2.421
+    },
+    {
+      "instanceId": "lr_044_donut",
+      "objectId": "starter:donut",
+      "position": [
+        -1.562,
+        0.0,
+        4.327
+      ],
+      "rotationY": 2.617
+    },
+    {
+      "instanceId": "lr_045_teacup",
+      "objectId": "starter:teacup",
+      "position": [
+        -2.84,
+        0.0,
+        4.71
+      ],
+      "rotationY": 2.813
+    },
+    {
+      "instanceId": "lr_046_rubber-duck",
+      "objectId": "starter:rubber-duck",
+      "position": [
+        -4.311,
+        0.0,
+        4.73
+      ],
+      "rotationY": 3.01
+    },
+    {
+      "instanceId": "lr_047_soda-can",
+      "objectId": "starter:soda-can",
+      "position": [
+        -3.702,
+        0.0,
+        2.73
+      ],
+      "rotationY": 3.206
+    },
+    {
+      "instanceId": "lr_048_pencil",
+      "objectId": "starter:pencil",
+      "position": [
+        -4.978,
+        0.0,
+        2.338
+      ],
+      "rotationY": 3.403
+    },
+    {
+      "instanceId": "lr_049_alarm-clock",
+      "objectId": "starter:alarm-clock",
+      "position": [
+        -6.212,
+        0.0,
+        1.538
+      ],
+      "rotationY": 3.599
+    },
+    {
+      "instanceId": "lr_050_book",
+      "objectId": "starter:book",
+      "position": [
+        -4.595,
+        0.0,
+        0.213
+      ],
+      "rotationY": 3.795
+    },
+    {
+      "instanceId": "lr_051_apple",
+      "objectId": "starter:apple",
+      "position": [
+        -5.438,
+        0.0,
+        -0.822
+      ],
+      "rotationY": 3.992
+    },
+    {
+      "instanceId": "lr_052_donut",
+      "objectId": "starter:donut",
+      "position": [
+        -6.02,
+        0.0,
+        -2.173
+      ],
+      "rotationY": 4.188
+    },
+    {
+      "instanceId": "lr_053_teacup",
+      "objectId": "starter:teacup",
+      "position": [
+        -3.939,
+        0.0,
+        -2.376
+      ],
+      "rotationY": 4.384
+    },
+    {
+      "instanceId": "lr_054_rubber-duck",
+      "objectId": "starter:rubber-duck",
+      "position": [
+        -4.065,
+        0.0,
+        -3.705
+      ],
+      "rotationY": 4.581
+    },
+    {
+      "instanceId": "lr_055_soda-can",
+      "objectId": "starter:soda-can",
+      "position": [
+        -3.798,
+        0.0,
+        -5.151
+      ],
+      "rotationY": 4.777
+    },
+    {
+      "instanceId": "lr_056_pencil",
+      "objectId": "starter:pencil",
+      "position": [
+        -1.955,
+        0.0,
+        -4.164
+      ],
+      "rotationY": 4.973
+    },
+    {
+      "instanceId": "lr_057_alarm-clock",
+      "objectId": "starter:alarm-clock",
+      "position": [
+        -1.322,
+        0.0,
+        -5.339
+      ],
+      "rotationY": 5.17
+    },
+    {
+      "instanceId": "lr_058_book",
+      "objectId": "starter:book",
+      "position": [
+        -0.297,
+        0.0,
+        -6.393
+      ],
+      "rotationY": 5.366
+    },
+    {
+      "instanceId": "lr_059_apple",
+      "objectId": "starter:apple",
+      "position": [
+        0.687,
+        0.0,
+        -4.548
+      ],
+      "rotationY": 5.562
+    },
+    {
+      "instanceId": "lr_060_donut",
+      "objectId": "starter:donut",
+      "position": [
+        1.867,
+        0.0,
+        -5.173
+      ],
+      "rotationY": 5.759
+    },
+    {
+      "instanceId": "lr_061_teacup",
+      "objectId": "starter:teacup",
+      "position": [
+        3.305,
+        0.0,
+        -5.48
+      ],
+      "rotationY": 5.955
+    },
+    {
+      "instanceId": "lr_062_rubber-duck",
+      "objectId": "starter:rubber-duck",
+      "position": [
+        3.098,
+        0.0,
+        -3.4
+      ],
+      "rotationY": 6.151
+    },
+    {
+      "instanceId": "lr_063_soda-can",
+      "objectId": "starter:soda-can",
+      "position": [
+        4.427,
+        0.0,
+        -3.264
+      ],
+      "rotationY": 6.348
+    },
+    {
+      "instanceId": "lr_064_pencil",
+      "objectId": "starter:pencil",
+      "position": [
+        5.793,
+        0.0,
+        -2.721
+      ],
+      "rotationY": 6.544
+    },
+    {
+      "instanceId": "lr_065_coin",
+      "objectId": "starter:coin",
+      "position": [
+        3.1,
+        0.28,
+        -0.5
+      ],
+      "rotationY": 1.56
+    },
+    {
+      "instanceId": "lr_066_candy",
+      "objectId": "starter:candy",
+      "position": [
+        3.4,
+        0.28,
+        0.1
+      ],
+      "rotationY": 2.1
+    },
+    {
+      "instanceId": "lr_067_donut",
+      "objectId": "starter:donut",
+      "position": [
+        3.9,
+        0.28,
+        -0.4
+      ],
+      "rotationY": 2.1
+    },
+    {
+      "instanceId": "lr_068_teacup",
+      "objectId": "starter:teacup",
+      "position": [
+        4.3,
+        0.28,
+        0.35
+      ],
+      "rotationY": 2.79
+    },
+    {
+      "instanceId": "lr_069_apple",
+      "objectId": "starter:apple",
+      "position": [
+        4.8,
+        0.28,
+        -0.5
+      ],
+      "rotationY": 2.58
+    },
+    {
+      "instanceId": "lr_070_rubber-duck",
+      "objectId": "starter:rubber-duck",
+      "position": [
+        3.7,
+        0.28,
+        0.85
+      ],
+      "rotationY": 2.73
+    },
+    {
+      "instanceId": "lr_071_teapot",
+      "objectId": "starter:teapot",
+      "position": [
+        4.7,
+        0.28,
+        0.55
+      ],
+      "rotationY": 3.15
+    },
+    {
+      "instanceId": "lr_072_toaster",
+      "objectId": "starter:toaster",
+      "position": [
+        4.9,
+        0.28,
+        -1.05
+      ],
+      "rotationY": 2.31
+    },
+    {
+      "instanceId": "lr_073_book",
+      "objectId": "starter:book",
+      "position": [
+        3.3,
+        0.28,
+        -1.1
+      ],
+      "rotationY": 1.32
+    },
+    {
+      "instanceId": "lr_074_alarm-clock",
+      "objectId": "starter:alarm-clock",
+      "position": [
+        4.1,
+        0.28,
+        1.1
+      ],
+      "rotationY": 3.12
+    },
+    {
+      "instanceId": "lr_075_coin",
+      "objectId": "starter:coin",
+      "position": [
+        1.312,
+        0.035,
+        0.0
+      ],
+      "rotationY": 0.25
+    },
+    {
+      "instanceId": "lr_076_candy",
+      "objectId": "starter:candy",
+      "position": [
+        1.738,
+        0.105,
+        0.0
+      ],
+      "rotationY": 0.75
+    },
+    {
+      "instanceId": "lr_077_dice",
+      "objectId": "starter:dice",
+      "position": [
+        2.163,
+        0.175,
+        0.0
+      ],
+      "rotationY": 1.25
+    },
+    {
+      "instanceId": "lr_078_marble",
+      "objectId": "starter:marble",
+      "position": [
+        2.588,
+        0.245,
+        0.0
+      ],
+      "rotationY": 1.75
+    },
+    {
+      "instanceId": "lr_079_rubber-duck",
+      "objectId": "starter:rubber-duck",
+      "position": [
+        -5.5,
+        0.36,
+        -9.6
+      ],
+      "rotationY": -1.65
+    },
+    {
+      "instanceId": "lr_080_donut",
+      "objectId": "starter:donut",
+      "position": [
+        -4.0,
+        0.36,
+        -9.3
+      ],
+      "rotationY": -1.2
+    },
+    {
+      "instanceId": "lr_081_teacup",
+      "objectId": "starter:teacup",
+      "position": [
+        -2.5,
+        0.36,
+        -9.8
+      ],
+      "rotationY": -0.75
+    },
+    {
+      "instanceId": "lr_082_teapot",
+      "objectId": "starter:teapot",
+      "position": [
+        -0.8,
+        0.36,
+        -9.5
+      ],
+      "rotationY": -0.24
+    },
+    {
+      "instanceId": "lr_083_potted-plant",
+      "objectId": "starter:potted-plant",
+      "position": [
+        1.2,
+        0.36,
+        -9.8
+      ],
+      "rotationY": 0.36
+    },
+    {
+      "instanceId": "lr_084_lamp",
+      "objectId": "starter:lamp",
+      "position": [
+        3.2,
+        0.36,
+        -9.6
+      ],
+      "rotationY": 0.96
+    },
+    {
+      "instanceId": "lr_085_potted-plant",
+      "objectId": "starter:potted-plant",
+      "position": [
+        5.4,
+        0.36,
+        -9.8
+      ],
+      "rotationY": 1.62
+    },
+    {
+      "instanceId": "lr_086_book",
+      "objectId": "starter:book",
+      "position": [
+        -6.8,
+        0.36,
+        -9.4
+      ],
+      "rotationY": -2.04
+    },
+    {
+      "instanceId": "lr_087_alarm-clock",
+      "objectId": "starter:alarm-clock",
+      "position": [
+        6.6,
+        0.36,
+        -9.5
+      ],
+      "rotationY": 1.98
+    },
+    {
+      "instanceId": "lr_088_soccer-ball",
+      "objectId": "starter:soccer-ball",
+      "position": [
+        -1.8,
+        0.36,
+        -10.3
+      ],
+      "rotationY": -0.54
+    },
+    {
+      "instanceId": "lr_089_lego-brick",
+      "objectId": "starter:lego-brick",
+      "position": [
+        0.0,
+        0.06,
+        -6.567
+      ],
+      "rotationY": 0.167
+    },
+    {
+      "instanceId": "lr_090_apple",
+      "objectId": "starter:apple",
+      "position": [
+        0.0,
+        0.18,
+        -7.3
+      ],
+      "rotationY": 0.5
+    },
+    {
+      "instanceId": "lr_091_soda-can",
+      "objectId": "starter:soda-can",
+      "position": [
+        0.0,
+        0.3,
+        -8.033
+      ],
+      "rotationY": 0.833
+    },
+    {
+      "instanceId": "lr_092_shoe",
+      "objectId": "starter:shoe",
+      "position": [
+        -6.2,
+        0.0,
+        2.8
+      ],
+      "rotationY": -1.147
+    },
+    {
+      "instanceId": "lr_093_shoe",
+      "objectId": "starter:shoe",
+      "position": [
+        -5.8,
+        0.0,
+        3.3
+      ],
+      "rotationY": -1.054
+    },
+    {
+      "instanceId": "lr_094_soccer-ball",
+      "objectId": "starter:soccer-ball",
+      "position": [
+        -4.8,
+        0.0,
+        5.8
+      ],
+      "rotationY": -0.691
+    },
+    {
+      "instanceId": "lr_095_traffic-cone",
+      "objectId": "starter:traffic-cone",
+      "position": [
+        -7.5,
+        0.0,
+        6.2
+      ],
+      "rotationY": -0.88
+    },
+    {
+      "instanceId": "lr_096_traffic-cone",
+      "objectId": "starter:traffic-cone",
+      "position": [
+        7.4,
+        0.0,
+        6.4
+      ],
+      "rotationY": 0.858
+    },
+    {
+      "instanceId": "lr_097_potted-plant",
+      "objectId": "starter:potted-plant",
+      "position": [
+        -8.6,
+        0.0,
+        -2.5
+      ],
+      "rotationY": -1.854
+    },
+    {
+      "instanceId": "lr_098_potted-plant",
+      "objectId": "starter:potted-plant",
+      "position": [
+        8.6,
+        0.0,
+        -3.2
+      ],
+      "rotationY": 1.927
+    },
+    {
+      "instanceId": "lr_099_lamp",
+      "objectId": "starter:lamp",
+      "position": [
+        -7.8,
+        0.0,
+        -5.8
+      ],
+      "rotationY": -2.21
+    },
+    {
+      "instanceId": "lr_100_lamp",
+      "objectId": "starter:lamp",
+      "position": [
+        7.8,
+        0.0,
+        -5.8
+      ],
+      "rotationY": 2.21
+    },
+    {
+      "instanceId": "lr_101_stool",
+      "objectId": "starter:stool",
+      "position": [
+        -5.5,
+        0.0,
+        -5.2
+      ],
+      "rotationY": -2.328
+    },
+    {
+      "instanceId": "lr_102_stool",
+      "objectId": "starter:stool",
+      "position": [
+        5.8,
+        0.0,
+        -5.4
+      ],
+      "rotationY": 2.32
+    },
+    {
+      "instanceId": "lr_103_stool",
+      "objectId": "starter:stool",
+      "position": [
+        -2.2,
+        0.0,
+        7.2
+      ],
+      "rotationY": -0.297
+    },
+    {
+      "instanceId": "lr_104_stool",
+      "objectId": "starter:stool",
+      "position": [
+        2.8,
+        0.0,
+        7.2
+      ],
+      "rotationY": 0.371
+    },
+    {
+      "instanceId": "lr_105_toaster",
+      "objectId": "starter:toaster",
+      "position": [
+        7.2,
+        0.0,
+        1.5
+      ],
+      "rotationY": 1.365
+    },
+    {
+      "instanceId": "lr_106_teapot",
+      "objectId": "starter:teapot",
+      "position": [
+        -7.4,
+        0.0,
+        0.5
+      ],
+      "rotationY": -1.503
+    },
+    {
+      "instanceId": "lr_107_soccer-ball",
+      "objectId": "starter:soccer-ball",
+      "position": [
+        6.5,
+        0.0,
+        4.2
+      ],
+      "rotationY": 0.997
+    },
+    {
+      "instanceId": "lr_108_tv-retro",
+      "objectId": "starter:tv-retro",
+      "position": [
+        -9.5,
+        0.0,
+        -5.2
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "instanceId": "lr_109_tv-retro",
+      "objectId": "starter:tv-retro",
+      "position": [
+        9.6,
+        0.0,
+        3.8
+      ],
+      "rotationY": -1.5
+    },
+    {
+      "instanceId": "lr_110_chair",
+      "objectId": "starter:chair",
+      "position": [
+        -9.2,
+        0.0,
+        1.8
+      ],
+      "rotationY": 1.5
+    },
+    {
+      "instanceId": "lr_111_chair",
+      "objectId": "starter:chair",
+      "position": [
+        -9.2,
+        0.0,
+        4.2
+      ],
+      "rotationY": 1.4
+    },
+    {
+      "instanceId": "lr_112_chair",
+      "objectId": "starter:chair",
+      "position": [
+        9.2,
+        0.0,
+        -1.2
+      ],
+      "rotationY": -1.6
+    },
+    {
+      "instanceId": "lr_113_chair",
+      "objectId": "starter:chair",
+      "position": [
+        0.0,
+        0.0,
+        9.4
+      ],
+      "rotationY": 3.14
+    },
+    {
+      "instanceId": "lr_114_low-table",
+      "objectId": "starter:low-table",
+      "position": [
+        -5.6,
+        0.0,
+        8.8
+      ],
+      "rotationY": 0.2
+    },
+    {
+      "instanceId": "lr_115_low-table",
+      "objectId": "starter:low-table",
+      "position": [
+        5.6,
+        0.0,
+        8.8
+      ],
+      "rotationY": -0.2
+    },
+    {
+      "instanceId": "lr_116_bookshelf",
+      "objectId": "starter:bookshelf",
+      "position": [
+        -10.4,
+        0.0,
+        -1.2
+      ],
+      "rotationY": 1.57
+    },
+    {
+      "instanceId": "lr_117_bookshelf",
+      "objectId": "starter:bookshelf",
+      "position": [
+        10.4,
+        0.0,
+        -5.8
+      ],
+      "rotationY": -1.57
+    }
+  ],
+  "objectives": [
+    {
+      "kind": "diameterCm",
+      "targetValue": 100,
+      "label": "Roll up a 100 cm Katamari!"
+    }
+  ],
+  "packDependencies": [
+    "@katamari/pack-starter"
+  ],
+  "tags": [
+    "living-room",
+    "starter",
+    "indoor",
+    "low-poly"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

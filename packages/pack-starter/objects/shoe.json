@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:shoe",
+  "name": "High-Top Sneaker",
+  "category": "clothing",
+  "sizeCm": 28.5,
+  "weightGrams": 480,
+  "points": 160,
+  "model": {
+    "gltf": "models/shoe.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "medium",
+    "clothing",
+    "entryway"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

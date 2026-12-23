@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://katamari.jeffscott.world/schemas/v1/character.schema.json",
+  "title": "Katamari Character Definition",
+  "description": "Machine-readable definition of a playable pusher character (stiff aesthetic by default).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "rigStyle", "heightCm", "model", "license", "author"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9:_-]{1,63}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "rigStyle": { "type": "string", "enum": ["stiff", "articulated"] },
+    "heightCm": { "type": "number", "exclusiveMinimum": 0 },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gltf"],
+      "properties": {
+        "gltf": { "type": "string", "pattern": "\\.(gltf|glb)$" },
+        "scale": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "license": { "type": "string", "minLength": 1 },
+    "author": { "type": "string", "minLength": 1 }
+  }
+}

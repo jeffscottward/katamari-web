@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Katamari Web — Sunny Living Room</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%2322c55e' stroke='%230f172a' stroke-width='4'/%3E%3Ccircle cx='22' cy='20' r='7' fill='%23facc15'/%3E%3Ccircle cx='44' cy='26' r='6' fill='%23f43f5e'/%3E%3Ccircle cx='30' cy='46' r='6' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport" aria-label="Katamari 3D Game Canvas"></div>
+
+      <!-- Top HUD -->
+      <header class="hud-top">
+        <!-- Katamari Size Gauge -->
+        <section class="size-card" aria-label="Katamari Size Gauge">
+          <div class="gauge-ring-wrap">
+            <svg class="gauge-svg" viewBox="0 0 88 88" aria-hidden="true">
+              <circle class="gauge-track" cx="44" cy="44" r="36" />
+              <circle
+                id="gauge-arc"
+                class="gauge-progress"
+                cx="44"
+                cy="44"
+                r="36"
+                stroke-dasharray="226.19"
+                stroke-dashoffset="226.19"
+              />
+            </svg>
+            <div class="gauge-center">
+              <span id="hud-diameter" class="diameter-value" data-testid="hud-diameter">12.0</span>
+              <span class="diameter-unit">cm</span>
+            </div>
+          </div>
+          <div class="size-meta">
+            <div class="level-title" id="hud-level-name">Sunny Living Room</div>
+            <div class="goal-row">
+              <span class="goal-pill" id="hud-goal-pill">Goal: 100 cm</span>
+            </div>
+            <div class="stats-row">
+              <span class="stat-chip" data-testid="hud-collected">
+                <strong id="hud-collected-count">0</strong>/<span id="hud-total-count">0</span> items
+              </span>
+              <span class="stat-chip" data-testid="hud-points">
+                <strong id="hud-points-val">0</strong> pts
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Utility & Dash Meter Dock -->
+        <section class="utility-dock" aria-label="Controls and Actions">
+          <div class="dash-meter-card" aria-label="Spin Charge Dash Meter">
+            <div class="dash-meter-label">
+              <span>DASH</span>
+              <span id="hud-dash-state" class="dash-state-tag">READY</span>
+            </div>
+            <div class="dash-bar-track">
+              <div id="hud-dash-fill" class="dash-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="dock-buttons">
+            <span id="hud-input-pill" class="input-pill" data-testid="hud-input-source">Keyboard</span>
+            <button
+              id="btn-touch-toggle"
+              class="icon-btn"
+              type="button"
+              title="Toggle Touch Controls"
+              aria-pressed="false"
+              data-testid="btn-touch-toggle"
+            >
+              Sticks
+            </button>
+            <button
+              id="btn-mute"
+              class="icon-btn"
+              type="button"
+              title="Toggle Sound"
+              aria-pressed="false"
+              data-testid="btn-mute"
+            >
+              SFX On
+            </button>
+            <button
+              id="btn-reset"
+              class="icon-btn icon-btn-accent"
+              type="button"
+              title="Reset Level"
+              data-testid="btn-reset"
+            >
+              Reset
+            </button>
+          </div>
+        </section>
+      </header>
+
+      <!-- Pickup / Event Ticker -->
+      <div id="hud-toast" class="hud-toast" aria-live="polite" data-testid="hud-toast"></div>
+
+      <!-- Dual Touch Controls Overlay (auto on touch/mobile or toggled on) -->
+      <div id="touch-overlay" class="touch-overlay" data-testid="touch-overlay">
+        <div class="touch-cluster touch-cluster-left">
+          <button
+            id="touch-flip-btn"
+            class="touch-action-btn touch-flip-btn"
+            type="button"
+            data-testid="touch-flip-btn"
+          >
+            180°
+          </button>
+          <div
+            id="touch-stick-left"
+            class="touch-stick"
+            data-testid="touch-stick-left"
+            aria-label="Left Roll Stick"
+          >
+            <div class="touch-stick-label">L</div>
+            <div class="touch-stick-knob" id="touch-knob-left"></div>
+          </div>
+        </div>
+
+        <div class="touch-cluster touch-cluster-right">
+          <button
+            id="touch-dash-btn"
+            class="touch-action-btn touch-dash-btn"
+            type="button"
+            data-testid="touch-dash-btn"
+          >
+            DASH
+          </button>
+          <div
+            id="touch-stick-right"
+            class="touch-stick"
+            data-testid="touch-stick-right"
+            aria-label="Right Roll Stick"
+          >
+            <div class="touch-stick-label">R</div>
+            <div class="touch-stick-knob" id="touch-knob-right"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Control Hints & Required Corner Version Label -->
+      <footer class="hud-bottom">
+        <div id="hud-hints" class="controls-hint">
+          <kbd>WASD</kbd> / <kbd>Arrows</kbd> Roll &amp; Turn ·
+          <kbd>Shift</kbd> Spin Dash ·
+          <kbd>Q</kbd>/<kbd>Space</kbd> 180° Flip ·
+          Gamepad Twin-Stick Ready
+        </div>
+        <div id="version-badge" class="version-badge" data-testid="version-badge">v0.1.0</div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:candy",
+  "name": "Wrapped Candy",
+  "category": "food",
+  "sizeCm": 4.5,
+  "weightGrams": 8,
+  "points": 18,
+  "model": {
+    "gltf": "models/candy.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "tiny",
+    "sweet",
+    "food"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

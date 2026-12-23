@@ -1,0 +1,24 @@
+{
+  "name": "@katamari/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Katamari Web playable browser app (desktop, tablet, mobile) for katamari.jeffscott.world",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "deploy:cf": "npx wrangler deploy"
+  },
+  "dependencies": {
+    "@katamari/controls": "workspace:*",
+    "@katamari/engine": "workspace:*",
+    "@katamari/level-living-room": "workspace:*",
+    "@katamari/pack-starter": "workspace:*",
+    "@katamari/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^6.3.1"
+  }
+}

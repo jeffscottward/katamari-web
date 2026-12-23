@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:stool",
+  "name": "Wood Stool",
+  "category": "furniture",
+  "sizeCm": 54,
+  "weightGrams": 3400,
+  "points": 360,
+  "model": {
+    "gltf": "models/stool.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "medium",
+    "living-room",
+    "furniture"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

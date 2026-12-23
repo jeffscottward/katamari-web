@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "pack-starter",
+  "name": "Katamari Starter Pack",
+  "version": "0.1.0",
+  "packType": "mixed",
+  "description": "28 original CC0 low-poly household objects across 4 size tiers, plus Cosmic Roller character and Classic Faceted Core ball skin.",
+  "entries": {
+    "objects": [
+      "objects/thumbtack.json",
+      "objects/paperclip.json",
+      "objects/dice.json",
+      "objects/coin.json",
+      "objects/button.json",
+      "objects/marble.json",
+      "objects/candy.json",
+      "objects/eraser.json",
+      "objects/lego-brick.json",
+      "objects/battery.json",
+      "objects/apple.json",
+      "objects/donut.json",
+      "objects/teacup.json",
+      "objects/rubber-duck.json",
+      "objects/soda-can.json",
+      "objects/pencil.json",
+      "objects/alarm-clock.json",
+      "objects/book.json",
+      "objects/teapot.json",
+      "objects/soccer-ball.json",
+      "objects/shoe.json",
+      "objects/toaster.json",
+      "objects/potted-plant.json",
+      "objects/traffic-cone.json",
+      "objects/lamp.json",
+      "objects/stool.json",
+      "objects/tv-retro.json",
+      "objects/chair.json",
+      "objects/low-table.json",
+      "objects/bookshelf.json"
+    ],
+    "characters": [
+      "characters/cosmic-roller.json"
+    ],
+    "ballSkins": [
+      "ball-skins/classic-core.json"
+    ]
+  },
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors",
+  "creditsFile": "CREDITS.md"
+}
