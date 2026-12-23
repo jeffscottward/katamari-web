@@ -125,6 +125,8 @@ export function validateLevelsTogether(packs: readonly NamedPack[], extra: reado
 /** Licenses that let the game and everybody else use and change a contributed pack. */
 const REPO_LICENSES = /^(CC0-1\.0|CC-BY-4\.0|MIT)$/;
 
+const PACK_DOCS = new Set(['README.md', 'CREDITS.md']);
+
 export interface RepoPacks {
   /** Pack folders in packages/. They are compiled into the site. */
   core: PackDirectoryValidationReport[];
@@ -137,15 +139,14 @@ function modulePackIssues(dir: string, folder: string, report: ReturnType<typeof
   const issues = report.errors.map((e) => `${e.path}: ${e.message}`);
   if (report.pack && report.pack.id !== folder) issues.push(`the folder must have the name of the pack ID "${report.pack.id}"`);
   if (report.valid && !report.packageName) issues.push('package.json: file not found, or it has no name');
-  const docs = new Set(['README.md', report.pack?.creditsFile]);
   for (const file of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
     if (file.isDirectory() || file.name === '.DS_Store') continue;
     const rel = path.relative(dir, path.join(file.parentPath, file.name)).replaceAll('\\', '/');
     // Hidden folders and other Markdown files can hold settings for editors and coding agents.
     const parts = rel.split('/');
     const hidden = parts.some((p) => p.startsWith('.') || SKIP_DIRS.has(p));
-    if (!file.isFile() || !PACK_FILE.test(rel) || hidden || (/\.md$/i.test(rel) && !docs.has(rel))) {
-      issues.push(`${rel}: only data files, README.md and the credits file are allowed; no code and no links`);
+    if (!file.isFile() || !PACK_FILE.test(rel) || hidden || (/\.md$/i.test(rel) && !PACK_DOCS.has(rel))) {
+      issues.push(`${rel}: only data files, README.md and CREDITS.md are allowed; no code and no links`);
     }
   }
   const pack = report.checked;
@@ -158,9 +159,11 @@ function modulePackIssues(dir: string, folder: string, report: ReturnType<typeof
 
 /** Every check a pack must pass to be in this repository. The build, `--repo` and the pull request check call this. */
 export function checkRepoPacks(repoDir: string): RepoPacks {
-  const folders = (parent: string) =>
-    fs
-      .readdirSync(path.join(repoDir, parent), { withFileTypes: true })
+  // Git keeps no empty folder: without a module pack there is no packs/. Without packages/ the path is wrong.
+  const entries = (parent: 'packages' | 'packs') =>
+    parent === 'packages' || fs.existsSync(path.join(repoDir, parent)) ? fs.readdirSync(path.join(repoDir, parent), { withFileTypes: true }) : [];
+  const folders = (parent: 'packages' | 'packs') =>
+    entries(parent)
       .filter((e) => e.isDirectory())
       .map((e) => ({ folder: e.name, dir: path.join(path.resolve(repoDir), parent, e.name) }))
       .sort((a, b) => (a.folder < b.folder ? -1 : 1));
@@ -176,7 +179,7 @@ export function checkRepoPacks(repoDir: string): RepoPacks {
     r.checked ? [{ packageName: r.packageName ?? '', pack: r.checked }] : [];
   const corePacks = core.flatMap(named);
   const names = new Set(corePacks.map((p) => p.packageName));
-  for (const entry of fs.readdirSync(path.join(repoDir, 'packs'), { withFileTypes: true })) {
+  for (const entry of entries('packs')) {
     if (!entry.isDirectory() && entry.name !== '.DS_Store') {
       issues.push({ path: `packs/${entry.name}`, message: 'only folders belong here; unpack a .tgz file into a folder' });
     }

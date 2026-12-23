@@ -309,7 +309,10 @@ describe('packs of the repository', () => {
     ['packs/demo: .gitattributes: only data files', (f) => f.set('.gitattributes', new Uint8Array())],
     ['packs/demo: .vscode/tasks.json: only data files', (_f, set) => set('.vscode/tasks.json', {})],
     ['packs/demo: models/src/x.json: only data files', (_f, set) => set('models/src/x.json', {})],
-    ['packs/demo: AGENTS.md: only data files', (_f, set) => set('AGENTS.md', 'x')],
+    ['packs/demo: AGENTS.md: only data files', (f, set) => {
+      set('AGENTS.md', 'x');
+      set('pack.json', { ...JSON.parse(new TextDecoder().decode(f.get('pack.json'))), creditsFile: 'AGENTS.md' });
+    }],
     ['packs/coin.tgz: only folders belong here', (_f, set) => set('../coin.tgz', 'x')],
     ['packs/demo: package.json: file not found', (f) => f.delete('package.json')],
     ['packs/demo: package.json: the name "toys" is taken', (_f, set) => set('package.json', { name: 'toys', version: '1.0.0' })],
@@ -322,6 +325,13 @@ describe('packs of the repository', () => {
 
   it('wants the pack ID as folder name, so an ID cannot be there twice', () => {
     expect(messages(undefined, 'other')).toContain('packs/other: the folder must have the name of the pack ID "demo"');
+  });
+
+  it('works without any module pack', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'katamari-repo-'));
+    dirs.push(root);
+    fs.mkdirSync(path.join(root, 'packages'));
+    expect(checkRepoPacks(root)).toEqual({ core: [], modules: [], issues: [] });
   });
 
   it('accepts the packs that are here', () => {
