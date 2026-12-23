@@ -12,6 +12,7 @@
     "deploy:cf": "npx wrangler deploy"
   },
   "dependencies": {
+    "@jeffscottward/bundlebop-pack": "workspace:*",
     "@jeffscottward/katamari-controls": "workspace:*",
     "@jeffscottward/katamari-engine": "workspace:*",
     "@jeffscottward/katamari-level-living-room": "workspace:*",

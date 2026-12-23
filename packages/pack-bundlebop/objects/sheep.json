@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:sheep",
+  "name": "Card Sheep",
+  "category": "prop",
+  "sizeCm": 62,
+  "weightGrams": 3339,
+  "points": 70,
+  "model": {
+    "gltf": "models/sheep.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:acorn",
+  "name": "Acorn",
+  "category": "prop",
+  "sizeCm": 7,
+  "weightGrams": 18,
+  "points": 6,
+  "model": {
+    "gltf": "models/acorn.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

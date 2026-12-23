@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:mopsy",
+  "name": "Mopsy",
+  "rigStyle": "stiff",
+  "heightCm": 26,
+  "model": {
+    "gltf": "models/mopsy.gltf",
+    "scale": 1
+  },
+  "accentColor": "#f58fb0",
+  "bio": "A walking mop who tidies the world by rolling all of it into one place.",
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

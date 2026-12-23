@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:goose",
+  "name": "Bossy Goose",
+  "category": "prop",
+  "sizeCm": 42,
+  "weightGrams": 1311,
+  "points": 50,
+  "model": {
+    "gltf": "models/goose.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

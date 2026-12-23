@@ -4,6 +4,7 @@ import type {
   KatamariObjectDef,
   LevelSurfaceDef,
   MissionGrade,
+  MotionPathDef,
   PowerUpKind,
 } from '@jeffscottward/katamari-schema';
 import {
@@ -16,6 +17,7 @@ import {
 import type { ContentRegistry } from '../content/registry.js';
 import type { ExplorationCellMeta } from './exploration.js';
 import { ExplorationGrid } from './exploration.js';
+import { pathPoseAt } from './motion.js';
 import type { Quat, Vec3 } from './math3d.js';
 import {
   quatFromAxisAngle,
@@ -33,6 +35,14 @@ const GRAVITY_MPS2 = 14.5;
 const KNOCKOFF_COOLDOWN_SEC = 0.45;
 const RE_PICKUP_COOLDOWN_SEC = 1.5;
 const FLIP_DURATION_SEC = 0.28;
+/** Landings slower than this stop instead of bouncing. */
+const MIN_BOUNCE_MPS = 0.6;
+const DEFAULT_LAUNCH_MPS = 7;
+
+/** Share of the landing speed that a bounce returns: 45% for a small ball, 25% for a very large one. */
+export function bounceRestitution(diameterCm: number): number {
+  return Math.max(0.25, 0.45 - Math.max(0, diameterCm - 30) * 0.001);
+}
 
 export interface WorldItemState {
   instanceId: string;
@@ -41,6 +51,9 @@ export interface WorldItemState {
   position: Vec3;
   velocity: Vec3;
   rotationY: number;
+  /** Path the item follows until the ball touches it. */
+  motion: MotionPathDef | null;
+  motionOrigin: Vec3;
   scaleMultiplier: number;
   sizeCm: number;
   radiusM: number;
@@ -94,6 +107,8 @@ export interface SimulationEvent {
     | 'bump'
     | 'knockoff'
     | 'dash'
+    | 'bounce'
+    | 'launch'
     | 'flip'
     | 'goalReached'
     | 'powerUpStart'
@@ -184,7 +199,7 @@ export function surfaceTopAt(
   let y = 0;
   let surface: LevelSurfaceDef | null = null;
   for (const s of surfaces) {
-    if (s.kind !== 'rug' && s.kind !== 'platform' && s.kind !== 'ramp') continue;
+    if (s.kind !== 'rug' && s.kind !== 'platform' && s.kind !== 'ramp' && s.kind !== 'launcher') continue;
     const [cx, cy, cz] = s.position;
     const [sx, sy, sz] = s.size;
     const halfX = sx * 0.5;
@@ -216,6 +231,11 @@ export class KatamariSimulation {
   private readonly climbSurfaces: LevelSurfaceDef[] = [];
   /** Platforms (block until the ball can step up) and walls that stand inside the room (always block). */
   private readonly blockers: LevelSurfaceDef[] = [];
+  /** Own copies of the moving platforms; their position changes every step. */
+  private readonly carriers: Array<{ surface: LevelSurfaceDef; origin: Vec3; delta: Vec3 }> = [];
+  private groundSurfaceId = 'floor';
+  /** Upward speed gained on a ramp, released when the ball leaves its edge. */
+  private rampLiftMps = 0;
   private collectibleTotal = 0;
 
   // Core ball state
@@ -270,13 +290,20 @@ export class KatamariSimulation {
   constructor(level: KatamariLevelDef, registry: ContentRegistry) {
     this.level = level;
     this.registry = registry;
-    for (const s of level.surfaces) {
-      if (s.kind === 'platform' || s.kind === 'ramp' || s.kind === 'rug') {
+    const surfaces = level.surfaces.map((s) => {
+      if (!s.motion) return s;
+      const own: LevelSurfaceDef = { ...s, position: [...s.position] };
+      const [x, y, z] = s.position;
+      this.carriers.push({ surface: own, origin: { x, y, z }, delta: { x: 0, y: 0, z: 0 } });
+      return own;
+    });
+    for (const s of surfaces) {
+      if (s.kind === 'platform' || s.kind === 'ramp' || s.kind === 'rug' || s.kind === 'launcher') {
         this.climbSurfaces.push(s);
       }
     }
     const { minX, maxX, minZ, maxZ } = level.bounds;
-    for (const s of level.surfaces) {
+    for (const s of surfaces) {
       const [x, , z] = s.position;
       // The outer walls lie on or behind the bounds, which already stop the ball.
       const inside = x > minX && x < maxX && z > minZ && z < maxZ;
@@ -292,6 +319,19 @@ export class KatamariSimulation {
   private sampleSurfaceMeta(wx: number, wz: number, floorColor: string): ExplorationCellMeta {
     const top = surfaceTopAt(this.climbSurfaces, wx, wz);
     return { topY: top.y, color: top.surface?.color ?? floorColor, kind: top.surface?.kind ?? 'floor' };
+  }
+
+  /** Moves the platforms to their place at the current mission time. */
+  private updateCarriers(): void {
+    for (const c of this.carriers) {
+      const { offset } = pathPoseAt(c.surface.motion!, this.elapsedSec);
+      const [px, py, pz] = c.surface.position;
+      const x = c.origin.x + offset.x;
+      const y = c.origin.y + offset.y;
+      const z = c.origin.z + offset.z;
+      c.delta = { x: x - px, y: y - py, z: z - pz };
+      c.surface.position = [x, y, z];
+    }
   }
 
   /** Flushes pending fixed-step accumulator & one-shot latches (called when entering pause/menus). */
@@ -320,6 +360,8 @@ export class KatamariSimulation {
     this.quaternion = quatIdentity();
     this.facingYaw = this.level.playerSpawn.yaw;
     this.grounded = true;
+    this.groundSurfaceId = 'floor';
+    this.rampLiftMps = 0;
 
     this.dashCharge = 0;
     this.dashTimer = 0;
@@ -346,6 +388,7 @@ export class KatamariSimulation {
     this.knockOffCount = 0;
     this.collectibleTotal = 0;
     this.clearLatches();
+    this.updateCarriers();
 
     for (let i = 0; i < this.level.placements.length; i++) {
       const p = this.level.placements[i]!;
@@ -356,7 +399,7 @@ export class KatamariSimulation {
       const scaleMult = p.scaleMultiplier ?? 1;
       const sizeCm = def.sizeCm * scaleMult;
       const radiusM = (sizeCm * 0.5) / 100;
-      const [px, , pz] = p.position;
+      const [px, py, pz] = p.position;
       // Rest on the surface under the item; a placement can never float above it or sink into it.
       const restY = surfaceTopAt(this.climbSurfaces, px, pz).y;
       if (!def.powerUp) {
@@ -369,6 +412,9 @@ export class KatamariSimulation {
         position: { x: px, y: restY + radiusM, z: pz },
         velocity: { x: 0, y: 0, z: 0 },
         rotationY: p.rotationY ?? 0,
+        motion: p.motion ?? null,
+        // Flying items keep their authored height; everything else travels on the surface.
+        motionOrigin: { x: px, y: (p.motion?.style === 'fly' ? py : restY) + radiusM, z: pz },
         scaleMultiplier: scaleMult,
         sizeCm,
         radiusM,
@@ -696,6 +742,17 @@ export class KatamariSimulation {
       this.velocity.z *= s;
     }
 
+    // A moving platform takes the ball along before the ball's own movement.
+    this.updateCarriers();
+    if (this.grounded) {
+      const carrier = this.carriers.find((c) => c.surface.id === this.groundSurfaceId);
+      if (carrier) {
+        this.position.x += carrier.delta.x;
+        this.position.y += carrier.delta.y;
+        this.position.z += carrier.delta.z;
+      }
+    }
+
     // 4. Integrate position + check climbable surfaces / solid platform edges / ramps
     const prevX = this.position.x;
     const prevZ = this.position.z;
@@ -719,8 +776,19 @@ export class KatamariSimulation {
     const currentFootY = this.position.y - this.coreRadiusM;
     const ground = this.sampleGround(this.position.x, this.position.z, currentFootY);
     const targetY = ground.groundY + this.coreRadiusM;
+    const launcher = this.climbSurfaces.find((s) => s.kind === 'launcher' && s.id === ground.surfaceId);
+    const touching = this.position.y <= targetY + 0.015 && this.velocity.y <= 0.15;
 
-    if (this.position.y <= targetY + 0.015 && this.velocity.y <= 0.15) {
+    if (touching && launcher) {
+      this.position.y = targetY;
+      this.velocity.y = launcher.launchSpeedMps ?? DEFAULT_LAUNCH_MPS;
+      this.grounded = false;
+      this.rampLiftMps = 0;
+      this.pendingEvents.push({ type: 'launch', position: { ...this.position }, intensity: 1 });
+    } else if (touching && !this.grounded && -this.velocity.y >= MIN_BOUNCE_MPS) {
+      const impact = -this.velocity.y;
+      this.land(targetY, impact);
+    } else if (touching) {
       // Smooth climb interpolation onto steps/ramps
       if (targetY > this.position.y) {
         const climbDelta = targetY - this.position.y;
@@ -730,16 +798,20 @@ export class KatamariSimulation {
       }
       this.velocity.y = 0;
       this.grounded = true;
+      const n = ground.normal;
+      this.rampLiftMps = ground.onRamp
+        ? Math.max(0, -(this.velocity.x * n.x + this.velocity.z * n.z) / n.y)
+        : 0;
     } else {
+      if (this.grounded && this.rampLiftMps > 0.4) this.velocity.y = this.rampLiftMps;
+      this.rampLiftMps = 0;
       this.grounded = false;
       this.velocity.y -= GRAVITY_MPS2 * dt;
       this.position.y += this.velocity.y * dt;
-      if (this.position.y <= targetY) {
-        this.position.y = targetY;
-        this.velocity.y = 0;
-        this.grounded = true;
-      }
+      // A launcher answers on the next step, so its landing is not a bounce.
+      if (this.position.y <= targetY && !launcher) this.land(targetY, -this.velocity.y);
     }
+    this.groundSurfaceId = ground.surfaceId;
 
     // 7. Rolling quaternion update from surface displacement (guarded against zero displacement)
     const dx = this.position.x - prevX;
@@ -775,6 +847,23 @@ export class KatamariSimulation {
     if (this.elapsedSec >= this.level.timeLimitSec) {
       this.finishMissionNow(true);
     }
+  }
+
+  /** Puts the ball on the ground and returns part of a hard landing as a bounce. */
+  private land(targetY: number, impactMps: number): void {
+    this.position.y = targetY;
+    if (impactMps < MIN_BOUNCE_MPS) {
+      this.velocity.y = 0;
+      this.grounded = true;
+      return;
+    }
+    this.velocity.y = impactMps * bounceRestitution(this.diameterCm);
+    this.grounded = false;
+    this.pendingEvents.push({
+      type: 'bounce',
+      position: { ...this.position },
+      intensity: Math.min(1, impactMps / 9),
+    });
   }
 
   private sampleGround(x: number, z: number, currentFootY: number): SurfaceQueryResult {
@@ -843,7 +932,7 @@ export class KatamariSimulation {
           bestId = s.id;
           onRamp = true;
         }
-      } else if (s.kind === 'platform') {
+      } else if (s.kind === 'platform' || s.kind === 'launcher') {
         const topY = cy + sy * 0.5;
         const maxClimbHeight = this.getMaxStepClimbM(false);
         if (topY <= currentFootY + maxClimbHeight + 0.05 && topY > bestY) {
@@ -1058,6 +1147,14 @@ export class KatamariSimulation {
         item.pickupCooldownSec = Math.max(0, item.pickupCooldownSec - dt);
       }
 
+      if (item.motion) {
+        const pose = pathPoseAt(item.motion, this.elapsedSec);
+        item.position.x = item.motionOrigin.x + pose.offset.x;
+        item.position.y = item.motionOrigin.y + pose.offset.y;
+        item.position.z = item.motionOrigin.z + pose.offset.z;
+        item.rotationY = pose.yaw;
+      }
+
       // Magnet power-up: damped velocity attraction on eligible nearby collectibles (no orbiting!)
       if (magnet && !item.def.powerUp && item.pickupCooldownSec <= 0) {
         const effRatio = this.getEffectivePickupRatio(item);
@@ -1189,6 +1286,8 @@ export class KatamariSimulation {
 
   private attachItem(item: WorldItemState): void {
     item.state = 'stuck';
+    // Once caught, an item never returns to its path, also after a knock-off.
+    item.motion = null;
     item.velocity = { x: 0, y: 0, z: 0 };
 
     // Transform contact offset into katamari local space and embed nicely onto shell

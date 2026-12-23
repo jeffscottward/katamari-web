@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toy-train",
+  "name": "Tin Train",
+  "category": "mover",
+  "sizeCm": 90,
+  "weightGrams": 8166,
+  "points": 220,
+  "model": {
+    "gltf": "models/toy-train.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "mover"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

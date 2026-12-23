@@ -38,6 +38,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@jeffscottward/bundlebop-pack':
+        specifier: workspace:*
+        version: link:../../packages/pack-bundlebop
       '@jeffscottward/katamari-controls':
         specifier: workspace:*
         version: link:../../packages/controls
@@ -87,6 +90,9 @@ importers:
         specifier: ^0.175.0
         version: 0.175.0
     devDependencies:
+      '@jeffscottward/bundlebop-pack':
+        specifier: workspace:*
+        version: link:../pack-bundlebop
       '@jeffscottward/katamari-level-living-room':
         specifier: workspace:*
         version: link:../level-living-room
@@ -124,6 +130,12 @@ importers:
       '@jeffscottward/katamari-pack-story':
         specifier: workspace:*
         version: link:../pack-story
+
+  packages/pack-bundlebop:
+    dependencies:
+      '@jeffscottward/katamari-schema':
+        specifier: workspace:*
+        version: link:../schema
 
   packages/pack-carnival: {}
 

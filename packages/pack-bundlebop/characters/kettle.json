@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:kettle",
+  "name": "Kettle",
+  "rigStyle": "stiff",
+  "heightCm": 25,
+  "model": {
+    "gltf": "models/kettle.gltf",
+    "scale": 1
+  },
+  "accentColor": "#1f9e96",
+  "bio": "A small boiler with a big temper. The lid jumps when the bundle grows.",
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

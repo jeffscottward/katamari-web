@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop",
+  "name": "Bundlebop",
+  "version": "0.5.0",
+  "packType": "mixed",
+  "description": "The Mending Crew, the Quilt Bundle, 45 low-poly objects, three dense levels and three tunes.",
+  "entries": {
+    "objects": [
+      "objects/button.json",
+      "objects/thimble.json",
+      "objects/acorn.json",
+      "objects/crayon.json",
+      "objects/plum.json",
+      "objects/jam-jar.json",
+      "objects/yarn.json",
+      "objects/snail.json",
+      "objects/sandwich.json",
+      "objects/paint-tin.json",
+      "objects/toy-block.json",
+      "objects/pigeon.json",
+      "objects/boot.json",
+      "objects/radio.json",
+      "objects/cat.json",
+      "objects/flowerpot.json",
+      "objects/lunch-crate.json",
+      "objects/dog.json",
+      "objects/goose.json",
+      "objects/hydrant.json",
+      "objects/stool.json",
+      "objects/sheep.json",
+      "objects/bin.json",
+      "objects/bench.json",
+      "objects/baker.json",
+      "objects/gardener.json",
+      "objects/tuba-player.json",
+      "objects/cow.json",
+      "objects/post-box.json",
+      "objects/fruit-stall.json",
+      "objects/round-tree.json",
+      "objects/cone-tree.json",
+      "objects/street-lamp.json",
+      "objects/cyclist.json",
+      "objects/delivery-van.json",
+      "objects/stilt-walker.json",
+      "objects/unicycle-juggler.json",
+      "objects/dog-walker.json",
+      "objects/goose-parade.json",
+      "objects/skate-cat.json",
+      "objects/windup-robot.json",
+      "objects/kite-runner.json",
+      "objects/toy-train.json",
+      "objects/paper-plane.json",
+      "objects/pie-waiter.json"
+    ],
+    "levels": [
+      "levels/buttonhook-city.json",
+      "levels/picnic-park.json",
+      "levels/pillowfort-room.json"
+    ],
+    "characters": [
+      "characters/mopsy.json",
+      "characters/kettle.json",
+      "characters/twill.json",
+      "characters/bobbin.json"
+    ],
+    "ballSkins": [
+      "ball-skins/quilt-ball.json"
+    ],
+    "music": [
+      "music/buttonhook-bustle.json",
+      "music/gingham-hill.json",
+      "music/under-the-blanket.json"
+    ]
+  },
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors",
+  "creditsFile": "CREDITS.md"
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:street-lamp",
+  "name": "Tulip Lamp",
+  "category": "prop",
+  "sizeCm": 230,
+  "weightGrams": 77624,
+  "points": 220,
+  "model": {
+    "gltf": "models/street-lamp.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -48,7 +48,7 @@ function packFiles(
   content: Array<[string, Uint8Array]>,
 ): Map<string, Uint8Array> {
   const version = info.version ?? '1.0.0';
-  const description = info.description ?? `${info.title}, a Katamari Web pack`;
+  const description = info.description ?? `${info.title}, a Bundlebop pack`;
   const manifest: KatamariPackManifest = {
     schemaVersion: '1.0.0',
     id,

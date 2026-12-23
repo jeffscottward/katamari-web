@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "id": "story:sunbeam-study",
   "name": "Sunbeam Study",
-  "description": "Chapter 1: Roll up scattered desk treasures, crafts, and cozy furniture to kindle a warm morning star.",
+  "description": "Chapter 1: Roll up scattered desk treasures, crafts, and cozy furniture for the first bundle of the day.",
   "startDiameterCm": 24,
   "targetDiameterCm": 70,
   "timeLimitSec": 180,
@@ -858,7 +858,7 @@
       "rotationY": 0
     },
     {
-      "objectId": "story:egg-mystery-block",
+      "objectId": "story:secret-moth-lamp",
       "position": [
         5.2,
         0.28,
@@ -867,7 +867,7 @@
       "rotationY": 0.4
     },
     {
-      "objectId": "story:egg-heart-cube",
+      "objectId": "story:secret-pocket-whale",
       "position": [
         -5.6,
         0.2,
@@ -880,7 +880,7 @@
     {
       "kind": "diameterCm",
       "targetValue": 70,
-      "label": "Grow your Katamari to 70 cm"
+      "label": "Grow your bundle to 70 cm"
     },
     {
       "kind": "tagCount",
@@ -894,11 +894,11 @@
     "order": 1,
     "musicTrackId": "sunny-tatami",
     "briefing": [
-      "Grand Architect Nova: \"Ah, my trusty Roller! Last night my compass slipped and knocked three constellations straight out of the sky!\"",
+      "Selvedge: \"Morning. The roof leaked and three whole quilts came apart. We need stuffing, thread and a great deal of stuff.\"",
       "Start in the Sunbeam Study. Scoop up desk trinkets, snag glowing power-ups, and grow a bright 70 cm core!"
     ],
-    "successLine": "Grand Architect Nova: \"Magnificent luster! That study cluster shines like a brand-new dawn star!\"",
-    "retryLine": "Grand Architect Nova: \"A bit cozy still! Charge your Spin Dash and scoop up the desk shelves next try.\""
+    "successLine": "Selvedge: \"Firm in the middle, odd at the edges. That is a proper bundle.\"",
+    "retryLine": "Selvedge: \"Too small to mend a sock. Use the dash and try the shelves.\""
   },
   "packDependencies": [
     "@jeffscottward/katamari-pack-starter"

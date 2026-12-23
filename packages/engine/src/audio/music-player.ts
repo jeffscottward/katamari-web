@@ -40,7 +40,7 @@ const PROCEDURAL_TRACKS: readonly ProceduralTrackPattern[] = [
     info: {
       id: 'sunny-tatami',
       title: 'Sunny Tatami Bounce',
-      artist: 'Katamari Web Synth (Original)',
+      artist: 'Bundlebop workshop synth',
       source: 'procedural',
       bpm: 124,
       license: 'CC0-1.0',
@@ -62,7 +62,7 @@ const PROCEDURAL_TRACKS: readonly ProceduralTrackPattern[] = [
     info: {
       id: 'clover-waltz',
       title: 'Clover Courtyard Waltz',
-      artist: 'Katamari Web Synth (Original)',
+      artist: 'Bundlebop workshop synth',
       source: 'procedural',
       bpm: 112,
       license: 'CC0-1.0',
@@ -83,7 +83,7 @@ const PROCEDURAL_TRACKS: readonly ProceduralTrackPattern[] = [
     info: {
       id: 'neon-lantern',
       title: 'Neon Lantern Funk',
-      artist: 'Katamari Web Synth (Original)',
+      artist: 'Bundlebop workshop synth',
       source: 'procedural',
       bpm: 128,
       license: 'CC0-1.0',
@@ -104,8 +104,8 @@ const PROCEDURAL_TRACKS: readonly ProceduralTrackPattern[] = [
   {
     info: {
       id: 'constellation-parade',
-      title: 'Constellation Parade',
-      artist: 'Katamari Web Synth (Original)',
+      title: 'Patchwork Parade',
+      artist: 'Bundlebop workshop synth',
       source: 'procedural',
       bpm: 134,
       license: 'CC0-1.0',

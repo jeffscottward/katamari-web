@@ -126,8 +126,8 @@ test.describe('packs', () => {
     await page.getByTestId(`remove-${CARNIVAL}`).click();
     await expect.poll(() => mods(page)).toMatchObject({
       packs: [],
-      characterId: 'starter:cosmic-roller',
-      skinId: 'starter:classic-core',
+      characterId: 'bundlebop:mopsy',
+      skinId: 'bundlebop:quilt-ball',
     });
     expect(problems).toEqual([]);
   });
@@ -422,6 +422,11 @@ test('two tabs do not overwrite each other', async ({ page, context }) => {
   await expect(other.getByTestId('editor-title')).toHaveText('Not blocked');
 });
 
+test('a new player starts with the quilt ball and the Mending Crew', async ({ page }) => {
+  await openGame(page);
+  await expect.poll(() => mods(page)).toMatchObject({ characterId: 'bundlebop:mopsy', skinId: 'bundlebop:quilt-ball' });
+});
+
 test('a character whose model does not load falls back instead of stopping the game', async ({ page }) => {
   await openGame(page);
   await page.getByTestId('btn-customize').click();
@@ -440,7 +445,7 @@ test('a character whose model does not load falls back instead of stopping the g
   });
   await page.reload();
   await ready(page);
-  expect((await mods(page)).characterId).toBe('starter:cosmic-roller');
+  expect((await mods(page)).characterId).toBe('bundlebop:mopsy');
   await page.evaluate(() => window.__KATAMARI__!.startMission('story:sunbeam-study'));
   expect(await screen(page)).toBe('playing');
 });

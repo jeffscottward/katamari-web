@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:goose-parade",
+  "name": "Goose Parade",
+  "category": "mover",
+  "sizeCm": 80,
+  "weightGrams": 6156,
+  "points": 170,
+  "model": {
+    "gltf": "models/goose-parade.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "mover"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

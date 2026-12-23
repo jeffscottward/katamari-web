@@ -117,7 +117,7 @@ export async function preparePackInstall(source: InstallSource, env: InstallEnv)
   }
 
   if (!files.has('pack.json')) {
-    throw new PackError(`"${name}" is not a Katamari pack.`, [
+    throw new PackError(`"${name}" is not a Bundlebop pack.`, [
       { file: 'pack.json', rule: 'missing-file', message: 'the package has no pack.json' },
     ]);
   }

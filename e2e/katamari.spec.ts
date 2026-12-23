@@ -152,7 +152,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await page.getByTestId('btn-options').click();
     await expect(page.getByTestId('modal-options')).toBeVisible();
     const initialTrackCount = await page.getByTestId('opt-track-select').locator('option').count();
-    expect(initialTrackCount).toBe(4);
+    expect(initialTrackCount).toBe(7);
 
     // Upload a tiny silent client-only WAV via local music loader
     const silentWav = Buffer.from(
@@ -164,9 +164,9 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
       mimeType: 'audio/wav',
       buffer: silentWav,
     });
-    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(5);
+    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(8);
     await page.getByTestId('btn-clear-local-music').click();
-    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(4);
+    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(7);
     await page.getByTestId('btn-options-close').click();
 
     await page.getByTestId('btn-credits').click();
@@ -174,21 +174,21 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await expect(page.getByTestId('credits-content')).toContainText('CC0-1.0');
     await page.getByTestId('btn-credits-close').click();
 
-    // 2. Story Mode Select + Grand Architect Nova briefing + Character Pick
+    // 2. Story Mode Select + Selvedge briefing + Character Pick
     await page.getByTestId('btn-start-story').click();
     await expect(page.getByTestId('screen-select')).toBeVisible();
-    await expect(page.getByTestId('nova-briefing')).toContainText('Grand Architect Nova');
+    await expect(page.getByTestId('nova-briefing')).toContainText('The workshop needs a city');
     await page.getByTestId('char-card-story:prism-scout').click();
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase2-story-select-desktop.png') });
 
-    // Launch Chapter 1: Sunbeam Study
+    // Launch Chapter 1: Buttonhook City
     await page.getByTestId('btn-launch-mission').click();
     await expect(page.getByTestId('hud-gameplay')).toBeVisible();
     await expect(page.getByTestId('hud-timer')).toBeVisible();
     await expect(page.getByTestId('hud-minimap')).toBeVisible();
 
     const startSnap = await getSnap(page);
-    expect(startSnap.levelId).toBe('story:sunbeam-study');
+    expect(startSnap.levelId).toBe('bundlebop:buttonhook-city');
     expect(startSnap.exploredRatio).toBeGreaterThan(0);
     expect(startSnap.exploredRatio).toBeLessThan(0.5);
 
@@ -448,12 +448,12 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
 
     await expect(page.getByTestId('touch-overlay')).toBeVisible();
     await expect(page.getByTestId('hud-minimap')).toBeVisible();
-    await expect(page.getByTestId('version-badge')).toBeVisible();
+    // The version shows in menus only.
+    await expect(page.getByTestId('version-badge')).toBeHidden();
 
     // Verify ZERO HUD overlap on 375x812 portrait
     await assertNoOverlap(page.getByTestId('touch-stick-left'), page.getByTestId('hud-minimap'), '375 portrait left-stick vs minimap');
     await assertNoOverlap(page.getByTestId('touch-stick-right'), page.getByTestId('hud-minimap'), '375 portrait right-stick vs minimap');
-    await assertNoOverlap(page.getByTestId('touch-stick-right'), page.getByTestId('version-badge'), '375 portrait right-stick vs version');
 
     const initial = await getSnap(page);
 
@@ -514,7 +514,6 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await page.waitForTimeout(200);
     await assertNoOverlap(page.getByTestId('touch-stick-left'), page.getByTestId('hud-minimap'), '812 landscape left-stick vs minimap');
     await assertNoOverlap(page.getByTestId('touch-stick-right'), page.getByTestId('hud-minimap'), '812 landscape right-stick vs minimap');
-    await assertNoOverlap(page.getByTestId('touch-stick-right'), page.getByTestId('version-badge'), '812 landscape right-stick vs version');
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phone-landscape-812x375.png') });
 
     expect(errors).toEqual([]);

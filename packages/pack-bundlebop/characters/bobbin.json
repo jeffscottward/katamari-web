@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:bobbin",
+  "name": "Bobbin",
+  "rigStyle": "stiff",
+  "heightCm": 24,
+  "model": {
+    "gltf": "models/bobbin.gltf",
+    "scale": 1
+  },
+  "accentColor": "#7a4b8f",
+  "bio": "A thread spool who keeps the crew together and counts everything twice.",
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

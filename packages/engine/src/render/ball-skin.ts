@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { KatamariBallSkinDef } from '@jeffscottward/katamari-schema';
 
 /** Used when a chosen skin is missing, for example after its pack was removed. */
-export const DEFAULT_BALL_SKIN_ID = 'starter:classic-core';
+export const DEFAULT_BALL_SKIN_ID = 'bundlebop:quilt-ball';
 
 const AXES: ReadonlyArray<readonly [number, number, number]> = [
   [0, 1, 0],

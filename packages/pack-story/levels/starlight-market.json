@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "id": "story:starlight-market",
   "name": "Starlight Night Market",
-  "description": "Chapter 3: Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets to build a dazzling 150 cm star!",
+  "description": "Chapter 3: Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets for a 150 cm market bundle.",
   "startDiameterCm": 40,
   "targetDiameterCm": 150,
   "timeLimitSec": 240,
@@ -833,7 +833,7 @@
       "rotationY": 0
     },
     {
-      "objectId": "story:egg-block-blade",
+      "objectId": "story:secret-left-glove",
       "position": [
         0,
         0.36,
@@ -842,7 +842,7 @@
       "rotationY": 0.2
     },
     {
-      "objectId": "story:egg-mystery-block",
+      "objectId": "story:secret-moth-lamp",
       "position": [
         8.6,
         0.28,
@@ -855,7 +855,7 @@
     {
       "kind": "diameterCm",
       "targetValue": 150,
-      "label": "Grow your Katamari to 150 cm"
+      "label": "Grow your bundle to 150 cm"
     },
     {
       "kind": "tagCount",
@@ -869,11 +869,11 @@
     "order": 3,
     "musicTrackId": "neon-lantern",
     "briefing": [
-      "Grand Architect Nova: \"One grand centerpiece left! The Starlight Night Market is bursting with glowing lanterns and arcade cabinets!\"",
-      "Roll to 150 cm to restore the Crown Nebula — use Mega Bloom to snatch big market carts ahead of schedule!"
+      "Selvedge: \"Last quilt. The night market has lanterns, cabinets and nobody counting them.\"",
+      "Roll to 150 cm to finish the last quilt. Use Mega Bloom to snatch big market carts ahead of schedule!"
     ],
-    "successLine": "Grand Architect Nova: \"All three constellations restored! The whole cosmos is dancing to your roll!\"",
-    "retryLine": "Grand Architect Nova: \"The night market is still open! Chain Magnet and Mega Bloom to sweep the arcade stage!\""
+    "successLine": "Selvedge: \"Three quilts, all mended. Put the kettle on. No, not you, Kettle.\"",
+    "retryLine": "Selvedge: \"The market is still open. Use the magnet and Mega Bloom together.\""
   },
   "packDependencies": [
     "@jeffscottward/katamari-pack-starter"

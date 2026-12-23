@@ -64,8 +64,20 @@ export interface KatamariObjectDef {
   author: string;
 }
 
-export type SurfaceKind = 'floor' | 'rug' | 'platform' | 'ramp' | 'wall' | 'decor';
+export type SurfaceKind = 'floor' | 'rug' | 'platform' | 'ramp' | 'wall' | 'decor' | 'launcher';
 export type RampDirection = '+x' | '-x' | '+z' | '-z';
+
+export type MotionStyle = 'walk' | 'roll' | 'hop' | 'fly';
+
+/** Closed path. Points are offsets in metres from the authored position. */
+export interface MotionPathDef {
+  points: Vec3Tuple[];
+  speedMps: number;
+  /** Start position along the path, 0 to 1. */
+  phase?: number;
+  /** How the model moves while it travels. */
+  style?: MotionStyle;
+}
 
 export interface LevelSurfaceDef {
   id: string;
@@ -76,6 +88,10 @@ export interface LevelSurfaceDef {
   rampDirection?: RampDirection;
   climbable?: boolean;
   materialTag?: string;
+  /** Upward speed in m/s that a launcher gives the ball. */
+  launchSpeedMps?: number;
+  /** A moving platform carries the ball that stands on it. */
+  motion?: MotionPathDef;
 }
 
 export interface LevelPlacementDef {
@@ -84,6 +100,7 @@ export interface LevelPlacementDef {
   position: Vec3Tuple;
   rotationY?: number;
   scaleMultiplier?: number;
+  motion?: MotionPathDef;
 }
 
 export interface LevelObjectiveDef {

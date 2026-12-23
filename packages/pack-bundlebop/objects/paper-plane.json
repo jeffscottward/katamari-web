@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:paper-plane",
+  "name": "Paper Plane",
+  "category": "mover",
+  "sizeCm": 46,
+  "weightGrams": 1631,
+  "points": 130,
+  "model": {
+    "gltf": "models/paper-plane.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "mover"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

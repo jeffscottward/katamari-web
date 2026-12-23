@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "id": "story:clover-courtyard",
   "name": "Clover Courtyard",
-  "description": "Chapter 2: Roll across sunlit lawns, stepped garden terraces, and stone paths to weave a verdant 110 cm star.",
+  "description": "Chapter 2: Roll across sunlit lawns, stepped garden terraces, and stone paths for a 110 cm garden bundle.",
   "startDiameterCm": 32,
   "targetDiameterCm": 110,
   "timeLimitSec": 210,
@@ -841,7 +841,7 @@
       "rotationY": 0
     },
     {
-      "objectId": "story:egg-tri-shard",
+      "objectId": "story:secret-clockwork-egg",
       "position": [
         0,
         0.32,
@@ -850,7 +850,7 @@
       "rotationY": 0
     },
     {
-      "objectId": "story:egg-prism-gem",
+      "objectId": "story:secret-singing-pear",
       "position": [
         -8.4,
         0.24,
@@ -863,7 +863,7 @@
     {
       "kind": "diameterCm",
       "targetValue": 110,
-      "label": "Grow your Katamari to 110 cm"
+      "label": "Grow your bundle to 110 cm"
     },
     {
       "kind": "tagCount",
@@ -877,11 +877,11 @@
     "order": 2,
     "musicTrackId": "clover-waltz",
     "briefing": [
-      "Grand Architect Nova: \"Splendid warm-up! Now the Emerald Meadow constellation needs a lush 110 cm garden star.\"",
+      "Selvedge: \"The second quilt was a garden. I need 110 cm of garden, roots included.\"",
       "Climb the stone ramps to the gazebo, grab Hyper Bolt for extra climbing punch, and watch for shimmering relics!"
     ],
-    "successLine": "Grand Architect Nova: \"What a leafy marvel! Even the garden gnomes look proud orbiting up there!\"",
-    "retryLine": "Grand Architect Nova: \"Almost blooming! Scoop the watering cans and stone lanterns once you pass 78 cm.\""
+    "successLine": "Selvedge: \"There is a gnome in this. Good. Leave him in.\"",
+    "retryLine": "Selvedge: \"Nearly. Past 78 cm, the watering cans and stone lanterns come loose.\""
   },
   "packDependencies": [
     "@jeffscottward/katamari-pack-starter"

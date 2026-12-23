@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:tuba-player",
+  "name": "Tuba Player",
+  "category": "prop",
+  "sizeCm": 115,
+  "weightGrams": 14707,
+  "points": 140,
+  "model": {
+    "gltf": "models/tuba-player.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}
