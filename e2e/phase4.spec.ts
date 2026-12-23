@@ -227,7 +227,7 @@ test('editor: build, undo, save, reload, play and return', async ({ page }) => {
   await page.getByTestId('editor-goal').blur();
   await expect(page.getByTestId('editor-problems')).toContainText('Ready to play. 41 objects');
   // The largest size that the editor promises follows the growth of the level.
-  const promised = async () => Number(/up to about (\d+) cm/.exec((await page.getByTestId('editor-problems').textContent()) ?? '')?.[1]);
+  const promised = async () => Number(/about (\d+) cm/.exec((await page.getByTestId('editor-problems').textContent()) ?? '')?.[1]);
   const normal = await promised();
   await page.getByTestId('editor-growth').fill('0.05');
   await page.getByTestId('editor-growth').blur();
