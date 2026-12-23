@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build all packages & web app
+        run: pnpm build
+
       - name: Validate content packs against JSON Schema
         run: pnpm validate:packs
 
@@ -41,9 +44,6 @@ jobs:
 
       - name: Unit & integration tests
         run: pnpm test
-
-      - name: Build all packages & web app
-        run: pnpm build
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install chromium --with-deps
