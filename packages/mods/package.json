@@ -3,7 +3,7 @@
   "version": "0.4.1",
   "private": true,
   "type": "module",
-  "description": "Install, store and export Katamari Web content packs from npm or .tgz files, in the browser or in Node",
+  "description": "Check, store and export content packs (.tgz files), in the browser or in Node",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
