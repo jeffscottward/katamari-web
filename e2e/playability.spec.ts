@@ -44,24 +44,26 @@ test('phone: one tap starts sound, pickups are audible, and no HUD panel covers 
   await expect.poll(peak, audible).toBeGreaterThan(0.02);
   await page.keyboard.up('KeyW');
 
-  // Show the multiplayer standings and a power-up too: they are hidden in a normal single-player start.
-  await page.evaluate(() => {
+  // Nothing in the gameplay HUD paints a dark area behind its text. The multiplayer standings and a power-up are
+  // hidden in a normal start, so add them; measure in the same call, before the next frame can remove them.
+  const panels = await page.evaluate(() => {
     document.querySelector('#hud-mp-standings')!.classList.add('visible');
     document.querySelector('.mp-hud-list')!.innerHTML = '<div class="mp-hud-row is-self">1. Player 24.0 cm</div>';
     document.querySelector('#hud-powerups')!.innerHTML = '<span class="powerup-pill turbo">Turbo 8 s</span>';
+    const paints = (el: Element) => {
+      const style = getComputedStyle(el);
+      const alpha = Number(/rgba\(.*, ([\d.]+)\)/.exec(style.backgroundColor)?.[1] ?? 1);
+      return style.backgroundImage !== 'none' || alpha > 0.15;
+    };
+    const large = [...document.querySelectorAll('#hud-gameplay *')].filter((el) => {
+      const box = el.getBoundingClientRect();
+      return box.width * box.height > 2500;
+    });
+    const labels = [...document.querySelectorAll('#hud-gameplay *')].filter((el) =>
+      el.matches('.powerup-pill, .mp-hud-row, .goal-pill, .icon-btn, .hud-toast'),
+    );
+    return [...large, ...labels].filter(paints).map((el) => el.id || el.className);
   });
-  // No element of the gameplay HUD paints a dark area behind its text.
-  const panels = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('#hud-gameplay *')]
-      .filter((el) => {
-        const box = el.getBoundingClientRect();
-        const bg = getComputedStyle(el);
-        const alpha = Number(/rgba\(.*, ([\d.]+)\)/.exec(bg.backgroundColor)?.[1] ?? 1);
-        const paints = bg.backgroundImage !== 'none' || alpha > 0.15;
-        return paints && box.width * box.height > 2500;
-      })
-      .map((el) => el.id || el.className),
-  );
   expect(panels).toEqual([]);
   expect(problems).toEqual([]);
 });
