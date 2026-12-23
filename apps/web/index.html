@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#0b1120" />
-    <title>Katamari Web — Story, Multiplayer &amp; Ghosts</title>
+    <title>Bundlebop</title>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -17,7 +17,7 @@
   <body>
     <div id="app" data-screen="splash">
       <!-- Single Full-Bleed WebGL Canvas (Attract Backdrop / Gameplay / Pause 3D Explored Automap) -->
-      <div id="viewport" aria-label="Katamari 3D Game Canvas"></div>
+      <div id="viewport" aria-label="Bundlebop game view"></div>
 
       <!-- Kinetic Arcade VFX Layers (Speed lines, Floating Text Popups, Confetti) -->
       <div id="vfx-speed-lines" class="vfx-speed-lines" aria-hidden="true"></div>
@@ -36,24 +36,17 @@
         <div class="splash-card">
           <div class="splash-emblem" aria-hidden="true">
             <svg viewBox="0 0 80 80" width="72" height="72">
-              <defs>
-                <radialGradient id="splashBallGrad" cx="35%" cy="35%" r="65%">
-                  <stop offset="0%" stop-color="#4ade80" />
-                  <stop offset="70%" stop-color="#16a34a" />
-                  <stop offset="100%" stop-color="#14532d" />
-                </radialGradient>
-              </defs>
-              <circle cx="40" cy="40" r="30" fill="url(#splashBallGrad)" stroke="#facc15" stroke-width="4" />
-              <circle cx="28" cy="27" r="7" fill="#f43f5e" />
-              <circle cx="54" cy="34" r="6" fill="#38bdf8" />
-              <circle cx="38" cy="54" r="6" fill="#fbbf24" />
-              <polygon points="40,4 43,13 52,13 45,18 47,27 40,22 33,27 35,18 28,13 37,13" fill="#fde047" />
+              <circle cx="40" cy="40" r="30" fill="#fff4dc" />
+              <path d="M40 10a30 30 0 0 1 30 30H40z M40 70a30 30 0 0 1-30-30h30z" fill="#e8553d" />
+              <path d="M40 12v56M12 40h56" stroke="#2b2a3d" stroke-width="2" stroke-dasharray="4 4" />
+              <g fill="#1f9e96"><circle cx="27" cy="27" r="6" /><circle cx="54" cy="54" r="6" /></g>
+              <g fill="#f4b32e"><circle cx="54" cy="27" r="6" /><circle cx="27" cy="54" r="6" /></g>
             </svg>
           </div>
-          <p class="splash-kicker">ORIGINAL MODULAR 3D ROLLING GAME</p>
-          <h1 class="splash-title">KATAMARI WEB</h1>
+          <p class="splash-kicker">THE MENDING CREW PRESENTS</p>
+          <h1 class="splash-title">BUNDLEBOP</h1>
           <p class="splash-subtitle">
-            Roll up rooms, gardens &amp; starlight markets into brand-new constellations.
+            Roll up loose things. Bring the workshop one enormous bundle.
           </p>
 
           <nav class="splash-menu" aria-label="Main Menu">
@@ -115,7 +108,7 @@
       </section>
 
       <!-- ================================================================
-           SCREEN 2: STORY / MISSION & CHARACTER SELECT (+ NOVA BRIEFING)
+           SCREEN 2: STORY / MISSION & CHARACTER SELECT (+ BRIEFING)
            ================================================================ -->
       <section
         id="screen-select"
@@ -126,7 +119,7 @@
         <div class="select-shell">
           <div class="select-header">
             <div>
-              <p class="panel-kicker">GRAND ARCHITECT NOVA'S STAR LOOM</p>
+              <p class="panel-kicker">THE MENDING WORKSHOP</p>
               <h2 class="panel-title">Story Mode &amp; Missions</h2>
             </div>
             <button id="btn-select-back" class="icon-btn" type="button" data-testid="btn-select-back">
@@ -141,20 +134,18 @@
               <div id="mission-list" class="mission-list" data-testid="mission-list"></div>
             </div>
 
-            <!-- Right column: Grand Architect Nova Briefing + Character Picker -->
+            <!-- Right column: Selvedge briefing + Character Picker -->
             <div class="select-col select-col-right">
               <div class="nova-briefing-card" data-testid="nova-briefing">
                 <div class="nova-avatar" aria-hidden="true">
                   <svg viewBox="0 0 64 64" width="54" height="54">
-                    <polygon
-                      points="32,4 39,20 56,22 43,34 46,52 32,43 18,52 21,34 8,22 25,20"
-                      fill="#fbbf24"
-                      stroke="#fef08a"
-                      stroke-width="2"
-                    />
-                    <rect x="20" y="25" width="24" height="8" rx="4" fill="#0f172a" />
-                    <circle cx="27" cy="29" r="2.2" fill="#22d3ee" />
-                    <circle cx="37" cy="29" r="2.2" fill="#22d3ee" />
+                    <path d="M8 44a22 20 0 0 1 40 0z" fill="#e8553d" />
+                    <path d="M28 25v19M17 30l4 14M39 30l-4 14" stroke="#fff4dc" stroke-width="2" stroke-dasharray="3 3" />
+                    <path d="M20 28l-5-12M30 24l1-14M39 29l7-11" stroke="#f0dfbf" stroke-width="2" />
+                    <g fill="#f4b32e"><circle cx="15" cy="15" r="3.5" /><circle cx="46" cy="17" r="3.5" /></g>
+                    <circle cx="31" cy="9" r="3.5" fill="#1f9e96" />
+                    <path d="M46 34h8a6 6 0 0 1 6 6v4H46z M13 44h9v8h-9z M35 44h9v8h-9z" fill="#5fae57" />
+                    <circle cx="54" cy="39" r="1.8" fill="#2b2a3d" />
                   </svg>
                 </div>
                 <div class="nova-copy">
@@ -164,7 +155,7 @@
                 </div>
               </div>
 
-              <h3 class="section-label">2. Choose Rigged Roller</h3>
+              <h3 class="section-label">2. Choose Your Crew Member</h3>
               <button id="btn-select-customize" class="icon-btn" type="button" data-testid="btn-select-customize">
                 Customize character and ball
               </button>
@@ -196,7 +187,7 @@
       <div id="hud-gameplay" class="hud-gameplay" data-testid="hud-gameplay">
         <header class="hud-top">
           <!-- Katamari Size Gauge -->
-          <section class="size-card" aria-label="Katamari Size Gauge" data-testid="hud-size-card">
+          <section class="size-card" aria-label="Bundle size" data-testid="hud-size-card">
             <div class="gauge-ring-wrap">
               <svg class="gauge-svg" viewBox="0 0 88 88" aria-hidden="true">
                 <circle class="gauge-track" cx="44" cy="44" r="36" />
@@ -293,7 +284,7 @@
           </section>
         </header>
 
-        <!-- Substrip: Active Power-Ups, Ghost Split Delta & Launch Star CTA -->
+        <!-- Substrip: Active Power-Ups, Ghost Split Delta & Deliver Bundle button -->
         <div id="hud-substrip" class="hud-substrip">
           <div id="hud-powerups" class="hud-powerups" data-testid="hud-powerups"></div>
           <div id="hud-ghost-pill" class="hud-ghost-pill" data-testid="hud-ghost-pill"></div>
@@ -303,7 +294,7 @@
             type="button"
             data-testid="btn-launch-star"
           >
-            ★ Launch Star!
+            Deliver Bundle
           </button>
         </div>
 
@@ -462,7 +453,7 @@
           <div class="results-top">
             <div id="results-grade" class="results-grade" data-testid="results-grade">S</div>
             <div class="results-headline">
-              <p id="results-kicker" class="panel-kicker">STAR LAUNCHED!</p>
+              <p id="results-kicker" class="panel-kicker">BUNDLE DELIVERED!</p>
               <h2 id="results-level-name" class="panel-title">Sunbeam Study</h2>
               <p id="results-nova-line" class="results-nova-line"></p>
             </div>
@@ -840,8 +831,8 @@
         </div>
       </section>
 
-      <!-- Bottom-Corner Version Label (always visible, clear of sticks & minimap) -->
-      <div id="version-badge" class="version-badge" data-testid="version-badge">v0.5.0</div>
+      <!-- Version label: menus only, hidden during play -->
+      <div id="version-badge" class="version-badge" data-testid="version-badge">v0.6.0</div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

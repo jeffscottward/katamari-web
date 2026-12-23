@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:pie-waiter",
+  "name": "Pie Waiter",
+  "category": "mover",
+  "sizeCm": 112,
+  "weightGrams": 13803,
+  "points": 190,
+  "model": {
+    "gltf": "models/pie-waiter.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_ceramic",
+    "bump": "bump_ceramic",
+    "drop": "drop_ceramic",
+    "sfxCategory": "ceramic"
+  },
+  "tags": [
+    "mover"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

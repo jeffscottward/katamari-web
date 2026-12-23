@@ -1,7 +1,8 @@
-import { DEFAULT_BALL_SKIN_ID, LOW_POLY } from '@jeffscottward/katamari-engine';
+import { LOW_POLY } from '@jeffscottward/katamari-engine';
 
 const KEY = 'katamari:prefs:v1';
-export const DEFAULT_CHARACTER_ID = 'starter:cosmic-roller';
+export const DEFAULT_CHARACTER_ID = 'bundlebop:mopsy';
+export const DEFAULT_SKIN_ID = 'bundlebop:quilt-ball';
 
 export interface Prefs {
   characterId: string;
@@ -14,7 +15,7 @@ export interface Prefs {
 
 const DEFAULTS: Prefs = {
   characterId: DEFAULT_CHARACTER_ID,
-  skinId: DEFAULT_BALL_SKIN_ID,
+  skinId: DEFAULT_SKIN_ID,
   style: LOW_POLY,
   author: '',
 };

@@ -52,11 +52,11 @@ test.describe('packs', () => {
     const folders = fs.readdirSync('packs', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
     expect(folders).toContain('carnival');
     const state = await mods(page);
-    expect(state.modules).toEqual(['pack-starter', 'level-living-room', 'pack-story', 'realistic', ...folders]);
+    expect(state.modules).toEqual(['bundlebop', 'pack-starter', 'level-living-room', 'pack-story', 'realistic', ...folders]);
     expect(state).toMatchObject({ failedModules: [], packs: [], broken: [] });
 
     await page.getByTestId('btn-gallery').click();
-    await expect(page.getByTestId('gallery-body').locator('article')).toHaveCount(4 + folders.length);
+    await expect(page.getByTestId('gallery-body').locator('article')).toHaveCount(5 + folders.length);
     for (const folder of folders) {
       const { name } = JSON.parse(fs.readFileSync(`packs/${folder}/pack.json`, 'utf8')) as { name: string };
       const { name: packageName } = JSON.parse(fs.readFileSync(`packs/${folder}/package.json`, 'utf8')) as { name: string };
@@ -94,7 +94,7 @@ test.describe('packs', () => {
     await page.route(/carnival.*\.tgz/, (route) => route.abort());
     await page.reload();
     await ready(page);
-    expect(await mods(page)).toMatchObject({ failedModules: ['carnival'], characterId: 'starter:cosmic-roller' });
+    expect(await mods(page)).toMatchObject({ failedModules: ['carnival'], characterId: 'bundlebop:mopsy' });
     await page.getByTestId('btn-gallery').click();
     await expect(page.getByTestId(`card-${CARNIVAL}`)).toContainText('could not be downloaded');
     await page.unroute(/carnival.*\.tgz/);
@@ -413,6 +413,11 @@ test('two tabs do not overwrite each other', async ({ page, context }) => {
   expect((await mods(other)).levels).toHaveLength(3);
 });
 
+test('a new player starts with the quilt ball and the Mending Crew', async ({ page }) => {
+  await openGame(page);
+  await expect.poll(() => mods(page)).toMatchObject({ characterId: 'bundlebop:mopsy', skinId: 'bundlebop:quilt-ball' });
+});
+
 test('a character whose model does not load falls back instead of stopping the game', async ({ page }) => {
   await openGame(page);
   await page.getByTestId('btn-customize').click();
@@ -431,7 +436,7 @@ test('a character whose model does not load falls back instead of stopping the g
   });
   await page.reload();
   await ready(page);
-  expect((await mods(page)).characterId).toBe('starter:cosmic-roller');
+  expect((await mods(page)).characterId).toBe('bundlebop:mopsy');
   await page.evaluate(() => window.__KATAMARI__!.startMission('story:sunbeam-study'));
   expect(await screen(page)).toBe('playing');
 });

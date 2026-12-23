@@ -4,8 +4,8 @@
  * Produces 100% original CC0-1.0 low-poly GLTF 2.0 assets:
  *  - 3 rigged characters (Prism Scout, Orbit Sprout, Nebula Knight)
  *  - 3 power-up artifacts (Star Magnet, Hyper Bolt, Mega Bloom)
- *  - 5 video-game nod easter eggs (Mystery Question Cube, Emerald Chaos Gem,
- *    Weighted Heart Cube, Voxel Relic Blade, Golden Tri-Shard)
+ *  - 5 workshop secrets (Moth Lamp, Singing Pear, Pocket Whale,
+ *    The Left Glove, Clockwork Egg)
  *  - 10 themed garden & night-market collectibles
  *  - 3 story campaign levels (Sunbeam Study, Clover Courtyard, Starlight Night Market)
  *  - pack.json, CREDITS.md, src/gltf-assets.json, src/index.ts
@@ -187,117 +187,108 @@ const OBJECT_SPECS = [
         .addTorus(0.64, 0.055, 14, 6, 0, 0, 0, '#f472b6', 0.25, 0.35),
   },
 
-  // === 5 ORIGINAL CC0 VIDEO-GAME NOD EASTER EGGS ===
+  // === 5 WORKSHOP SECRETS (original designs) ===
   {
-    id: 'egg-mystery-block',
-    name: 'Mystery Question Cube',
+    id: 'secret-moth-lamp',
+    name: 'Moth Lamp',
     category: 'easter-egg',
     sizeCm: 18,
-    weightGrams: 640,
-    points: 500,
-    sfxCategory: 'metal',
-    easterEgg: {
-      nod: 'Homage to classic coin-popping brick platformers',
-      hint: 'A golden question cube waits near elevated shelves.',
-    },
-    tags: ['easter-egg', 'relic', 'golden'],
-    build: () =>
-      new MeshBuilder()
-        .addBox(1.0, 1.0, 1.0, 0, 0, 0, '#f59e0b', 0.32, 0.35)
-        .addBox(0.86, 0.86, 1.04, 0, 0, 0, '#fbbf24', 0.3, 0.35)
-        .addBox(1.04, 0.86, 0.86, 0, 0, 0, '#fbbf24', 0.3, 0.35)
-        // Geometric "?" relief on +Z and -Z faces
-        .addBox(0.32, 0.1, 0.08, 0, 0.24, 0.53, '#fffbeb', 0.3)
-        .addBox(0.1, 0.22, 0.08, 0.11, 0.14, 0.53, '#fffbeb', 0.3)
-        .addBox(0.2, 0.1, 0.08, 0.03, 0.02, 0.53, '#fffbeb', 0.3)
-        .addBox(0.11, 0.11, 0.08, 0, -0.22, 0.53, '#fffbeb', 0.3)
-        .addBox(0.1, 0.1, 0.08, -0.34, 0.34, 0.53, '#92400e', 0.5)
-        .addBox(0.1, 0.1, 0.08, 0.34, 0.34, 0.53, '#92400e', 0.5)
-        .addBox(0.1, 0.1, 0.08, -0.34, -0.34, 0.53, '#92400e', 0.5)
-        .addBox(0.1, 0.1, 0.08, 0.34, -0.34, 0.53, '#92400e', 0.5),
-  },
-  {
-    id: 'egg-prism-gem',
-    name: 'Emerald Chaos Gem',
-    category: 'easter-egg',
-    sizeCm: 16,
-    weightGrams: 480,
+    weightGrams: 420,
     points: 500,
     sfxCategory: 'glass',
     easterEgg: {
-      nod: 'Homage to supersonic ring-chasing emerald quests',
-      hint: 'Shimmers quietly beside the courtyard stone fountain.',
+      nod: 'Selvedge reads by this lamp. The moth reads too.',
+      hint: 'Someone left it on, near the raised shelves.',
     },
-    tags: ['easter-egg', 'relic', 'crystal'],
+    tags: ['easter-egg', 'secret'],
     build: () =>
       new MeshBuilder()
-        .addOctahedron(0.62, 1.15, 0, 0.05, 0, '#10b981', 0.15, 0.35)
-        .addCylinder(0.46, 0.62, 0.22, 8, 0, 0.25, 0, '#34d399', 0.15, 0.3)
-        .addCylinder(0.05, 0.62, 0.58, 8, 0, -0.15, 0, '#059669', 0.15, 0.35),
+        .addCylinder(0.34, 0.42, 0.16, 6, 0, -0.42, 0, '#7a4b8f')
+        .addSphere(0.32, 4, 6, 0, -0.06, 0, '#f4b32e')
+        .addBox(0.5, 0.04, 0.34, -0.3, 0.4, 0, '#fff4dc', 0.85, 0, 0, 0.5)
+        .addBox(0.5, 0.04, 0.34, 0.3, 0.4, 0, '#fff4dc', 0.85, 0, 0, -0.5),
   },
   {
-    id: 'egg-heart-cube',
-    name: 'Weighted Heart Cube',
+    id: 'secret-singing-pear',
+    name: 'Singing Pear',
     category: 'easter-egg',
-    sizeCm: 20,
-    weightGrams: 820,
-    points: 550,
-    sfxCategory: 'metal',
+    sizeCm: 16,
+    weightGrams: 300,
+    points: 500,
+    sfxCategory: 'organic',
     easterEgg: {
-      nod: 'Homage to science-lab portal-puzzle companions',
-      hint: 'Tucked in a quiet corner waiting to roll with a friend.',
+      nod: 'It only knows one note, and it is proud of that note.',
+      hint: 'Listen beside the courtyard stones.',
     },
-    tags: ['easter-egg', 'relic', 'puzzle'],
+    tags: ['easter-egg', 'secret'],
     build: () =>
       new MeshBuilder()
-        .addBox(0.92, 0.92, 0.92, 0, 0, 0, '#cbd5e1', 0.4, 0.35)
-        .addBox(1.04, 0.26, 1.04, 0, 0.36, 0, '#94a3b8', 0.35, 0.45)
-        .addBox(1.04, 0.26, 1.04, 0, -0.36, 0, '#94a3b8', 0.35, 0.45)
-        .addBox(0.32, 0.32, 0.98, 0, 0, 0, '#f472b6', 0.35, 0.1)
-        .addBox(0.98, 0.32, 0.32, 0, 0, 0, '#f472b6', 0.35, 0.1)
-        .addBox(0.22, 0.22, 1.02, 0, 0, 0, '#ec4899', 0.3, 0.1, 0, Math.PI / 4),
+        .addSphere(0.38, 4, 6, 0, -0.16, 0, '#5fae57')
+        .addCylinder(0.12, 0.3, 0.42, 6, 0, 0.24, 0, '#5fae57')
+        .addBox(0.26, 0.16, 0.08, 0, -0.1, 0.36, '#2b2a3d')
+        .addBox(0.06, 0.2, 0.06, 0, 0.54, 0, '#b9824f'),
   },
   {
-    id: 'egg-block-blade',
-    name: 'Voxel Relic Blade',
-    category: 'easter-egg',
-    sizeCm: 24,
-    weightGrams: 540,
-    points: 600,
-    sfxCategory: 'electronic',
-    easterEgg: {
-      nod: 'Homage to infinite voxel-crafting sandbox adventures',
-      hint: 'Stands proud near the night-market arcade stage.',
-    },
-    tags: ['easter-egg', 'relic', 'voxel'],
-    build: () =>
-      new MeshBuilder()
-        // Diagonal stepped voxel blade
-        .addBox(0.22, 0.22, 0.16, -0.34, -0.34, 0, '#78350f', 0.7)
-        .addBox(0.22, 0.22, 0.16, -0.2, -0.2, 0, '#92400e', 0.7)
-        .addBox(0.46, 0.16, 0.2, -0.1, -0.08, 0, '#0284c7', 0.35, 0.4, 0, -Math.PI / 4)
-        .addBox(0.24, 0.24, 0.14, 0.04, 0.04, 0, '#22d3ee', 0.22, 0.45)
-        .addBox(0.24, 0.24, 0.14, 0.2, 0.2, 0, '#38bdf8', 0.22, 0.45)
-        .addBox(0.24, 0.24, 0.14, 0.36, 0.36, 0, '#67e8f9', 0.22, 0.45),
-  },
-  {
-    id: 'egg-tri-shard',
-    name: 'Golden Tri-Shard',
+    id: 'secret-pocket-whale',
+    name: 'Pocket Whale',
     category: 'easter-egg',
     sizeCm: 20,
     weightGrams: 700,
     points: 550,
-    sfxCategory: 'metal',
+    sfxCategory: 'soft',
     easterEgg: {
-      nod: 'Homage to timeless courage-wisdom-power kingdom quests',
-      hint: 'Glistens atop the sunlit courtyard gazebo.',
+      nod: 'Stitched from one coat pocket. It still has a ticket inside.',
+      hint: 'Asleep in a quiet corner of the study.',
     },
-    tags: ['easter-egg', 'relic', 'golden'],
+    tags: ['easter-egg', 'secret'],
     build: () =>
       new MeshBuilder()
-        .addCylinder(0.01, 0.38, 0.46, 3, 0, 0.26, 0, '#fbbf24', 0.22, 0.75)
-        .addCylinder(0.01, 0.38, 0.46, 3, -0.28, -0.22, 0, '#f59e0b', 0.22, 0.75)
-        .addCylinder(0.01, 0.38, 0.46, 3, 0.28, -0.22, 0, '#f59e0b', 0.22, 0.75),
+        .addBox(0.56, 0.44, 0.8, 0, 0, 0, '#7f9fd1')
+        .addBox(0.5, 0.14, 0.7, 0, -0.24, 0.04, '#fff4dc')
+        .addBox(0.7, 0.08, 0.24, 0, 0.12, -0.52, '#7f9fd1')
+        .addCylinder(0.14, 0.03, 0.26, 5, 0, 0.36, 0.1, '#1f9e96'),
+  },
+  {
+    id: 'secret-left-glove',
+    name: 'The Left Glove',
+    category: 'easter-egg',
+    sizeCm: 24,
+    weightGrams: 90,
+    points: 600,
+    sfxCategory: 'soft',
+    easterEgg: {
+      nod: 'The workshop has forty right gloves. This is the other one.',
+      hint: 'It waves from the night-market stage.',
+    },
+    tags: ['easter-egg', 'secret'],
+    build: () =>
+      new MeshBuilder()
+        .addBox(0.5, 0.46, 0.18, 0, -0.06, 0, '#e8553d')
+        .addBox(0.54, 0.16, 0.22, 0, -0.36, 0, '#fff4dc')
+        .addBox(0.13, 0.36, 0.16, -0.17, 0.32, 0, '#e8553d')
+        .addBox(0.13, 0.42, 0.16, 0, 0.34, 0, '#e8553d')
+        .addBox(0.13, 0.34, 0.16, 0.17, 0.3, 0, '#e8553d')
+        .addBox(0.13, 0.32, 0.16, 0.36, 0.04, 0, '#e8553d', 0.85, 0, 0, -0.7),
+  },
+  {
+    id: 'secret-clockwork-egg',
+    name: 'Clockwork Egg',
+    category: 'easter-egg',
+    sizeCm: 20,
+    weightGrams: 620,
+    points: 550,
+    sfxCategory: 'metal',
+    easterEgg: {
+      nod: 'It hatches every hour, on the hour, into another key.',
+      hint: 'Ticking on top of the garden steps.',
+    },
+    tags: ['easter-egg', 'secret'],
+    build: () =>
+      new MeshBuilder()
+        .addSphere(0.36, 5, 6, 0, 0, 0, '#fff4dc', 0.85, 0, 1.25)
+        .addCylinder(0.38, 0.38, 0.1, 6, 0, 0, 0, '#1f9e96')
+        .addBox(0.06, 0.06, 0.24, 0, 0.06, -0.42, '#f4b32e')
+        .addBox(0.3, 0.2, 0.05, 0, 0.06, -0.54, '#f4b32e'),
   },
 
   // === 10 ORIGINAL THEMED COLLECTIBLES (GARDEN + NIGHT MARKET) ===
@@ -583,7 +574,7 @@ const LEVELS = [
       schemaVersion: '1.0.0',
       id: 'story:sunbeam-study',
       name: 'Sunbeam Study',
-      description: 'Chapter 1: Roll up scattered desk treasures, crafts, and cozy furniture to kindle a warm morning star.',
+      description: 'Chapter 1: Roll up scattered desk treasures, crafts, and cozy furniture for the first bundle of the day.',
       startDiameterCm: 24,
       targetDiameterCm: 70,
       timeLimitSec: 180,
@@ -646,11 +637,11 @@ const LEVELS = [
         { objectId: 'story:power-magnet', position: [0, 0.02, -0.9], rotationY: 0 },
         { objectId: 'story:power-bloom', position: [-4.0, 0, 2.8], rotationY: 0 },
         // Easter eggs!
-        { objectId: 'story:egg-mystery-block', position: [5.2, 0.28, -3.4], rotationY: 0.4 },
-        { objectId: 'story:egg-heart-cube', position: [-5.6, 0.2, -5.2], rotationY: 0.8 },
+        { objectId: 'story:secret-moth-lamp', position: [5.2, 0.28, -3.4], rotationY: 0.4 },
+        { objectId: 'story:secret-pocket-whale', position: [-5.6, 0.2, -5.2], rotationY: 0.8 },
       ],
       objectives: [
-        { kind: 'diameterCm', targetValue: 70, label: 'Grow your Katamari to 70 cm' },
+        { kind: 'diameterCm', targetValue: 70, label: 'Grow your bundle to 70 cm' },
         { kind: 'tagCount', tag: 'easter-egg', targetValue: 1, label: 'Bonus: Discover a hidden relic' },
       ],
       story: {
@@ -658,11 +649,11 @@ const LEVELS = [
         order: 1,
         musicTrackId: 'sunny-tatami',
         briefing: [
-          'Grand Architect Nova: "Ah, my trusty Roller! Last night my compass slipped and knocked three constellations straight out of the sky!"',
+          'Selvedge: "Morning. The roof leaked and three whole quilts came apart. We need stuffing, thread and a great deal of stuff."',
           'Start in the Sunbeam Study. Scoop up desk trinkets, snag glowing power-ups, and grow a bright 70 cm core!',
         ],
-        successLine: 'Grand Architect Nova: "Magnificent luster! That study cluster shines like a brand-new dawn star!"',
-        retryLine: 'Grand Architect Nova: "A bit cozy still! Charge your Spin Dash and scoop up the desk shelves next try."',
+        successLine: 'Selvedge: "Firm in the middle, odd at the edges. That is a proper bundle."',
+        retryLine: 'Selvedge: "Too small to mend a sock. Use the dash and try the shelves."',
       },
       packDependencies: ['@jeffscottward/katamari-pack-starter'],
       tags: ['story', 'chapter-1', 'indoor'],
@@ -677,7 +668,7 @@ const LEVELS = [
       schemaVersion: '1.0.0',
       id: 'story:clover-courtyard',
       name: 'Clover Courtyard',
-      description: 'Chapter 2: Roll across sunlit lawns, stepped garden terraces, and stone paths to weave a verdant 110 cm star.',
+      description: 'Chapter 2: Roll across sunlit lawns, stepped garden terraces, and stone paths for a 110 cm garden bundle.',
       startDiameterCm: 32,
       targetDiameterCm: 110,
       timeLimitSec: 210,
@@ -733,11 +724,11 @@ const LEVELS = [
         { objectId: 'story:power-magnet', position: [-7.8, 0.24, 3.2], rotationY: 0 },
         { objectId: 'story:power-bloom', position: [6.4, 0, -2.5], rotationY: 0 },
         // Easter eggs
-        { objectId: 'story:egg-tri-shard', position: [0, 0.32, -8.2], rotationY: 0 },
-        { objectId: 'story:egg-prism-gem', position: [-8.4, 0.24, 0.0], rotationY: 0.6 },
+        { objectId: 'story:secret-clockwork-egg', position: [0, 0.32, -8.2], rotationY: 0 },
+        { objectId: 'story:secret-singing-pear', position: [-8.4, 0.24, 0.0], rotationY: 0.6 },
       ],
       objectives: [
-        { kind: 'diameterCm', targetValue: 110, label: 'Grow your Katamari to 110 cm' },
+        { kind: 'diameterCm', targetValue: 110, label: 'Grow your bundle to 110 cm' },
         { kind: 'tagCount', tag: 'easter-egg', targetValue: 1, label: 'Bonus: Uncover a courtyard relic' },
       ],
       story: {
@@ -745,11 +736,11 @@ const LEVELS = [
         order: 2,
         musicTrackId: 'clover-waltz',
         briefing: [
-          'Grand Architect Nova: "Splendid warm-up! Now the Emerald Meadow constellation needs a lush 110 cm garden star."',
+          'Selvedge: "The second quilt was a garden. I need 110 cm of garden, roots included."',
           'Climb the stone ramps to the gazebo, grab Hyper Bolt for extra climbing punch, and watch for shimmering relics!',
         ],
-        successLine: 'Grand Architect Nova: "What a leafy marvel! Even the garden gnomes look proud orbiting up there!"',
-        retryLine: 'Grand Architect Nova: "Almost blooming! Scoop the watering cans and stone lanterns once you pass 78 cm."',
+        successLine: 'Selvedge: "There is a gnome in this. Good. Leave him in."',
+        retryLine: 'Selvedge: "Nearly. Past 78 cm, the watering cans and stone lanterns come loose."',
       },
       packDependencies: ['@jeffscottward/katamari-pack-starter'],
       tags: ['story', 'chapter-2', 'outdoor'],
@@ -764,7 +755,7 @@ const LEVELS = [
       schemaVersion: '1.0.0',
       id: 'story:starlight-market',
       name: 'Starlight Night Market',
-      description: 'Chapter 3: Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets to build a dazzling 150 cm star!',
+      description: 'Chapter 3: Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets for a 150 cm market bundle.',
       startDiameterCm: 40,
       targetDiameterCm: 150,
       timeLimitSec: 240,
@@ -823,11 +814,11 @@ const LEVELS = [
         { objectId: 'story:power-turbo', position: [-5.6, 0, 2.4], rotationY: 0 },
         { objectId: 'story:power-bloom', position: [8.4, 0.28, 1.0], rotationY: 0 },
         // Easter eggs
-        { objectId: 'story:egg-block-blade', position: [0, 0.36, -7.8], rotationY: 0.2 },
-        { objectId: 'story:egg-mystery-block', position: [8.6, 0.28, -1.6], rotationY: 0.5 },
+        { objectId: 'story:secret-left-glove', position: [0, 0.36, -7.8], rotationY: 0.2 },
+        { objectId: 'story:secret-moth-lamp', position: [8.6, 0.28, -1.6], rotationY: 0.5 },
       ],
       objectives: [
-        { kind: 'diameterCm', targetValue: 150, label: 'Grow your Katamari to 150 cm' },
+        { kind: 'diameterCm', targetValue: 150, label: 'Grow your bundle to 150 cm' },
         { kind: 'tagCount', tag: 'easter-egg', targetValue: 1, label: 'Bonus: Claim a night-market relic' },
       ],
       story: {
@@ -835,11 +826,11 @@ const LEVELS = [
         order: 3,
         musicTrackId: 'neon-lantern',
         briefing: [
-          'Grand Architect Nova: "One grand centerpiece left! The Starlight Night Market is bursting with glowing lanterns and arcade cabinets!"',
-          'Roll to 150 cm to restore the Crown Nebula — use Mega Bloom to snatch big market carts ahead of schedule!',
+          'Selvedge: "Last quilt. The night market has lanterns, cabinets and nobody counting them."',
+          'Roll to 150 cm to finish the last quilt. Use Mega Bloom to snatch big market carts ahead of schedule!',
         ],
-        successLine: 'Grand Architect Nova: "All three constellations restored! The whole cosmos is dancing to your roll!"',
-        retryLine: 'Grand Architect Nova: "The night market is still open! Chain Magnet and Mega Bloom to sweep the arcade stage!"',
+        successLine: 'Selvedge: "Three quilts, all mended. Put the kettle on. No, not you, Kettle."',
+        retryLine: 'Selvedge: "The market is still open. Use the magnet and Mega Bloom together."',
       },
       packDependencies: ['@jeffscottward/katamari-pack-starter'],
       tags: ['story', 'chapter-3', 'night'],
@@ -859,10 +850,10 @@ for (const lvl of LEVELS) {
 const packJson = {
   schemaVersion: '1.0.0',
   id: 'pack-story',
-  name: 'Katamari Story & Relics Pack',
+  name: 'Workshop Secrets Pack',
   version: '0.4.1',
   packType: 'mixed',
-  description: '3 original rigged characters, 3 power-ups, 5 video-game nod easter eggs, 10 garden/market objects, and 3 story levels (100% CC0-1.0).',
+  description: '3 original rigged characters, 3 power-ups, 5 workshop secrets, 10 garden/market objects, and 3 story levels (100% CC0-1.0).',
   entries: {
     objects: objectEntries,
     levels: levelEntries,
@@ -893,7 +884,7 @@ const creditsLines = [
   ...LEVELS.map((l) => `- **${l.data.name}** (\`${l.data.id}\`, \`levels/${l.file}\`) — Original story mission layout & dialogue — CC0-1.0`),
   '',
   '## Original Procedural Music & SFX (CC0-1.0)',
-  '- *Sunny Tatami Bounce*, *Clover Courtyard Waltz*, *Neon Lantern Funk*, *Constellation Parade* — Original Web Audio API procedural synthesizer compositions by `katamari-web contributors` — CC0-1.0.',
+  '- *Sunny Tatami Bounce*, *Clover Courtyard Waltz*, *Neon Lantern Funk*, *Patchwork Parade* — Original Web Audio API procedural synthesizer compositions by `katamari-web contributors` — CC0-1.0.',
   '',
 ];
 fs.writeFileSync(path.join(PACK_ROOT, 'CREDITS.md'), creditsLines.join('\n'));

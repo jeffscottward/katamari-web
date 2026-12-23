@@ -337,7 +337,7 @@ describe('packs of the repository', () => {
   it('accepts the packs that are here', () => {
     const { core, modules, issues } = checkRepoPacks(path.resolve(SCHEMA_ROOT, '../..'));
     expect(issues).toEqual([]);
-    expect(core).toHaveLength(4);
+    expect(core).toHaveLength(5);
     expect(modules.map((m) => m.folder)).toContain('carnival');
   });
 });

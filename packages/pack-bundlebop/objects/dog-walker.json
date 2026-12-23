@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:dog-walker",
+  "name": "Dog Walker",
+  "category": "mover",
+  "sizeCm": 115,
+  "weightGrams": 14707,
+  "points": 190,
+  "model": {
+    "gltf": "models/dog-walker.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "mover"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

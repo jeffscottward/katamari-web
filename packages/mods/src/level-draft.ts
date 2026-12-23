@@ -113,7 +113,7 @@ export function createBlankLevel(name = 'My level', author = 'player'): Katamari
       schemaVersion: '1.0.0',
       id: newLocalId('level'),
       name,
-      description: 'Made in the Katamari Web level editor.',
+      description: 'Made in the Bundlebop level editor.',
       startDiameterCm: 24,
       targetDiameterCm: 70,
       timeLimitSec: 180,

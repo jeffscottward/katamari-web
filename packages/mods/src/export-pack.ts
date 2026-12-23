@@ -47,7 +47,7 @@ function packFiles(
   content: Array<[string, Uint8Array]>,
 ): Map<string, Uint8Array> {
   const version = info.version ?? '1.0.0';
-  const description = info.description ?? `${info.title}, a Katamari Web pack`;
+  const description = info.description ?? `${info.title}, a Bundlebop pack`;
   const manifest: KatamariPackManifest = {
     schemaVersion: '1.0.0',
     id,
@@ -77,7 +77,7 @@ function packFiles(
     [
       'README.md',
       text(
-        `# ${info.title}\n\nA content pack for [Katamari Web](https://katamari.jeffscott.world).\n\nTo play it, open the .tgz file in the game: Gallery, My packs. To put it into the game for everyone, unpack it into\n\`packs/${id}\` and open a pull request. The steps are in\n[CONTRIBUTING.md](https://github.com/jeffscottward/katamari-web/blob/main/CONTRIBUTING.md).\n`,
+        `# ${info.title}\n\nA content pack for [Bundlebop](https://katamari.jeffscott.world).\n\nTo play it, open the .tgz file in the game: Gallery, My packs. To put it into the game for everyone, unpack it into\n\`packs/${id}\` and open a pull request. The steps are in\n[CONTRIBUTING.md](https://github.com/jeffscottward/katamari-web/blob/main/CONTRIBUTING.md).\n`,
       ),
     ],
     ...content,

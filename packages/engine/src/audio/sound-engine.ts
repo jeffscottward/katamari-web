@@ -263,6 +263,14 @@ export class SoundEngine {
           this.recordEvent('bump');
           if (this.canSynthesize()) this.playBump(ev.intensity ?? 0.5);
           break;
+        case 'bounce':
+          this.recordEvent('bounce');
+          if (this.canSynthesize()) this.playSpring(150, 90, 0.12, 0.1 + 0.16 * (ev.intensity ?? 0.5));
+          break;
+        case 'launch':
+          this.recordEvent('launch');
+          if (this.canSynthesize()) this.playSpring(180, 720, 0.34, 0.2);
+          break;
         case 'knockoff':
           this.recordEvent('knockoff');
           if (this.canSynthesize()) this.playKnockOff(ev.count ?? 1);
@@ -303,6 +311,23 @@ export class SoundEngine {
           break;
       }
     }
+  }
+
+  /** One gliding tone: falling for a landing, rising for a launch. */
+  private playSpring(fromHz: number, toHz: number, lengthSec: number, volume: number): void {
+    if (!this.ctx || !this.sfxGain) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(fromHz, now);
+    osc.frequency.exponentialRampToValueAtTime(toHz, now + lengthSec);
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + lengthSec);
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + lengthSec + 0.02);
   }
 
   private playPickup(sizeCm: number, category: SfxCategory): void {

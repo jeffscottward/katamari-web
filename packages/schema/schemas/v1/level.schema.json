@@ -198,7 +198,8 @@
               "platform",
               "ramp",
               "wall",
-              "decor"
+              "decor",
+              "launcher"
             ]
           },
           "position": {
@@ -236,6 +237,53 @@
           },
           "materialTag": {
             "type": "string"
+          },
+          "launchSpeedMps": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 20
+          },
+          "motion": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "points",
+              "speedMps"
+            ],
+            "properties": {
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 64,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "speedMps": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 20
+              },
+              "phase": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "walk",
+                  "roll",
+                  "hop",
+                  "fly"
+                ]
+              }
+            }
           }
         }
       }
@@ -272,6 +320,48 @@
           "scaleMultiplier": {
             "type": "number",
             "exclusiveMinimum": 0
+          },
+          "motion": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "points",
+              "speedMps"
+            ],
+            "properties": {
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 64,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "speedMps": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 20
+              },
+              "phase": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "walk",
+                  "roll",
+                  "hop",
+                  "fly"
+                ]
+              }
+            }
           }
         }
       }

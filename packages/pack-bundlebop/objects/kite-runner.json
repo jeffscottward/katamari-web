@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:kite-runner",
+  "name": "Kite Runner",
+  "category": "mover",
+  "sizeCm": 150,
+  "weightGrams": 27827,
+  "points": 210,
+  "model": {
+    "gltf": "models/kite-runner.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "mover"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

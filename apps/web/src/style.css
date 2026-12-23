@@ -1370,6 +1370,10 @@ body,
 /* ================================================================
    BOTTOM-CORNER VERSION BADGE
    ================================================================ */
+#app[data-screen='playing'] .version-badge {
+  display: none;
+}
+
 .version-badge {
   position: fixed;
   right: max(10px, env(safe-area-inset-right));

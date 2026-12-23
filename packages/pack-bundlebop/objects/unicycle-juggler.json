@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:unicycle-juggler",
+  "name": "Unicycle Juggler",
+  "category": "mover",
+  "sizeCm": 135,
+  "weightGrams": 21610,
+  "points": 240,
+  "model": {
+    "gltf": "models/unicycle-juggler.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "mover"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

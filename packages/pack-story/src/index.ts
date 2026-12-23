@@ -7,11 +7,11 @@ import nebulaKnightChar from '../characters/nebula-knight.json' with { type: 'js
 import powerMagnetObj from '../objects/power-magnet.json' with { type: 'json' };
 import powerTurboObj from '../objects/power-turbo.json' with { type: 'json' };
 import powerBloomObj from '../objects/power-bloom.json' with { type: 'json' };
-import eggMysteryBlockObj from '../objects/egg-mystery-block.json' with { type: 'json' };
-import eggPrismGemObj from '../objects/egg-prism-gem.json' with { type: 'json' };
-import eggHeartCubeObj from '../objects/egg-heart-cube.json' with { type: 'json' };
-import eggBlockBladeObj from '../objects/egg-block-blade.json' with { type: 'json' };
-import eggTriShardObj from '../objects/egg-tri-shard.json' with { type: 'json' };
+import secretMothLampObj from '../objects/secret-moth-lamp.json' with { type: 'json' };
+import secretSingingPearObj from '../objects/secret-singing-pear.json' with { type: 'json' };
+import secretPocketWhaleObj from '../objects/secret-pocket-whale.json' with { type: 'json' };
+import secretLeftGloveObj from '../objects/secret-left-glove.json' with { type: 'json' };
+import secretClockworkEggObj from '../objects/secret-clockwork-egg.json' with { type: 'json' };
 import cloverTuftObj from '../objects/clover-tuft.json' with { type: 'json' };
 import redMushroomObj from '../objects/red-mushroom.json' with { type: 'json' };
 import bentoBoxObj from '../objects/bento-box.json' with { type: 'json' };
@@ -38,11 +38,11 @@ export const STORY_OBJECTS: readonly KatamariObjectDef[] = [
   powerMagnetObj as KatamariObjectDef,
   powerTurboObj as KatamariObjectDef,
   powerBloomObj as KatamariObjectDef,
-  eggMysteryBlockObj as KatamariObjectDef,
-  eggPrismGemObj as KatamariObjectDef,
-  eggHeartCubeObj as KatamariObjectDef,
-  eggBlockBladeObj as KatamariObjectDef,
-  eggTriShardObj as KatamariObjectDef,
+  secretMothLampObj as KatamariObjectDef,
+  secretSingingPearObj as KatamariObjectDef,
+  secretPocketWhaleObj as KatamariObjectDef,
+  secretLeftGloveObj as KatamariObjectDef,
+  secretClockworkEggObj as KatamariObjectDef,
   cloverTuftObj as KatamariObjectDef,
   redMushroomObj as KatamariObjectDef,
   bentoBoxObj as KatamariObjectDef,

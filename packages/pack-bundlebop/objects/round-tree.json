@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:round-tree",
+  "name": "Pom-pom Tree",
+  "category": "prop",
+  "sizeCm": 220,
+  "weightGrams": 69769,
+  "points": 240,
+  "model": {
+    "gltf": "models/round-tree.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -48,7 +48,7 @@ export default {
       return new Response(
         JSON.stringify({
           ok: true,
-          version: '0.5.0',
+          version: '0.6.0',
           catalogHash: WORKER_CATALOG.catalogHash,
           levels: Array.from(WORKER_CATALOG.levels.keys()),
           features: ['edge-do', 'webrtc-p2p', 'leaderboard', 'ghosts'],

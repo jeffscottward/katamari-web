@@ -87,7 +87,7 @@ export async function preparePackInstall(tgz: Uint8Array, env: InstallEnv): Prom
   const old = env.installed.find((p) => p.stored.name === name);
 
   if (!files.has('pack.json')) {
-    throw new PackError(`"${name}" is not a Katamari pack.`, [
+    throw new PackError(`"${name}" is not a Bundlebop pack.`, [
       { file: 'pack.json', rule: 'missing-file', message: 'the package has no pack.json' },
     ]);
   }

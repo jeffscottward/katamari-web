@@ -1,6 +1,6 @@
 {
   "name": "@jeffscottward/katamari-web",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Katamari Web playable browser app (desktop, tablet, mobile) for katamari.jeffscott.world",
@@ -12,6 +12,7 @@
     "deploy:cf": "npx wrangler deploy"
   },
   "dependencies": {
+    "@jeffscottward/bundlebop-pack": "workspace:*",
     "@jeffscottward/katamari-controls": "workspace:*",
     "@jeffscottward/katamari-engine": "workspace:*",
     "@jeffscottward/katamari-level-living-room": "workspace:*",

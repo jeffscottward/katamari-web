@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:twill",
+  "name": "Twill",
+  "rigStyle": "stiff",
+  "heightCm": 30,
+  "model": {
+    "gltf": "models/twill.gltf",
+    "scale": 1
+  },
+  "accentColor": "#f4b32e",
+  "bio": "A folded kite who is always in a hurry and never quite on the ground.",
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

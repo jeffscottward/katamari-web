@@ -151,7 +151,7 @@ describe('preparePackInstall', () => {
 
   it('refuses a package that is not a pack', async () => {
     const tgz = await writeTgz(new Map([['package.json', new TextEncoder().encode('{"name":"left-pad","version":"1.0.0"}')]]));
-    expect((await refusal(preparePackInstall(tgz, env()))).message).toContain('not a Katamari pack');
+    expect((await refusal(preparePackInstall(tgz, env()))).message).toContain('not a Bundlebop pack');
   });
 
   it('reads the carnival pack as the build packs it', async () => {

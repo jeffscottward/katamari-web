@@ -12,11 +12,11 @@ No copyrighted Bandai Namco assets, music, sound effects, models, or textures ar
 - **Star Magnet** (`story:power-magnet`, `models/power-magnet.gltf`) — Original GLTF 2.0 low-poly model (power-up) — CC0-1.0
 - **Hyper Bolt** (`story:power-turbo`, `models/power-turbo.gltf`) — Original GLTF 2.0 low-poly model (power-up) — CC0-1.0
 - **Mega Bloom** (`story:power-bloom`, `models/power-bloom.gltf`) — Original GLTF 2.0 low-poly model (power-up) — CC0-1.0
-- **Mystery Question Cube** (`story:egg-mystery-block`, `models/egg-mystery-block.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
-- **Emerald Chaos Gem** (`story:egg-prism-gem`, `models/egg-prism-gem.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
-- **Weighted Heart Cube** (`story:egg-heart-cube`, `models/egg-heart-cube.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
-- **Voxel Relic Blade** (`story:egg-block-blade`, `models/egg-block-blade.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
-- **Golden Tri-Shard** (`story:egg-tri-shard`, `models/egg-tri-shard.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
+- **Moth Lamp** (`story:secret-moth-lamp`, `models/secret-moth-lamp.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
+- **Singing Pear** (`story:secret-singing-pear`, `models/secret-singing-pear.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
+- **Pocket Whale** (`story:secret-pocket-whale`, `models/secret-pocket-whale.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
+- **The Left Glove** (`story:secret-left-glove`, `models/secret-left-glove.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
+- **Clockwork Egg** (`story:secret-clockwork-egg`, `models/secret-clockwork-egg.gltf`) — Original GLTF 2.0 low-poly model (easter-egg) — CC0-1.0
 - **Four-Leaf Clover** (`story:clover-tuft`, `models/clover-tuft.gltf`) — Original GLTF 2.0 low-poly model (garden) — CC0-1.0
 - **Spotted Toadstool** (`story:red-mushroom`, `models/red-mushroom.gltf`) — Original GLTF 2.0 low-poly model (garden) — CC0-1.0
 - **Festival Bento** (`story:bento-box`, `models/bento-box.gltf`) — Original GLTF 2.0 low-poly model (market) — CC0-1.0
@@ -34,4 +34,4 @@ No copyrighted Bandai Namco assets, music, sound effects, models, or textures ar
 - **Starlight Night Market** (`story:starlight-market`, `levels/starlight-market.json`) — Original story mission layout & dialogue — CC0-1.0
 
 ## Original Procedural Music & SFX (CC0-1.0)
-- *Sunny Tatami Bounce*, *Clover Courtyard Waltz*, *Neon Lantern Funk*, *Constellation Parade* — Original Web Audio API procedural synthesizer compositions by `katamari-web contributors` — CC0-1.0.
+- *Sunny Tatami Bounce*, *Clover Courtyard Waltz*, *Neon Lantern Funk*, *Patchwork Parade* — Original Web Audio API procedural synthesizer compositions by `katamari-web contributors` — CC0-1.0.

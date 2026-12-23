@@ -10,6 +10,9 @@ import type { ContentRegistry, GltfAssetSource } from '../content/registry.js';
 import type { ExplorationGrid } from '../sim/exploration.js';
 import type { KatamariSnapshot, SimulationEvent, WorldItemState } from '../sim/simulation.js';
 import { modelBaseDrop, placeOnSurface } from './placement.js';
+import { mergeModel } from './merge-model.js';
+import { applyMotionStyle } from './mover-style.js';
+import { pathPoseAt } from '../sim/motion.js';
 import { chooseEdges, readRendererName } from './antialias.js';
 import type { AutomapViewState } from './automap-scene.js';
 import { PauseAutomapScene } from './automap-scene.js';
@@ -133,7 +136,8 @@ export class KatamariSceneRenderer {
   private styleToken = 0;
   private skinToken = 0;
   private showroomToken = 0;
-  private activeSkinId = DEFAULT_BALL_SKIN_ID;
+  /** Empty until a real skin is loaded; the first ball is only a stand-in. */
+  private activeSkinId = '';
   /** True when the ball look is built from code; its geometry is then ours to free. */
   private ownsSkinResources = true;
   private releasePusher: (() => void) | null = null;
@@ -221,10 +225,10 @@ export class KatamariSceneRenderer {
         {
           schemaVersion: '1.0.0',
           id: DEFAULT_BALL_SKIN_ID,
-          name: 'Classic Faceted Core',
-          shape: 'dodecahedron',
-          primaryColor: '#22c55e',
-          accentColor: '#facc15',
+          name: 'Quilt Bundle',
+          shape: 'sphere',
+          primaryColor: '#fff4dc',
+          accentColor: '#e8553d',
           license: 'CC0-1.0',
           author: 'katamari-web contributors',
         },
@@ -509,8 +513,12 @@ export class KatamariSceneRenderer {
     }
     // Notes from the file would be copied with every placed object.
     gltf.scene.traverse((o) => (o.userData = {}));
-    this.gltfTemplateCache.set(cacheKey, gltf.scene);
-    return gltf.scene;
+    // Levels hold hundreds of objects: one draw call each instead of one per colored part.
+    const merged = cacheKey.startsWith('obj::') ? mergeModel(gltf.scene) : null;
+    if (merged) this.disposeGroupResources(gltf.scene);
+    const template = merged ?? gltf.scene;
+    this.gltfTemplateCache.set(cacheKey, template);
+    return template;
   }
 
   async loadLevel(
@@ -702,7 +710,7 @@ export class KatamariSceneRenderer {
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(px, py, pz);
     mesh.receiveShadow = true;
-    mesh.castShadow = surface.kind === 'platform' || surface.kind === 'wall';
+    mesh.castShadow = surface.kind === 'platform' || surface.kind === 'wall' || surface.kind === 'launcher';
     return mesh;
   }
 
@@ -1137,7 +1145,19 @@ export class KatamariSceneRenderer {
             ? item.rotationY + this.visualTimeSec * 1.1
             : item.rotationY;
         placeOnSurface(obj, item, level.surfaces, spinY, this.itemBaseDrop.get(item.instanceId) ?? item.radiusM);
+        if (item.motion) {
+          const phase = item.motionOrigin.x * 1.7 + item.motionOrigin.z;
+          applyMotionStyle(obj, item.motion.style ?? 'roll', this.visualTimeSec, phase, item.radiusM * 2);
+        }
       }
+    }
+
+    // Moving platforms follow the same mission clock as the physics.
+    for (const { mesh, surface } of this.surfaceMeshes) {
+      if (!surface.motion) continue;
+      const { offset } = pathPoseAt(surface.motion, snapshot.elapsedSec);
+      const [x, y, z] = surface.position;
+      mesh.position.set(x + offset.x, y + offset.y, z + offset.z);
     }
 
     // 3. Animate hierarchical rigged pusher behind the ball (stiff or articulated + 180 flip!)
@@ -1174,6 +1194,11 @@ export class KatamariSceneRenderer {
       } else if (ev.type === 'bump') {
         this.cameraController.addShake((ev.intensity ?? 0.4) * 0.5);
         this.spawnDustPuffs(ev.position, 0xfef3c7, 3);
+      } else if (ev.type === 'bounce') {
+        this.cameraController.addShake((ev.intensity ?? 0.3) * 0.4);
+        this.spawnDustPuffs(ev.position, 0xfff4dc, 4);
+      } else if (ev.type === 'launch') {
+        this.spawnRingBurst(ev.position, 0xf58fb0, 2.2);
       } else if (ev.type === 'knockoff') {
         this.cameraController.addShake(0.95);
         this.spawnRingBurst(ev.position, 0xf43f5e, 1.8);

@@ -1,0 +1,48 @@
+{
+  "name": "@jeffscottward/bundlebop-pack",
+  "version": "0.6.0",
+  "type": "module",
+  "description": "Bundlebop: original crew, ball, objects, movers, three dense levels and three tunes (CC0-1.0)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./pack.json": "./pack.json",
+    "./meta": {
+      "types": "./dist/meta.d.ts",
+      "import": "./dist/meta.js"
+    }
+  },
+  "scripts": {
+    "generate": "node scripts/generate-pack.mjs",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@jeffscottward/katamari-schema": "workspace:*"
+  },
+  "license": "CC0-1.0",
+  "author": "Jeff Scott Ward",
+  "homepage": "https://katamari.jeffscott.world",
+  "keywords": [
+    "bundlebop",
+    "game",
+    "threejs",
+    "low-poly"
+  ],
+  "files": [
+    "dist",
+    "pack.json",
+    "objects",
+    "levels",
+    "characters",
+    "ball-skins",
+    "models",
+    "CREDITS.md",
+    "LICENSE"
+  ],
+  "private": true
+}

@@ -1,0 +1,7081 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:pillowfort-room",
+  "name": "Pillowfort Room",
+  "description": "Bed, desk and shelves, seen from the carpet. Book stairs go up, mattress springs go further up.",
+  "startDiameterCm": 30,
+  "targetDiameterCm": 170,
+  "timeLimitSec": 300,
+  "playerSpawn": {
+    "position": [
+      0,
+      0,
+      11
+    ],
+    "yaw": 0
+  },
+  "bounds": {
+    "minX": -14,
+    "maxX": 14,
+    "minZ": -14,
+    "maxZ": 14,
+    "wallHeight": 2.4
+  },
+  "skyColor": "#f7dfe6",
+  "lighting": {
+    "ambientColor": "#ffffff",
+    "ambientIntensity": 1.5,
+    "sunColor": "#ffe9c4",
+    "sunIntensity": 1.8,
+    "sunPosition": [
+      10,
+      20,
+      12
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "ground",
+      "kind": "floor",
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "size": [
+        28,
+        0.2,
+        28
+      ],
+      "color": "#e6c79c"
+    },
+    {
+      "id": "round-rug",
+      "kind": "rug",
+      "position": [
+        0,
+        0.01,
+        3
+      ],
+      "size": [
+        9,
+        0.03,
+        8
+      ],
+      "color": "#7f9fd1"
+    },
+    {
+      "id": "rug-patch",
+      "kind": "rug",
+      "position": [
+        0,
+        0.03,
+        3
+      ],
+      "size": [
+        5,
+        0.05,
+        4.4
+      ],
+      "color": "#fff4dc"
+    },
+    {
+      "id": "book-1",
+      "kind": "platform",
+      "position": [
+        -4,
+        0.2,
+        -5
+      ],
+      "size": [
+        2.6,
+        0.4,
+        3
+      ],
+      "color": "#e8553d",
+      "climbable": true
+    },
+    {
+      "id": "book-2",
+      "kind": "platform",
+      "position": [
+        -6.2,
+        0.4,
+        -5
+      ],
+      "size": [
+        2.4,
+        0.8,
+        3
+      ],
+      "color": "#1f9e96",
+      "climbable": true
+    },
+    {
+      "id": "bed",
+      "kind": "platform",
+      "position": [
+        -10.4,
+        0.6,
+        -7.4
+      ],
+      "size": [
+        6.4,
+        1.2,
+        12
+      ],
+      "color": "#fff4dc",
+      "climbable": true
+    },
+    {
+      "id": "book-ramp",
+      "kind": "ramp",
+      "position": [
+        -2,
+        0.2,
+        -5
+      ],
+      "size": [
+        1.6,
+        0.4,
+        2.6
+      ],
+      "color": "#f4b32e",
+      "rampDirection": "+x",
+      "climbable": true
+    },
+    {
+      "id": "book-ramp-2",
+      "kind": "ramp",
+      "position": [
+        -4.4,
+        0.6,
+        -8.6
+      ],
+      "size": [
+        5.2,
+        1.2,
+        2
+      ],
+      "color": "#f4b32e",
+      "rampDirection": "-x",
+      "climbable": true
+    },
+    {
+      "id": "pillow",
+      "kind": "platform",
+      "position": [
+        -10.4,
+        0.9,
+        -12
+      ],
+      "size": [
+        5,
+        1.8,
+        2.4
+      ],
+      "color": "#f58fb0",
+      "climbable": true
+    },
+    {
+      "id": "spring-bed",
+      "kind": "launcher",
+      "position": [
+        1.6,
+        0.06,
+        -11.6
+      ],
+      "size": [
+        2,
+        0.12,
+        2
+      ],
+      "color": "#7a4b8f",
+      "launchSpeedMps": 8.6
+    },
+    {
+      "id": "desk",
+      "kind": "platform",
+      "position": [
+        9.4,
+        1.3,
+        -9.4
+      ],
+      "size": [
+        7,
+        2.6,
+        6
+      ],
+      "color": "#b9824f",
+      "climbable": true
+    },
+    {
+      "id": "ruler-ramp",
+      "kind": "ramp",
+      "position": [
+        9.4,
+        1.3,
+        -3.6
+      ],
+      "size": [
+        2,
+        2.6,
+        5.8
+      ],
+      "color": "#f4b32e",
+      "rampDirection": "-z",
+      "climbable": true
+    },
+    {
+      "id": "shelf",
+      "kind": "platform",
+      "position": [
+        12,
+        0.7,
+        6
+      ],
+      "size": [
+        3.4,
+        1.4,
+        9
+      ],
+      "color": "#1f9e96",
+      "climbable": true
+    },
+    {
+      "id": "shelf-ramp",
+      "kind": "ramp",
+      "position": [
+        8.7,
+        0.7,
+        8
+      ],
+      "size": [
+        3.2,
+        1.4,
+        2.2
+      ],
+      "color": "#f4b32e",
+      "rampDirection": "+x",
+      "climbable": true
+    },
+    {
+      "id": "fort",
+      "kind": "platform",
+      "position": [
+        -9.6,
+        0.35,
+        9.4
+      ],
+      "size": [
+        6,
+        0.7,
+        5
+      ],
+      "color": "#7a4b8f",
+      "climbable": true
+    },
+    {
+      "id": "fort-ramp",
+      "kind": "ramp",
+      "position": [
+        -5.4,
+        0.35,
+        9.4
+      ],
+      "size": [
+        2.6,
+        0.7,
+        2.8
+      ],
+      "color": "#f4b32e",
+      "rampDirection": "-x",
+      "climbable": true
+    },
+    {
+      "id": "spring-fort",
+      "kind": "launcher",
+      "position": [
+        -12.4,
+        0.06,
+        3.4
+      ],
+      "size": [
+        1.8,
+        0.12,
+        1.8
+      ],
+      "color": "#7a4b8f",
+      "launchSpeedMps": 7.4
+    },
+    {
+      "id": "tea-tray",
+      "kind": "platform",
+      "position": [
+        -3,
+        0.09,
+        -1.6
+      ],
+      "size": [
+        2.2,
+        0.18,
+        2
+      ],
+      "color": "#f4b32e",
+      "climbable": true,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            0,
+            0
+          ]
+        ],
+        "speedMps": 1.1,
+        "style": "roll"
+      }
+    },
+    {
+      "id": "wall-n",
+      "kind": "wall",
+      "position": [
+        0,
+        1.2,
+        -14.2
+      ],
+      "size": [
+        28,
+        2.4,
+        0.4
+      ],
+      "color": "#f3b9c6"
+    },
+    {
+      "id": "wall-s",
+      "kind": "wall",
+      "position": [
+        0,
+        1.2,
+        14.2
+      ],
+      "size": [
+        28,
+        2.4,
+        0.4
+      ],
+      "color": "#f3b9c6"
+    },
+    {
+      "id": "wall-w",
+      "kind": "wall",
+      "position": [
+        -14.2,
+        1.2,
+        0
+      ],
+      "size": [
+        0.4,
+        2.4,
+        28
+      ],
+      "color": "#f3b9c6"
+    },
+    {
+      "id": "wall-e",
+      "kind": "wall",
+      "position": [
+        14.2,
+        1.2,
+        0
+      ],
+      "size": [
+        0.4,
+        2.4,
+        28
+      ],
+      "color": "#f3b9c6"
+    }
+  ],
+  "placements": [
+    {
+      "objectId": "bundlebop:cow",
+      "position": [
+        -10,
+        0.7,
+        9.6
+      ],
+      "rotationY": 5.85
+    },
+    {
+      "objectId": "bundlebop:street-lamp",
+      "position": [
+        12.4,
+        2.6,
+        -7.4
+      ],
+      "rotationY": 5.05
+    },
+    {
+      "objectId": "bundlebop:stool",
+      "position": [
+        6.6,
+        0,
+        5.4
+      ],
+      "rotationY": 2.18
+    },
+    {
+      "objectId": "bundlebop:fruit-stall",
+      "position": [
+        3.4,
+        0,
+        -6.6
+      ],
+      "rotationY": 3.21
+    },
+    {
+      "objectId": "bundlebop:tuba-player",
+      "position": [
+        -8.6,
+        1.2,
+        -6
+      ],
+      "rotationY": 2.25
+    },
+    {
+      "objectId": "bundlebop:toy-train",
+      "position": [
+        -4,
+        0.03,
+        -0.2
+      ],
+      "rotationY": 2,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            6.6
+          ],
+          [
+            0,
+            0,
+            6.6
+          ]
+        ],
+        "speedMps": 1.4,
+        "phase": 0.66,
+        "style": "roll"
+      }
+    },
+    {
+      "objectId": "bundlebop:toy-train",
+      "position": [
+        7,
+        2.6,
+        -11.4
+      ],
+      "rotationY": 1.09,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4.6,
+            0,
+            0
+          ],
+          [
+            4.6,
+            0,
+            3.6
+          ],
+          [
+            0,
+            0,
+            3.6
+          ]
+        ],
+        "speedMps": 1,
+        "phase": 0.36,
+        "style": "roll"
+      }
+    },
+    {
+      "objectId": "bundlebop:windup-robot",
+      "position": [
+        -2,
+        0,
+        8.4
+      ],
+      "rotationY": 3.66,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            3
+          ]
+        ],
+        "speedMps": 0.7,
+        "phase": 0.46,
+        "style": "hop"
+      }
+    },
+    {
+      "objectId": "bundlebop:windup-robot",
+      "position": [
+        -12,
+        0.7,
+        8
+      ],
+      "rotationY": 4.18,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            2.6
+          ],
+          [
+            0,
+            0,
+            2.6
+          ]
+        ],
+        "speedMps": 0.6,
+        "phase": 0.49,
+        "style": "hop"
+      }
+    },
+    {
+      "objectId": "bundlebop:skate-cat",
+      "position": [
+        5.6,
+        0,
+        -2
+      ],
+      "rotationY": 1.42,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1.4,
+            0,
+            0
+          ],
+          [
+            1.4,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            9
+          ]
+        ],
+        "speedMps": 1.8,
+        "phase": 0.49,
+        "style": "roll"
+      }
+    },
+    {
+      "objectId": "bundlebop:paper-plane",
+      "position": [
+        -9,
+        3,
+        -9
+      ],
+      "rotationY": 0.1,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            0
+          ],
+          [
+            17,
+            0,
+            16
+          ],
+          [
+            0,
+            0,
+            16
+          ]
+        ],
+        "speedMps": 2.6,
+        "phase": 0.93,
+        "style": "fly"
+      }
+    },
+    {
+      "objectId": "bundlebop:cyclist",
+      "position": [
+        -11,
+        0,
+        13
+      ],
+      "rotationY": 3.63,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0.6
+          ],
+          [
+            0,
+            0,
+            0.6
+          ]
+        ],
+        "speedMps": 1.8,
+        "phase": 0.55,
+        "style": "roll"
+      }
+    },
+    {
+      "objectId": "bundlebop:unicycle-juggler",
+      "position": [
+        1,
+        0.05,
+        1.6
+      ],
+      "rotationY": 2.47,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2.4,
+            0,
+            0
+          ],
+          [
+            2.4,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            3
+          ]
+        ],
+        "speedMps": 1.2,
+        "phase": 0.45,
+        "style": "roll"
+      }
+    },
+    {
+      "objectId": "bundlebop:goose-parade",
+      "position": [
+        -12,
+        1.2,
+        -10
+      ],
+      "rotationY": 2.79,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            3.4,
+            0,
+            0
+          ],
+          [
+            3.4,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            6
+          ]
+        ],
+        "speedMps": 0.7,
+        "phase": 0.73,
+        "style": "walk"
+      }
+    },
+    {
+      "objectId": "bundlebop:stilt-walker",
+      "position": [
+        4,
+        0,
+        10.6
+      ],
+      "rotationY": 1.66,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            1.6
+          ],
+          [
+            0,
+            0,
+            1.6
+          ]
+        ],
+        "speedMps": 0.7,
+        "phase": 0.95,
+        "style": "walk"
+      }
+    },
+    {
+      "objectId": "bundlebop:delivery-van",
+      "position": [
+        -6.4,
+        0,
+        1.4
+      ],
+      "rotationY": 4.7,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1.4,
+            0,
+            0
+          ],
+          [
+            1.4,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            5
+          ]
+        ],
+        "speedMps": 1.2,
+        "phase": 0.3,
+        "style": "roll"
+      }
+    },
+    {
+      "objectId": "bundlebop:kite-runner",
+      "position": [
+        -1.8,
+        0,
+        -9.4
+      ],
+      "rotationY": 0.3,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2.6,
+            0,
+            0
+          ],
+          [
+            2.6,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            3
+          ]
+        ],
+        "speedMps": 1.2,
+        "phase": 0.49,
+        "style": "walk"
+      }
+    },
+    {
+      "objectId": "bundlebop:pie-waiter",
+      "position": [
+        11,
+        1.4,
+        3
+      ],
+      "rotationY": 3.34,
+      "motion": {
+        "points": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1.6,
+            0,
+            0
+          ],
+          [
+            1.6,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            6
+          ]
+        ],
+        "speedMps": 0.8,
+        "phase": 0.05,
+        "style": "walk"
+      }
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -0.97,
+        0,
+        10.14
+      ],
+      "rotationY": 4.47
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -0.44,
+        0,
+        9.78
+      ],
+      "rotationY": 4.59
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        0,
+        0,
+        9.7
+      ],
+      "rotationY": 6.23
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        0.79,
+        0,
+        9.97
+      ],
+      "rotationY": 3.96
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        1.19,
+        0,
+        10.47
+      ],
+      "rotationY": 2.53
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -1.34,
+        0,
+        9.92
+      ],
+      "rotationY": 1.53
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -0.66,
+        0,
+        9.41
+      ],
+      "rotationY": 3.06
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        0,
+        0,
+        9.28
+      ],
+      "rotationY": 5.9
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        0.98,
+        0,
+        9.59
+      ],
+      "rotationY": 5.61
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        1.54,
+        0,
+        10.23
+      ],
+      "rotationY": 0.89
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -1.77,
+        0,
+        9.8
+      ],
+      "rotationY": 0.38
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -0.98,
+        0,
+        9.1
+      ],
+      "rotationY": 1.07
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        0,
+        0,
+        8.86
+      ],
+      "rotationY": 5.51
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        1.07,
+        0,
+        9.15
+      ],
+      "rotationY": 5.17
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        1.83,
+        0,
+        9.89
+      ],
+      "rotationY": 2.9
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -2.24,
+        0,
+        9.77
+      ],
+      "rotationY": 5.85
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -1.38,
+        0,
+        8.84
+      ],
+      "rotationY": 5.09
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        0,
+        0,
+        8.44
+      ],
+      "rotationY": 6.04
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        1.07,
+        0,
+        8.67
+      ],
+      "rotationY": 0.56
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        2.05,
+        0,
+        9.47
+      ],
+      "rotationY": 3.27
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -2.7,
+        0,
+        9.75
+      ],
+      "rotationY": 2.34
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -1.77,
+        0,
+        8.6
+      ],
+      "rotationY": 4.01
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        0,
+        0,
+        8.02
+      ],
+      "rotationY": 4.53
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        1.06,
+        0,
+        8.21
+      ],
+      "rotationY": 3.71
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        2.26,
+        0,
+        9.06
+      ],
+      "rotationY": 4
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -3.12,
+        0,
+        9.64
+      ],
+      "rotationY": 5.72
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -2.08,
+        0,
+        8.31
+      ],
+      "rotationY": 3.68
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        0,
+        0,
+        7.6
+      ],
+      "rotationY": 5.74
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        1.13,
+        0,
+        7.79
+      ],
+      "rotationY": 6.21
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        2.53,
+        0,
+        8.73
+      ],
+      "rotationY": 0.95
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -3.45,
+        0,
+        9.37
+      ],
+      "rotationY": 4.03
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -2.25,
+        0,
+        7.91
+      ],
+      "rotationY": 5.46
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        0,
+        0,
+        7.18
+      ],
+      "rotationY": 3.46
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        1.39,
+        0,
+        7.44
+      ],
+      "rotationY": 1.65
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        2.92,
+        0,
+        8.54
+      ],
+      "rotationY": 4.98
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -3.69,
+        0,
+        8.91
+      ],
+      "rotationY": 2.2
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -2.23,
+        0,
+        7.4
+      ],
+      "rotationY": 4.76
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        0,
+        0.03,
+        6.76
+      ],
+      "rotationY": 4.25
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        1.83,
+        0,
+        7.17
+      ],
+      "rotationY": 5.55
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        3.44,
+        0,
+        8.52
+      ],
+      "rotationY": 0.37
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -3.82,
+        0,
+        8.33
+      ],
+      "rotationY": 6.03
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -2.08,
+        0.03,
+        6.83
+      ],
+      "rotationY": 3.45
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        0,
+        0.03,
+        6.34
+      ],
+      "rotationY": 0.57
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        2.39,
+        0.03,
+        7
+      ],
+      "rotationY": 2.08
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        4.01,
+        0,
+        8.63
+      ],
+      "rotationY": 1.16
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -3.92,
+        0,
+        7.77
+      ],
+      "rotationY": 3.77
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -1.89,
+        0.03,
+        6.29
+      ],
+      "rotationY": 0.04
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        0,
+        0.03,
+        5.92
+      ],
+      "rotationY": 4.79
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        2.94,
+        0.03,
+        6.86
+      ],
+      "rotationY": 5.96
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        4.57,
+        0,
+        8.78
+      ],
+      "rotationY": 2.42
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -4.1,
+        0,
+        7.34
+      ],
+      "rotationY": 2.52
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -1.84,
+        0.03,
+        5.82
+      ],
+      "rotationY": 4.69
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        0,
+        0.03,
+        5.5
+      ],
+      "rotationY": 1.68
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        3.36,
+        0.03,
+        6.65
+      ],
+      "rotationY": 4.8
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        5.04,
+        0,
+        8.79
+      ],
+      "rotationY": 5.51
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -4.47,
+        0,
+        7.11
+      ],
+      "rotationY": 6.13
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -2.06,
+        0.03,
+        5.45
+      ],
+      "rotationY": 2.85
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        0,
+        0.06,
+        5.08
+      ],
+      "rotationY": 0.48
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        3.56,
+        0.03,
+        6.27
+      ],
+      "rotationY": 1.47
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        5.39,
+        0,
+        8.56
+      ],
+      "rotationY": 6.19
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        13.24,
+        0,
+        0.26
+      ],
+      "rotationY": 0.1
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -6.72,
+        0,
+        1.77
+      ],
+      "rotationY": 4.74
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -3.81,
+        0.4,
+        -4.28
+      ],
+      "rotationY": 1.6
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -0.38,
+        0,
+        7.08
+      ],
+      "rotationY": 4.13
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        9.98,
+        2.6,
+        -10.84
+      ],
+      "rotationY": 4.12
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        11.17,
+        1.4,
+        7.37
+      ],
+      "rotationY": 3.41
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        0.93,
+        0,
+        -1.77
+      ],
+      "rotationY": 2.44
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -1.36,
+        0,
+        7.56
+      ],
+      "rotationY": 4.35
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        7.57,
+        2.6,
+        -7.75
+      ],
+      "rotationY": 2.56
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -12.05,
+        0,
+        0.93
+      ],
+      "rotationY": 0.96
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        7.18,
+        2.6,
+        -8.98
+      ],
+      "rotationY": 5.53
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        9.48,
+        0,
+        4.64
+      ],
+      "rotationY": 1.59
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        4.94,
+        0,
+        2.26
+      ],
+      "rotationY": 2.31
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        13.5,
+        0,
+        11.49
+      ],
+      "rotationY": 4.94
+    },
+    {
+      "objectId": "bundlebop:sheep",
+      "position": [
+        -3.68,
+        0.03,
+        5.32
+      ],
+      "rotationY": 2.45
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        3.43,
+        0,
+        13.15
+      ],
+      "rotationY": 5.41
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        12.55,
+        1.4,
+        8.03
+      ],
+      "rotationY": 1.17
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        1.77,
+        0.03,
+        6.61
+      ],
+      "rotationY": 6.22
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -8.1,
+        1.2,
+        -8.15
+      ],
+      "rotationY": 4.56
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        11.81,
+        1.4,
+        10.23
+      ],
+      "rotationY": 3.35
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -6.49,
+        0.8,
+        -4.05
+      ],
+      "rotationY": 4.14
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        -8.7,
+        0.7,
+        10.64
+      ],
+      "rotationY": 2.76
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        13.23,
+        1.4,
+        9.34
+      ],
+      "rotationY": 5.73
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -12.03,
+        0.7,
+        11.05
+      ],
+      "rotationY": 2.33
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        0.29,
+        0,
+        -13.63
+      ],
+      "rotationY": 4.99
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -11.39,
+        0.7,
+        11.16
+      ],
+      "rotationY": 3.88
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        1.98,
+        0,
+        -9.08
+      ],
+      "rotationY": 5.84
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        4.91,
+        0,
+        -10.76
+      ],
+      "rotationY": 0.69
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        2.41,
+        0.03,
+        0.37
+      ],
+      "rotationY": 4.48
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        -9.36,
+        0,
+        1.11
+      ],
+      "rotationY": 0.35
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        0.63,
+        0,
+        -13.11
+      ],
+      "rotationY": 2.34
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        4.29,
+        0,
+        -10.37
+      ],
+      "rotationY": 1.88
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -4.85,
+        0.4,
+        -5.66
+      ],
+      "rotationY": 6.26
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        0.17,
+        0.06,
+        2.52
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -13.65,
+        0,
+        5.33
+      ],
+      "rotationY": 4.21
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -0.29,
+        0,
+        8.41
+      ],
+      "rotationY": 5.17
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        1.68,
+        0.06,
+        1.91
+      ],
+      "rotationY": 6
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        8.73,
+        2.6,
+        -8.94
+      ],
+      "rotationY": 2.75
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        3.97,
+        0.03,
+        3.73
+      ],
+      "rotationY": 0.93
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -7.25,
+        0.7,
+        11.59
+      ],
+      "rotationY": 4
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        5.97,
+        0,
+        -0.76
+      ],
+      "rotationY": 2.29
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -2.82,
+        0.03,
+        2.06
+      ],
+      "rotationY": 0.68
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -7.31,
+        0,
+        -0.49
+      ],
+      "rotationY": 0.97
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        1.89,
+        0,
+        12.54
+      ],
+      "rotationY": 4.95
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -8.98,
+        1.2,
+        -8.81
+      ],
+      "rotationY": 3.07
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -10.01,
+        1.2,
+        -2.87
+      ],
+      "rotationY": 2.73
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        3.4,
+        0,
+        -8.52
+      ],
+      "rotationY": 0.61
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -0.33,
+        0,
+        -5.01
+      ],
+      "rotationY": 6.09
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -0.74,
+        0,
+        -10.07
+      ],
+      "rotationY": 4.56
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        11.7,
+        2.6,
+        -11.64
+      ],
+      "rotationY": 0.44
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        9.69,
+        2.6,
+        -11.84
+      ],
+      "rotationY": 4.53
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -4.71,
+        0,
+        2.24
+      ],
+      "rotationY": 5.11
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -2.86,
+        0,
+        -13.53
+      ],
+      "rotationY": 1.48
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -10.02,
+        1.8,
+        -11.9
+      ],
+      "rotationY": 0.33
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -2.5,
+        0,
+        -3.41
+      ],
+      "rotationY": 0.04
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -5.22,
+        0,
+        0.92
+      ],
+      "rotationY": 1.17
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -1.89,
+        0,
+        -12.44
+      ],
+      "rotationY": 1.47
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        13.19,
+        0,
+        -0.16
+      ],
+      "rotationY": 3.95
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        4.07,
+        0,
+        9.06
+      ],
+      "rotationY": 4.91
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        6.81,
+        0,
+        11.48
+      ],
+      "rotationY": 2.03
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        13.09,
+        1.4,
+        2.76
+      ],
+      "rotationY": 1.55
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -1.57,
+        0,
+        10.39
+      ],
+      "rotationY": 1.48
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -9.52,
+        1.2,
+        -8.38
+      ],
+      "rotationY": 3.5
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        13.58,
+        0,
+        -13.06
+      ],
+      "rotationY": 4.89
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -9.24,
+        0,
+        6.58
+      ],
+      "rotationY": 3.63
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        7.44,
+        0,
+        2.39
+      ],
+      "rotationY": 6.25
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -12.2,
+        0,
+        -1.07
+      ],
+      "rotationY": 2.25
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -8.72,
+        1.2,
+        -2.74
+      ],
+      "rotationY": 5.82
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        5.76,
+        0,
+        -0.31
+      ],
+      "rotationY": 2.08
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        2.49,
+        0,
+        -9.67
+      ],
+      "rotationY": 2.73
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        12.54,
+        0,
+        -0.16
+      ],
+      "rotationY": 6.21
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        13.04,
+        0,
+        -5.94
+      ],
+      "rotationY": 5.99
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        10.71,
+        1.4,
+        8.91
+      ],
+      "rotationY": 2.57
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        4.81,
+        0,
+        10.17
+      ],
+      "rotationY": 3.65
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        3.65,
+        0.03,
+        -0.68
+      ],
+      "rotationY": 6.04
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        11.8,
+        0,
+        12.19
+      ],
+      "rotationY": 5.57
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        5.34,
+        0,
+        -2.27
+      ],
+      "rotationY": 4.98
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        8.16,
+        0,
+        -2.61
+      ],
+      "rotationY": 6.12
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        -4.94,
+        0,
+        -13.06
+      ],
+      "rotationY": 4.96
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        11.24,
+        2.6,
+        -9.37
+      ],
+      "rotationY": 0.42
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        -7.33,
+        0,
+        4.46
+      ],
+      "rotationY": 4.94
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -12.77,
+        0,
+        9.86
+      ],
+      "rotationY": 1.74
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        10.17,
+        0,
+        9.79
+      ],
+      "rotationY": 2.39
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -9.48,
+        0,
+        -0.17
+      ],
+      "rotationY": 1.45
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -1.39,
+        0.06,
+        3.97
+      ],
+      "rotationY": 3.71
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        9.23,
+        0,
+        13.54
+      ],
+      "rotationY": 5.12
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        13.02,
+        0,
+        -4.77
+      ],
+      "rotationY": 3.2
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -8.24,
+        1.2,
+        -7.79
+      ],
+      "rotationY": 0.07
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        4.27,
+        0,
+        -1.23
+      ],
+      "rotationY": 1.25
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -8.18,
+        1.2,
+        -9.71
+      ],
+      "rotationY": 1.73
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        4.12,
+        0,
+        7.87
+      ],
+      "rotationY": 0.28
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        9.31,
+        0,
+        5.78
+      ],
+      "rotationY": 4.79
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        9.64,
+        2.6,
+        -6.98
+      ],
+      "rotationY": 2.5
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        -7.83,
+        1.2,
+        -2.15
+      ],
+      "rotationY": 2.02
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        12.87,
+        0,
+        10.97
+      ],
+      "rotationY": 5.72
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        0.63,
+        0,
+        7.4
+      ],
+      "rotationY": 2.15
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        1.33,
+        0,
+        -1.64
+      ],
+      "rotationY": 0.42
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        11.51,
+        1.4,
+        1.88
+      ],
+      "rotationY": 5.33
+    },
+    {
+      "objectId": "bundlebop:stool",
+      "position": [
+        -6.59,
+        0,
+        3.82
+      ],
+      "rotationY": 4.4
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        7.22,
+        2.6,
+        -8.67
+      ],
+      "rotationY": 2.06
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        2.9,
+        0.03,
+        0.51
+      ],
+      "rotationY": 3.44
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        7.1,
+        0,
+        -5.35
+      ],
+      "rotationY": 4.99
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -5.57,
+        0,
+        4.86
+      ],
+      "rotationY": 2.1
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -7.26,
+        1.2,
+        -1.86
+      ],
+      "rotationY": 0.49
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -6.68,
+        0,
+        4.76
+      ],
+      "rotationY": 2.38
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -5.88,
+        0,
+        0.31
+      ],
+      "rotationY": 2.85
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        1.99,
+        0,
+        -12.75
+      ],
+      "rotationY": 3.42
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        6.64,
+        2.6,
+        -8.24
+      ],
+      "rotationY": 3.48
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -3.58,
+        0.4,
+        -5.69
+      ],
+      "rotationY": 1.37
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        -12.53,
+        0,
+        5.83
+      ],
+      "rotationY": 0.09
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -3.28,
+        0.03,
+        0.41
+      ],
+      "rotationY": 3.59
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        8.28,
+        0,
+        4.54
+      ],
+      "rotationY": 1.15
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -2.71,
+        0,
+        -11.16
+      ],
+      "rotationY": 3.76
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        13.07,
+        1.4,
+        4.3
+      ],
+      "rotationY": 5.47
+    },
+    {
+      "objectId": "bundlebop:sheep",
+      "position": [
+        -13.16,
+        1.2,
+        -10.66
+      ],
+      "rotationY": 6.17
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        2.78,
+        0,
+        -4.11
+      ],
+      "rotationY": 1.71
+    },
+    {
+      "objectId": "bundlebop:dog",
+      "position": [
+        8.11,
+        2.6,
+        -7.6
+      ],
+      "rotationY": 0.63
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        4.35,
+        0,
+        7.45
+      ],
+      "rotationY": 4.42
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -9.74,
+        0,
+        12.24
+      ],
+      "rotationY": 3.05
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -7.2,
+        0,
+        0.98
+      ],
+      "rotationY": 3.46
+    },
+    {
+      "objectId": "bundlebop:baker",
+      "position": [
+        11.07,
+        0,
+        -4.75
+      ],
+      "rotationY": 0.37
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        9.85,
+        2.6,
+        -6.55
+      ],
+      "rotationY": 5.95
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -9.8,
+        1.2,
+        -6.83
+      ],
+      "rotationY": 5.19
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -13.31,
+        1.2,
+        -2.92
+      ],
+      "rotationY": 5.13
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        1.96,
+        0.06,
+        1.33
+      ],
+      "rotationY": 6.07
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        -9.76,
+        0,
+        6.65
+      ],
+      "rotationY": 3.82
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -12.73,
+        0,
+        -0.27
+      ],
+      "rotationY": 0.15
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        11.52,
+        2.6,
+        -8.93
+      ],
+      "rotationY": 0.79
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -11.4,
+        0.7,
+        8.43
+      ],
+      "rotationY": 0.96
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        12.09,
+        1.4,
+        6.01
+      ],
+      "rotationY": 4.57
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -2.98,
+        0,
+        11.7
+      ],
+      "rotationY": 2.64
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        -11.42,
+        0,
+        5.46
+      ],
+      "rotationY": 5.3
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        8.34,
+        0,
+        -12.9
+      ],
+      "rotationY": 5.4
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        3.28,
+        0,
+        -11.86
+      ],
+      "rotationY": 0.64
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        1.9,
+        0,
+        -1.51
+      ],
+      "rotationY": 4.42
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        3.72,
+        0,
+        9.48
+      ],
+      "rotationY": 4.01
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -10.11,
+        1.2,
+        -5.62
+      ],
+      "rotationY": 0.59
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -10.21,
+        0,
+        1.41
+      ],
+      "rotationY": 1.08
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        2.63,
+        0.03,
+        6.39
+      ],
+      "rotationY": 5.78
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        12.25,
+        0,
+        -12.67
+      ],
+      "rotationY": 5.48
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        3.22,
+        0,
+        -12.91
+      ],
+      "rotationY": 5.09
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        -3.83,
+        0,
+        12.41
+      ],
+      "rotationY": 2.26
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        3.67,
+        0.03,
+        6.6
+      ],
+      "rotationY": 0.38
+    },
+    {
+      "objectId": "bundlebop:dog",
+      "position": [
+        0.67,
+        0,
+        -8.73
+      ],
+      "rotationY": 5.7
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        7.43,
+        0,
+        -13.28
+      ],
+      "rotationY": 0.09
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        13.56,
+        0,
+        -9.66
+      ],
+      "rotationY": 4.92
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        1.07,
+        0,
+        11.73
+      ],
+      "rotationY": 4.75
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        12.12,
+        0,
+        -12.93
+      ],
+      "rotationY": 3.75
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -9.45,
+        0,
+        2.57
+      ],
+      "rotationY": 0.99
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -7.53,
+        1.2,
+        -8.22
+      ],
+      "rotationY": 5.85
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -5.6,
+        0,
+        -0.27
+      ],
+      "rotationY": 5.72
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -8.16,
+        0.7,
+        10.21
+      ],
+      "rotationY": 0.02
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        4.88,
+        0,
+        -0.48
+      ],
+      "rotationY": 3.48
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -12.22,
+        0,
+        11.98
+      ],
+      "rotationY": 3.05
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -6.27,
+        0,
+        2.39
+      ],
+      "rotationY": 5.44
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        5.72,
+        0,
+        -12.19
+      ],
+      "rotationY": 1.36
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        -8.5,
+        0,
+        0.97
+      ],
+      "rotationY": 2.49
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        5.25,
+        0,
+        -10.76
+      ],
+      "rotationY": 3.56
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        10.61,
+        0,
+        1.19
+      ],
+      "rotationY": 3.4
+    },
+    {
+      "objectId": "bundlebop:sheep",
+      "position": [
+        2.72,
+        0,
+        11.95
+      ],
+      "rotationY": 1.34
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        5.38,
+        0,
+        -0.03
+      ],
+      "rotationY": 0.06
+    },
+    {
+      "objectId": "bundlebop:baker",
+      "position": [
+        -10.85,
+        0,
+        2.13
+      ],
+      "rotationY": 0.29
+    },
+    {
+      "objectId": "bundlebop:sheep",
+      "position": [
+        -8.07,
+        1.2,
+        -2.58
+      ],
+      "rotationY": 2.11
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        3.72,
+        0.03,
+        1.58
+      ],
+      "rotationY": 4.1
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -8.55,
+        0,
+        13.59
+      ],
+      "rotationY": 3.82
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -3.62,
+        0,
+        7.45
+      ],
+      "rotationY": 4.47
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -11.92,
+        0.7,
+        11.78
+      ],
+      "rotationY": 0.49
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -0.52,
+        0.06,
+        4.96
+      ],
+      "rotationY": 6.18
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -1.09,
+        0,
+        9.44
+      ],
+      "rotationY": 0.87
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        10.88,
+        0,
+        -3.44
+      ],
+      "rotationY": 3.19
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        -8.5,
+        0.7,
+        11.08
+      ],
+      "rotationY": 4.85
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -4.07,
+        0.03,
+        2.62
+      ],
+      "rotationY": 3.94
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -4.13,
+        0.03,
+        4.94
+      ],
+      "rotationY": 5.62
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -10.72,
+        0,
+        13.19
+      ],
+      "rotationY": 5.64
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        2.35,
+        0.06,
+        1.06
+      ],
+      "rotationY": 2.7
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -8.4,
+        0.7,
+        9.72
+      ],
+      "rotationY": 5.63
+    },
+    {
+      "objectId": "bundlebop:stool",
+      "position": [
+        -9.67,
+        0,
+        0.58
+      ],
+      "rotationY": 4.83
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -1.61,
+        0.03,
+        0.47
+      ],
+      "rotationY": 2.21
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        0.54,
+        0,
+        -8.34
+      ],
+      "rotationY": 2.95
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -8.14,
+        0,
+        0.64
+      ],
+      "rotationY": 5.09
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        4.86,
+        0,
+        8.2
+      ],
+      "rotationY": 3.57
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -1.57,
+        0.03,
+        6.39
+      ],
+      "rotationY": 3.81
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        4.86,
+        0,
+        -5.14
+      ],
+      "rotationY": 4.32
+    },
+    {
+      "objectId": "bundlebop:stool",
+      "position": [
+        -7.35,
+        0,
+        3.21
+      ],
+      "rotationY": 0.91
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        13.47,
+        0,
+        11.95
+      ],
+      "rotationY": 4.62
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -0.14,
+        0,
+        -3.91
+      ],
+      "rotationY": 5.5
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        -10.36,
+        1.8,
+        -12.77
+      ],
+      "rotationY": 5.2
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -11.01,
+        0,
+        6.43
+      ],
+      "rotationY": 1.44
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -8.66,
+        1.2,
+        -10.03
+      ],
+      "rotationY": 3.31
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        2.36,
+        0,
+        -2.42
+      ],
+      "rotationY": 0.26
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        6.2,
+        0,
+        4.9
+      ],
+      "rotationY": 0.61
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -11.51,
+        0,
+        5.97
+      ],
+      "rotationY": 6.09
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -1.86,
+        0,
+        -12.07
+      ],
+      "rotationY": 0.88
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        0.04,
+        0.06,
+        4.53
+      ],
+      "rotationY": 3.8
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        4.91,
+        0,
+        1.27
+      ],
+      "rotationY": 4.8
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -11.99,
+        1.2,
+        -5.57
+      ],
+      "rotationY": 0.98
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        11.74,
+        0,
+        -0.57
+      ],
+      "rotationY": 1.71
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        12.01,
+        0,
+        -3.9
+      ],
+      "rotationY": 0.08
+    },
+    {
+      "objectId": "bundlebop:sheep",
+      "position": [
+        -10.97,
+        0.7,
+        11.38
+      ],
+      "rotationY": 0.76
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        9.62,
+        2.6,
+        -7.35
+      ],
+      "rotationY": 5.97
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -8.75,
+        0,
+        13.43
+      ],
+      "rotationY": 1.56
+    },
+    {
+      "objectId": "bundlebop:dog",
+      "position": [
+        -8.71,
+        0.7,
+        8.46
+      ],
+      "rotationY": 5.94
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -10.72,
+        0.7,
+        8.78
+      ],
+      "rotationY": 5.3
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -10.66,
+        1.8,
+        -13.05
+      ],
+      "rotationY": 3.34
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -2.41,
+        0,
+        8.76
+      ],
+      "rotationY": 5.55
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        10.7,
+        1.4,
+        10.45
+      ],
+      "rotationY": 5.31
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -8.37,
+        0,
+        2.28
+      ],
+      "rotationY": 5.07
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        1.75,
+        0,
+        7.7
+      ],
+      "rotationY": 5.23
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        13.55,
+        1.4,
+        4.8
+      ],
+      "rotationY": 1.05
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -8.56,
+        1.2,
+        -1.91
+      ],
+      "rotationY": 1.27
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -9.84,
+        1.2,
+        -7.56
+      ],
+      "rotationY": 5.33
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        -4.28,
+        0.03,
+        -0.78
+      ],
+      "rotationY": 4.68
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -4.41,
+        0.03,
+        5.57
+      ],
+      "rotationY": 1.32
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        3.22,
+        0.03,
+        4.01
+      ],
+      "rotationY": 4.28
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        12.9,
+        1.4,
+        10.18
+      ],
+      "rotationY": 3.09
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        2.78,
+        0,
+        -2.57
+      ],
+      "rotationY": 4.9
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        4.8,
+        0,
+        8.86
+      ],
+      "rotationY": 1.14
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -1.07,
+        0,
+        -11.36
+      ],
+      "rotationY": 0.75
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        6.74,
+        2.6,
+        -11.54
+      ],
+      "rotationY": 0.08
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        6.86,
+        2.6,
+        -8.87
+      ],
+      "rotationY": 4.25
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        4.89,
+        0,
+        9.95
+      ],
+      "rotationY": 4.75
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -10.29,
+        0,
+        5.22
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        1.89,
+        0,
+        11.93
+      ],
+      "rotationY": 4.11
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        3.15,
+        0,
+        -10.02
+      ],
+      "rotationY": 1.23
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        -9.06,
+        1.8,
+        -12.41
+      ],
+      "rotationY": 0.92
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -5.13,
+        0,
+        6.09
+      ],
+      "rotationY": 0.97
+    },
+    {
+      "objectId": "bundlebop:sheep",
+      "position": [
+        -10.84,
+        0,
+        5.42
+      ],
+      "rotationY": 1.8
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        7.7,
+        0,
+        9.87
+      ],
+      "rotationY": 5.94
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        11.53,
+        1.4,
+        8.76
+      ],
+      "rotationY": 5.94
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        3.56,
+        0,
+        -10.96
+      ],
+      "rotationY": 2.07
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        6.06,
+        2.6,
+        -9.99
+      ],
+      "rotationY": 0.33
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        1.33,
+        0,
+        -3.58
+      ],
+      "rotationY": 3.52
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -9.78,
+        1.2,
+        -5.55
+      ],
+      "rotationY": 1.39
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -0.34,
+        0,
+        13.1
+      ],
+      "rotationY": 0.31
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -11.46,
+        1.2,
+        -7.04
+      ],
+      "rotationY": 1.48
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        -6.71,
+        0,
+        -10.26
+      ],
+      "rotationY": 2.83
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        -4.75,
+        0.4,
+        -4.92
+      ],
+      "rotationY": 5.48
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -1.92,
+        0,
+        11.72
+      ],
+      "rotationY": 2.48
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -9.01,
+        0,
+        2.28
+      ],
+      "rotationY": 4.05
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        4.68,
+        0,
+        -12.87
+      ],
+      "rotationY": 0.89
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -11.16,
+        0,
+        13.13
+      ],
+      "rotationY": 3.83
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -12.8,
+        0,
+        8.91
+      ],
+      "rotationY": 6.06
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -8.85,
+        1.8,
+        -12.87
+      ],
+      "rotationY": 0.73
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -11.76,
+        1.2,
+        -13.26
+      ],
+      "rotationY": 4.25
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        11.14,
+        1.4,
+        9.43
+      ],
+      "rotationY": 4.16
+    },
+    {
+      "objectId": "bundlebop:cow",
+      "position": [
+        1.48,
+        0.06,
+        4.33
+      ],
+      "rotationY": 2.33
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -1.69,
+        0,
+        -1.86
+      ],
+      "rotationY": 1.21
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -9.29,
+        0,
+        12.33
+      ],
+      "rotationY": 5.21
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        5.71,
+        0,
+        2.46
+      ],
+      "rotationY": 4.42
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        1.1,
+        0,
+        -2.79
+      ],
+      "rotationY": 3.4
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -1.67,
+        0,
+        -2.48
+      ],
+      "rotationY": 0.21
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        3.4,
+        0,
+        -9.24
+      ],
+      "rotationY": 5.32
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        7.87,
+        0,
+        0.98
+      ],
+      "rotationY": 5.3
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        10.11,
+        0,
+        12.96
+      ],
+      "rotationY": 1.16
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        2.69,
+        0,
+        -3.02
+      ],
+      "rotationY": 0.77
+    },
+    {
+      "objectId": "bundlebop:dog",
+      "position": [
+        5.03,
+        0,
+        12.29
+      ],
+      "rotationY": 2.2
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        3.41,
+        0,
+        -3.81
+      ],
+      "rotationY": 3.24
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        -3.18,
+        0,
+        12.28
+      ],
+      "rotationY": 4.27
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -8.04,
+        1.2,
+        -6.86
+      ],
+      "rotationY": 5.63
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -1.67,
+        0,
+        -1.16
+      ],
+      "rotationY": 3.53
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        2.73,
+        0,
+        -1.44
+      ],
+      "rotationY": 5.52
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        2.76,
+        0.03,
+        0
+      ],
+      "rotationY": 4.8
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        -4.12,
+        0.4,
+        -5.98
+      ],
+      "rotationY": 5.65
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        8.73,
+        0,
+        13.19
+      ],
+      "rotationY": 4.14
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -12.18,
+        1.8,
+        -11.05
+      ],
+      "rotationY": 3.53
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -3.89,
+        0,
+        12.95
+      ],
+      "rotationY": 6.08
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        -12,
+        0,
+        0.52
+      ],
+      "rotationY": 5.04
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        3.19,
+        0.03,
+        -0.41
+      ],
+      "rotationY": 1.78
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -6.93,
+        0,
+        0.93
+      ],
+      "rotationY": 3.48
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -5.9,
+        0,
+        -13.27
+      ],
+      "rotationY": 3.48
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -3.48,
+        0.03,
+        0.65
+      ],
+      "rotationY": 1.7
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        11.6,
+        1.4,
+        3.42
+      ],
+      "rotationY": 2.42
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -12.57,
+        1.2,
+        -6.64
+      ],
+      "rotationY": 1.17
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -12.71,
+        0,
+        7.79
+      ],
+      "rotationY": 1.25
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -4.13,
+        0,
+        -12.38
+      ],
+      "rotationY": 2.86
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -6.21,
+        0,
+        13.03
+      ],
+      "rotationY": 1.84
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        8.64,
+        0,
+        0.95
+      ],
+      "rotationY": 4.1
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -10.9,
+        1.2,
+        -2.41
+      ],
+      "rotationY": 0.34
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -4.09,
+        0,
+        -12.24
+      ],
+      "rotationY": 3.01
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -12.38,
+        1.8,
+        -12.04
+      ],
+      "rotationY": 5.59
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -9.57,
+        0,
+        -1.15
+      ],
+      "rotationY": 1.99
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -4.84,
+        0,
+        13.46
+      ],
+      "rotationY": 3.09
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -9.72,
+        1.2,
+        -4.13
+      ],
+      "rotationY": 1.12
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        1,
+        0.03,
+        5.61
+      ],
+      "rotationY": 4.18
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -13.44,
+        0,
+        7.12
+      ],
+      "rotationY": 1
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        9.21,
+        0,
+        13.22
+      ],
+      "rotationY": 0.25
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -12.48,
+        0,
+        -0.99
+      ],
+      "rotationY": 0.45
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -10.79,
+        0.7,
+        7.94
+      ],
+      "rotationY": 3.27
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -13.45,
+        1.2,
+        -6.42
+      ],
+      "rotationY": 4.15
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        -7.98,
+        0,
+        0.4
+      ],
+      "rotationY": 5.9
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -5.52,
+        0,
+        -11.23
+      ],
+      "rotationY": 0.71
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        -5.94,
+        0,
+        -6.66
+      ],
+      "rotationY": 2.42
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        5.13,
+        0,
+        -6.74
+      ],
+      "rotationY": 1.71
+    },
+    {
+      "objectId": "bundlebop:dog",
+      "position": [
+        -4.05,
+        0,
+        -7
+      ],
+      "rotationY": 5.43
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        13.38,
+        0,
+        -2.41
+      ],
+      "rotationY": 5.32
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -12.78,
+        1.2,
+        -6.79
+      ],
+      "rotationY": 3.71
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        13.05,
+        1.4,
+        4.07
+      ],
+      "rotationY": 0.1
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        11.04,
+        2.6,
+        -6.63
+      ],
+      "rotationY": 0.44
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        7.81,
+        0,
+        -1.28
+      ],
+      "rotationY": 1.5
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        -6.8,
+        0,
+        -0.34
+      ],
+      "rotationY": 3.38
+    },
+    {
+      "objectId": "bundlebop:sheep",
+      "position": [
+        4.95,
+        0,
+        -1.84
+      ],
+      "rotationY": 1.12
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        3.24,
+        0.03,
+        5.36
+      ],
+      "rotationY": 1.64
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -11.23,
+        0.7,
+        8.73
+      ],
+      "rotationY": 0.75
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -11.64,
+        0,
+        4.59
+      ],
+      "rotationY": 0.27
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -10.77,
+        0.7,
+        10.77
+      ],
+      "rotationY": 6.13
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        -6.86,
+        0.7,
+        9.19
+      ],
+      "rotationY": 2.49
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        8.96,
+        2.6,
+        -12.18
+      ],
+      "rotationY": 6.23
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        2.66,
+        0,
+        -4.92
+      ],
+      "rotationY": 0.89
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        4.51,
+        0,
+        -5.3
+      ],
+      "rotationY": 5.32
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        11.43,
+        0,
+        -3.33
+      ],
+      "rotationY": 4.64
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -12.97,
+        0,
+        10.89
+      ],
+      "rotationY": 1.33
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        3.86,
+        0,
+        7.17
+      ],
+      "rotationY": 0.47
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -2.36,
+        0,
+        11.45
+      ],
+      "rotationY": 0.97
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -11.31,
+        0,
+        13.42
+      ],
+      "rotationY": 6.09
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        7.89,
+        0,
+        -5.22
+      ],
+      "rotationY": 4.59
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -2.87,
+        0.4,
+        -5.84
+      ],
+      "rotationY": 2.57
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        9.24,
+        2.6,
+        -9.88
+      ],
+      "rotationY": 2.18
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        6.34,
+        0,
+        12.36
+      ],
+      "rotationY": 1.99
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -9.27,
+        0.7,
+        10.38
+      ],
+      "rotationY": 3.62
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        -8.37,
+        1.2,
+        -7.6
+      ],
+      "rotationY": 0.48
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        10.86,
+        0,
+        13.05
+      ],
+      "rotationY": 3.71
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        -10.77,
+        0.7,
+        10.12
+      ],
+      "rotationY": 6.09
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        13.28,
+        0,
+        -2.96
+      ],
+      "rotationY": 3
+    },
+    {
+      "objectId": "bundlebop:dog",
+      "position": [
+        0.19,
+        0,
+        -11.41
+      ],
+      "rotationY": 1.23
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -9.04,
+        1.2,
+        -3.18
+      ],
+      "rotationY": 2.8
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        1.16,
+        0.06,
+        2.09
+      ],
+      "rotationY": 0.17
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        2.84,
+        0,
+        8.28
+      ],
+      "rotationY": 5.43
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        5.83,
+        0,
+        -13.6
+      ],
+      "rotationY": 5.7
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        11.51,
+        0,
+        -2.27
+      ],
+      "rotationY": 1.58
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -1.14,
+        0,
+        8.8
+      ],
+      "rotationY": 0.95
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        -6.4,
+        0,
+        0.58
+      ],
+      "rotationY": 2.57
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        4.85,
+        0,
+        11.76
+      ],
+      "rotationY": 4.99
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -8.12,
+        0.7,
+        8.64
+      ],
+      "rotationY": 3.7
+    },
+    {
+      "objectId": "bundlebop:sheep",
+      "position": [
+        10.78,
+        1.4,
+        4.44
+      ],
+      "rotationY": 1.52
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -7.69,
+        0.7,
+        10.94
+      ],
+      "rotationY": 5.95
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -1.66,
+        0.06,
+        4.95
+      ],
+      "rotationY": 2.92
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        1.81,
+        0,
+        -10.43
+      ],
+      "rotationY": 3.27
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        2.47,
+        0.03,
+        -0.2
+      ],
+      "rotationY": 3.16
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        4.16,
+        0,
+        -3.95
+      ],
+      "rotationY": 0.19
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        6.29,
+        0,
+        7.1
+      ],
+      "rotationY": 0.36
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        2.1,
+        0.06,
+        3.18
+      ],
+      "rotationY": 2.05
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        -8.7,
+        1.2,
+        -5.2
+      ],
+      "rotationY": 0.96
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -5.7,
+        0,
+        1.83
+      ],
+      "rotationY": 1.54
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        1.29,
+        0.03,
+        -0.17
+      ],
+      "rotationY": 4.1
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -7.66,
+        1.2,
+        -5.5
+      ],
+      "rotationY": 3.57
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -10.01,
+        1.2,
+        -4.63
+      ],
+      "rotationY": 2.32
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        6.24,
+        0,
+        6.82
+      ],
+      "rotationY": 1.68
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -8.83,
+        1.8,
+        -11.89
+      ],
+      "rotationY": 3.68
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        5.61,
+        0,
+        2.97
+      ],
+      "rotationY": 5.28
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        9.94,
+        0,
+        5.34
+      ],
+      "rotationY": 4.44
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        11,
+        0,
+        -0.63
+      ],
+      "rotationY": 2.45
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        7.29,
+        0,
+        5.37
+      ],
+      "rotationY": 4.36
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        7.23,
+        0,
+        2.02
+      ],
+      "rotationY": 5.92
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        6.83,
+        0,
+        4.13
+      ],
+      "rotationY": 4.3
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -12.73,
+        1.8,
+        -12.33
+      ],
+      "rotationY": 0.42
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -8.46,
+        0,
+        5.01
+      ],
+      "rotationY": 3.33
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -6.34,
+        0,
+        -10.42
+      ],
+      "rotationY": 2.28
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        3.8,
+        0,
+        -7.95
+      ],
+      "rotationY": 0.82
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        10.28,
+        0,
+        12.12
+      ],
+      "rotationY": 0.42
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        2.23,
+        0.03,
+        6.68
+      ],
+      "rotationY": 2.64
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -7.2,
+        0,
+        0.74
+      ],
+      "rotationY": 4.74
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -1.27,
+        0,
+        -1.15
+      ],
+      "rotationY": 3.97
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -9.05,
+        1.2,
+        -7.76
+      ],
+      "rotationY": 0.88
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -4.64,
+        0,
+        5.07
+      ],
+      "rotationY": 1.13
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        6.89,
+        0,
+        -3
+      ],
+      "rotationY": 1.37
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -0.24,
+        0.03,
+        0.22
+      ],
+      "rotationY": 4.92
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -0.83,
+        0,
+        -6.24
+      ],
+      "rotationY": 2.24
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        -7.08,
+        0.7,
+        9.59
+      ],
+      "rotationY": 2.02
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        10.21,
+        0,
+        13.6
+      ],
+      "rotationY": 5.61
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        2.61,
+        0,
+        8.91
+      ],
+      "rotationY": 3.45
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -9.19,
+        0,
+        2.11
+      ],
+      "rotationY": 1.63
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        7.98,
+        0,
+        2.77
+      ],
+      "rotationY": 1.54
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        -10.2,
+        0,
+        2.76
+      ],
+      "rotationY": 4.43
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -8.57,
+        1.8,
+        -11.05
+      ],
+      "rotationY": 2.27
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -7.75,
+        0,
+        13.15
+      ],
+      "rotationY": 3.13
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        7,
+        0,
+        0.66
+      ],
+      "rotationY": 2.05
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        12.9,
+        0,
+        -0.87
+      ],
+      "rotationY": 4.01
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -11.81,
+        0.7,
+        7.3
+      ],
+      "rotationY": 0.23
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -1.61,
+        0,
+        -11.07
+      ],
+      "rotationY": 4.72
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -1.54,
+        0,
+        8.71
+      ],
+      "rotationY": 4.94
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        12.9,
+        0,
+        -5.67
+      ],
+      "rotationY": 2.63
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        0.32,
+        0,
+        -2.87
+      ],
+      "rotationY": 0.61
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        1.01,
+        0.03,
+        6.38
+      ],
+      "rotationY": 3.56
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        8.69,
+        0,
+        10.65
+      ],
+      "rotationY": 3.59
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -6.97,
+        0.7,
+        10.34
+      ],
+      "rotationY": 3.24
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        3.93,
+        0,
+        7.71
+      ],
+      "rotationY": 4.55
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        -9,
+        0.7,
+        8.76
+      ],
+      "rotationY": 1.93
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        5.98,
+        0,
+        -6.05
+      ],
+      "rotationY": 4.46
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -8.85,
+        1.2,
+        -1.56
+      ],
+      "rotationY": 4.6
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        -9.3,
+        1.2,
+        -3.08
+      ],
+      "rotationY": 3.72
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -7.09,
+        0.7,
+        8.75
+      ],
+      "rotationY": 0.06
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -10.41,
+        1.2,
+        -7.42
+      ],
+      "rotationY": 5.96
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        10.71,
+        0,
+        -2.14
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -7.99,
+        0.7,
+        11.59
+      ],
+      "rotationY": 3.75
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -11.57,
+        1.8,
+        -12.68
+      ],
+      "rotationY": 4.48
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        8.01,
+        0,
+        6.38
+      ],
+      "rotationY": 2.35
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -12.14,
+        0.7,
+        8.65
+      ],
+      "rotationY": 2.15
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -6.99,
+        0.7,
+        11.41
+      ],
+      "rotationY": 0.58
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -0.71,
+        0,
+        -2.97
+      ],
+      "rotationY": 2.66
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -9.71,
+        0,
+        2.9
+      ],
+      "rotationY": 3.65
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        8.5,
+        2.6,
+        -9.29
+      ],
+      "rotationY": 5.79
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -0.37,
+        0,
+        -3.43
+      ],
+      "rotationY": 0.9
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        5.36,
+        0,
+        -5.8
+      ],
+      "rotationY": 2.18
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        8.92,
+        2.6,
+        -6.67
+      ],
+      "rotationY": 0.5
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        12.09,
+        2.6,
+        -12.19
+      ],
+      "rotationY": 3.63
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -1.39,
+        0,
+        -6.4
+      ],
+      "rotationY": 5.25
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        2.36,
+        0.06,
+        1.55
+      ],
+      "rotationY": 5.6
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        2.49,
+        0,
+        10.93
+      ],
+      "rotationY": 1.18
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -5.43,
+        0,
+        3.38
+      ],
+      "rotationY": 3.94
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        3.7,
+        0,
+        8.24
+      ],
+      "rotationY": 2.51
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -2.67,
+        0,
+        11.8
+      ],
+      "rotationY": 4.9
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        -4.23,
+        0.03,
+        6.21
+      ],
+      "rotationY": 3.31
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -5.25,
+        0,
+        2.25
+      ],
+      "rotationY": 5.63
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -13.51,
+        0,
+        6.91
+      ],
+      "rotationY": 2.78
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        -11.23,
+        0,
+        0.88
+      ],
+      "rotationY": 4.99
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -3.6,
+        0,
+        12.1
+      ],
+      "rotationY": 0.66
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        9.84,
+        0,
+        10.14
+      ],
+      "rotationY": 4.01
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        12.23,
+        0,
+        13.57
+      ],
+      "rotationY": 2.23
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        9.52,
+        2.6,
+        -8.81
+      ],
+      "rotationY": 2.14
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -9.93,
+        0,
+        13.55
+      ],
+      "rotationY": 1.87
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -8.86,
+        1.2,
+        -7.83
+      ],
+      "rotationY": 2.27
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -11.74,
+        1.2,
+        -4.2
+      ],
+      "rotationY": 1.53
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -9.28,
+        0.7,
+        8.1
+      ],
+      "rotationY": 2.27
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        5.61,
+        0,
+        1.88
+      ],
+      "rotationY": 4.42
+    },
+    {
+      "objectId": "bundlebop:stool",
+      "position": [
+        13.03,
+        1.4,
+        1.82
+      ],
+      "rotationY": 4.82
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -0.65,
+        0,
+        -7.06
+      ],
+      "rotationY": 2.51
+    },
+    {
+      "objectId": "bundlebop:dog",
+      "position": [
+        3.87,
+        0.03,
+        6.09
+      ],
+      "rotationY": 0.13
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        7.32,
+        0,
+        -4.42
+      ],
+      "rotationY": 2.39
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        10.65,
+        1.4,
+        1.91
+      ],
+      "rotationY": 1.38
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -10.39,
+        1.2,
+        -6.57
+      ],
+      "rotationY": 3.35
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        6.67,
+        0,
+        1.03
+      ],
+      "rotationY": 4.48
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        6.71,
+        2.6,
+        -6.57
+      ],
+      "rotationY": 0.97
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -9.84,
+        0,
+        13.04
+      ],
+      "rotationY": 1.93
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        -9.34,
+        1.2,
+        -4.92
+      ],
+      "rotationY": 0.94
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -12.2,
+        1.2,
+        -2.82
+      ],
+      "rotationY": 1.14
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        6.61,
+        2.6,
+        -11.91
+      ],
+      "rotationY": 4.74
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        -3.99,
+        0.03,
+        0.88
+      ],
+      "rotationY": 5.58
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -9.99,
+        1.2,
+        -3.82
+      ],
+      "rotationY": 4.9
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -8.48,
+        0,
+        4.59
+      ],
+      "rotationY": 4.47
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        11.93,
+        0,
+        -0.36
+      ],
+      "rotationY": 1.08
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        11.06,
+        0,
+        -13.47
+      ],
+      "rotationY": 3.63
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -12.15,
+        0,
+        -0.18
+      ],
+      "rotationY": 5.45
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -3.12,
+        0,
+        13.21
+      ],
+      "rotationY": 4.02
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        8.97,
+        0,
+        1.49
+      ],
+      "rotationY": 6.07
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -2.34,
+        0,
+        -11.95
+      ],
+      "rotationY": 5.15
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -12.53,
+        1.8,
+        -13.03
+      ],
+      "rotationY": 2.26
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        3.89,
+        0,
+        10.43
+      ],
+      "rotationY": 3.59
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -9.3,
+        0.7,
+        11.76
+      ],
+      "rotationY": 3.63
+    },
+    {
+      "objectId": "bundlebop:stool",
+      "position": [
+        -12.51,
+        0,
+        12.44
+      ],
+      "rotationY": 3.86
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -1,
+        0,
+        -2.52
+      ],
+      "rotationY": 0.14
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -3.52,
+        0.03,
+        6.39
+      ],
+      "rotationY": 5.47
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        2.91,
+        0,
+        -1.64
+      ],
+      "rotationY": 2.85
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -5.45,
+        0,
+        12.2
+      ],
+      "rotationY": 1.31
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        6.95,
+        0,
+        -13.63
+      ],
+      "rotationY": 1.99
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        10.09,
+        0,
+        3.09
+      ],
+      "rotationY": 3.58
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -12.76,
+        0,
+        12.11
+      ],
+      "rotationY": 5.22
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        -10.1,
+        0.7,
+        10.78
+      ],
+      "rotationY": 6.14
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        7.95,
+        0,
+        -3.48
+      ],
+      "rotationY": 4.44
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -6.8,
+        0,
+        5.23
+      ],
+      "rotationY": 5.05
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        0.61,
+        0,
+        -5.79
+      ],
+      "rotationY": 5.31
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        5.87,
+        0,
+        -4.33
+      ],
+      "rotationY": 5.5
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        -13.13,
+        0,
+        7.39
+      ],
+      "rotationY": 4.62
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -6.96,
+        0,
+        3.49
+      ],
+      "rotationY": 1.7
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        11.9,
+        1.4,
+        7.62
+      ],
+      "rotationY": 3.35
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        7.39,
+        0,
+        0.65
+      ],
+      "rotationY": 3.67
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        1.24,
+        0,
+        13.34
+      ],
+      "rotationY": 3.86
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -9.21,
+        1.8,
+        -11.18
+      ],
+      "rotationY": 1.22
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -9.48,
+        1.2,
+        -9.68
+      ],
+      "rotationY": 1.72
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -1.84,
+        0.03,
+        0.39
+      ],
+      "rotationY": 0.54
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -2.24,
+        0,
+        13.48
+      ],
+      "rotationY": 4.62
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        10.4,
+        0,
+        12.25
+      ],
+      "rotationY": 2.17
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        -8.42,
+        1.2,
+        -6.72
+      ],
+      "rotationY": 4.79
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        3.43,
+        0.03,
+        5.54
+      ],
+      "rotationY": 5.19
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -10.97,
+        0,
+        -0.81
+      ],
+      "rotationY": 5.06
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -11.54,
+        1.2,
+        -7.46
+      ],
+      "rotationY": 4.28
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -6.2,
+        0,
+        11.18
+      ],
+      "rotationY": 3.04
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        11.38,
+        0,
+        0.32
+      ],
+      "rotationY": 0.86
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        6.42,
+        2.6,
+        -9.46
+      ],
+      "rotationY": 3.26
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        -6.65,
+        0,
+        3.2
+      ],
+      "rotationY": 2.99
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        -7.13,
+        0,
+        2.22
+      ],
+      "rotationY": 1.63
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        5.44,
+        0,
+        -12.01
+      ],
+      "rotationY": 5.72
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        5.76,
+        0,
+        9.55
+      ],
+      "rotationY": 4.33
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -12.99,
+        0,
+        12.9
+      ],
+      "rotationY": 3.28
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -13.35,
+        0,
+        7.75
+      ],
+      "rotationY": 1.09
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        10.06,
+        2.6,
+        -11.14
+      ],
+      "rotationY": 1.97
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -12.4,
+        0.7,
+        9.13
+      ],
+      "rotationY": 0.37
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        -6.96,
+        0,
+        -3.21
+      ],
+      "rotationY": 0.77
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -6,
+        0,
+        1.6
+      ],
+      "rotationY": 4.93
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        9.73,
+        0,
+        1.5
+      ],
+      "rotationY": 0.53
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -5.33,
+        0,
+        7.59
+      ],
+      "rotationY": 1.49
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        2.04,
+        0,
+        -8.71
+      ],
+      "rotationY": 2.21
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -11.76,
+        1.2,
+        -9.1
+      ],
+      "rotationY": 5.63
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -11.24,
+        0.7,
+        9.29
+      ],
+      "rotationY": 0.64
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        7.83,
+        0,
+        5.92
+      ],
+      "rotationY": 0.33
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        4.82,
+        0,
+        0.02
+      ],
+      "rotationY": 6.04
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        1.9,
+        0,
+        -6.91
+      ],
+      "rotationY": 3.88
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        9.4,
+        2.6,
+        -10.83
+      ],
+      "rotationY": 3.88
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -13.58,
+        0,
+        -1.18
+      ],
+      "rotationY": 1.68
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        1.14,
+        0.03,
+        5.81
+      ],
+      "rotationY": 3.91
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        11.06,
+        1.4,
+        6.84
+      ],
+      "rotationY": 4.74
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        8.99,
+        2.6,
+        -7.37
+      ],
+      "rotationY": 3.13
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -6.29,
+        0,
+        -0.03
+      ],
+      "rotationY": 1.23
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        3.22,
+        0,
+        10.98
+      ],
+      "rotationY": 4.12
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -5.57,
+        0,
+        -2.47
+      ],
+      "rotationY": 6.26
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        3.64,
+        0.03,
+        5.06
+      ],
+      "rotationY": 6.22
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        0.92,
+        0,
+        -10.13
+      ],
+      "rotationY": 2.37
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        6.74,
+        0,
+        10.86
+      ],
+      "rotationY": 6.09
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -4.59,
+        0,
+        7.57
+      ],
+      "rotationY": 4.45
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -12.15,
+        1.2,
+        -4.89
+      ],
+      "rotationY": 2.52
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        0.06,
+        0,
+        -2.31
+      ],
+      "rotationY": 6.1
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -3.58,
+        0,
+        7.9
+      ],
+      "rotationY": 4.88
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -12.98,
+        1.2,
+        -7.82
+      ],
+      "rotationY": 4.33
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        5.85,
+        0,
+        -2.61
+      ],
+      "rotationY": 2.52
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -10.08,
+        1.2,
+        -5.33
+      ],
+      "rotationY": 4.2
+    },
+    {
+      "objectId": "bundlebop:flowerpot",
+      "position": [
+        7.89,
+        0,
+        0.37
+      ],
+      "rotationY": 1.61
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -4.59,
+        0.4,
+        -6.32
+      ],
+      "rotationY": 1.51
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        0.24,
+        0,
+        8.04
+      ],
+      "rotationY": 1.03
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -13.54,
+        0,
+        6.01
+      ],
+      "rotationY": 2.27
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        -11.55,
+        0,
+        1.53
+      ],
+      "rotationY": 5.8
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        6,
+        0,
+        0.66
+      ],
+      "rotationY": 5.66
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        6.75,
+        0,
+        -5.21
+      ],
+      "rotationY": 0.68
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -11.73,
+        0.7,
+        9.88
+      ],
+      "rotationY": 0.69
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -6.41,
+        0,
+        -2.67
+      ],
+      "rotationY": 2.06
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        0.7,
+        0,
+        12.8
+      ],
+      "rotationY": 5.64
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        3.09,
+        0,
+        -10.58
+      ],
+      "rotationY": 3.01
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        10.72,
+        0,
+        12.4
+      ],
+      "rotationY": 5.92
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        5.22,
+        0,
+        -3.3
+      ],
+      "rotationY": 4.93
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -7.75,
+        0,
+        -0.04
+      ],
+      "rotationY": 0.54
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        1.93,
+        0,
+        -4.52
+      ],
+      "rotationY": 1.59
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -8.84,
+        0,
+        -0.08
+      ],
+      "rotationY": 6.22
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        -1.34,
+        0.03,
+        5.41
+      ],
+      "rotationY": 1.25
+    },
+    {
+      "objectId": "bundlebop:baker",
+      "position": [
+        6.96,
+        0,
+        -1.39
+      ],
+      "rotationY": 5.72
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        3.48,
+        0,
+        12.16
+      ],
+      "rotationY": 1.18
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -11.26,
+        0,
+        4.99
+      ],
+      "rotationY": 1.51
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        -9.63,
+        1.2,
+        -5.2
+      ],
+      "rotationY": 1.57
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        6.13,
+        2.6,
+        -11.06
+      ],
+      "rotationY": 5.89
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        8.75,
+        0,
+        5.2
+      ],
+      "rotationY": 2.28
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        0.56,
+        0,
+        9.07
+      ],
+      "rotationY": 3.21
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -6.99,
+        0,
+        -1.4
+      ],
+      "rotationY": 0.35
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -8.52,
+        1.8,
+        -11.98
+      ],
+      "rotationY": 2.74
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        12.87,
+        1.4,
+        4.56
+      ],
+      "rotationY": 4.83
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -7.01,
+        0,
+        5.96
+      ],
+      "rotationY": 3.93
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        -12.42,
+        0,
+        1.42
+      ],
+      "rotationY": 1.18
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        -13.49,
+        0,
+        12.74
+      ],
+      "rotationY": 1.38
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        5.17,
+        0,
+        -4.81
+      ],
+      "rotationY": 1.08
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        7.37,
+        0,
+        2.91
+      ],
+      "rotationY": 4.79
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        8.03,
+        0,
+        -4.35
+      ],
+      "rotationY": 6.05
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -0.05,
+        0,
+        12.54
+      ],
+      "rotationY": 6.04
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -10.46,
+        1.8,
+        -11.08
+      ],
+      "rotationY": 5.69
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        8.03,
+        0,
+        -1.64
+      ],
+      "rotationY": 5.59
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        12.56,
+        0,
+        -12.92
+      ],
+      "rotationY": 6.23
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        0.33,
+        0.06,
+        1.58
+      ],
+      "rotationY": 6.08
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -7.46,
+        0,
+        3.64
+      ],
+      "rotationY": 2.9
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        4.39,
+        0,
+        -9.67
+      ],
+      "rotationY": 5.28
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        3.41,
+        0.03,
+        1.04
+      ],
+      "rotationY": 3.81
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        6.64,
+        2.6,
+        -9.25
+      ],
+      "rotationY": 1.62
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        1.94,
+        0.06,
+        2.1
+      ],
+      "rotationY": 4.39
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -9.04,
+        1.2,
+        -4.28
+      ],
+      "rotationY": 5.92
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        2.18,
+        0.06,
+        4.79
+      ],
+      "rotationY": 0.04
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -12.65,
+        1.2,
+        -13.32
+      ],
+      "rotationY": 1.74
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -11.63,
+        0,
+        2.11
+      ],
+      "rotationY": 3.11
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        11.44,
+        2.6,
+        -10.69
+      ],
+      "rotationY": 0.25
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -10.18,
+        1.8,
+        -12.14
+      ],
+      "rotationY": 5.34
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        12.57,
+        0,
+        -4.81
+      ],
+      "rotationY": 3.05
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        5.15,
+        0,
+        -9.33
+      ],
+      "rotationY": 1.01
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -5.85,
+        0,
+        -10.39
+      ],
+      "rotationY": 2.48
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        5.18,
+        0,
+        4.6
+      ],
+      "rotationY": 4.66
+    },
+    {
+      "objectId": "bundlebop:stool",
+      "position": [
+        -8.31,
+        1.8,
+        -11.43
+      ],
+      "rotationY": 3.55
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        11.35,
+        0,
+        0.06
+      ],
+      "rotationY": 3.6
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        -12.28,
+        0.7,
+        7.49
+      ],
+      "rotationY": 5.65
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        6.64,
+        0,
+        9.58
+      ],
+      "rotationY": 5.77
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        0.99,
+        0,
+        12.46
+      ],
+      "rotationY": 3.81
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -5.96,
+        0,
+        -1.24
+      ],
+      "rotationY": 1.67
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -5.59,
+        0,
+        -2.87
+      ],
+      "rotationY": 5.6
+    },
+    {
+      "objectId": "bundlebop:dog",
+      "position": [
+        1.91,
+        0,
+        8.71
+      ],
+      "rotationY": 3.37
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        0.22,
+        0,
+        8.48
+      ],
+      "rotationY": 6.24
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        6.55,
+        0,
+        -1.9
+      ],
+      "rotationY": 0.22
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -3.78,
+        0,
+        -6.67
+      ],
+      "rotationY": 6.15
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -5.35,
+        0,
+        -0.77
+      ],
+      "rotationY": 2.76
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        -7.31,
+        0,
+        0.53
+      ],
+      "rotationY": 4.05
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        -9.02,
+        0.7,
+        9.98
+      ],
+      "rotationY": 0.38
+    },
+    {
+      "objectId": "bundlebop:button",
+      "position": [
+        -0.89,
+        0,
+        -6.64
+      ],
+      "rotationY": 2.05
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        12.8,
+        0,
+        -13.52
+      ],
+      "rotationY": 1.6
+    },
+    {
+      "objectId": "bundlebop:sandwich",
+      "position": [
+        5.85,
+        0,
+        2.14
+      ],
+      "rotationY": 4.24
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -1.48,
+        0,
+        8.2
+      ],
+      "rotationY": 4.15
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        4.07,
+        0.03,
+        -0.16
+      ],
+      "rotationY": 0.92
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        8.35,
+        0,
+        4.27
+      ],
+      "rotationY": 3.09
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        6.79,
+        2.6,
+        -7.7
+      ],
+      "rotationY": 5.46
+    },
+    {
+      "objectId": "bundlebop:dog",
+      "position": [
+        -3.11,
+        0.03,
+        5.37
+      ],
+      "rotationY": 5.98
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -8.82,
+        1.2,
+        -2.45
+      ],
+      "rotationY": 3.31
+    },
+    {
+      "objectId": "bundlebop:radio",
+      "position": [
+        7.06,
+        0,
+        -12.7
+      ],
+      "rotationY": 0.84
+    },
+    {
+      "objectId": "bundlebop:baker",
+      "position": [
+        6.05,
+        0,
+        8.28
+      ],
+      "rotationY": 2.15
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -4.25,
+        0.03,
+        1.55
+      ],
+      "rotationY": 4.99
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        11.5,
+        2.6,
+        -8.48
+      ],
+      "rotationY": 3.14
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        12.56,
+        0,
+        12.45
+      ],
+      "rotationY": 2.56
+    },
+    {
+      "objectId": "bundlebop:snail",
+      "position": [
+        -12.79,
+        0,
+        4.95
+      ],
+      "rotationY": 2.57
+    },
+    {
+      "objectId": "bundlebop:plum",
+      "position": [
+        4.11,
+        0,
+        -3.72
+      ],
+      "rotationY": 5.56
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        10.84,
+        0,
+        -0.17
+      ],
+      "rotationY": 3.13
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -1.04,
+        0,
+        11.72
+      ],
+      "rotationY": 4.66
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        7.44,
+        0,
+        6.35
+      ],
+      "rotationY": 1.19
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        2.45,
+        0,
+        -3.12
+      ],
+      "rotationY": 4.85
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -8.32,
+        0.7,
+        8.89
+      ],
+      "rotationY": 1.6
+    },
+    {
+      "objectId": "bundlebop:cat",
+      "position": [
+        -4.32,
+        0,
+        -13.23
+      ],
+      "rotationY": 3.34
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        -1.79,
+        0.06,
+        2.56
+      ],
+      "rotationY": 3.29
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        -8.99,
+        0,
+        12.34
+      ],
+      "rotationY": 6.05
+    },
+    {
+      "objectId": "bundlebop:toy-block",
+      "position": [
+        6.53,
+        0,
+        -6.23
+      ],
+      "rotationY": 2.45
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -8.23,
+        1.2,
+        -8.39
+      ],
+      "rotationY": 5.06
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        9.74,
+        0,
+        9.78
+      ],
+      "rotationY": 5.29
+    },
+    {
+      "objectId": "bundlebop:pigeon",
+      "position": [
+        5.12,
+        0,
+        4.19
+      ],
+      "rotationY": 1.89
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        11.11,
+        0,
+        -3.39
+      ],
+      "rotationY": 4.7
+    },
+    {
+      "objectId": "bundlebop:crayon",
+      "position": [
+        -13.55,
+        1.2,
+        -6.73
+      ],
+      "rotationY": 2.48
+    },
+    {
+      "objectId": "bundlebop:paint-tin",
+      "position": [
+        12.92,
+        0,
+        -0.29
+      ],
+      "rotationY": 6.01
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        5.02,
+        0,
+        -8.39
+      ],
+      "rotationY": 2.16
+    },
+    {
+      "objectId": "bundlebop:goose",
+      "position": [
+        -2.1,
+        0.06,
+        4.25
+      ],
+      "rotationY": 1.94
+    },
+    {
+      "objectId": "bundlebop:acorn",
+      "position": [
+        -2.72,
+        0.03,
+        4.91
+      ],
+      "rotationY": 1.95
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        -11.77,
+        1.2,
+        -5.38
+      ],
+      "rotationY": 2.44
+    },
+    {
+      "objectId": "bundlebop:lunch-crate",
+      "position": [
+        -8.01,
+        0,
+        6.35
+      ],
+      "rotationY": 1.06
+    },
+    {
+      "objectId": "bundlebop:boot",
+      "position": [
+        4.33,
+        0.03,
+        2.65
+      ],
+      "rotationY": 3.48
+    },
+    {
+      "objectId": "bundlebop:sheep",
+      "position": [
+        5.18,
+        0,
+        11.2
+      ],
+      "rotationY": 0.28
+    },
+    {
+      "objectId": "bundlebop:thimble",
+      "position": [
+        6.62,
+        0,
+        -0.69
+      ],
+      "rotationY": 2.25
+    },
+    {
+      "objectId": "bundlebop:jam-jar",
+      "position": [
+        0.23,
+        0,
+        -8.33
+      ],
+      "rotationY": 3.65
+    },
+    {
+      "objectId": "bundlebop:yarn",
+      "position": [
+        3,
+        0,
+        -9.52
+      ],
+      "rotationY": 5.54
+    }
+  ],
+  "objectives": [
+    {
+      "kind": "diameterCm",
+      "targetValue": 170,
+      "label": "Roll a 170 cm bundle"
+    }
+  ],
+  "story": {
+    "chapter": 3,
+    "order": 3,
+    "musicTrackId": "bundlebop:under-the-blanket",
+    "briefing": [
+      "Bedtime was an hour ago. The floor is still busy.",
+      "Climb the books to the bed. The mattress does the rest."
+    ],
+    "successLine": "Good bundle. The workshop can work with this.",
+    "retryLine": "Loose stitching. Roll it again."
+  },
+  "packDependencies": [],
+  "tags": [
+    "bundlebop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

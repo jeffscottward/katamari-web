@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:windup-robot",
+  "name": "Wind-up Robot",
+  "category": "mover",
+  "sizeCm": 44,
+  "weightGrams": 1466,
+  "points": 110,
+  "model": {
+    "gltf": "models/windup-robot.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_electronic",
+    "bump": "bump_electronic",
+    "drop": "drop_electronic",
+    "sfxCategory": "electronic"
+  },
+  "tags": [
+    "mover"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

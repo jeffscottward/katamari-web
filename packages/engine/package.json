@@ -29,7 +29,8 @@
   "devDependencies": {
     "@jeffscottward/katamari-pack-starter": "workspace:*",
     "@jeffscottward/katamari-pack-story": "workspace:*",
-    "@jeffscottward/katamari-level-living-room": "workspace:*"
+    "@jeffscottward/katamari-level-living-room": "workspace:*",
+    "@jeffscottward/bundlebop-pack": "workspace:*"
   },
   "license": "MIT",
   "author": "Jeff Scott Ward",

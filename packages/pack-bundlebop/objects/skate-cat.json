@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:skate-cat",
+  "name": "Skateboard Cat",
+  "category": "mover",
+  "sizeCm": 48,
+  "weightGrams": 1806,
+  "points": 120,
+  "model": {
+    "gltf": "models/skate-cat.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "mover"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

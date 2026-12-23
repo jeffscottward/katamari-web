@@ -6,11 +6,11 @@ import nebulaKnightChar from '../characters/nebula-knight.json' with { type: 'js
 import powerMagnetObj from '../objects/power-magnet.json' with { type: 'json' };
 import powerTurboObj from '../objects/power-turbo.json' with { type: 'json' };
 import powerBloomObj from '../objects/power-bloom.json' with { type: 'json' };
-import eggMysteryBlockObj from '../objects/egg-mystery-block.json' with { type: 'json' };
-import eggPrismGemObj from '../objects/egg-prism-gem.json' with { type: 'json' };
-import eggHeartCubeObj from '../objects/egg-heart-cube.json' with { type: 'json' };
-import eggBlockBladeObj from '../objects/egg-block-blade.json' with { type: 'json' };
-import eggTriShardObj from '../objects/egg-tri-shard.json' with { type: 'json' };
+import eggMysteryBlockObj from '../objects/secret-moth-lamp.json' with { type: 'json' };
+import eggPrismGemObj from '../objects/secret-singing-pear.json' with { type: 'json' };
+import eggHeartCubeObj from '../objects/secret-pocket-whale.json' with { type: 'json' };
+import eggBlockBladeObj from '../objects/secret-left-glove.json' with { type: 'json' };
+import eggTriShardObj from '../objects/secret-clockwork-egg.json' with { type: 'json' };
 import cloverTuftObj from '../objects/clover-tuft.json' with { type: 'json' };
 import redMushroomObj from '../objects/red-mushroom.json' with { type: 'json' };
 import bentoBoxObj from '../objects/bento-box.json' with { type: 'json' };

@@ -10,6 +10,7 @@ import type {
   MissionResultSummary,
   SimulationEvent,
 } from '@jeffscottward/katamari-engine';
+import { BUNDLEBOP_LEVELS, BUNDLEBOP_PACK } from '@jeffscottward/bundlebop-pack';
 import { LIVING_ROOM_LEVEL, LIVING_ROOM_PACK } from '@jeffscottward/katamari-level-living-room';
 import { STARTER_PACK } from '@jeffscottward/katamari-pack-starter';
 import { STORY_LEVELS, STORY_PACK } from '@jeffscottward/katamari-pack-story';
@@ -286,7 +287,7 @@ async function bootstrap(): Promise<void> {
   const optTouchToggleBtn = mustEl<HTMLButtonElement>('opt-touch-toggle');
   const creditsContentEl = mustEl<HTMLDivElement>('credits-content');
 
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.5.0';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.6.0';
   versionBadgeEl.textContent = `v${appVersion}`;
 
   const minimap = new CircularMinimap(minimapCanvas);
@@ -297,14 +298,15 @@ async function bootstrap(): Promise<void> {
   );
 
   // The levels the server knows: 3 story chapters + Sunny Living Room. Only these have online rooms and scores.
-  const builtInMissions: readonly KatamariLevelDef[] = [...STORY_LEVELS, LIVING_ROOM_LEVEL];
-  const isOnlineLevel = (levelId: string) => builtInMissions.some((m) => m.id === levelId);
+  const onlineMissions: readonly KatamariLevelDef[] = [...STORY_LEVELS, LIVING_ROOM_LEVEL];
+  const builtInMissions: readonly KatamariLevelDef[] = [...BUNDLEBOP_LEVELS, ...onlineMissions];
+  const isOnlineLevel = (levelId: string) => onlineMissions.some((m) => m.id === levelId);
   const prefs = loadPrefs();
   const progress = loadStoryProgress();
 
   let currentScreen: ScreenId = 'splash';
   let activeModal: ModalId = 'none';
-  let selectedLevelId: string = STORY_LEVELS[0]?.id ?? LIVING_ROOM_LEVEL.id;
+  let selectedLevelId: string = BUNDLEBOP_LEVELS[0]?.id ?? LIVING_ROOM_LEVEL.id;
   let selectedCharacterId = prefs.characterId;
   /** Level that was started from the editor, or null. */
   let testPlayLevelId: string | null = null;
@@ -322,10 +324,10 @@ async function bootstrap(): Promise<void> {
   mpNicknameInput.value = currentNickname;
   resultsNickInput.value = currentNickname;
 
-  mpLevelSelect.innerHTML = builtInMissions
+  mpLevelSelect.innerHTML = onlineMissions
     .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${m.targetDiameterCm} cm)</option>`)
     .join('');
-  mpLevelSelect.value = selectedLevelId;
+  mpLevelSelect.value = isOnlineLevel(selectedLevelId) ? selectedLevelId : onlineMissions[0]!.id;
 
   const showToast = (text: string, variant: 'pickup' | 'knockoff' | 'goal' = 'pickup') => {
     toastEl.textContent = text;
@@ -480,7 +482,7 @@ async function bootstrap(): Promise<void> {
       ? `Goal ${snap.targetDiameterCm} cm Clear!`
       : `Goal: ${snap.targetDiameterCm} cm`;
 
-    // Launch Star early-completion button (visible only while goal is currently met!)
+    // Deliver Bundle button (visible only while goal is currently met!)
     launchStarBtn.classList.toggle('visible', snap.goalReached && !snap.missionEnded);
 
     // Active Power-Up timer pills
@@ -569,11 +571,11 @@ async function bootstrap(): Promise<void> {
         online.sendItemClaim(ev.instanceId, ev.type === 'powerUpStart');
       }
       if (ev.type === 'goalReached') {
-        showToast(`Goal reached! ${snap.targetDiameterCm} cm — keep rolling or Launch Star!`, 'goal');
+        showToast(`Goal reached! ${snap.targetDiameterCm} cm — keep rolling or deliver the bundle!`, 'goal');
         vfx.spawnFloatingText('★ GOAL CLEAR! ★', 'milestone');
         vfx.spawnConfettiBurst(24);
       } else if (ev.type === 'easterEgg' && ev.objectName) {
-        showToast(`★ Easter Egg Found: ${ev.objectName}!`, 'goal');
+        showToast(`Workshop secret found: ${ev.objectName}!`, 'goal');
         vfx.spawnFloatingText(`★ ${ev.objectName}!`, 'easter-egg');
         vfx.spawnConfettiBurst(18);
       } else if (ev.type === 'powerUpStart' && ev.objectName) {
@@ -692,6 +694,7 @@ async function bootstrap(): Promise<void> {
   };
 
   const corePacks: readonly BuiltInPack[] = [
+    { folder: 'packages/pack-bundlebop', packageName: '@jeffscottward/bundlebop-pack', bundle: BUNDLEBOP_PACK },
     { folder: 'packages/pack-starter', packageName: '@jeffscottward/katamari-pack-starter', bundle: STARTER_PACK },
     { folder: 'packages/level-living-room', packageName: '@jeffscottward/katamari-level-living-room', bundle: LIVING_ROOM_PACK },
     { folder: 'packages/pack-story', packageName: '@jeffscottward/katamari-pack-story', bundle: STORY_PACK },
@@ -724,7 +727,7 @@ async function bootstrap(): Promise<void> {
 
   /** Mission list: core levels, then the player's own, then those of module packs and added packs. */
   const allMissions = (): Array<{ level: KatamariLevelDef; tag: string }> => [
-    ...builtInMissions.map((level) => ({ level, tag: level.story ? `Chapter ${level.story.chapter}` : 'Free Roll' })),
+    ...builtInMissions.map((level, i) => ({ level, tag: level.story ? `Chapter ${i + 1}` : 'Free Roll' })),
     ...mods.playableLevels().map((level) => ({ level, tag: 'Your level' })),
     ...mods.packLevels().map(({ level, packName }) => ({ level, tag: packName })),
   ];
@@ -1038,8 +1041,8 @@ async function bootstrap(): Promise<void> {
   };
 
   const renderLeaderboardModal = async () => {
-    if (!isOnlineLevel(lbSelectedLevelId)) lbSelectedLevelId = builtInMissions[0]!.id;
-    lbLevelTabsEl.innerHTML = builtInMissions
+    if (!isOnlineLevel(lbSelectedLevelId)) lbSelectedLevelId = onlineMissions[0]!.id;
+    lbLevelTabsEl.innerHTML = onlineMissions
       .map(
         (m) =>
           `<button type="button" class="icon-btn ${m.id === lbSelectedLevelId ? 'icon-btn-cyan' : ''}" data-lb-level="${escapeHtml(m.id)}" data-testid="lb-level-${escapeHtml(m.id)}">${escapeHtml(m.name)}</button>`,
@@ -1232,11 +1235,11 @@ async function bootstrap(): Promise<void> {
     const lvl = game.registry.getLevel(summary.levelId);
     resultsGradeEl.textContent = summary.grade === 'TRY_AGAIN' ? 'TRY AGAIN' : summary.grade;
     resultsGradeEl.classList.toggle('retry', !summary.success);
-    resultsKickerEl.textContent = summary.success ? 'STAR LAUNCHED!' : 'TIME UP — ROLL AGAIN!';
+    resultsKickerEl.textContent = summary.success ? 'BUNDLE DELIVERED!' : 'TIME UP — ROLL AGAIN!';
     resultsLevelNameEl.textContent = summary.levelName;
     resultsNovaLineEl.textContent = summary.success
-      ? (lvl?.story?.successLine ?? 'Grand Architect Nova: "A radiant cluster! Ready for the night sky!"')
-      : (lvl?.story?.retryLine ?? 'Grand Architect Nova: "Almost big enough! Grab power-ups and try again!"');
+      ? (lvl?.story?.successLine ?? 'Selvedge: "Good bundle. The workshop can work with this."')
+      : (lvl?.story?.retryLine ?? 'Selvedge: "Loose stitching. Roll it again."');
 
     resultsStatsGridEl.innerHTML = [
       ['Final Size', `${summary.finalDiameterCm.toFixed(1)} cm`],
@@ -1332,7 +1335,7 @@ async function bootstrap(): Promise<void> {
             <span>${escapeHtml(ch.name)}</span>
             <span class="char-rig-tag">${escapeHtml(ch.rigStyle)}</span>
           </div>
-          <p class="char-bio">${escapeHtml(ch.bio ?? 'Original CC0 low-poly Katamari roller.')}</p>
+          <p class="char-bio">${escapeHtml(ch.bio ?? 'Original CC0 low-poly roller.')}</p>
         </button>`;
       })
       .join('');
@@ -1356,7 +1359,7 @@ async function bootstrap(): Promise<void> {
     creditsContentEl.innerHTML = `
       <div>
         <h4>IP &amp; Originality Guarantee</h4>
-        <p>Original low-poly GLTF 2.0 models, hierarchical rigs, story cast (Grand Architect Nova &amp; Rollers), levels, procedural SFX, and Web Audio music tracks under <strong>CC0-1.0 Universal</strong>. The photos of the realistic style are CC0 textures from <strong>ambientCG.com</strong>. No assets of other games.</p>
+        <p>Original low-poly GLTF 2.0 models, hierarchical rigs, story cast (Selvedge &amp; the Mending Crew), levels, procedural SFX, and Web Audio music tracks under <strong>CC0-1.0 Universal</strong>. The photos of the realistic style are CC0 textures from <strong>ambientCG.com</strong>. No assets of other games.</p>
         <p>Packs you install name their own license and author in the gallery.</p>
       </div>
       <div>
@@ -1414,7 +1417,7 @@ async function bootstrap(): Promise<void> {
   mustEl('btn-start-story').addEventListener('click', () => {
     game.sound.unlock();
     game.sound.playUi('confirm');
-    selectedLevelId = STORY_LEVELS[0]?.id ?? LIVING_ROOM_LEVEL.id;
+    selectedLevelId = builtInMissions[0]!.id;
     setScreen('select');
   });
   mustEl('btn-single-player').addEventListener('click', () => {
@@ -1627,7 +1630,7 @@ async function bootstrap(): Promise<void> {
         roomCode,
         nickname: currentNickname,
         characterId: onlineCharacterId(selectedCharacterId),
-        levelId: mpLevelSelect.value || builtInMissions[0]!.id,
+        levelId: mpLevelSelect.value || onlineMissions[0]!.id,
         transportMode: mode,
       });
       mpRoomCodeInput.value = st.roomCode;
@@ -1800,7 +1803,7 @@ async function bootstrap(): Promise<void> {
     syncTouchOverlayVisibility();
   });
 
-  // Global keyboard shortcuts (Pause Esc/P, Automap arrows, Launch Star Enter)
+  // Global keyboard shortcuts (Pause Esc/P, Automap arrows, Deliver Bundle Enter)
   window.addEventListener('keydown', (e) => {
     const target = e.target as HTMLElement | null;
     const inInput =
@@ -1946,7 +1949,7 @@ async function bootstrap(): Promise<void> {
         roomCode: opts.roomCode,
         nickname: opts.nickname,
         characterId: onlineCharacterId(selectedCharacterId),
-        levelId: opts.levelId ?? (isOnlineLevel(selectedLevelId) ? selectedLevelId : builtInMissions[0]!.id),
+        levelId: opts.levelId ?? (isOnlineLevel(selectedLevelId) ? selectedLevelId : onlineMissions[0]!.id),
         transportMode: opts.transportMode ?? 'auto',
         p2pSignaling: opts.p2pSignaling,
         simulateP2pFailure: opts.simulateP2pFailure,

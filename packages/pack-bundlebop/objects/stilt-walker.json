@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:stilt-walker",
+  "name": "Stilt Walker",
+  "category": "mover",
+  "sizeCm": 200,
+  "weightGrams": 55504,
+  "points": 300,
+  "model": {
+    "gltf": "models/stilt-walker.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "mover"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}
