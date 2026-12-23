@@ -49,7 +49,7 @@ test.describe('packs', () => {
     });
     const problems = await openGame(page);
     expect(fs.readFileSync('apps/web/public/_headers', 'utf8')).not.toContain('npm');
-    const folders = fs.readdirSync('packs');
+    const folders = fs.readdirSync('packs', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
     expect(folders).toContain('carnival');
     const state = await mods(page);
     expect(state.modules).toEqual(['pack-starter', 'level-living-room', 'pack-story', 'realistic', ...folders]);

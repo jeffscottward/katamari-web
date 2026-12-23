@@ -67,7 +67,8 @@ export function validatePackDirectory(
   }
   const files = readPackDirectory(dir);
   const res = validatePackFiles(files, opts);
-  const total = [...files.values()].reduce((sum, b) => sum + b.length, 0);
+  // As the game counts: the unpacked archive has a header for each file and fills up its last block.
+  const total = [...files.values()].reduce((sum, b) => sum + 512 + Math.ceil(b.length / 512) * 512, 1024);
   const zipped = total > PACK_LIMITS.downloadBytes ? gzipSync(Buffer.concat([...files.values()])).length : 0;
   if (total > PACK_LIMITS.unpackedBytes || zipped > PACK_LIMITS.downloadBytes) {
     const mb = (n: number) => (n / 1048576).toFixed(1);
@@ -136,11 +137,15 @@ function modulePackIssues(dir: string, folder: string, report: ReturnType<typeof
   const issues = report.errors.map((e) => `${e.path}: ${e.message}`);
   if (report.pack && report.pack.id !== folder) issues.push(`the folder must have the name of the pack ID "${report.pack.id}"`);
   if (report.valid && !report.packageName) issues.push('package.json: file not found, or it has no name');
+  const docs = new Set(['README.md', report.pack?.creditsFile]);
   for (const file of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
     if (file.isDirectory() || file.name === '.DS_Store') continue;
     const rel = path.relative(dir, path.join(file.parentPath, file.name)).replaceAll('\\', '/');
-    if (!file.isFile() || !PACK_FILE.test(rel) || SKIP_DIRS.has(rel.split('/')[0]!)) {
-      issues.push(`${rel}: only data files are allowed, no code and no links`);
+    // Hidden folders and other Markdown files can hold settings for editors and coding agents.
+    const parts = rel.split('/');
+    const hidden = parts.some((p) => p.startsWith('.') || SKIP_DIRS.has(p));
+    if (!file.isFile() || !PACK_FILE.test(rel) || hidden || (/\.md$/i.test(rel) && !docs.has(rel))) {
+      issues.push(`${rel}: only data files, README.md and the credits file are allowed; no code and no links`);
     }
   }
   const pack = report.checked;
@@ -171,6 +176,11 @@ export function checkRepoPacks(repoDir: string): RepoPacks {
     r.checked ? [{ packageName: r.packageName ?? '', pack: r.checked }] : [];
   const corePacks = core.flatMap(named);
   const names = new Set(corePacks.map((p) => p.packageName));
+  for (const entry of fs.readdirSync(path.join(repoDir, 'packs'), { withFileTypes: true })) {
+    if (!entry.isDirectory() && entry.name !== '.DS_Store') {
+      issues.push({ path: `packs/${entry.name}`, message: 'only folders belong here; unpack a .tgz file into a folder' });
+    }
+  }
   const modules = folders('packs').flatMap(({ folder, dir }) => {
     const report = validatePackDirectory(dir);
     const found = modulePackIssues(dir, folder, report);

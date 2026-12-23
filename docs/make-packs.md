@@ -128,7 +128,7 @@ lights, shape keys, animations, skins and cameras: export the model without them
 pnpm validate:packs
 ```
 
-This runs the same safety gate as the game, and the rules for packs in this repository: only data files, one of the licenses CC0-1.0, CC-BY-4.0 or MIT, and the folder
+This runs the same safety gate as the game, and the rules for packs in this repository: only data files next to `README.md` and the credits file, one of the licenses CC0-1.0, CC-BY-4.0 or MIT, and the folder
 name is the pack ID. The build and the pull request run the same check.
 
 Then look at it: `pnpm dev`, open the game, **Gallery**. After a change reload the page. Restart `pnpm dev` when you added a pack or changed its name.

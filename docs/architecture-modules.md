@@ -55,7 +55,7 @@ levels of contributed packs.
 
 ### 3.3 From folder to game
 
-1. **Check.** `checkRepoPacks` in `packages/schema/src/node.ts` runs the gate on all packs. Module packs must also: contain only data files; have the pack ID as folder
+1. **Check.** `checkRepoPacks` in `packages/schema/src/node.ts` runs the gate on all packs. Module packs must also: contain only data files, `README.md` and the credits file; have the pack ID as folder
    name, so no ID can be there twice; have a package name nobody else has; and use CC0-1.0, CC-BY-4.0 or MIT. Then it checks all levels against the objects of all packs.
    `pnpm validate:packs` and the build call this one function.
 2. **Build.** The Vite plugin `apps/web/vite-repo-modules.ts` writes each module pack as one file, `/assets/<id>-<hash>.tgz`, and gives the app the list `REPO_MODULES` with ID, package

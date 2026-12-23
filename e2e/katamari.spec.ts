@@ -154,7 +154,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await expect(page.getByTestId('modal-options')).toBeVisible();
     const initialTrackCount = await page.getByTestId('opt-track-select').locator('option').count();
     // Four tracks of the game and those of the module packs.
-    const packTracks = fs.readdirSync('packs').flatMap((p) => (JSON.parse(fs.readFileSync(`packs/${p}/pack.json`, 'utf8')) as { entries: { music?: string[] } }).entries.music ?? []);
+    const packTracks = fs.readdirSync('packs', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).flatMap((p) => (JSON.parse(fs.readFileSync(`packs/${p}/pack.json`, 'utf8')) as { entries: { music?: string[] } }).entries.music ?? []);
     expect(initialTrackCount).toBe(4 + packTracks.length);
 
     // Upload a tiny silent client-only WAV via local music loader

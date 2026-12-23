@@ -13,6 +13,7 @@ import {
   draftProblems,
   findDependents,
   openModStore,
+  packsThatFit,
   preparePackInstall,
   readTgz,
   recheckStoredPack,
@@ -279,22 +280,9 @@ export class ModsService {
         }
       }),
     );
-    // Levels may use objects of other modules. When one is refused, the rest is checked again without it.
-    let loaded = results.flat();
-    for (let before = -1; before !== loaded.length; ) {
-      before = loaded.length;
-      const objects = objectLookup(loaded.map((m) => m.pack));
-      loaded = loaded.filter(({ module, pack }) => {
-        try {
-          checkPackLevels(pack, (id) => this.builtInObjects.get(id) ?? objects(id));
-          return true;
-        } catch (err) {
-          fail(module, err);
-          return false;
-        }
-      });
-    }
-    for (const { module, pack } of loaded) {
+    const { fit, refused } = packsThatFit(results.flat(), (id) => this.builtInObjects.get(id));
+    for (const { item, error } of refused) fail(item.module, error);
+    for (const { module, pack } of fit) {
       const { bundle } = toBundle(pack);
       try {
         this.game.addPack(bundle);

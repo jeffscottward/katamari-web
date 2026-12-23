@@ -51,6 +51,32 @@ export function checkPackLevels(pack: ValidPack, lookup: (id: string) => ObjectC
   if (issues.length > 0) throw new PackError('A level in this pack cannot be played.', issues);
 }
 
+/**
+ * Splits packs into those whose levels can be played together and those that must stay out. Levels may use objects of
+ * the other packs, so when one is refused the rest is checked again without it.
+ */
+export function packsThatFit<T extends { pack: ValidPack }>(
+  items: readonly T[],
+  lookupBuiltIn: (objectId: string) => ObjectCost | undefined,
+): { fit: T[]; refused: Array<{ item: T; error: PackError }> } {
+  let fit = [...items];
+  const refused: Array<{ item: T; error: PackError }> = [];
+  for (let before = -1; before !== fit.length; ) {
+    before = fit.length;
+    const objects = objectLookup(fit.map((i) => i.pack));
+    fit = fit.filter((item) => {
+      try {
+        checkPackLevels(item.pack, (id) => lookupBuiltIn(id) ?? objects(id));
+        return true;
+      } catch (err) {
+        refused.push({ item, error: err as PackError });
+        return false;
+      }
+    });
+  }
+  return { fit, refused };
+}
+
 /** Reads a .tgz pack and checks it completely. It changes nothing: the caller stores and registers the result. */
 export async function preparePackInstall(tgz: Uint8Array, env: InstallEnv): Promise<InstalledPack> {
   const files = await readTgz(tgz);

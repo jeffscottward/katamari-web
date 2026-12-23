@@ -17,6 +17,7 @@ import {
   findDependents,
   levelPackFiles,
   mayShare,
+  packsThatFit,
   preparePackInstall,
   readTgz,
   roomOf,
@@ -162,6 +163,24 @@ describe('preparePackInstall', () => {
       const def = got.pack.objects.find((o) => o.id === id);
       return def && { def, primitives: 1, vertices: 1 };
     })).toEqual([]);
+  });
+});
+
+describe('packsThatFit', () => {
+  const pack = (id: string, uses: string) => {
+    const res = validatePackFiles(packFiles({ id, name: id, change: (_f, set) => set('levels/l.json', level(`${id}:l`, [uses, uses, uses])) }));
+    if (!res.ok) throw new Error(JSON.stringify(res.issues));
+    return { name: id, pack: res.pack };
+  };
+  it('also refuses a pack that needs a refused one, and keeps the rest', () => {
+    // aa uses bb, bb uses cc, and cc uses a pack that did not load.
+    const { fit, refused } = packsThatFit([pack('aa', 'bb:a'), pack('bb', 'cc:a'), pack('cc', 'gone:a'), pack('dd', 'dd:a')], () => undefined);
+    expect(fit.map((p) => p.name)).toEqual(['dd']);
+    expect(refused.map((r) => r.item.name)).toEqual(['cc', 'bb', 'aa']);
+    expect(refused[0]!.error.issues[0]?.message).toContain('gone:a');
+  });
+  it('lets packs use objects of each other', () => {
+    expect(packsThatFit([pack('aa', 'bb:a'), pack('bb', 'aa:a')], () => undefined).fit).toHaveLength(2);
   });
 });
 
