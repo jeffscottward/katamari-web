@@ -9,6 +9,64 @@ import { PauseAutomapScene } from './automap-scene.js';
 import { KatamariCameraController } from './camera.js';
 import { CharacterAnimator } from './character-animator.js';
 
+export interface RemotePlayerVisualState {
+  peerId: string;
+  nickname: string;
+  colorHex: string;
+  x: number;
+  y: number;
+  z: number;
+  qx: number;
+  qy: number;
+  qz: number;
+  qw: number;
+  diameterCm: number;
+  compositeRadiusM: number;
+  collectedCount: number;
+  dashActive: boolean;
+}
+
+export interface GhostVisualState {
+  active: boolean;
+  nickname: string;
+  x: number;
+  y: number;
+  z: number;
+  qx: number;
+  qy: number;
+  qz: number;
+  qw: number;
+  diameterCm: number;
+  radiusM: number;
+  dashActive: boolean;
+}
+
+interface RemoteVisualEntry {
+  root: THREE.Group;
+  ballGroup: THREE.Group;
+  coreMat: THREE.MeshStandardMaterial;
+  bandMat: THREE.MeshStandardMaterial;
+  nubGroup: THREE.Group;
+  labelSprite: THREE.Sprite;
+  labelTexture: THREE.CanvasTexture;
+  labelMat: THREE.SpriteMaterial;
+  lastLabelText: string;
+  targetPos: THREE.Vector3;
+  targetQuat: THREE.Quaternion;
+}
+
+interface GhostVisualEntry {
+  root: THREE.Group;
+  ballGroup: THREE.Group;
+  shellMesh: THREE.Mesh;
+  wireMesh: THREE.Mesh;
+  haloMesh: THREE.Mesh;
+  labelSprite: THREE.Sprite;
+  labelTexture: THREE.CanvasTexture;
+  labelMat: THREE.SpriteMaterial;
+  lastLabelText: string;
+}
+
 interface BurstEffect {
   mesh: THREE.Mesh;
   age: number;
@@ -36,7 +94,10 @@ export class KatamariSceneRenderer {
   private readonly ownedFallbackMeshes: THREE.Object3D[] = [];
   private readonly levelGroup = new THREE.Group();
   private readonly itemsGroup = new THREE.Group();
+  private readonly remoteGroup = new THREE.Group();
   private readonly fxGroup = new THREE.Group();
+  private readonly remoteEntries = new Map<string, RemoteVisualEntry>();
+  private ghostEntry: GhostVisualEntry | null = null;
   private readonly effects: BurstEffect[] = [];
 
   private readonly katamariGroup = new THREE.Group();
@@ -53,10 +114,13 @@ export class KatamariSceneRenderer {
   private visualTimeSec = 0;
   private contextLostHandler: ((e: Event) => void) | null = null;
 
-  // Shared FX geometries
+  // Shared FX & Remote/Ghost geometries
   private readonly ringGeo = new THREE.RingGeometry(0.06, 0.1, 16);
   private readonly puffGeo = new THREE.DodecahedronGeometry(0.055, 0);
   private readonly auraGeo = new THREE.RingGeometry(1.15, 1.38, 28);
+  private readonly sharedBallGeo = new THREE.DodecahedronGeometry(1, 1);
+  private readonly sharedBandGeo = new THREE.TorusGeometry(0.95, 0.1, 6, 14);
+  private readonly sharedNubGeo = new THREE.IcosahedronGeometry(0.26, 0);
 
   constructor(container: HTMLElement) {
     const width = Math.max(container.clientWidth, 320);
@@ -100,6 +164,7 @@ export class KatamariSceneRenderer {
 
     this.scene.add(this.levelGroup);
     this.scene.add(this.itemsGroup);
+    this.scene.add(this.remoteGroup);
     this.scene.add(this.katamariGroup);
     this.scene.add(this.pusherPivot);
     this.scene.add(this.auraRingMesh);
@@ -449,6 +514,282 @@ export class KatamariSceneRenderer {
     }
     this.characterAnimator.clear();
     this.auraRingMesh.visible = false;
+    this.clearRemoteAndGhostVisuals();
+  }
+
+  private drawNameplateTexture(
+    existingTex: THREE.CanvasTexture | null,
+    text: string,
+    accentHex: string,
+    isGhost = false,
+  ): THREE.CanvasTexture {
+    const canvas =
+      (existingTex?.image as HTMLCanvasElement | undefined) ?? document.createElement('canvas');
+    canvas.width = 320;
+    canvas.height = 72;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = isGhost ? 'rgba(8, 47, 73, 0.86)' : 'rgba(15, 23, 42, 0.86)';
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 4;
+      const r = 18;
+      ctx.beginPath();
+      ctx.moveTo(r + 6, 8);
+      ctx.lineTo(canvas.width - r - 6, 8);
+      ctx.quadraticCurveTo(canvas.width - 6, 8, canvas.width - 6, r + 8);
+      ctx.lineTo(canvas.width - 6, canvas.height - r - 8);
+      ctx.quadraticCurveTo(canvas.width - 6, canvas.height - 8, canvas.width - r - 6, canvas.height - 8);
+      ctx.lineTo(r + 6, canvas.height - 8);
+      ctx.quadraticCurveTo(6, canvas.height - 8, 6, canvas.height - r - 8);
+      ctx.lineTo(6, r + 8);
+      ctx.quadraticCurveTo(6, 8, r + 6, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isGhost ? '#a5f3fc' : '#f8fafc';
+      ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text.slice(0, 26), canvas.width / 2, canvas.height / 2 + 1);
+    }
+    if (existingTex) {
+      existingTex.needsUpdate = true;
+      return existingTex;
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  private disposeRemoteEntry(entry: RemoteVisualEntry): void {
+    this.remoteGroup.remove(entry.root);
+    entry.coreMat.dispose();
+    entry.bandMat.dispose();
+    entry.labelTexture.dispose();
+    entry.labelMat.dispose();
+  }
+
+  private disposeGhostEntry(): void {
+    if (!this.ghostEntry) return;
+    this.remoteGroup.remove(this.ghostEntry.root);
+    (this.ghostEntry.shellMesh.material as THREE.Material).dispose();
+    (this.ghostEntry.wireMesh.material as THREE.Material).dispose();
+    (this.ghostEntry.haloMesh.material as THREE.Material).dispose();
+    this.ghostEntry.labelTexture.dispose();
+    this.ghostEntry.labelMat.dispose();
+    this.ghostEntry = null;
+  }
+
+  clearRemoteAndGhostVisuals(): void {
+    for (const entry of this.remoteEntries.values()) {
+      this.disposeRemoteEntry(entry);
+    }
+    this.remoteEntries.clear();
+    this.disposeGhostEntry();
+  }
+
+  /** Renders color-coded multiplayer rival balls and crisp floating nameplates with GPU disposal. */
+  syncRemotePlayers(remotes: readonly RemotePlayerVisualState[], dtSec: number): void {
+    const activeIds = new Set<string>();
+    const blend = 1 - Math.exp(-14 * Math.min(0.05, Math.max(0.001, dtSec)));
+
+    for (const r of remotes) {
+      activeIds.add(r.peerId);
+      let entry = this.remoteEntries.get(r.peerId);
+      const labelText = `${r.nickname} · ${r.diameterCm.toFixed(1)}cm`;
+
+      if (!entry) {
+        const root = new THREE.Group();
+        const ballGroup = new THREE.Group();
+        const coreMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(r.colorHex),
+          roughness: 0.45,
+          metalness: 0.08,
+          flatShading: true,
+        });
+        const coreMesh = new THREE.Mesh(this.sharedBallGeo, coreMat);
+        coreMesh.castShadow = true;
+        coreMesh.receiveShadow = true;
+        ballGroup.add(coreMesh);
+
+        const bandMat = new THREE.MeshStandardMaterial({
+          color: 0xfef08a,
+          roughness: 0.35,
+          metalness: 0.15,
+          flatShading: true,
+        });
+        const band = new THREE.Mesh(this.sharedBandGeo, bandMat);
+        ballGroup.add(band);
+
+        const nubGroup = new THREE.Group();
+        const nubDirs = [
+          [1, 0, 0],
+          [-1, 0, 0],
+          [0, 1, 0],
+          [0, -1, 0],
+          [0, 0, 1],
+          [0, 0, -1],
+        ];
+        for (const [nx, ny, nz] of nubDirs) {
+          const nub = new THREE.Mesh(this.sharedNubGeo, bandMat);
+          nub.position.set(nx! * 0.92, ny! * 0.92, nz! * 0.92);
+          nub.visible = false;
+          nubGroup.add(nub);
+        }
+        ballGroup.add(nubGroup);
+        root.add(ballGroup);
+
+        const labelTexture = this.drawNameplateTexture(null, labelText, r.colorHex, false);
+        const labelMat = new THREE.SpriteMaterial({
+          map: labelTexture,
+          transparent: true,
+          depthTest: false,
+        });
+        const labelSprite = new THREE.Sprite(labelMat);
+        labelSprite.renderOrder = 20;
+        root.add(labelSprite);
+
+        root.position.set(r.x, r.y, r.z);
+        this.remoteGroup.add(root);
+
+        entry = {
+          root,
+          ballGroup,
+          coreMat,
+          bandMat,
+          nubGroup,
+          labelSprite,
+          labelTexture,
+          labelMat,
+          lastLabelText: labelText,
+          targetPos: new THREE.Vector3(r.x, r.y, r.z),
+          targetQuat: new THREE.Quaternion(r.qx, r.qy, r.qz, r.qw),
+        };
+        this.remoteEntries.set(r.peerId, entry);
+      }
+
+      entry.targetPos.set(r.x, r.y, r.z);
+      entry.targetQuat.set(r.qx, r.qy, r.qz, r.qw).normalize();
+      entry.root.position.lerp(entry.targetPos, blend);
+      entry.ballGroup.quaternion.slerp(entry.targetQuat, blend);
+
+      const scale = Math.max(0.05, r.compositeRadiusM);
+      entry.ballGroup.scale.setScalar(scale);
+
+      // Show collected nubs proportionally to collectedCount
+      const nubCount = Math.min(entry.nubGroup.children.length, Math.floor(r.collectedCount / 2));
+      for (let i = 0; i < entry.nubGroup.children.length; i += 1) {
+        entry.nubGroup.children[i]!.visible = i < nubCount;
+      }
+
+      entry.labelSprite.position.set(0, scale + Math.max(0.075, scale * 0.55), 0);
+      const labelScale = Math.max(0.13, Math.min(0.65, 0.09 + scale * 0.85));
+      entry.labelSprite.scale.set(labelScale * 2.15, labelScale * 0.46, 1);
+
+      if (entry.lastLabelText !== labelText) {
+        this.drawNameplateTexture(entry.labelTexture, labelText, r.colorHex, false);
+        entry.lastLabelText = labelText;
+      }
+    }
+
+    // Dispose any rival entries who left the room
+    for (const [peerId, entry] of this.remoteEntries.entries()) {
+      if (!activeIds.has(peerId)) {
+        this.disposeRemoteEntry(entry);
+        this.remoteEntries.delete(peerId);
+      }
+    }
+  }
+
+  /** Renders a translucent glowing holographic Ghost Ball alongside the live player. */
+  syncGhostPlayer(ghost: GhostVisualState | null, _dtSec: number): void {
+    if (!ghost || !ghost.active) {
+      this.disposeGhostEntry();
+      return;
+    }
+
+    const labelText = `GHOST · ${ghost.nickname} · ${ghost.diameterCm.toFixed(1)}cm`;
+    if (!this.ghostEntry) {
+      const root = new THREE.Group();
+      const ballGroup = new THREE.Group();
+
+      const shellMat = new THREE.MeshStandardMaterial({
+        color: 0x22d3ee,
+        emissive: 0x0891b2,
+        emissiveIntensity: 0.55,
+        transparent: true,
+        opacity: 0.42,
+        roughness: 0.2,
+        flatShading: true,
+        depthWrite: false,
+      });
+      const shellMesh = new THREE.Mesh(this.sharedBallGeo, shellMat);
+      ballGroup.add(shellMesh);
+
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x67e8f9,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.65,
+      });
+      const wireMesh = new THREE.Mesh(this.sharedBallGeo, wireMat);
+      wireMesh.scale.setScalar(1.03);
+      ballGroup.add(wireMesh);
+      root.add(ballGroup);
+
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.58,
+      });
+      const haloMesh = new THREE.Mesh(this.auraGeo, haloMat);
+      haloMesh.rotation.x = -Math.PI / 2;
+      root.add(haloMesh);
+
+      const labelTexture = this.drawNameplateTexture(null, labelText, '#22d3ee', true);
+      const labelMat = new THREE.SpriteMaterial({
+        map: labelTexture,
+        transparent: true,
+        depthTest: false,
+      });
+      const labelSprite = new THREE.Sprite(labelMat);
+      labelSprite.renderOrder = 22;
+      root.add(labelSprite);
+
+      this.remoteGroup.add(root);
+      this.ghostEntry = {
+        root,
+        ballGroup,
+        shellMesh,
+        wireMesh,
+        haloMesh,
+        labelSprite,
+        labelTexture,
+        labelMat,
+        lastLabelText: labelText,
+      };
+    }
+
+    const g = this.ghostEntry;
+    const scale = Math.max(0.05, ghost.radiusM);
+    g.root.position.set(ghost.x, ghost.y, ghost.z);
+    g.ballGroup.quaternion.set(ghost.qx, ghost.qy, ghost.qz, ghost.qw);
+    g.ballGroup.scale.setScalar(scale);
+    g.haloMesh.position.set(0, -scale + 0.03, 0);
+    g.haloMesh.scale.setScalar(Math.max(0.14, scale * 1.15));
+    g.haloMesh.rotation.z = this.visualTimeSec * 2.0;
+
+    g.labelSprite.position.set(0, scale + Math.max(0.085, scale * 0.6), 0);
+    const labelScale = Math.max(0.14, Math.min(0.7, 0.1 + scale * 0.88));
+    g.labelSprite.scale.set(labelScale * 2.25, labelScale * 0.46, 1);
+
+    if (g.lastLabelText !== labelText) {
+      this.drawNameplateTexture(g.labelTexture, labelText, '#22d3ee', true);
+      g.lastLabelText = labelText;
+    }
   }
 
   sync(
@@ -725,6 +1066,9 @@ export class KatamariSceneRenderer {
     this.ringGeo.dispose();
     this.puffGeo.dispose();
     this.auraGeo.dispose();
+    this.sharedBallGeo.dispose();
+    this.sharedBandGeo.dispose();
+    this.sharedNubGeo.dispose();
     this.auraRingMat.dispose();
     if (this.contextLostHandler) {
       this.renderer.domElement.removeEventListener('webglcontextlost', this.contextLostHandler);

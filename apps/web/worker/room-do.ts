@@ -1,0 +1,533 @@
+import type {
+  ClientToRoomMessage,
+  PersistedRoomMeta,
+  RoomPlayerSummary,
+  RoomToClientMessage,
+} from '@katamari/net';
+import {
+  AuthoritativeRoomState,
+  MAX_WS_FRAME_BYTES,
+  PROTOCOL_VERSION,
+  defaultPose,
+  sanitizeNickname,
+} from '@katamari/net';
+import { WORKER_CATALOG } from './catalog.js';
+
+interface RoomSocketAttachment {
+  role: 'room';
+  peerId: string;
+  nickname: string;
+  characterId: string;
+  colorIndex: number;
+  colorHex: string;
+  spawnSlot: number;
+  joinedAt: number;
+}
+
+interface SignalSocketAttachment {
+  role: 'signal';
+  peerId: string;
+}
+
+type SocketAttachment = RoomSocketAttachment | SignalSocketAttachment;
+
+const MAX_MSG_PER_SEC = 25;
+
+export class RoomDurableObject {
+  private readonly ctx: CfDurableObjectState;
+  private room: AuthoritativeRoomState | null = null;
+  private initializedSchema = false;
+  private readonly socketRateMap = new WeakMap<WebSocket, { sec: number; count: number }>();
+
+  constructor(ctx: CfDurableObjectState, _env: KatamariWorkerEnv) {
+    this.ctx = ctx;
+  }
+
+  private ensureSchema(): void {
+    if (this.initializedSchema) return;
+    this.ctx.storage.sql.exec(`
+      CREATE TABLE IF NOT EXISTS kv (
+        k TEXT PRIMARY KEY,
+        v TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS claimed_items (
+        instance_id TEXT PRIMARY KEY,
+        collector_id TEXT NOT NULL
+      );
+    `);
+    this.initializedSchema = true;
+  }
+
+  private loadOrCreateRoom(roomCode: string): AuthoritativeRoomState {
+    this.ensureSchema();
+    if (this.room) return this.room;
+
+    const state = new AuthoritativeRoomState(roomCode, 'story:sunbeam-study', 180);
+    const metaRows = this.ctx.storage.sql
+      .exec<{ v: string }>(`SELECT v FROM kv WHERE k = 'meta'`)
+      .toArray();
+    const claimRows = this.ctx.storage.sql
+      .exec<{ instance_id: string; collector_id: string }>(
+        `SELECT instance_id, collector_id FROM claimed_items`,
+      )
+      .toArray();
+
+    const claimed: Record<string, string> = {};
+    for (const row of claimRows) {
+      claimed[row.instance_id] = row.collector_id;
+    }
+
+    // Rehydrate live players from Hibernation WebSocket attachments
+    const players: RoomPlayerSummary[] = [];
+    for (const ws of this.ctx.getWebSockets('room')) {
+      const att = ws.deserializeAttachment() as SocketAttachment | null;
+      if (!att || att.role !== 'room' || !att.peerId) continue;
+      const lvl = WORKER_CATALOG.levels.get(state.levelId);
+      players.push({
+        peerId: att.peerId,
+        nickname: att.nickname,
+        characterId: att.characterId,
+        colorIndex: att.colorIndex,
+        colorHex: att.colorHex,
+        spawnSlot: att.spawnSlot,
+        joinedAt: att.joinedAt,
+        pose: defaultPose(lvl?.startDiameterCm ?? 12),
+      });
+    }
+
+    if (metaRows.length > 0) {
+      try {
+        const meta = JSON.parse(metaRows[0]!.v) as PersistedRoomMeta;
+        state.hydrate(meta, claimed, players);
+      } catch {
+        // Fresh room state fallback
+      }
+    } else {
+      for (const p of players) state.players.set(p.peerId, p);
+      state.ensureValidHost();
+    }
+
+    this.room = state;
+    return state;
+  }
+
+  private persistMeta(room: AuthoritativeRoomState): void {
+    this.ensureSchema();
+    this.ctx.storage.sql.exec(
+      `INSERT OR REPLACE INTO kv (k, v) VALUES ('meta', ?)`,
+      JSON.stringify(room.exportMeta()),
+    );
+  }
+
+  private persistClaim(instanceId: string, collectorId: string): void {
+    this.ensureSchema();
+    this.ctx.storage.sql.exec(
+      `INSERT OR REPLACE INTO claimed_items (instance_id, collector_id) VALUES (?, ?)`,
+      instanceId,
+      collectorId,
+    );
+  }
+
+  private clearClaimsStorage(): void {
+    this.ensureSchema();
+    this.ctx.storage.sql.exec(`DELETE FROM claimed_items`);
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+    const upgrade = request.headers.get('Upgrade');
+    if (upgrade?.toLowerCase() !== 'websocket') {
+      return new Response(JSON.stringify({ ok: false, error: 'WebSocket upgrade required.' }), {
+        status: 426,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+
+    const roomCode = url.searchParams.get('roomCode') ?? 'ROOM';
+    const mode = url.searchParams.get('mode') === 'signal' ? 'signal' : 'room';
+
+    const pair = new WebSocketPair();
+    const client = pair[0];
+    const server = pair[1];
+
+    if (mode === 'signal') {
+      const peerId = (url.searchParams.get('peerId') ?? `sig_${crypto.randomUUID().slice(0, 8)}`).slice(
+        0,
+        32,
+      );
+      this.ctx.acceptWebSocket(server, ['signal']);
+      server.serializeAttachment({ role: 'signal', peerId } satisfies SignalSocketAttachment);
+
+      const existingPeers: string[] = [];
+      for (const ws of this.ctx.getWebSockets('signal')) {
+        if (ws === server) continue;
+        const att = ws.deserializeAttachment() as SocketAttachment | null;
+        if (att && att.role === 'signal' && att.peerId) {
+          existingPeers.push(att.peerId);
+          this.safeSend(ws, { type: 'peer_joined', peerId });
+        }
+      }
+      this.safeSend(server, { type: 'peers', peers: existingPeers });
+    } else {
+      this.loadOrCreateRoom(roomCode);
+      const peerId = `p_${crypto.randomUUID().slice(0, 10)}`;
+      this.ctx.acceptWebSocket(server, ['room']);
+      server.serializeAttachment({
+        role: 'room',
+        peerId,
+        nickname: '',
+        characterId: 'starter:cosmic-roller',
+        colorIndex: 0,
+        colorHex: '#22c55e',
+        spawnSlot: 0,
+        joinedAt: Date.now(),
+      } satisfies RoomSocketAttachment);
+    }
+
+    return new Response(null, { status: 101, webSocket: client } as CfResponseInit);
+  }
+
+  async webSocketMessage(ws: CfWebSocket, message: string | ArrayBuffer): Promise<void> {
+    const raw = typeof message === 'string' ? message : new TextDecoder().decode(message);
+    if (raw.length > MAX_WS_FRAME_BYTES) {
+      this.safeSend(ws, { type: 'error', code: 'FRAME_TOO_LARGE', message: 'Message exceeds 2 KB limit.' });
+      return;
+    }
+
+    // Per-socket rate guard (<= 25 msg/s)
+    const nowSec = Math.floor(Date.now() / 1000);
+    const rate = this.socketRateMap.get(ws);
+    if (rate && rate.sec === nowSec) {
+      rate.count += 1;
+      if (rate.count > MAX_MSG_PER_SEC) return;
+    } else {
+      this.socketRateMap.set(ws, { sec: nowSec, count: 1 });
+    }
+
+    const att = ws.deserializeAttachment() as SocketAttachment | null;
+    if (!att) return;
+
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      return;
+    }
+
+    if (att.role === 'signal') {
+      this.handleSignalMessage(ws, att, parsed);
+      return;
+    }
+
+    const room = this.loadOrCreateRoom('ROOM');
+    const msg = parsed as unknown as ClientToRoomMessage;
+
+    if (msg.type === 'ping') {
+      this.safeSend(ws, {
+        type: 'pong',
+        clientTs: Number(msg.clientTs) || 0,
+        serverTs: Date.now(),
+      } satisfies RoomToClientMessage);
+      return;
+    }
+
+    if (msg.type === 'join') {
+      const nickCheck = sanitizeNickname(String(msg.nickname ?? 'Roller'));
+      const nickname = nickCheck.ok ? nickCheck.value : 'CosmicRoller';
+      const characterId = WORKER_CATALOG.characterIds.has(msg.characterId)
+        ? msg.characterId
+        : 'starter:cosmic-roller';
+
+      if (room.players.size === 0 && WORKER_CATALOG.levels.has(msg.levelId)) {
+        const lvl = WORKER_CATALOG.levels.get(msg.levelId)!;
+        room.levelId = lvl.levelId;
+        room.matchDurationSec = lvl.timeLimitSec;
+      }
+
+      const lvl = WORKER_CATALOG.levels.get(room.levelId);
+      const addRes = room.addPlayer({
+        peerId: att.peerId,
+        nickname,
+        characterId,
+        startDiameterCm: lvl?.startDiameterCm ?? 12,
+      });
+
+      if (!addRes.ok) {
+        this.safeSend(ws, {
+          type: 'error',
+          code: 'ROOM_FULL',
+          message: addRes.reason,
+        } satisfies RoomToClientMessage);
+        ws.close(1008, 'room_full');
+        return;
+      }
+
+      // Merge any carried-over claims from P2P escalation
+      if (Array.isArray(msg.localClaimedIds)) {
+        for (const instId of msg.localClaimedIds) {
+          if (typeof instId === 'string' && instId.length <= 64) {
+            const c = room.claimItem(att.peerId, instId);
+            if (c.accepted) this.persistClaim(instId, att.peerId);
+          }
+        }
+      }
+
+      ws.serializeAttachment({
+        role: 'room',
+        peerId: att.peerId,
+        nickname: addRes.player.nickname,
+        characterId: addRes.player.characterId,
+        colorIndex: addRes.player.colorIndex,
+        colorHex: addRes.player.colorHex,
+        spawnSlot: addRes.player.spawnSlot,
+        joinedAt: addRes.player.joinedAt,
+      } satisfies RoomSocketAttachment);
+
+      this.persistMeta(room);
+
+      const welcome: RoomToClientMessage = {
+        type: 'welcome',
+        protocolVersion: PROTOCOL_VERSION,
+        roomCode: room.roomCode,
+        peerId: att.peerId,
+        hostId: room.hostId,
+        epoch: room.epoch,
+        levelId: room.levelId,
+        matchState: room.matchState,
+        matchStartedAt: room.matchStartedAt,
+        matchDurationSec: room.matchDurationSec,
+        players: room.getPlayersList(),
+        claimedItems: room.getClaimedRecord(),
+        activeTransport: 'edge-do',
+      };
+      this.safeSend(ws, welcome);
+
+      this.broadcastRoom(
+        {
+          type: 'peer_joined',
+          player: addRes.player,
+          hostId: room.hostId,
+          epoch: room.epoch,
+        },
+        ws,
+      );
+      return;
+    }
+
+    if (msg.type === 'set_level' && att.peerId === room.hostId) {
+      const lvl = WORKER_CATALOG.levels.get(msg.levelId);
+      if (!lvl) return;
+      room.levelId = lvl.levelId;
+      room.matchDurationSec = lvl.timeLimitSec;
+      room.epoch += 1;
+      this.persistMeta(room);
+      this.broadcastRoom({
+        type: 'level_changed',
+        levelId: room.levelId,
+        hostId: room.hostId,
+        epoch: room.epoch,
+      });
+      return;
+    }
+
+    if ((msg.type === 'start_match' || msg.type === 'rematch') && att.peerId === room.hostId) {
+      const targetLevelId =
+        msg.levelId && WORKER_CATALOG.levels.has(msg.levelId) ? msg.levelId : room.levelId;
+      const lvl = WORKER_CATALOG.levels.get(targetLevelId);
+      const duration = msg.durationSec ?? lvl?.timeLimitSec ?? 180;
+      room.startMatch(targetLevelId, duration, Date.now(), lvl?.startDiameterCm ?? 12);
+      this.clearClaimsStorage();
+      this.persistMeta(room);
+
+      // Update attachments with refreshed spawn slots
+      for (const sock of this.ctx.getWebSockets('room')) {
+        const sAtt = sock.deserializeAttachment() as RoomSocketAttachment | null;
+        if (!sAtt || sAtt.role !== 'room') continue;
+        const p = room.players.get(sAtt.peerId);
+        if (p) {
+          sock.serializeAttachment({ ...sAtt, spawnSlot: p.spawnSlot } satisfies RoomSocketAttachment);
+        }
+      }
+
+      this.broadcastRoom({
+        type: 'match_started',
+        levelId: room.levelId,
+        startedAt: room.matchStartedAt ?? Date.now(),
+        durationSec: room.matchDurationSec,
+        hostId: room.hostId,
+        epoch: room.epoch,
+        players: room.getPlayersList(),
+      });
+      return;
+    }
+
+    if (msg.type === 'state') {
+      // NEVER write 15 Hz pose ticks to SQLite (protects Free Tier 100k writes/day cap!)
+      const lvl = WORKER_CATALOG.levels.get(room.levelId);
+      const clamped = room.updatePose(att.peerId, msg.pose, lvl?.clamp);
+      if (!clamped) return;
+      this.broadcastRoom(
+        {
+          type: 'peer_state',
+          peerId: att.peerId,
+          pose: clamped,
+        },
+        ws,
+      );
+      return;
+    }
+
+    if (msg.type === 'claim_item' && typeof msg.instanceId === 'string' && msg.instanceId.length <= 64) {
+      const res = room.claimItem(att.peerId, msg.instanceId);
+      if (res.accepted) {
+        this.persistClaim(msg.instanceId, att.peerId);
+        this.broadcastRoom({
+          type: 'item_claimed',
+          instanceId: msg.instanceId,
+          collectorId: att.peerId,
+          isPowerUp: Boolean(msg.isPowerUp),
+          epoch: room.epoch,
+          hostId: room.hostId,
+        });
+      } else {
+        this.safeSend(ws, {
+          type: 'item_rejected',
+          instanceId: msg.instanceId,
+          ownerId: res.ownerId,
+          epoch: room.epoch,
+          hostId: room.hostId,
+        } satisfies RoomToClientMessage);
+      }
+      return;
+    }
+
+    if (msg.type === 'finish_match') {
+      if (room.matchState === 'playing') {
+        const standings = room.endMatch();
+        this.persistMeta(room);
+        this.broadcastRoom({
+          type: 'match_ended',
+          standings,
+          hostId: room.hostId,
+          epoch: room.epoch,
+        });
+      }
+      return;
+    }
+
+    if (msg.type === 'leave') {
+      await this.handleDisconnect(ws);
+    }
+  }
+
+  async webSocketClose(ws: CfWebSocket): Promise<void> {
+    await this.handleDisconnect(ws);
+  }
+
+  async webSocketError(ws: CfWebSocket): Promise<void> {
+    await this.handleDisconnect(ws);
+  }
+
+  private handleSignalMessage(
+    sender: CfWebSocket,
+    att: SignalSocketAttachment,
+    msg: Record<string, unknown>,
+  ): void {
+    const type = String(msg.type ?? '');
+    if (type === 'escalate_to_edge') {
+      for (const sock of this.ctx.getWebSockets('signal')) {
+        if (sock === sender) continue;
+        this.safeSend(sock, {
+          type: 'escalate_to_edge',
+          from: att.peerId,
+          reason: String(msg.reason ?? 'p2p-fallback'),
+          claimedItems: msg.claimedItems ?? {},
+        });
+      }
+      return;
+    }
+
+    if (type === 'offer' || type === 'answer' || type === 'ice') {
+      const targetId = typeof msg.to === 'string' ? msg.to : '';
+      if (!targetId) return;
+      for (const sock of this.ctx.getWebSockets('signal')) {
+        const targetAtt = sock.deserializeAttachment() as SocketAttachment | null;
+        if (targetAtt && targetAtt.role === 'signal' && targetAtt.peerId === targetId) {
+          this.safeSend(sock, {
+            ...msg,
+            from: att.peerId,
+          });
+          break;
+        }
+      }
+    }
+  }
+
+  private async handleDisconnect(ws: CfWebSocket): Promise<void> {
+    const att = ws.deserializeAttachment() as SocketAttachment | null;
+    if (!att) return;
+
+    if (att.role === 'signal') {
+      for (const sock of this.ctx.getWebSockets('signal')) {
+        if (sock === ws) continue;
+        this.safeSend(sock, { type: 'peer_left', peerId: att.peerId });
+      }
+      return;
+    }
+
+    const room = this.loadOrCreateRoom('ROOM');
+    const rem = room.removePlayer(att.peerId);
+    if (!rem.removed) return;
+
+    this.broadcastRoom(
+      {
+        type: 'peer_left',
+        peerId: att.peerId,
+        hostId: room.hostId,
+        epoch: room.epoch,
+      },
+      ws,
+    );
+
+    if (rem.hostChanged && room.hostId) {
+      this.broadcastRoom(
+        {
+          type: 'host_changed',
+          hostId: room.hostId,
+          epoch: room.epoch,
+          reason: 'previous_host_left',
+        },
+        ws,
+      );
+    }
+
+    // Reclaim SQLite storage immediately when room empties (zero storage creep on Free Tier!)
+    if (room.players.size === 0) {
+      this.room = null;
+      await this.ctx.storage.deleteAll();
+      this.initializedSchema = false;
+    } else {
+      this.persistMeta(room);
+    }
+  }
+
+  private broadcastRoom(msg: RoomToClientMessage, exclude?: CfWebSocket): void {
+    const payload = JSON.stringify(msg);
+    for (const sock of this.ctx.getWebSockets('room')) {
+      if (exclude && sock === exclude) continue;
+      try {
+        sock.send(payload);
+      } catch {
+        // ignore broken socket
+      }
+    }
+  }
+
+  private safeSend(ws: CfWebSocket, msg: unknown): void {
+    try {
+      ws.send(JSON.stringify(msg));
+    } catch {
+      // ignore broken socket
+    }
+  }
+}

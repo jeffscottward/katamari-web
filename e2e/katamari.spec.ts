@@ -58,6 +58,39 @@ declare global {
       finishMissionNow: (force?: boolean) => { success: boolean; grade: string } | null;
       reset: () => void;
       setTouchOverlayVisible: (visible: boolean) => void;
+      openMultiplayer: () => void;
+      openLeaderboard: () => Promise<void>;
+      getMultiplayerState: () => {
+        connected: boolean;
+        roomCode: string;
+        peerId: string;
+        hostId: string;
+        isHost: boolean;
+        activeTransport: string;
+        fallbackReason: string | null;
+        players: Array<{ peerId: string; nickname: string }>;
+        claimedCount: number;
+        matchState: string;
+      };
+      getGhostState: () => {
+        recordingFrames: number;
+        activeGhostId: string | null;
+        activeGhostNickname: string | null;
+        ghostDiameterCm: number | null;
+        deltaCm: number | null;
+      };
+      listOfflineGhosts: (levelId?: string) => Promise<Array<{ id: string; nickname: string; levelId: string }>>;
+      startGhostRace: (ghostId: string) => Promise<GameSnapshot>;
+      joinRoomDirect: (opts: {
+        roomCode?: string;
+        nickname: string;
+        levelId?: string;
+        transportMode?: 'auto' | 'edge-do' | 'webrtc-p2p';
+        p2pSignaling?: 'tracker' | 'worker';
+        simulateP2pFailure?: boolean;
+      }) => Promise<unknown>;
+      startRoomMatchDirect: () => void;
+      leaveRoomDirect: () => void;
     };
     __SET_MOCK_GAMEPAD__?: (
       axes: [number, number, number, number],
@@ -106,9 +139,9 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await page.goto('/');
     await waitForAppReady(page);
 
-    // 1. Splash Screen + version badge v0.2.0
+    // 1. Splash Screen + version badge v0.3.0
     await expect(page.getByTestId('screen-splash')).toBeVisible();
-    await expect(page.getByTestId('version-badge')).toHaveText(/^v0\.2\.\d+/);
+    await expect(page.getByTestId('version-badge')).toHaveText(/^v0\.3\.\d+/);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase2-splash-desktop.png') });
 
     // Check Options, Local Music Loader, and Credits modals from Splash
@@ -481,5 +514,226 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phone-landscape-812x375.png') });
 
     expect(errors).toEqual([]);
+  });
+
+  test('Phase 3 Multiplayer: 4 clients join one room, see shared pickups, host leaves without freezing others, and P2P ICE failure falls back cleanly to Edge DO', async ({
+    browser,
+  }) => {
+    const roomCode = `E2E${Math.floor(1000 + Math.random() * 8999)}`;
+    const contexts = [];
+    const pages: Page[] = [];
+
+    try {
+      for (let i = 0; i < 4; i += 1) {
+        const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const p = await ctx.newPage();
+        contexts.push(ctx);
+        pages.push(p);
+        await p.goto('/');
+        await waitForAppReady(p);
+      }
+
+      // Open Multiplayer Lobby UI on Client 1 & join all 4 clients to the same room
+      await pages[0]!.getByTestId('btn-multiplayer').click();
+      await expect(pages[0]!.getByTestId('screen-multiplayer')).toBeVisible();
+
+      for (let i = 0; i < 4; i += 1) {
+        await pages[i]!.evaluate(
+          ({ code, nick }) =>
+            window.__KATAMARI__!.joinRoomDirect({
+              roomCode: code,
+              nickname: nick,
+              levelId: 'story:sunbeam-study',
+              transportMode: 'edge-do',
+            }),
+          { code: roomCode, nick: `RollerP${i + 1}` },
+        );
+      }
+
+      // Wait until all 4 clients see all 4 players in the room
+      for (const p of pages) {
+        await p.waitForFunction(
+          () => (window.__KATAMARI__?.getMultiplayerState().players.length ?? 0) === 4,
+          undefined,
+          { timeout: 15_000 },
+        );
+      }
+      await pages[0]!.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase3-multiplayer-lobby-desktop.png') });
+
+      // Host starts match for everyone
+      const hostStateBefore = await pages[0]!.evaluate(() => window.__KATAMARI__!.getMultiplayerState());
+      expect(hostStateBefore.isHost).toBe(true);
+      await pages[0]!.getByTestId('btn-mp-start').click();
+
+      for (const p of pages) {
+        await expect(p.getByTestId('hud-gameplay')).toBeVisible({ timeout: 15_000 });
+        await expect(p.getByTestId('hud-mp-standings')).toBeVisible({ timeout: 15_000 });
+      }
+
+      // Client 1 rolls forward & collects items -> Clients 2..4 see claimedCount rise!
+      await pages[0]!.keyboard.down('KeyW');
+      await pages[0]!.waitForFunction(
+        () => (window.__KATAMARI__?.getSnapshot().collectedCount ?? 0) >= 2,
+        undefined,
+        { timeout: 20_000 },
+      );
+      await pages[0]!.keyboard.up('KeyW');
+
+      for (let i = 1; i < 4; i += 1) {
+        await pages[i]!.waitForFunction(
+          () => (window.__KATAMARI__?.getMultiplayerState().claimedCount ?? 0) >= 2,
+          undefined,
+          { timeout: 10_000 },
+        );
+      }
+      await pages[1]!.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase3-multiplayer-live-desktop.png') });
+
+      // Host leaves abruptly -> remaining 3 clients migrate host without freezing!
+      const oldHostId = hostStateBefore.hostId;
+      await pages[0]!.evaluate(() => window.__KATAMARI__!.leaveRoomDirect());
+
+      await pages[1]!.waitForFunction(
+        (prevHost) => {
+          const st = window.__KATAMARI__?.getMultiplayerState();
+          return Boolean(st && st.connected && st.hostId && st.hostId !== prevHost && st.players.length === 3);
+        },
+        oldHostId,
+        { timeout: 10_000 },
+      );
+
+      // Verify Client 2 is NOT frozen and continues rolling & growing after host left!
+      const beforeMove = await getSnap(pages[1]!);
+      await pages[1]!.keyboard.down('KeyW');
+      await pages[1]!.waitForFunction(
+        (prevElapsed) => (window.__KATAMARI__?.getSnapshot().elapsedSec ?? 0) > prevElapsed + 0.5,
+        beforeMove.elapsedSec,
+        { timeout: 10_000 },
+      );
+      await pages[1]!.keyboard.up('KeyW');
+      const afterMove = await getSnap(pages[1]!);
+      expect(Math.hypot(afterMove.position.x - beforeMove.position.x, afterMove.position.z - beforeMove.position.z)).toBeGreaterThan(0.25);
+
+      // Verify automatic fallback when WebRTC P2P ICE fails
+      const fbCode = `FBK${Math.floor(100 + Math.random() * 899)}`;
+      await pages[2]!.evaluate(
+        (code) =>
+          window.__KATAMARI__!.joinRoomDirect({
+            roomCode: code,
+            nickname: 'FallbackHero',
+            levelId: 'story:sunbeam-study',
+            transportMode: 'webrtc-p2p',
+            simulateP2pFailure: true,
+          }),
+        fbCode,
+      );
+      const fbState = await pages[2]!.evaluate(() => window.__KATAMARI__!.getMultiplayerState());
+      expect(fbState.connected).toBe(true);
+      expect(fbState.activeTransport).toBe('edge-do');
+      expect(fbState.fallbackReason).toBeTruthy();
+    } finally {
+      for (const ctx of contexts) {
+        await ctx.close();
+      }
+    }
+  });
+
+  test('Phase 3 Leaderboard Anti-Cheat & Offline Ghost Replay (including context.setOffline(true)) + 375px phone views', async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await waitForAppReady(page);
+
+    // 1. Play a real run (>= 3.5s, collect >= 3 items) so anti-cheat accepts it with ghost proof
+    await page.evaluate(() => window.__KATAMARI__!.startMission('story:sunbeam-study', 'starter:cosmic-roller'));
+    await expect(page.getByTestId('hud-gameplay')).toBeVisible();
+
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(
+      () => {
+        const s = window.__KATAMARI__?.getSnapshot();
+        return Boolean(s && s.elapsedSec >= 3.5 && s.collectedCount >= 3);
+      },
+      undefined,
+      { timeout: 25_000 },
+    );
+    await page.keyboard.up('KeyW');
+
+    // Finish mission & submit real score to Global Leaderboard
+    await page.evaluate(() => window.__KATAMARI__!.finishMissionNow(true));
+    await expect(page.getByTestId('screen-results')).toBeVisible();
+    await page.getByTestId('input-results-nickname').fill('CosmicE2E');
+    await page.getByTestId('btn-submit-score').click();
+    await expect(page.getByTestId('results-submit-status')).toContainText('Verified!', { timeout: 10_000 });
+
+    // 2. Verify obviously forged scores are REJECTED by server-side anti-cheat (HTTP 422)
+    const forgedRes = await page.evaluate(async () => {
+      const r1 = await fetch('/api/scores', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          levelId: 'story:sunbeam-study',
+          nickname: 'Cheater999',
+          characterId: 'starter:cosmic-roller',
+          finalDiameterCm: 999.9,
+          points: 999999,
+          collectedCount: 5,
+          elapsedSec: 12,
+          ghost: null,
+        }),
+      });
+      const b1 = await r1.json();
+      return { status: r1.status, code: b1.code };
+    });
+    expect(forgedRes.status).toBe(422);
+    expect(forgedRes.code).toBe('SCORE_REJECTED');
+
+    // 3. Open Global Leaderboard, verify CosmicE2E appears, save ghost offline
+    await page.getByTestId('btn-results-leaderboard').click();
+    await expect(page.getByTestId('modal-leaderboard')).toBeVisible();
+    await expect(page.getByTestId('lb-global-table')).toContainText('CosmicE2E', { timeout: 10_000 });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase3-leaderboard-desktop.png') });
+
+    // Save global top ghost to IndexedDB
+    const saveBtn = page.locator('[data-save-global-ghost]').first();
+    if (await saveBtn.isVisible()) {
+      await saveBtn.click();
+      await expect(saveBtn).toHaveText('Saved ✓', { timeout: 10_000 });
+    }
+
+    // 4. Go 100% OFFLINE and replay the saved ghost alongside the live player!
+    await context.setOffline(true);
+    await page.getByTestId('btn-lb-tab-offline').click();
+    await expect(page.getByTestId('btn-race-offline-0')).toBeVisible({ timeout: 10_000 });
+    await page.getByTestId('btn-race-offline-0').click();
+    await expect(page.getByTestId('hud-gameplay')).toBeVisible();
+
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(900);
+    await page.keyboard.up('KeyW');
+
+    const ghostState = await page.evaluate(() => window.__KATAMARI__!.getGhostState());
+    expect(ghostState.activeGhostNickname).toBe('CosmicE2E');
+    expect(ghostState.ghostDiameterCm).not.toBeNull();
+    await expect(page.getByTestId('hud-ghost-pill')).toBeVisible();
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase3-ghost-race-offline-desktop.png') });
+
+    // Restore online state and capture 375x812 phone views of changed Phase 3 UI surfaces
+    await context.setOffline(false);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    await waitForAppReady(page);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase3-splash-phone-375.png') });
+
+    await page.getByTestId('btn-multiplayer').click();
+    await expect(page.getByTestId('screen-multiplayer')).toBeVisible();
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase3-multiplayer-phone-375.png') });
+
+    await page.getByTestId('btn-mp-back').click();
+    await page.getByTestId('btn-leaderboard').click();
+    await expect(page.getByTestId('modal-leaderboard')).toBeVisible();
+    await expect(page.getByTestId('lb-global-table')).toContainText('CosmicE2E', { timeout: 10_000 });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase3-leaderboard-phone-375.png') });
   });
 });

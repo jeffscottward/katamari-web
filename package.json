@@ -1,6 +1,6 @@
 {
   "name": "katamari-web",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Modular Three.js Katamari rolling-ball game monorepo with npm-installable content packs",
   "packageManager": "pnpm@10.34.5",

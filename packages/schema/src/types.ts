@@ -1,5 +1,7 @@
 export type SchemaVersion = '1.0.0';
 
+export type MissionGrade = 'S' | 'A' | 'B' | 'C' | 'TRY_AGAIN';
+
 export type Vec3Tuple = [number, number, number];
 
 export type ColliderKind = 'sphere' | 'box' | 'capsule';

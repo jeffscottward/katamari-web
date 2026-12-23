@@ -1,0 +1,254 @@
+import { describe, expect, it } from 'vitest';
+import { LIVING_ROOM_LEVEL } from '@katamari/level-living-room';
+import { STARTER_CHARACTERS, STARTER_OBJECTS } from '@katamari/pack-starter/meta';
+import { STORY_CHARACTERS, STORY_LEVELS, STORY_OBJECTS } from '@katamari/pack-story/meta';
+import {
+  AuthoritativeRoomState,
+  GhostOfflineStore,
+  GhostPlayer,
+  GhostRecorder,
+  buildLevelScoreCatalog,
+  compareAuthorityRank,
+  computeMissionGrade,
+  computeStandings,
+  defaultPose,
+  normalizeRoomCode,
+  sanitizeNickname,
+  validateScoreSubmission,
+} from '../src/index.js';
+
+const CATALOG = buildLevelScoreCatalog(
+  [...STORY_LEVELS, LIVING_ROOM_LEVEL],
+  [...STARTER_OBJECTS, ...STORY_OBJECTS],
+  [...STARTER_CHARACTERS, ...STORY_CHARACTERS].map((c) => c.id),
+);
+
+function buildValidGhost(levelId: string, startDiameterCm: number, finalDiameterCm: number, elapsedSec: number) {
+  const bounds = CATALOG.levels.get(levelId)!;
+  const [sx, _sy, sz] = bounds.spawns[0]!;
+  const rec = new GhostRecorder(levelId, 300);
+  const steps = Math.max(4, Math.ceil(elapsedSec * 5));
+  for (let i = 0; i <= steps; i += 1) {
+    const frac = i / steps;
+    const t = frac * elapsedSec;
+    rec.record(
+      {
+        elapsedSec: t,
+        x: sx + frac * 2.2,
+        y: 0.1,
+        z: sz - frac * 2.4,
+        facingYaw: 0.4,
+        diameterCm: startDiameterCm + (finalDiameterCm - startDiameterCm) * frac,
+        dashActive: i === Math.floor(steps / 2),
+        flipActive: false,
+        turboActive: false,
+        magnetActive: false,
+      },
+      i === 0 || i === steps,
+    );
+  }
+  return rec.buildReplay({
+    nickname: 'StarRoller',
+    characterId: 'starter:cosmic-roller',
+    finalDiameterCm,
+    points: 250,
+    collectedCount: 6,
+    easterEggsFoundCount: 0,
+    elapsedSec,
+    grade: computeMissionGrade(finalDiameterCm, 55, 0),
+  });
+}
+
+describe('@katamari/net — Protocol, Anti-Cheat & Offline Ghosts', () => {
+  it('sanitizes nicknames strictly and enforces zero-PII email rejection', () => {
+    expect(sanitizeNickname('  Nova_Roller 99  ')).toEqual({ ok: true, value: 'Nova_Roller 99' });
+    expect(sanitizeNickname('<script>x</script>').ok).toBe(true);
+    expect(sanitizeNickname('a').ok).toBe(false);
+    expect(sanitizeNickname('user@example.com').ok).toBe(false);
+    expect(normalizeRoomCode('nova42')).toBe('NOVA42');
+    expect(normalizeRoomCode('bad code!')).toBeNull();
+  });
+
+  it('handles 4+ multiplayer joins, first-claim arbitration, and zero-freeze host migration', () => {
+    const room = new AuthoritativeRoomState('NOVA42', 'story:sunbeam-study', 180);
+    for (let i = 1; i <= 5; i += 1) {
+      const res = room.addPlayer({
+        peerId: `peer_${i}`,
+        nickname: `Roller${i}`,
+        characterId: 'starter:cosmic-roller',
+        nowMs: 1000 + i * 10,
+      });
+      expect(res.ok).toBe(true);
+    }
+    expect(room.hostId).toBe('peer_1');
+    expect(room.getPlayersList()).toHaveLength(5);
+
+    room.startMatch('story:sunbeam-study', 180, 5000);
+    expect(room.matchState).toBe('playing');
+
+    // First-claim wins; second peer rejected; same peer re-claim idempotent
+    expect(room.claimItem('peer_2', 'item_0')).toEqual({ accepted: true, ownerId: 'peer_2' });
+    expect(room.claimItem('peer_3', 'item_0')).toEqual({ accepted: false, ownerId: 'peer_2' });
+    expect(room.claimItem('peer_2', 'item_0')).toEqual({ accepted: true, ownerId: 'peer_2' });
+
+    // Host leaves -> peer_2 becomes host with epoch bumped, match stays playing!
+    const rem = room.removePlayer('peer_1');
+    expect(rem.hostChanged).toBe(true);
+    expect(rem.newHostId).toBe('peer_2');
+    expect(room.matchState).toBe('playing');
+    expect(room.getPlayersList()).toHaveLength(4);
+    expect(compareAuthorityRank(room.epoch, room.hostId, room.epoch - 1, 'peer_1')).toBeGreaterThan(0);
+
+    // Standings rank by diameterCm desc then points desc
+    room.updatePose('peer_3', { ...defaultPose(24.5), points: 420, collectedCount: 8 });
+    room.updatePose('peer_2', { ...defaultPose(18.2), points: 600, collectedCount: 5 });
+    const standings = computeStandings(room.getPlayersList());
+    expect(standings[0]!.peerId).toBe('peer_3');
+    expect(standings[1]!.peerId).toBe('peer_2');
+  });
+
+  it('accepts valid runs (including power-up points & Easter egg S-rank) and rejects forged scores', () => {
+    const levelBounds = CATALOG.levels.get('story:sunbeam-study')!;
+    expect(levelBounds).toBeDefined();
+    expect(levelBounds.totalPowerUpPoints).toBeGreaterThan(0);
+
+    // 1. Valid run with ghost proof
+    const ghost = buildValidGhost('story:sunbeam-study', 12, 22.5, 18);
+    const okRes = validateScoreSubmission(
+      {
+        levelId: 'story:sunbeam-study',
+        nickname: 'CosmicAce',
+        characterId: 'story:prism-scout',
+        finalDiameterCm: 22.5,
+        points: 250,
+        collectedCount: 6,
+        easterEggsFoundCount: 0,
+        elapsedSec: 18,
+        mode: 'single',
+        ghost,
+      },
+      CATALOG,
+    );
+    expect(okRes.ok).toBe(true);
+
+    // 2. Valid run with 0 collectibles + power-up points only (no false 422!)
+    const powerOnly = validateScoreSubmission(
+      {
+        levelId: 'story:sunbeam-study',
+        nickname: 'PowerRunner',
+        characterId: 'starter:cosmic-roller',
+        finalDiameterCm: 12,
+        points: 200,
+        collectedCount: 0,
+        easterEggsFoundCount: 0,
+        elapsedSec: 10,
+        mode: 'single',
+        ghost: null,
+      },
+      CATALOG,
+    );
+    expect(powerOnly.ok).toBe(true);
+
+    // 3. Easter Egg S-rank parity (1.26x target with 1 Easter egg => S)
+    expect(computeMissionGrade(55 * 1.26, 55, 1)).toBe('S');
+    expect(computeMissionGrade(55 * 1.26, 55, 0)).toBe('B');
+
+    // 4. Forged huge diameter -> REJECTED
+    const forgedBig = validateScoreSubmission(
+      {
+        levelId: 'story:sunbeam-study',
+        nickname: 'Hacker99',
+        characterId: 'starter:cosmic-roller',
+        finalDiameterCm: 999.9,
+        points: 999999,
+        collectedCount: 5,
+        elapsedSec: 15,
+        ghost,
+      },
+      CATALOG,
+    );
+    expect(forgedBig.ok).toBe(false);
+
+    // 5. Forged score without ghost proof -> REJECTED
+    const forgedNoGhost = validateScoreSubmission(
+      {
+        levelId: 'story:sunbeam-study',
+        nickname: 'NoGhostCheater',
+        characterId: 'starter:cosmic-roller',
+        finalDiameterCm: 22.5,
+        points: 250,
+        collectedCount: 6,
+        elapsedSec: 18,
+        ghost: null,
+      },
+      CATALOG,
+    );
+    expect(forgedNoGhost.ok).toBe(false);
+
+    // 6. Forged teleporting ghost -> REJECTED
+    const badGhost = buildValidGhost('story:sunbeam-study', 12, 22.5, 18);
+    badGhost.frames[5]![1] = 8.9; // huge teleport in 0.2s (~40 m/s)
+    const forgedTeleport = validateScoreSubmission(
+      {
+        levelId: 'story:sunbeam-study',
+        nickname: 'Teleporter',
+        characterId: 'starter:cosmic-roller',
+        finalDiameterCm: 22.5,
+        points: 250,
+        collectedCount: 6,
+        elapsedSec: 18,
+        ghost: badGhost,
+      },
+      CATALOG,
+    );
+    expect(forgedTeleport.ok).toBe(false);
+  });
+
+  it('records compact 5 Hz ghosts under 128 KB for 300s runs, interpolates spin, and stores offline with LRU', async () => {
+    const rec = new GhostRecorder('level:living-room', 300);
+    for (let t = 0; t <= 300; t += 0.2) {
+      rec.record({
+        elapsedSec: t,
+        x: Math.sin(t * 0.1) * 3,
+        y: 0.2,
+        z: Math.cos(t * 0.1) * 3,
+        facingYaw: t * 0.1,
+        diameterCm: 12 + (t / 300) * 80,
+        dashActive: false,
+        flipActive: false,
+        turboActive: false,
+        magnetActive: false,
+      });
+    }
+    const replay = rec.buildReplay({
+      nickname: 'MarathonBall',
+      characterId: 'starter:cosmic-roller',
+      finalDiameterCm: 92,
+      points: 1800,
+      collectedCount: 40,
+      elapsedSec: 300,
+      grade: 'C',
+    });
+    const bytes = JSON.stringify(replay).length;
+    expect(bytes).toBeLessThan(128 * 1024);
+
+    const player = new GhostPlayer(replay);
+    const p0 = player.sample(0);
+    const pMid = player.sample(150.1);
+    const pEnd = player.sample(305);
+    expect(p0.active).toBe(true);
+    expect(pMid.diameterCm).toBeGreaterThan(45);
+    expect(pEnd.finished).toBe(true);
+    // Quaternion must be normalized and rotated after rolling
+    const qLen = Math.hypot(pMid.qx, pMid.qy, pMid.qz, pMid.qw);
+    expect(qLen).toBeCloseTo(1, 4);
+
+    // Offline store works cleanly (in-memory fallback in Node)
+    const store = new GhostOfflineStore();
+    await store.save(replay);
+    const loaded = await store.get(replay.id);
+    expect(loaded?.nickname).toBe('MarathonBall');
+    const list = await store.list('level:living-room');
+    expect(list).toHaveLength(1);
+  });
+});

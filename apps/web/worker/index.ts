@@ -1,0 +1,102 @@
+import { normalizeRoomCode } from '@katamari/net';
+import { WORKER_CATALOG } from './catalog.js';
+import { LeaderboardDurableObject } from './leaderboard-do.js';
+import { RoomDurableObject } from './room-do.js';
+
+export { RoomDurableObject, LeaderboardDurableObject };
+
+function isAllowedOrigin(request: Request, url: URL): boolean {
+  const origin = request.headers.get('Origin');
+  if (!origin) return true; // non-browser curl/tests or same-origin non-CORS
+  try {
+    const parsed = new URL(origin);
+    if (parsed.origin === url.origin) return true;
+    if (parsed.hostname === 'katamari.jeffscott.world') return true;
+    if (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost') return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export default {
+  async fetch(request: Request, env: KatamariWorkerEnv): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (!url.pathname.startsWith('/api/')) {
+      return env.ASSETS.fetch(request);
+    }
+
+    if (!isAllowedOrigin(request, url)) {
+      return new Response(JSON.stringify({ ok: false, error: 'Origin not allowed.' }), {
+        status: 403,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+
+    // GET /api/health
+    if (request.method === 'GET' && url.pathname === '/api/health') {
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          version: '0.3.0',
+          catalogHash: WORKER_CATALOG.catalogHash,
+          levels: Array.from(WORKER_CATALOG.levels.keys()),
+          features: ['edge-do', 'webrtc-p2p', 'leaderboard', 'ghosts'],
+        }),
+        {
+          status: 200,
+          headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+        },
+      );
+    }
+
+    // WS /api/rooms/:code/ws
+    const roomMatch = /^\/api\/rooms\/([^/]+)\/ws$/.exec(url.pathname);
+    if (roomMatch) {
+      const code = normalizeRoomCode(decodeURIComponent(roomMatch[1]!));
+      if (!code) {
+        return new Response(JSON.stringify({ ok: false, error: 'Invalid room code (4-10 alphanumeric chars).' }), {
+          status: 400,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      const id = env.ROOMS.idFromName(code);
+      const stub = env.ROOMS.get(id);
+      const forwardUrl = new URL(request.url);
+      forwardUrl.searchParams.set('roomCode', code);
+      forwardUrl.searchParams.set('mode', 'room');
+      return stub.fetch(new Request(forwardUrl.toString(), request));
+    }
+
+    // WS /api/signal/:code (lightweight WebRTC P2P rendezvous relay)
+    const sigMatch = /^\/api\/signal\/([^/]+)$/.exec(url.pathname);
+    if (sigMatch) {
+      const code = normalizeRoomCode(decodeURIComponent(sigMatch[1]!));
+      if (!code) {
+        return new Response(JSON.stringify({ ok: false, error: 'Invalid room code.' }), {
+          status: 400,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      const id = env.ROOMS.idFromName(code);
+      const stub = env.ROOMS.get(id);
+      const forwardUrl = new URL(request.url);
+      forwardUrl.searchParams.set('roomCode', code);
+      forwardUrl.searchParams.set('mode', 'signal');
+      return stub.fetch(new Request(forwardUrl.toString(), request));
+    }
+
+    // Global Leaderboard & Ghosts (singleton DO so per-IP rate limiting works across all levels)
+    if (url.pathname === '/api/scores' || url.pathname.startsWith('/api/ghosts/')) {
+      const id = env.LEADERBOARD.idFromName('global');
+      const stub = env.LEADERBOARD.get(id);
+      return stub.fetch(request);
+    }
+
+    return new Response(JSON.stringify({ ok: false, error: 'Unknown API endpoint.' }), {
+      status: 404,
+      headers: { 'content-type': 'application/json' },
+    });
+  },
+};

@@ -1,0 +1,71 @@
+{
+  "measuredAt": "2026-12-23T04:00:21.972Z",
+  "targetUrl": "http://127.0.0.1:8799",
+  "clients": 4,
+  "results": [
+    {
+      "name": "Cloudflare Edge DO (WebSocket Hibernation)",
+      "transportMode": "edge-do",
+      "p2pSignaling": "n/a",
+      "clientsAttempted": 4,
+      "joinedCount": 4,
+      "fullMeshClients": 4,
+      "joinSuccessPct": 100,
+      "joinP50Ms": 72.9,
+      "joinP95Ms": 75.8,
+      "rttP50Ms": 4,
+      "rttP95Ms": 5,
+      "hostLeaveRecoveryMs": 4,
+      "fallbackObserved": false,
+      "errors": []
+    },
+    {
+      "name": "WebRTC P2P Browser-as-Server (Worker Signaling)",
+      "transportMode": "webrtc-p2p",
+      "p2pSignaling": "worker",
+      "clientsAttempted": 4,
+      "joinedCount": 4,
+      "fullMeshClients": 4,
+      "joinSuccessPct": 100,
+      "joinP50Ms": 33,
+      "joinP95Ms": 34.5,
+      "rttP50Ms": 1,
+      "rttP95Ms": 1,
+      "hostLeaveRecoveryMs": 7,
+      "fallbackObserved": false,
+      "errors": []
+    },
+    {
+      "name": "WebRTC P2P Browser-as-Server (Public WebTorrent Trackers)",
+      "transportMode": "webrtc-p2p",
+      "p2pSignaling": "tracker",
+      "clientsAttempted": 4,
+      "joinedCount": 4,
+      "fullMeshClients": 4,
+      "joinSuccessPct": 100,
+      "joinP50Ms": 556,
+      "joinP95Ms": 558.9,
+      "rttP50Ms": 1,
+      "rttP95Ms": 1,
+      "hostLeaveRecoveryMs": 9,
+      "fallbackObserved": false,
+      "errors": []
+    },
+    {
+      "name": "Hybrid Auto Fallback (Simulated ICE Failure → Edge DO)",
+      "transportMode": "webrtc-p2p",
+      "p2pSignaling": "worker",
+      "clientsAttempted": 4,
+      "joinedCount": 4,
+      "fullMeshClients": 4,
+      "joinSuccessPct": 100,
+      "joinP50Ms": 51.3,
+      "joinP95Ms": 53.4,
+      "rttP50Ms": 16,
+      "rttP95Ms": 16,
+      "hostLeaveRecoveryMs": 6,
+      "fallbackObserved": true,
+      "errors": []
+    }
+  ]
+}

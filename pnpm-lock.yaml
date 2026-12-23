@@ -47,6 +47,9 @@ importers:
       '@katamari/level-living-room':
         specifier: workspace:*
         version: link:../../packages/level-living-room
+      '@katamari/net':
+        specifier: workspace:*
+        version: link:../../packages/net
       '@katamari/pack-starter':
         specifier: workspace:*
         version: link:../../packages/pack-starter
@@ -93,6 +96,22 @@ importers:
       '@katamari/schema':
         specifier: workspace:*
         version: link:../schema
+
+  packages/net:
+    dependencies:
+      '@katamari/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      '@katamari/level-living-room':
+        specifier: workspace:*
+        version: link:../level-living-room
+      '@katamari/pack-starter':
+        specifier: workspace:*
+        version: link:../pack-starter
+      '@katamari/pack-story':
+        specifier: workspace:*
+        version: link:../pack-story
 
   packages/pack-starter:
     dependencies:

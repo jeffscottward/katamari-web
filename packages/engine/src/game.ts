@@ -5,6 +5,7 @@ import { ContentRegistry } from './content/registry.js';
 import { MusicPlayer } from './audio/music-player.js';
 import { SoundEngine } from './audio/sound-engine.js';
 import type { AutomapViewState } from './render/automap-scene.js';
+import type { GhostVisualState, RemotePlayerVisualState } from './render/scene.js';
 import { KatamariSceneRenderer } from './render/scene.js';
 import type { ExplorationGrid } from './sim/exploration.js';
 import type {
@@ -47,6 +48,9 @@ export class KatamariGame {
   ) => void;
   private readonly onUiActions?: (actions: UiActionFrame, dtSec: number) => void;
   private mode: GameMode;
+  private liveMultiplayer = false;
+  private remotePlayers: readonly RemotePlayerVisualState[] = [];
+  private ghostVisual: GhostVisualState | null = null;
   private activeCharacterId?: string;
   private rafId: number | null = null;
   private lastTimestampMs = 0;
@@ -136,6 +140,8 @@ export class KatamariGame {
             this.sound.playDashChargeTick(snap.dashCharge, snap.elapsedSec);
           }
           this.sound.playEvents(events);
+          this.sceneRenderer.syncRemotePlayers(this.remotePlayers, dtSec);
+          this.sceneRenderer.syncGhostPlayer(this.ghostVisual, dtSec);
           this.sceneRenderer.sync(snap, this.simulation.items, events, this.simulation.level, dtSec);
           if (snap.missionEnded) {
             this.mode = 'ended';
@@ -143,6 +149,23 @@ export class KatamariGame {
           }
           this.onStateChange?.(snap, events);
         } else if (this.mode === 'paused') {
+          // In live multiplayer, pause overlay shows the 3D automap WITHOUT freezing simulation or room sync
+          if (this.liveMultiplayer && !this.simulation.missionEnded) {
+            const idleFrame = this.controls.poll(dtSec);
+            const events = this.simulation.update(dtSec, {
+              ...idleFrame,
+              throttle: 0,
+              turn: 0,
+              strafe: 0,
+              dashCharging: false,
+              dashBurstTriggered: false,
+              flip180Triggered: false,
+            });
+            this.sceneRenderer.syncRemotePlayers(this.remotePlayers, dtSec);
+            this.sceneRenderer.syncGhostPlayer(this.ghostVisual, dtSec);
+            const liveSnap = this.simulation.getSnapshot();
+            this.onStateChange?.(liveSnap, events);
+          }
           if (Math.abs(uiActions.orbitX) > 0.01 || Math.abs(uiActions.orbitY) > 0.01 || uiActions.zoomDelta !== 0) {
             this.sceneRenderer.automapScene.orbit(
               uiActions.orbitX * 2.1 * dtSec,
@@ -175,7 +198,13 @@ export class KatamariGame {
   /** Loads any registered level/mission cleanly with race protection and optional character/mode. */
   async loadMission(
     levelId: string,
-    opts?: { characterId?: string; mode?: GameMode },
+    opts?: {
+      characterId?: string;
+      mode?: GameMode;
+      liveMultiplayer?: boolean;
+      spawnSlot?: number;
+      spawnTotal?: number;
+    },
   ): Promise<KatamariSnapshot> {
     const level = this.registry.getLevel(levelId);
     if (!level) {
@@ -190,14 +219,21 @@ export class KatamariGame {
     }
 
     const nextSim = new KatamariSimulation(level, this.registry);
+    if (typeof opts?.spawnSlot === 'number') {
+      nextSim.setSpawnSlot(opts.spawnSlot, opts.spawnTotal ?? 4);
+    }
     try {
       await this.sceneRenderer.loadLevel(level, nextSim.items, this.registry, this.activeCharacterId);
       if (token !== this.loadToken || this.disposed) {
         return this.simulation.getSnapshot();
       }
       this.simulation = nextSim;
+      this.liveMultiplayer = Boolean(opts?.liveMultiplayer);
+      this.remotePlayers = [];
+      this.ghostVisual = null;
       this.sound.resetMissionState();
       this.sceneRenderer.clearFx();
+      this.sceneRenderer.clearRemoteAndGhostVisuals();
       this.sceneRenderer.automapScene.resetView();
       this.sceneRenderer.automapScene.invalidate();
       this.controls.reset();
@@ -241,7 +277,7 @@ export class KatamariGame {
     if (mode !== 'playing') {
       this.simulation.clearLatches();
     }
-    this.music.setPausedForOverlay(mode === 'paused');
+    this.music.setPausedForOverlay(mode === 'paused' && !this.liveMultiplayer);
     if (mode === 'paused') {
       this.sceneRenderer.automapScene.invalidate();
       const snap = this.simulation.getSnapshot();
@@ -277,6 +313,26 @@ export class KatamariGame {
     this.sceneRenderer.cameraController.reset();
     this.sceneRenderer.sync(snap, this.simulation.items, [], this.simulation.level, 1 / 60);
     this.onStateChange?.(snap, []);
+  }
+
+  setRemotePlayers(remotes: readonly RemotePlayerVisualState[]): void {
+    this.remotePlayers = remotes;
+  }
+
+  setGhostVisual(ghost: GhostVisualState | null): void {
+    this.ghostVisual = ghost;
+  }
+
+  setSpawnSlot(slotIndex: number, totalSlots = 4): void {
+    this.simulation.setSpawnSlot(slotIndex, totalSlots);
+  }
+
+  markItemRemoteClaimed(instanceId: string): boolean {
+    return this.simulation.markItemRemoteClaimed(instanceId);
+  }
+
+  revertRejectedItemClaim(instanceId: string): boolean {
+    return this.simulation.revertRejectedItemClaim(instanceId);
   }
 
   getSnapshot(): KatamariSnapshot {

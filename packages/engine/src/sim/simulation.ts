@@ -3,6 +3,7 @@ import type {
   KatamariLevelDef,
   KatamariObjectDef,
   LevelSurfaceDef,
+  MissionGrade,
   PowerUpKind,
   SurfaceKind,
 } from '@katamari/schema';
@@ -62,7 +63,7 @@ export interface DiscoveredEasterEgg {
   nod: string;
 }
 
-export type MissionGrade = 'S' | 'A' | 'B' | 'C' | 'TRY_AGAIN';
+export type { MissionGrade };
 
 export interface MissionResultSummary {
   levelId: string;
@@ -98,6 +99,7 @@ export interface SimulationEvent {
     | 'timerWarning'
     | 'missionComplete';
   position: Vec3;
+  instanceId?: string;
   objectId?: string;
   objectName?: string;
   sizeCm?: number;
@@ -377,6 +379,80 @@ export class KatamariSimulation {
     // Reset exploration fog and reveal immediate spawn area
     this.exploration.reset();
     this.revealAroundKatamari();
+  }
+
+  /**
+   * Positions the katamari at a multiplayer spawn slot with ground-elevation sampling
+   * and resets exploration fog cleanly around the actual spawn point.
+   */
+  setSpawnSlot(slotIndex: number, totalSlots = 4): void {
+    const safeSlot = Math.max(0, Math.floor(slotIndex));
+    const mpSpawns = this.level.multiplayerSpawns;
+    let sx: number;
+    let sy: number;
+    let sz: number;
+    let yaw: number;
+
+    if (mpSpawns && safeSlot < mpSpawns.length) {
+      const sp = mpSpawns[safeSlot]!;
+      [sx, sy, sz] = sp.position;
+      yaw = sp.yaw;
+    } else {
+      const [bx, by, bz] = this.level.playerSpawn.position;
+      const count = Math.max(4, totalSlots);
+      const angle = (safeSlot / count) * Math.PI * 2;
+      const ringRadius = safeSlot === 0 ? 0 : 0.62;
+      sx = bx + Math.cos(angle) * ringRadius;
+      sz = bz + Math.sin(angle) * ringRadius;
+      sy = by;
+      yaw = this.level.playerSpawn.yaw;
+    }
+
+    const pad = this.compositeRadiusM + 0.15;
+    sx = Math.max(this.level.bounds.minX + pad, Math.min(this.level.bounds.maxX - pad, sx));
+    sz = Math.max(this.level.bounds.minZ + pad, Math.min(this.level.bounds.maxZ - pad, sz));
+    const ground = this.sampleGround(sx, sz, sy);
+    this.position = { x: sx, y: ground.groundY + this.coreRadiusM, z: sz };
+    this.facingYaw = yaw;
+    this.velocity = { x: 0, y: 0, z: 0 };
+    this.exploration.reset();
+    this.revealAroundKatamari();
+  }
+
+  /** Marks an item claimed by another multiplayer peer so it vanishes from the local world. */
+  markItemRemoteClaimed(instanceId: string): boolean {
+    const item = this.items.find((it) => it.instanceId === instanceId);
+    if (!item || item.state !== 'world') return false;
+    item.state = 'consumed';
+    item.velocity = { x: 0, y: 0, z: 0 };
+    return true;
+  }
+
+  /**
+   * Rolls back an optimistic local pickup rejected by the room authority (another peer won the race)
+   * so phantom volume, diameter, and points never leak.
+   */
+  revertRejectedItemClaim(instanceId: string): boolean {
+    const item = this.items.find((it) => it.instanceId === instanceId);
+    if (!item) return false;
+    if (item.state === 'stuck') {
+      const idx = this.stuckOrder.indexOf(item);
+      if (idx >= 0) this.stuckOrder.splice(idx, 1);
+      this.volumeCm3 = Math.max(this.initialVolumeCm3, this.volumeCm3 - item.volumeContribCm3);
+      item.volumeContribCm3 = 0;
+      this.diameterCm = diameterFromVolumeCm3(this.volumeCm3);
+      this.coreRadiusM = (this.diameterCm * 0.5) / 100;
+      this.points = Math.max(0, this.points - item.def.points);
+      this.goalReached = this.diameterCm >= this.level.targetDiameterCm;
+      item.state = 'consumed';
+      this.updateCompositeShape();
+      return true;
+    }
+    if (item.state === 'world') {
+      item.state = 'consumed';
+      return true;
+    }
+    return false;
   }
 
   private revealAroundKatamari(): void {
@@ -1100,6 +1176,7 @@ export class KatamariSimulation {
     this.pendingEvents.push({
       type: 'powerUpStart',
       position: { ...item.position },
+      instanceId: item.instanceId,
       objectId: item.objectId,
       objectName: item.def.name,
       points: item.def.points,
@@ -1149,6 +1226,7 @@ export class KatamariSimulation {
     this.pendingEvents.push({
       type: 'pickup',
       position: { ...item.position },
+      instanceId: item.instanceId,
       objectId: item.objectId,
       objectName: item.def.name,
       sizeCm: item.sizeCm,

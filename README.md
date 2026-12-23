@@ -2,7 +2,21 @@
 
 A modular, data-driven Three.js Katamari rolling-ball game built as an npm/pnpm workspace monorepo so every content pack (objects, levels, characters, ball skins) is a separately installable package defined in versioned JSON Schema + GLTF 2.0.
 
-![Phase 2 Architecture](./docs/assets/phase2-architecture.png)
+![Phase 3 Online Architecture](./docs/assets/phase3-architecture.png)
+
+## Features (Phase 3 — Multiplayer Arena, Global High Scores & Offline Ghosts, `v0.3.0`)
+
+- **Hybrid Online Multiplayer (`@katamari/net` + Cloudflare SQLite Durable Objects)**:
+  - Up to **8 players** share a room by 6-character code or `?room=CODE` invite link, see color-coded rival Katamari balls + floating nameplates + circular minimap blips, compete for shared collectibles (first-claim wins with authoritative rollback), and track live standings.
+  - Supports **Cloudflare Edge DO (SQLite WebSocket Hibernation)**, **WebRTC P2P Browser-as-Server (Torrent-Style)** (public WebTorrent trackers or Worker signaling), and **automatic coordinated P2P → Edge fallback** on NAT/ICE failure.
+  - **Zero-Freeze Host Migration**: If the room host leaves mid-match, another player automatically assumes host authority in `< 10 ms` without freezing or disconnecting anyone.
+  - Full 4-client measured transport comparison in [`docs/transport-benchmark.md`](./docs/transport-benchmark.md) and architecture spec in [`docs/architecture-phase3.md`](./docs/architecture-phase3.md).
+- **Global High Scores with Server-Side Anti-Cheat & Rate Limits**:
+  - Backed by singleton SQLite `LeaderboardDurableObject` on the **Cloudflare Workers Free Tier** ($0/mo) with zero PII stored (sanitized nickname only).
+  - Canonical level-catalog bounds validation (volume conservation, power-up points, Easter-egg S-rank parity, mandatory ghost-replay speed/spawn/bounds proof → HTTP `422` on forged scores) and daily-peppered IP-hash burst/window rate limits (`429`).
+- **Offline-Ready Ghost Replays**:
+  - Every run records at `5 Hz` into compact 7-field JSON (`~18–55 KB`) and saves automatically to the browser's IndexedDB **Offline Ghost Vault**.
+  - Download any top global leaderboard ghost once and race side-by-side against its translucent glowing Ghost Ball with a live `±cm` split delta HUD — even **100% offline**.
 
 ## Features (Phase 2 — Story, Menus, Maps, Characters, Power-Ups & Audio)
 

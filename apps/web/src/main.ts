@@ -12,15 +12,19 @@ import type {
 import { LIVING_ROOM_LEVEL, LIVING_ROOM_PACK } from '@katamari/level-living-room';
 import { STARTER_PACK } from '@katamari/pack-starter';
 import { STORY_LEVELS, STORY_PACK } from '@katamari/pack-story';
+import type { KatamariGhostReplay, RoomStandingEntry, RoomTransportMode } from '@katamari/net';
+import { normalizeRoomCode } from '@katamari/net';
 import type { KatamariLevelDef } from '@katamari/schema';
 import { CircularMinimap } from './minimap.js';
+import type { MultiplayerViewState } from './online-controller.js';
+import { OnlineController, loadSavedNickname, saveNickname } from './online-controller.js';
 import { bindDualTouchControls } from './touch-ui.js';
 import { VfxOverlay } from './vfx-overlay.js';
 
 declare const __APP_VERSION__: string;
 
-export type ScreenId = 'splash' | 'select' | 'playing' | 'paused' | 'results';
-type ModalId = 'none' | 'options' | 'credits' | 'multiplayer';
+export type ScreenId = 'splash' | 'select' | 'multiplayer' | 'playing' | 'paused' | 'results';
+type ModalId = 'none' | 'options' | 'credits' | 'leaderboard';
 
 interface StoryProgressStore {
   bestGradeByLevel: Record<string, MissionGrade>;
@@ -44,6 +48,29 @@ interface KatamariWindowHandle {
   reset: () => void;
   setTouchOverlayVisible: (visible: boolean) => void;
   stepManual: (dtSec: number) => KatamariSnapshot;
+  // Phase 3 Online, Multiplayer, Leaderboard & Offline Ghost hooks
+  openMultiplayer: () => void;
+  openLeaderboard: () => Promise<void>;
+  getMultiplayerState: () => MultiplayerViewState;
+  getGhostState: () => {
+    recordingFrames: number;
+    activeGhostId: string | null;
+    activeGhostNickname: string | null;
+    ghostDiameterCm: number | null;
+    deltaCm: number | null;
+  };
+  listOfflineGhosts: (levelId?: string) => Promise<KatamariGhostReplay[]>;
+  startGhostRace: (ghostId: string) => Promise<KatamariSnapshot>;
+  joinRoomDirect: (opts: {
+    roomCode?: string;
+    nickname: string;
+    levelId?: string;
+    transportMode?: RoomTransportMode;
+    p2pSignaling?: 'tracker' | 'worker';
+    simulateP2pFailure?: boolean;
+  }) => Promise<MultiplayerViewState>;
+  startRoomMatchDirect: () => void;
+  leaveRoomDirect: () => void;
 }
 
 declare global {
@@ -122,12 +149,13 @@ async function bootstrap(): Promise<void> {
   // Screens & Modals
   const screenSplash = mustEl<HTMLElement>('screen-splash');
   const screenSelect = mustEl<HTMLElement>('screen-select');
+  const screenMultiplayer = mustEl<HTMLElement>('screen-multiplayer');
   const hudGameplay = mustEl<HTMLDivElement>('hud-gameplay');
   const screenPause = mustEl<HTMLElement>('screen-pause');
   const screenResults = mustEl<HTMLElement>('screen-results');
   const modalOptions = mustEl<HTMLElement>('modal-options');
   const modalCredits = mustEl<HTMLElement>('modal-credits');
-  const modalMultiplayer = mustEl<HTMLElement>('modal-multiplayer');
+  const modalLeaderboard = mustEl<HTMLElement>('modal-leaderboard');
 
   // Gameplay HUD elements
   const diameterEl = mustEl<HTMLSpanElement>('hud-diameter');
@@ -143,6 +171,11 @@ async function bootstrap(): Promise<void> {
   const dashStateEl = mustEl<HTMLSpanElement>('hud-dash-state');
   const inputPillEl = mustEl<HTMLSpanElement>('hud-input-pill');
   const powerUpsEl = mustEl<HTMLDivElement>('hud-powerups');
+  const ghostPillEl = mustEl<HTMLDivElement>('hud-ghost-pill');
+  const mpStandingsEl = mustEl<HTMLElement>('hud-mp-standings');
+  const mpHudRoomEl = mustEl<HTMLSpanElement>('hud-mp-room');
+  const mpHudTransportEl = mustEl<HTMLSpanElement>('hud-mp-transport');
+  const mpHudListEl = mustEl<HTMLOListElement>('hud-mp-list');
   const launchStarBtn = mustEl<HTMLButtonElement>('btn-launch-star');
   const toastEl = mustEl<HTMLDivElement>('hud-toast');
   const minimapWrap = mustEl<HTMLButtonElement>('minimap-wrap');
@@ -173,7 +206,33 @@ async function bootstrap(): Promise<void> {
   const resultsStatsGridEl = mustEl<HTMLDivElement>('results-stats-grid');
   const resultsTopItemsEl = mustEl<HTMLUListElement>('results-top-items');
   const resultsEasterEggsEl = mustEl<HTMLUListElement>('results-easter-eggs');
+  const resultsMpPodiumEl = mustEl<HTMLDivElement>('results-mp-podium');
+  const resultsNickInput = mustEl<HTMLInputElement>('input-results-nickname');
+  const submitScoreBtn = mustEl<HTMLButtonElement>('btn-submit-score');
+  const raceOwnGhostBtn = mustEl<HTMLButtonElement>('btn-race-own-ghost');
+  const resultsSubmitStatusEl = mustEl<HTMLParagraphElement>('results-submit-status');
   const nextMissionBtn = mustEl<HTMLButtonElement>('btn-next-mission');
+
+  // Multiplayer Lobby elements
+  const mpNicknameInput = mustEl<HTMLInputElement>('mp-nickname');
+  const mpLevelSelect = mustEl<HTMLSelectElement>('mp-level-select');
+  const mpTransportSelect = mustEl<HTMLSelectElement>('mp-transport-select');
+  const mpRoomCodeInput = mustEl<HTMLInputElement>('mp-room-code-input');
+  const mpStatusNoteEl = mustEl<HTMLParagraphElement>('mp-status-note');
+  const mpActiveCodeEl = mustEl<HTMLElement>('mp-active-code');
+  const mpCopyLinkBtn = mustEl<HTMLButtonElement>('btn-mp-copy-link');
+  const mpTransportBadgeEl = mustEl<HTMLSpanElement>('mp-transport-badge');
+  const mpPlayerListEl = mustEl<HTMLUListElement>('mp-player-list');
+  const mpStartBtn = mustEl<HTMLButtonElement>('btn-mp-start');
+  const mpLeaveBtn = mustEl<HTMLButtonElement>('btn-mp-leave');
+
+  // Leaderboard & Offline Ghost modal elements
+  const lbLevelTabsEl = mustEl<HTMLDivElement>('lb-level-tabs');
+  const lbTabGlobalBtn = mustEl<HTMLButtonElement>('btn-lb-tab-global');
+  const lbTabOfflineBtn = mustEl<HTMLButtonElement>('btn-lb-tab-offline');
+  const lbOfflineCountEl = mustEl<HTMLSpanElement>('lb-offline-count');
+  const lbBannerEl = mustEl<HTMLParagraphElement>('lb-banner');
+  const lbTableWrapEl = mustEl<HTMLDivElement>('lb-table-wrap');
 
   // Options / Music elements
   const optMuteBtn = mustEl<HTMLButtonElement>('opt-mute-btn');
@@ -188,7 +247,7 @@ async function bootstrap(): Promise<void> {
   const optTouchToggleBtn = mustEl<HTMLButtonElement>('opt-touch-toggle');
   const creditsContentEl = mustEl<HTMLDivElement>('credits-content');
 
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.2.0';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.3.0';
   versionBadgeEl.textContent = `v${appVersion}`;
 
   const minimap = new CircularMinimap(minimapCanvas);
@@ -209,6 +268,18 @@ async function bootstrap(): Promise<void> {
   let minimapRotateWithCamera = true;
   let userTouchOverlayPref: boolean | null = null;
   let toastTimer: number | null = null;
+  let lastFinishedSummary: MissionResultSummary | null = null;
+  let lastMpStandings: RoomStandingEntry[] | null = null;
+  let lbSelectedLevelId: string = selectedLevelId;
+  let lbActiveTab: 'global' | 'offline' = 'global';
+  let currentNickname = loadSavedNickname();
+  mpNicknameInput.value = currentNickname;
+  resultsNickInput.value = currentNickname;
+
+  mpLevelSelect.innerHTML = allMissions
+    .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${m.targetDiameterCm} cm)</option>`)
+    .join('');
+  mpLevelSelect.value = selectedLevelId;
 
   const showToast = (text: string, variant: 'pickup' | 'knockoff' | 'goal' = 'pickup') => {
     toastEl.textContent = text;
@@ -249,8 +320,77 @@ async function bootstrap(): Promise<void> {
     'size-surge': 'BLOOM',
   };
 
-  // Forward declarations resolved once game is instantiated
+  // Forward declarations resolved once game & online controller are instantiated
   let handleResultsDisplay: (summary: MissionResultSummary) => void = () => {};
+  let renderMultiplayerLobby: (state: MultiplayerViewState) => void = () => {};
+  let launchMultiplayerMatch: (msg: {
+    levelId: string;
+    spawnSlot: number;
+    spawnTotal: number;
+    claimedItems: Record<string, string>;
+  }) => Promise<void> = async () => {};
+
+  const online = new OnlineController({
+    onRoomUpdated: (st) => {
+      renderMultiplayerLobby(st);
+      if (currentScreen === 'playing' || currentScreen === 'paused') {
+        renderMpHudStandings(st);
+      }
+    },
+    onMatchStarted: (msg) => {
+      void launchMultiplayerMatch(msg);
+    },
+    onMatchEnded: (standings) => {
+      lastMpStandings = standings;
+      if (currentScreen === 'playing' || currentScreen === 'paused') {
+        const summary = game.finishMissionNow(true) ?? game.getResultsSummary();
+        handleResultsDisplay(summary);
+      }
+    },
+    onRemoteItemClaimed: (instanceId) => {
+      game.markItemRemoteClaimed(instanceId);
+    },
+    onItemRejected: (instanceId) => {
+      game.revertRejectedItemClaim(instanceId);
+    },
+    onHostChanged: (newHostName, isLocalHost) => {
+      showToast(
+        isLocalHost
+          ? 'Previous host left — you are now the Room Host!'
+          : `Host migrated — ${newHostName} is now Host`,
+        'goal',
+      );
+    },
+    onNotice: (text, variant) => showToast(text, variant ?? 'pickup'),
+  });
+
+  const renderMpHudStandings = (st: MultiplayerViewState) => {
+    const show = st.connected && st.matchState === 'playing' && currentScreen === 'playing';
+    mpStandingsEl.classList.toggle('visible', show);
+    if (!show) return;
+    mpHudRoomEl.textContent = `ROOM ${st.roomCode}`;
+    const transportLabel =
+      st.activeTransport === 'edge-do'
+        ? st.fallbackReason
+          ? 'FALLBACK·EDGE'
+          : 'EDGE DO'
+        : 'WEBRTC P2P';
+    mpHudTransportEl.textContent =
+      st.rttMs !== null ? `${transportLabel} · ${st.rttMs}ms` : transportLabel;
+
+    mpHudListEl.innerHTML = st.standings
+      .slice(0, 6)
+      .map((row) => {
+        const isSelf = row.peerId === st.peerId;
+        const crown = row.peerId === st.hostId ? '👑 ' : '';
+        return `<li class="mp-hud-row ${isSelf ? 'is-self' : ''}">
+          <span class="mp-dot" style="background:${escapeHtml(row.colorHex)}"></span>
+          <span class="mp-hud-name">${row.rank}. ${crown}${escapeHtml(row.nickname)}</span>
+          <span class="mp-hud-size">${row.diameterCm.toFixed(1)}cm</span>
+        </li>`;
+      })
+      .join('');
+  };
 
   const updateHud = (snap: KatamariSnapshot, events: readonly SimulationEvent[]) => {
     diameterEl.textContent = snap.diameterCm.toFixed(1);
@@ -260,10 +400,15 @@ async function bootstrap(): Promise<void> {
     pointsValEl.textContent = String(snap.points);
     inputPillEl.textContent = SOURCE_LABELS[snap.activeControlSource] ?? 'Keyboard';
 
-    // Countdown Timer + warning styling
-    timerValEl.textContent = formatClock(snap.timeRemainingSec);
-    timerWrapEl.classList.toggle('warn', snap.timeRemainingSec <= 30 && snap.timeRemainingSec > 10);
-    timerWrapEl.classList.toggle('urgent', snap.timeRemainingSec <= 10);
+    // Countdown Timer (synced with authoritative room clock during live multiplayer)
+    const mpRem = online.getAuthoritativeRemainingSec();
+    const displayRem = mpRem !== null ? mpRem : snap.timeRemainingSec;
+    timerValEl.textContent = formatClock(displayRem);
+    timerWrapEl.classList.toggle('warn', displayRem <= 30 && displayRem > 10);
+    timerWrapEl.classList.toggle('urgent', displayRem <= 10);
+    if (mpRem !== null && mpRem <= 0 && online.getMultiplayerState().isHost) {
+      online.finishRoomMatch();
+    }
 
     // Progress Gauge (dynamic per level startDiameterCm!)
     const progressFrac = Math.max(
@@ -321,21 +466,56 @@ async function bootstrap(): Promise<void> {
       turboActive,
     );
 
-    // Circular Minimap redraw + explored %
+    // Sync multiplayer poses, item claims & ghost replay every frame
+    if (online.isInLiveMultiplayerMatch()) {
+      online.sendLocalPose(snap);
+      const remotes = online.getRemoteVisuals();
+      game.setRemotePlayers(remotes);
+      renderMpHudStandings(online.getMultiplayerState());
+    }
+
+    const ghostVisual = online.tickGhost(snap);
+    game.setGhostVisual(ghostVisual);
+    if (ghostVisual && currentScreen === 'playing') {
+      const delta = snap.diameterCm - ghostVisual.diameterCm;
+      const sign = delta >= 0 ? '+' : '';
+      const cls = delta >= 0 ? 'ghost-delta-pos' : 'ghost-delta-neg';
+      const offlineBadge =
+        typeof navigator !== 'undefined' && navigator.onLine === false
+          ? '<span class="ghost-offline-tag">OFFLINE</span>'
+          : '';
+      ghostPillEl.innerHTML = `👻 ${escapeHtml(ghostVisual.nickname)} · <span class="${cls}">${sign}${delta.toFixed(1)} cm</span> ${offlineBadge}`;
+      ghostPillEl.classList.add('visible');
+    } else {
+      ghostPillEl.classList.remove('visible');
+    }
+
+    // Circular Minimap redraw + explored % + Rival & Ghost beacons
     const pct = Math.round(snap.exploredRatio * 100);
     minimapBadgeEl.textContent = `${pct}%`;
     pauseExploredPctEl.textContent = `Explored: ${pct}%`;
     if (currentScreen === 'playing') {
+      const remoteBlips = online.isInLiveMultiplayerMatch()
+        ? online.getRemoteVisuals().map((r) => ({ x: r.x, z: r.z, colorHex: r.colorHex }))
+        : undefined;
       minimap.render(
         snap,
         game.simulation.items,
         game.getExplorationGrid(),
-        { rotateWithCamera: minimapRotateWithCamera, cameraYaw: game.getCameraYaw() },
+        {
+          rotateWithCamera: minimapRotateWithCamera,
+          cameraYaw: game.getCameraYaw(),
+          remotes: remoteBlips,
+          ghost: ghostVisual ? { x: ghostVisual.x, z: ghostVisual.z } : null,
+        },
       );
     }
 
-    // Process kinetic VFX & toasts
+    // Process kinetic VFX, multiplayer item claims & toasts
     for (const ev of events) {
+      if ((ev.type === 'pickup' || ev.type === 'powerUpStart') && ev.instanceId && online.isInLiveMultiplayerMatch()) {
+        online.sendItemClaim(ev.instanceId, ev.type === 'powerUpStart');
+      }
       if (ev.type === 'goalReached') {
         showToast(`Goal reached! ${snap.targetDiameterCm} cm — keep rolling or Launch Star!`, 'goal');
         vfx.spawnFloatingText('★ GOAL CLEAR! ★', 'milestone');
@@ -374,9 +554,10 @@ async function bootstrap(): Promise<void> {
     let root: HTMLElement | null = null;
     if (activeModal === 'options') root = modalOptions;
     else if (activeModal === 'credits') root = modalCredits;
-    else if (activeModal === 'multiplayer') root = modalMultiplayer;
+    else if (activeModal === 'leaderboard') root = modalLeaderboard;
     else if (currentScreen === 'splash') root = screenSplash;
     else if (currentScreen === 'select') root = screenSelect;
+    else if (currentScreen === 'multiplayer') root = screenMultiplayer;
     else if (currentScreen === 'paused') root = screenPause;
     else if (currentScreen === 'results') root = screenResults;
     if (!root) return [];
@@ -412,7 +593,7 @@ async function bootstrap(): Promise<void> {
         setModal('none');
       } else if (currentScreen === 'paused') {
         togglePause();
-      } else if (currentScreen === 'select' || currentScreen === 'results') {
+      } else if (currentScreen === 'select' || currentScreen === 'multiplayer' || currentScreen === 'results') {
         setScreen('splash');
       }
       return;
@@ -472,9 +653,11 @@ async function bootstrap(): Promise<void> {
     activeModal = modal;
     modalOptions.classList.toggle('active', modal === 'options');
     modalCredits.classList.toggle('active', modal === 'credits');
-    modalMultiplayer.classList.toggle('active', modal === 'multiplayer');
+    modalLeaderboard.classList.toggle('active', modal === 'leaderboard');
     if (modal === 'options') {
       refreshAudioUi();
+    } else if (modal === 'leaderboard') {
+      void renderLeaderboardModal();
     }
     syncTouchOverlayVisibility();
   };
@@ -484,14 +667,18 @@ async function bootstrap(): Promise<void> {
     appEl.dataset.screen = next;
     screenSplash.classList.toggle('active', next === 'splash');
     screenSelect.classList.toggle('active', next === 'select');
+    screenMultiplayer.classList.toggle('active', next === 'multiplayer');
     hudGameplay.classList.toggle('active', next === 'playing');
     screenPause.classList.toggle('active', next === 'paused');
     screenResults.classList.toggle('active', next === 'results');
 
-    if (next === 'splash' || next === 'select') {
+    if (next === 'splash' || next === 'select' || next === 'multiplayer') {
       vfx.clear();
+      mpStandingsEl.classList.remove('visible');
+      ghostPillEl.classList.remove('visible');
       game.setMode('attract');
       if (next === 'select') renderSelectScreen();
+      if (next === 'multiplayer') renderMultiplayerLobby(online.getMultiplayerState());
     } else if (next === 'playing') {
       game.setMode('playing');
       const snap = game.getSnapshot();
@@ -527,19 +714,287 @@ async function bootstrap(): Promise<void> {
   const startMission = async (
     levelId = selectedLevelId,
     characterId = selectedCharacterId,
+    ghostToRace: KatamariGhostReplay | null = null,
   ): Promise<KatamariSnapshot> => {
+    if (online.isInMultiplayerRoom()) {
+      online.leaveRoom();
+    }
+    lastMpStandings = null;
     selectedLevelId = levelId;
     selectedCharacterId = characterId;
     setModal('none');
     vfx.clear();
-    const snap = await game.loadMission(levelId, { characterId, mode: 'playing' });
+    const lvlDef = game.registry.getLevel(levelId);
+    online.beginRecording(levelId, lvlDef?.timeLimitSec ?? 300);
+    online.setActiveGhost(ghostToRace);
+    const snap = await game.loadMission(levelId, {
+      characterId,
+      mode: 'playing',
+      liveMultiplayer: false,
+    });
+    online.tickGhost(snap, true);
     setScreen('playing');
     updateHud(snap, []);
-    showToast(`${snap.levelName} — Goal: ${snap.targetDiameterCm} cm!`, 'pickup');
+    showToast(
+      ghostToRace
+        ? `Racing Ghost ${ghostToRace.nickname} (${ghostToRace.finalDiameterCm.toFixed(1)} cm)!`
+        : `${snap.levelName} — Goal: ${snap.targetDiameterCm} cm!`,
+      'pickup',
+    );
     return snap;
   };
 
+  launchMultiplayerMatch = async (msg: {
+    levelId: string;
+    spawnSlot: number;
+    spawnTotal: number;
+    claimedItems: Record<string, string>;
+  }): Promise<void> => {
+    selectedLevelId = msg.levelId;
+    lastMpStandings = null;
+    setModal('none');
+    vfx.clear();
+    const lvlDef = game.registry.getLevel(msg.levelId);
+    online.beginRecording(msg.levelId, lvlDef?.timeLimitSec ?? 180);
+    online.setActiveGhost(null);
+    const snap = await game.loadMission(msg.levelId, {
+      characterId: selectedCharacterId,
+      mode: 'playing',
+      liveMultiplayer: true,
+      spawnSlot: msg.spawnSlot,
+      spawnTotal: msg.spawnTotal,
+    });
+    for (const [instId, ownerId] of Object.entries(msg.claimedItems)) {
+      if (ownerId !== online.getMultiplayerState().peerId) {
+        game.markItemRemoteClaimed(instId);
+      }
+    }
+    online.tickGhost(snap, true);
+    setScreen('playing');
+    updateHud(snap, []);
+    showToast(`Multiplayer Match Live — Room ${online.getMultiplayerState().roomCode}!`, 'goal');
+  };
+
+  renderMultiplayerLobby = (st: MultiplayerViewState) => {
+    mpActiveCodeEl.textContent = st.connected ? st.roomCode : '—';
+    mpCopyLinkBtn.disabled = !st.connected;
+    mpLeaveBtn.disabled = !st.connected;
+    mpStartBtn.disabled = !st.connected || !st.isHost;
+    mpStartBtn.textContent = !st.connected
+      ? 'Start Match'
+      : st.isHost
+        ? st.matchState === 'ended'
+          ? 'Rematch!'
+          : `Start Match (${st.players.length} ${st.players.length === 1 ? 'Player' : 'Players'})`
+        : 'Waiting for Host...';
+
+    if (st.connected) {
+      mpLevelSelect.value = st.levelId;
+      mpLevelSelect.disabled = !st.isHost;
+      const modeName =
+        st.activeTransport === 'edge-do'
+          ? st.fallbackReason
+            ? 'P2P → Edge Fallback'
+            : 'Cloudflare Edge DO'
+          : st.activeTransport === 'webrtc-p2p-tracker'
+            ? 'WebRTC P2P (Torrent)'
+            : 'WebRTC P2P (Worker Signal)';
+      mpTransportBadgeEl.textContent =
+        st.rttMs !== null ? `${modeName} · ${st.rttMs} ms` : modeName;
+      mpStatusNoteEl.textContent = st.isHost
+        ? `You are the Room Host. Share code ${st.roomCode} or click Start Match!`
+        : `Connected to room ${st.roomCode}. Host will start the match.`;
+      mpPlayerListEl.innerHTML = st.players
+        .map((p) => {
+          const isHost = p.peerId === st.hostId;
+          const isMe = p.peerId === st.peerId;
+          return `<li class="mp-player-row">
+            <span class="mp-player-left">
+              <span class="mp-dot" style="background:${escapeHtml(p.colorHex)}"></span>
+              <span>${escapeHtml(p.nickname)}${isMe ? ' (You)' : ''}</span>
+              ${isHost ? '<span class="mp-host-badge">👑 HOST</span>' : ''}
+            </span>
+            <span class="mp-hud-size">Slot #${p.spawnSlot + 1}</span>
+          </li>`;
+        })
+        .join('');
+    } else {
+      mpLevelSelect.disabled = false;
+      mpTransportBadgeEl.textContent = 'Disconnected';
+      mpPlayerListEl.innerHTML = '<li class="mp-empty-row">Not connected to a room yet.</li>';
+    }
+  };
+
+  const renderLeaderboardModal = async () => {
+    lbLevelTabsEl.innerHTML = allMissions
+      .map(
+        (m) =>
+          `<button type="button" class="icon-btn ${m.id === lbSelectedLevelId ? 'icon-btn-cyan' : ''}" data-lb-level="${escapeHtml(m.id)}" data-testid="lb-level-${escapeHtml(m.id)}">${escapeHtml(m.name)}</button>`,
+      )
+      .join('');
+    for (const btn of lbLevelTabsEl.querySelectorAll<HTMLButtonElement>('[data-lb-level]')) {
+      btn.addEventListener('click', () => {
+        lbSelectedLevelId = btn.dataset.lbLevel ?? selectedLevelId;
+        void renderLeaderboardModal();
+      });
+    }
+
+    const offlineGhosts = await online.ghostStore.list(lbSelectedLevelId);
+    const allOfflineGhosts = await online.ghostStore.list();
+    const cachedIds = new Set(allOfflineGhosts.map((g) => g.id));
+    lbOfflineCountEl.textContent = String(allOfflineGhosts.length);
+
+    lbTabGlobalBtn.classList.toggle('icon-btn-cyan', lbActiveTab === 'global');
+    lbTabOfflineBtn.classList.toggle('icon-btn-cyan', lbActiveTab === 'offline');
+
+    const renderOfflineTable = (ghosts: KatamariGhostReplay[], bannerMsg?: string) => {
+      lbBannerEl.textContent =
+        bannerMsg ?? 'Saved runs & downloaded top-score ghosts work 100% offline in your browser.';
+      if (ghosts.length === 0) {
+        lbTableWrapEl.innerHTML =
+          '<div class="lb-empty">No saved offline ghosts for this level yet. Finish a run or save a top leaderboard ghost!</div>';
+        return;
+      }
+      lbTableWrapEl.innerHTML = `
+        <table class="lb-table">
+          <thead><tr><th>#</th><th>Nickname</th><th>Size</th><th>Points</th><th>Grade</th><th>Source</th><th>Action</th></tr></thead>
+          <tbody>
+            ${ghosts
+              .map(
+                (g, i) => `<tr>
+                  <td class="lb-rank">#${i + 1}</td>
+                  <td>${escapeHtml(g.nickname)}</td>
+                  <td><strong>${g.finalDiameterCm.toFixed(1)} cm</strong></td>
+                  <td>${g.points}</td>
+                  <td>${escapeHtml(g.grade)}</td>
+                  <td>${escapeHtml(g.source === 'global' ? 'Saved Online' : 'Local Run')}</td>
+                  <td class="lb-actions-cell">
+                    <button type="button" class="icon-btn icon-btn-cyan" data-race-offline-ghost="${escapeHtml(g.id)}" data-testid="btn-race-offline-${i}">Race Ghost</button>
+                  </td>
+                </tr>`,
+              )
+              .join('')}
+          </tbody>
+        </table>`;
+
+      for (const btn of lbTableWrapEl.querySelectorAll<HTMLButtonElement>('[data-race-offline-ghost]')) {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.raceOfflineGhost;
+          if (!id) return;
+          const replay = await online.ghostStore.get(id);
+          if (replay) {
+            await startMission(replay.levelId, selectedCharacterId, replay);
+          }
+        });
+      }
+    };
+
+    if (lbActiveTab === 'offline') {
+      renderOfflineTable(offlineGhosts);
+      return;
+    }
+
+    lbBannerEl.textContent = 'Loading global high scores...';
+    lbTableWrapEl.innerHTML = '<div class="lb-empty">Fetching verified global leaderboard...</div>';
+    const res = await online.fetchGlobalScores(lbSelectedLevelId, 25);
+    if (!res.ok) {
+      renderOfflineTable(offlineGhosts, res.error);
+      return;
+    }
+
+    lbBannerEl.textContent = `Global Top ${res.scores.length} verified by server-side anti-cheat (nickname only, zero PII).`;
+    if (res.scores.length === 0) {
+      lbTableWrapEl.innerHTML =
+        '<div class="lb-empty">No global scores submitted for this level yet. Finish a run to claim #1!</div>';
+      return;
+    }
+
+    lbTableWrapEl.innerHTML = `
+      <table class="lb-table" data-testid="lb-global-table">
+        <thead><tr><th>Rank</th><th>Nickname</th><th>Size</th><th>Points</th><th>Grade</th><th>Time</th><th>Ghost</th></tr></thead>
+        <tbody>
+          ${res.scores
+            .map((row) => {
+              const isCached = cachedIds.has(row.id);
+              const ghostBtns = row.hasGhost
+                ? `<button type="button" class="icon-btn icon-btn-cyan" data-race-global-ghost="${escapeHtml(row.id)}" data-testid="btn-race-global-${row.rank}">Race Ghost</button>
+                   <button type="button" class="icon-btn" data-save-global-ghost="${escapeHtml(row.id)}">${isCached ? 'Saved ✓' : 'Save Offline'}</button>`
+                : '<span>—</span>';
+              return `<tr>
+                <td class="lb-rank">#${row.rank}</td>
+                <td>${escapeHtml(row.nickname)}</td>
+                <td><strong>${row.finalDiameterCm.toFixed(1)} cm</strong></td>
+                <td>${row.points}</td>
+                <td>${escapeHtml(row.grade)}</td>
+                <td>${formatClock(row.elapsedSec)}</td>
+                <td class="lb-actions-cell">${ghostBtns}</td>
+              </tr>`;
+            })
+            .join('')}
+        </tbody>
+      </table>`;
+
+    for (const btn of lbTableWrapEl.querySelectorAll<HTMLButtonElement>('[data-race-global-ghost]')) {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.raceGlobalGhost;
+        if (!id) return;
+        btn.disabled = true;
+        btn.textContent = 'Loading...';
+        try {
+          const replay = await online.downloadAndCacheGhost(id);
+          await startMission(replay.levelId, selectedCharacterId, replay);
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : 'Failed to load ghost', 'knockoff');
+          btn.disabled = false;
+          btn.textContent = 'Race Ghost';
+        }
+      });
+    }
+
+    for (const btn of lbTableWrapEl.querySelectorAll<HTMLButtonElement>('[data-save-global-ghost]')) {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.saveGlobalGhost;
+        if (!id) return;
+        btn.disabled = true;
+        try {
+          await online.downloadAndCacheGhost(id);
+          btn.textContent = 'Saved ✓';
+          const count = (await online.ghostStore.list()).length;
+          lbOfflineCountEl.textContent = String(count);
+          showToast('Ghost saved for offline racing!', 'goal');
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : 'Could not save ghost', 'knockoff');
+          btn.disabled = false;
+        }
+      });
+    }
+  };
+
   handleResultsDisplay = (summary: MissionResultSummary) => {
+    lastFinishedSummary = summary;
+    const finalSnap = game.getSnapshot();
+    void online.finalizeRecording(summary, finalSnap, currentNickname, selectedCharacterId);
+    resultsNickInput.value = currentNickname;
+    resultsSubmitStatusEl.textContent = 'Run auto-saved locally as an offline ghost. Submit to post globally!';
+    resultsSubmitStatusEl.className = 'results-submit-status';
+    submitScoreBtn.disabled = false;
+
+    if (lastMpStandings && lastMpStandings.length > 0) {
+      resultsMpPodiumEl.classList.add('visible');
+      resultsMpPodiumEl.innerHTML = `
+        <h3 class="section-label">Multiplayer Room Standings</h3>
+        <ul class="results-list">
+          ${lastMpStandings
+            .map(
+              (s) =>
+                `<li><strong>#${s.rank} ${escapeHtml(s.nickname)}</strong> · ${s.diameterCm.toFixed(1)} cm · ${s.points} pts (${s.collectedCount} items)</li>`,
+            )
+            .join('')}
+        </ul>`;
+    } else {
+      resultsMpPodiumEl.classList.remove('visible');
+      resultsMpPodiumEl.replaceChildren();
+    }
     // Persist best grade, best size, and discovered easter eggs
     const prevGrade = progress.bestGradeByLevel[summary.levelId];
     if (!prevGrade || GRADE_RANK[summary.grade] > GRADE_RANK[prevGrade]) {
@@ -751,8 +1206,15 @@ async function bootstrap(): Promise<void> {
     setScreen('select');
   });
   mustEl('btn-multiplayer').addEventListener('click', () => {
+    game.sound.unlock();
+    game.sound.playUi('confirm');
+    setScreen('multiplayer');
+  });
+  mustEl('btn-leaderboard').addEventListener('click', () => {
     game.sound.playUi('click');
-    setModal('multiplayer');
+    lbSelectedLevelId = selectedLevelId;
+    lbActiveTab = 'global';
+    setModal('leaderboard');
   });
   mustEl('btn-options').addEventListener('click', () => {
     game.sound.playUi('click');
@@ -888,9 +1350,146 @@ async function bootstrap(): Promise<void> {
     game.sound.playUi('back');
     setModal('none');
   });
-  mustEl('btn-mp-close').addEventListener('click', () => {
+  // Multiplayer Lobby buttons
+  mustEl('btn-mp-back').addEventListener('click', () => {
+    game.sound.playUi('back');
+    setScreen('splash');
+  });
+  mpNicknameInput.addEventListener('change', () => {
+    currentNickname = saveNickname(mpNicknameInput.value);
+    mpNicknameInput.value = currentNickname;
+    resultsNickInput.value = currentNickname;
+  });
+  mpLevelSelect.addEventListener('change', () => {
+    selectedLevelId = mpLevelSelect.value;
+    if (online.isInMultiplayerRoom() && online.getMultiplayerState().isHost) {
+      online.setRoomLevel(selectedLevelId);
+    }
+  });
+  const doJoinRoom = async (roomCode?: string) => {
+    currentNickname = saveNickname(mpNicknameInput.value || currentNickname);
+    mpNicknameInput.value = currentNickname;
+    resultsNickInput.value = currentNickname;
+    const mode = (mpTransportSelect.value as RoomTransportMode) || 'auto';
+    mpStatusNoteEl.textContent = 'Connecting to room...';
+    try {
+      const st = await online.joinRoom({
+        roomCode,
+        nickname: currentNickname,
+        characterId: selectedCharacterId,
+        levelId: mpLevelSelect.value || selectedLevelId,
+        transportMode: mode,
+      });
+      mpRoomCodeInput.value = st.roomCode;
+      renderMultiplayerLobby(st);
+    } catch (err) {
+      mpStatusNoteEl.textContent = err instanceof Error ? err.message : 'Failed to join room.';
+    }
+  };
+  mustEl('btn-mp-create').addEventListener('click', () => {
+    game.sound.unlock();
+    game.sound.playUi('confirm');
+    void doJoinRoom();
+  });
+  mustEl('btn-mp-join').addEventListener('click', () => {
+    game.sound.unlock();
+    game.sound.playUi('confirm');
+    const code = normalizeRoomCode(mpRoomCodeInput.value);
+    if (!code) {
+      mpStatusNoteEl.textContent = 'Enter a valid 4–10 character alphanumeric room code.';
+      return;
+    }
+    void doJoinRoom(code);
+  });
+  mpCopyLinkBtn.addEventListener('click', async () => {
+    const code = online.getMultiplayerState().roomCode;
+    if (!code) return;
+    const invite = `${window.location.origin}/?room=${encodeURIComponent(code)}`;
+    try {
+      await navigator.clipboard.writeText(invite);
+      showToast(`Invite link copied for room ${code}!`, 'goal');
+    } catch {
+      mpStatusNoteEl.textContent = `Invite URL: ${invite}`;
+    }
+  });
+  mpStartBtn.addEventListener('click', () => {
+    const lvlId = mpLevelSelect.value || selectedLevelId;
+    const lvl = game.registry.getLevel(lvlId);
+    game.sound.unlock();
+    game.sound.playUi('confirm');
+    if (online.getMultiplayerState().matchState === 'ended') {
+      online.requestRematch(lvlId, lvl?.timeLimitSec ?? 180);
+    } else {
+      online.startRoomMatch(lvlId, lvl?.timeLimitSec ?? 180);
+    }
+  });
+  mpLeaveBtn.addEventListener('click', () => {
+    game.sound.playUi('back');
+    online.leaveRoom();
+    renderMultiplayerLobby(online.getMultiplayerState());
+  });
+
+  // Leaderboard Modal & Results Online Buttons
+  mustEl('btn-lb-close').addEventListener('click', () => {
     game.sound.playUi('back');
     setModal('none');
+  });
+  lbTabGlobalBtn.addEventListener('click', () => {
+    lbActiveTab = 'global';
+    void renderLeaderboardModal();
+  });
+  lbTabOfflineBtn.addEventListener('click', () => {
+    lbActiveTab = 'offline';
+    void renderLeaderboardModal();
+  });
+  mustEl('btn-results-leaderboard').addEventListener('click', () => {
+    lbSelectedLevelId = lastFinishedSummary?.levelId ?? selectedLevelId;
+    lbActiveTab = 'global';
+    setModal('leaderboard');
+  });
+  raceOwnGhostBtn.addEventListener('click', async () => {
+    const ghost = online.getLastCompletedGhost();
+    if (!ghost) {
+      showToast('No recorded ghost available yet.', 'knockoff');
+      return;
+    }
+    await startMission(ghost.levelId, selectedCharacterId, ghost);
+  });
+  submitScoreBtn.addEventListener('click', async () => {
+    if (!lastFinishedSummary) return;
+    currentNickname = saveNickname(resultsNickInput.value || currentNickname);
+    resultsNickInput.value = currentNickname;
+    mpNicknameInput.value = currentNickname;
+    submitScoreBtn.disabled = true;
+    resultsSubmitStatusEl.textContent = 'Verifying & submitting score...';
+    resultsSubmitStatusEl.className = 'results-submit-status';
+
+    const ghost = online.getLastCompletedGhost();
+    if (ghost) {
+      ghost.nickname = currentNickname;
+      await online.ghostStore.save(ghost);
+    }
+    const res = await online.submitGlobalScore({
+      levelId: lastFinishedSummary.levelId,
+      nickname: currentNickname,
+      characterId: selectedCharacterId,
+      finalDiameterCm: lastFinishedSummary.finalDiameterCm,
+      points: lastFinishedSummary.points,
+      collectedCount: lastFinishedSummary.collectedCount,
+      easterEggsFoundCount: lastFinishedSummary.easterEggsFound.length,
+      elapsedSec: lastFinishedSummary.elapsedSec,
+      mode: lastMpStandings ? 'multiplayer' : 'single',
+      ghost,
+    });
+    if (res.ok) {
+      resultsSubmitStatusEl.textContent = `✓ Verified! Ranked #${res.rank} globally as ${res.score.nickname} (${res.score.finalDiameterCm.toFixed(1)} cm).`;
+      resultsSubmitStatusEl.className = 'results-submit-status success';
+      showToast(`Global Leaderboard #${res.rank}!`, 'goal');
+    } else {
+      resultsSubmitStatusEl.textContent = `Rejected: ${res.error}`;
+      resultsSubmitStatusEl.className = 'results-submit-status error';
+      submitScoreBtn.disabled = false;
+    }
   });
 
   optMuteBtn.addEventListener('click', () => {
@@ -999,13 +1598,24 @@ async function bootstrap(): Promise<void> {
   window.addEventListener('resize', syncTouchOverlayVisibility);
   window.addEventListener('beforeunload', () => {
     window.removeEventListener('resize', syncTouchOverlayVisibility);
+    online.leaveRoom();
     game.destroy();
   });
 
   await game.start();
   refreshAudioUi();
   renderSelectScreen();
-  setScreen('splash');
+
+  // Deep-link invite support: ?room=CODE opens Multiplayer Lobby pre-filled!
+  const urlRoomParam = new URLSearchParams(window.location.search).get('room');
+  const inviteCode = urlRoomParam ? normalizeRoomCode(urlRoomParam) : null;
+  if (inviteCode) {
+    mpRoomCodeInput.value = inviteCode;
+    setScreen('multiplayer');
+    mpStatusNoteEl.textContent = `Invite code ${inviteCode} ready — click Join Room!`;
+  } else {
+    setScreen('splash');
+  }
 
   window.__KATAMARI__ = {
     version: appVersion,
@@ -1034,6 +1644,37 @@ async function bootstrap(): Promise<void> {
       updateHud(snap, events);
       return snap;
     },
+    openMultiplayer: () => setScreen('multiplayer'),
+    openLeaderboard: async () => {
+      lbSelectedLevelId = selectedLevelId;
+      lbActiveTab = 'global';
+      setModal('leaderboard');
+      await renderLeaderboardModal();
+    },
+    getMultiplayerState: () => online.getMultiplayerState(),
+    getGhostState: () => online.getGhostTelemetry(game.getSnapshot().diameterCm),
+    listOfflineGhosts: (levelId?: string) => online.ghostStore.list(levelId),
+    startGhostRace: async (ghostId: string) => {
+      const replay = await online.ghostStore.get(ghostId);
+      if (!replay) throw new Error(`Offline ghost "${ghostId}" not found.`);
+      return startMission(replay.levelId, selectedCharacterId, replay);
+    },
+    joinRoomDirect: (opts) =>
+      online.joinRoom({
+        roomCode: opts.roomCode,
+        nickname: opts.nickname,
+        characterId: selectedCharacterId,
+        levelId: opts.levelId ?? selectedLevelId,
+        transportMode: opts.transportMode ?? 'auto',
+        p2pSignaling: opts.p2pSignaling,
+        simulateP2pFailure: opts.simulateP2pFailure,
+      }),
+    startRoomMatchDirect: () => {
+      const st = online.getMultiplayerState();
+      const lvl = game.registry.getLevel(st.levelId);
+      online.startRoomMatch(st.levelId, lvl?.timeLimitSec ?? 180);
+    },
+    leaveRoomDirect: () => online.leaveRoom(),
   };
 }
 

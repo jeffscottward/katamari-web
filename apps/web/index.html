@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#0b1120" />
-    <title>Katamari Web — Story &amp; Star Roll</title>
+    <title>Katamari Web — Story, Multiplayer &amp; Ghosts</title>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -75,11 +75,19 @@
             </button>
             <button
               id="btn-multiplayer"
-              class="menu-btn menu-btn-subtle"
+              class="menu-btn menu-btn-cyan"
               type="button"
               data-testid="btn-multiplayer"
             >
-              Multiplayer <span class="pill-tag">Phase 3</span>
+              Multiplayer Arena <span class="pill-tag pill-tag-live">ONLINE</span>
+            </button>
+            <button
+              id="btn-leaderboard"
+              class="menu-btn"
+              type="button"
+              data-testid="btn-leaderboard"
+            >
+              Global Scores &amp; Ghosts
             </button>
             <div class="splash-menu-row">
               <button id="btn-options" class="menu-btn menu-btn-compact" type="button" data-testid="btn-options">
@@ -266,9 +274,10 @@
           </section>
         </header>
 
-        <!-- Substrip: Active Power-Ups & Launch Star CTA (auto-hides when empty) -->
+        <!-- Substrip: Active Power-Ups, Ghost Split Delta & Launch Star CTA -->
         <div id="hud-substrip" class="hud-substrip">
           <div id="hud-powerups" class="hud-powerups" data-testid="hud-powerups"></div>
+          <div id="hud-ghost-pill" class="hud-ghost-pill" data-testid="hud-ghost-pill"></div>
           <button
             id="btn-launch-star"
             class="launch-star-btn"
@@ -278,6 +287,20 @@
             ★ Launch Star!
           </button>
         </div>
+
+        <!-- Live Multiplayer Standings Panel (visible only in multiplayer rooms) -->
+        <aside
+          id="hud-mp-standings"
+          class="hud-mp-standings"
+          aria-label="Live Multiplayer Standings"
+          data-testid="hud-mp-standings"
+        >
+          <div class="mp-hud-head">
+            <span id="hud-mp-room" class="mp-hud-room">ROOM</span>
+            <span id="hud-mp-transport" class="mp-hud-transport" data-testid="hud-mp-transport">EDGE</span>
+          </div>
+          <ol id="hud-mp-list" class="mp-hud-list" data-testid="hud-mp-list"></ol>
+        </aside>
 
         <!-- Pickup / Event Ticker -->
         <div id="hud-toast" class="hud-toast" aria-live="polite" data-testid="hud-toast"></div>
@@ -425,6 +448,51 @@
 
           <div class="results-stats-grid" id="results-stats-grid" data-testid="results-stats"></div>
 
+          <!-- Multiplayer Match Podium (shown only after multiplayer matches) -->
+          <div id="results-mp-podium" class="results-mp-podium" data-testid="results-mp-podium"></div>
+
+          <!-- Global Leaderboard Submit & Instant Ghost Replay Bar -->
+          <div class="results-online-bar" data-testid="results-online-bar">
+            <div class="results-online-row">
+              <label class="nick-input-wrap">
+                <span>Nickname</span>
+                <input
+                  id="input-results-nickname"
+                  type="text"
+                  maxlength="20"
+                  placeholder="StarRoller"
+                  autocomplete="off"
+                  data-testid="input-results-nickname"
+                />
+              </label>
+              <button
+                id="btn-submit-score"
+                class="menu-btn menu-btn-cyan menu-btn-compact"
+                type="button"
+                data-testid="btn-submit-score"
+              >
+                Submit Global Score
+              </button>
+              <button
+                id="btn-race-own-ghost"
+                class="menu-btn menu-btn-compact"
+                type="button"
+                data-testid="btn-race-own-ghost"
+              >
+                Race My Ghost
+              </button>
+              <button
+                id="btn-results-leaderboard"
+                class="menu-btn menu-btn-compact"
+                type="button"
+                data-testid="btn-results-leaderboard"
+              >
+                Leaderboard
+              </button>
+            </div>
+            <p id="results-submit-status" class="results-submit-status" data-testid="results-submit-status"></p>
+          </div>
+
           <div class="results-split">
             <div>
               <h3 class="section-label">Biggest Pickups</h3>
@@ -561,36 +629,190 @@
       </section>
 
       <!-- ================================================================
-           MODAL 3: MULTIPLAYER PHASE 3 PREVIEW
+           SCREEN 6: LIVE MULTIPLAYER ARENA LOBBY
            ================================================================ -->
       <section
-        id="modal-multiplayer"
-        class="modal-backdrop"
-        aria-label="Multiplayer Preview"
-        data-testid="modal-multiplayer"
+        id="screen-multiplayer"
+        class="screen-overlay screen-multiplayer"
+        aria-label="Multiplayer Arena Lobby"
+        data-testid="screen-multiplayer"
       >
-        <div class="modal-card">
+        <div class="mp-shell">
           <div class="select-header">
             <div>
-              <p class="panel-kicker">COMING IN PHASE 3</p>
-              <h2 class="panel-title">Multiplayer &amp; Ghosts</h2>
+              <p class="panel-kicker">MULTI-BALL ONLINE ARENA · SHARED COLLECTIBLES · AUTO HOST MIGRATION</p>
+              <h2 class="panel-title">Multiplayer Lobby</h2>
             </div>
-            <button id="btn-mp-close" class="icon-btn" type="button" data-testid="btn-mp-close">
+            <button id="btn-mp-back" class="icon-btn" type="button" data-testid="btn-mp-back">
+              Back
+            </button>
+          </div>
+
+          <div class="mp-grid">
+            <!-- Left column: Room Setup & Transport Mode -->
+            <div class="mp-col">
+              <div class="mp-form-group">
+                <label class="mp-field">
+                  <span>Nickname (public, no PII)</span>
+                  <input
+                    id="mp-nickname"
+                    type="text"
+                    maxlength="20"
+                    placeholder="StarRoller"
+                    autocomplete="off"
+                    data-testid="mp-nickname"
+                  />
+                </label>
+
+                <label class="mp-field">
+                  <span>Arena Level</span>
+                  <select id="mp-level-select" data-testid="mp-level-select"></select>
+                </label>
+
+                <label class="mp-field">
+                  <span>Transport Mode</span>
+                  <select id="mp-transport-select" data-testid="mp-transport-select">
+                    <option value="auto">Auto (Edge DO + P2P Fallback)</option>
+                    <option value="edge-do">Cloudflare Edge (Durable Object)</option>
+                    <option value="webrtc-p2p">WebRTC P2P (Browser-as-Server + Edge Fallback)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="mp-join-controls">
+                <button
+                  id="btn-mp-create"
+                  class="menu-btn menu-btn-primary"
+                  type="button"
+                  data-testid="btn-mp-create"
+                >
+                  Create New Room
+                </button>
+                <div class="mp-join-row">
+                  <input
+                    id="mp-room-code-input"
+                    type="text"
+                    maxlength="10"
+                    placeholder="ROOM CODE (e.g. NOVA42)"
+                    autocomplete="off"
+                    data-testid="mp-room-code-input"
+                  />
+                  <button
+                    id="btn-mp-join"
+                    class="menu-btn menu-btn-cyan menu-btn-compact"
+                    type="button"
+                    data-testid="btn-mp-join"
+                  >
+                    Join Room
+                  </button>
+                </div>
+              </div>
+              <p id="mp-status-note" class="mp-status-note" data-testid="mp-status-note">
+                Create a room or enter a 4–10 character code to roll with up to 8 players.
+              </p>
+            </div>
+
+            <!-- Right column: Connected Room Roster & Start Match -->
+            <div class="mp-col mp-roster-card" data-testid="mp-roster-card">
+              <div class="mp-roster-head">
+                <div>
+                  <span class="section-label">Active Room</span>
+                  <div class="mp-room-code-row">
+                    <strong id="mp-active-code" class="mp-active-code" data-testid="mp-active-code">—</strong>
+                    <button
+                      id="btn-mp-copy-link"
+                      class="icon-btn"
+                      type="button"
+                      disabled
+                      data-testid="btn-mp-copy-link"
+                    >
+                      Copy Invite
+                    </button>
+                  </div>
+                </div>
+                <span id="mp-transport-badge" class="stat-pill-cyan" data-testid="mp-transport-badge">
+                  Disconnected
+                </span>
+              </div>
+
+              <ul id="mp-player-list" class="mp-player-list" data-testid="mp-player-list">
+                <li class="mp-empty-row">Not connected to a room yet.</li>
+              </ul>
+
+              <div class="mp-roster-actions">
+                <button
+                  id="btn-mp-start"
+                  class="menu-btn menu-btn-primary"
+                  type="button"
+                  disabled
+                  data-testid="btn-mp-start"
+                >
+                  Start Match
+                </button>
+                <button
+                  id="btn-mp-leave"
+                  class="menu-btn menu-btn-compact"
+                  type="button"
+                  disabled
+                  data-testid="btn-mp-leave"
+                >
+                  Leave Room
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           MODAL 3: GLOBAL HIGH SCORES & OFFLINE GHOST VAULT
+           ================================================================ -->
+      <section
+        id="modal-leaderboard"
+        class="modal-backdrop"
+        aria-label="Global High Scores and Offline Ghosts"
+        data-testid="modal-leaderboard"
+      >
+        <div class="modal-card modal-card-wide">
+          <div class="select-header">
+            <div>
+              <p class="panel-kicker">VERIFIED ANTI-CHEAT SCORES · OFFLINE-READY GHOSTS</p>
+              <h2 class="panel-title">Global Leaderboard &amp; Ghosts</h2>
+            </div>
+            <button id="btn-lb-close" class="icon-btn" type="button" data-testid="btn-lb-close">
               Close
             </button>
           </div>
-          <p class="modal-body-copy">
-            Phase 3 brings peer-to-peer multi-ball competitive arenas, offline high-score Ghost replays, and global
-            leaderboards powered by the same deterministic <code>@katamari/engine</code> simulation.
-          </p>
-          <p class="modal-body-copy">
-            Meanwhile, play all 3 Story Chapters + Sunny Living Room Free Roll in Single Player!
-          </p>
+
+          <div class="lb-toolbar">
+            <div id="lb-level-tabs" class="lb-level-tabs" data-testid="lb-level-tabs"></div>
+            <div class="lb-mode-tabs">
+              <button
+                id="btn-lb-tab-global"
+                class="icon-btn icon-btn-cyan"
+                type="button"
+                data-testid="btn-lb-tab-global"
+              >
+                Global Top 25
+              </button>
+              <button
+                id="btn-lb-tab-offline"
+                class="icon-btn"
+                type="button"
+                data-testid="btn-lb-tab-offline"
+              >
+                Offline Ghosts (<span id="lb-offline-count">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <p id="lb-banner" class="lb-banner" data-testid="lb-banner"></p>
+          <div id="lb-table-wrap" class="lb-table-wrap" data-testid="lb-table-wrap"></div>
         </div>
       </section>
 
       <!-- Bottom-Corner Version Label (always visible, clear of sticks & minimap) -->
-      <div id="version-badge" class="version-badge" data-testid="version-badge">v0.2.0</div>
+      <div id="version-badge" class="version-badge" data-testid="version-badge">v0.3.0</div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

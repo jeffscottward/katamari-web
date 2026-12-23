@@ -1,0 +1,14 @@
+import { LIVING_ROOM_LEVEL } from '@katamari/level-living-room';
+import { buildLevelScoreCatalog } from '@katamari/net';
+import { STARTER_CHARACTERS, STARTER_OBJECTS } from '@katamari/pack-starter/meta';
+import { STORY_CHARACTERS, STORY_LEVELS, STORY_OBJECTS } from '@katamari/pack-story/meta';
+
+/**
+ * Lightweight Worker level catalog imported strictly from metadata-only pack exports
+ * (zero embedded GLTF JSON, keeping the Cloudflare Free Tier bundle tiny and fast).
+ */
+export const WORKER_CATALOG = buildLevelScoreCatalog(
+  [...STORY_LEVELS, LIVING_ROOM_LEVEL],
+  [...STARTER_OBJECTS, ...STORY_OBJECTS],
+  [...STARTER_CHARACTERS, ...STORY_CHARACTERS].map((c) => c.id),
+);

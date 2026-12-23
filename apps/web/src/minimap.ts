@@ -1,9 +1,17 @@
 import type { ExplorationGrid, KatamariSnapshot, WorldItemState } from '@katamari/engine';
 import { projectWorldToRadar } from '@katamari/engine';
 
+export interface MinimapBlipPoint {
+  x: number;
+  z: number;
+  colorHex: string;
+}
+
 export interface MinimapRenderOptions {
   rotateWithCamera: boolean;
   cameraYaw: number;
+  remotes?: readonly MinimapBlipPoint[];
+  ghost?: { x: number; z: number } | null;
 }
 
 /**
@@ -153,6 +161,45 @@ export class CircularMinimap {
         ctx.arc(sx, sy, pickable ? 2.4 : 2.8, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    // 2b. Draw multiplayer rival balls & active Ghost beacon (always visible across radar range!)
+    if (opts.remotes && opts.remotes.length > 0) {
+      for (const r of opts.remotes) {
+        const dx = r.x - snapshot.position.x;
+        const dz = r.z - snapshot.position.z;
+        const dist = Math.hypot(dx, dz);
+        const clampedDist = Math.min(dist, rangeM - 0.35);
+        const scale = dist > 1e-4 ? clampedDist / dist : 0;
+        const { radarX, radarY } = projectWorldToRadar(dx * scale, dz * scale, yaw);
+        const sx = cx + radarX * pxPerM;
+        const sy = cy + radarY * pxPerM;
+        ctx.fillStyle = r.colorHex;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    if (opts.ghost) {
+      const dx = opts.ghost.x - snapshot.position.x;
+      const dz = opts.ghost.z - snapshot.position.z;
+      const dist = Math.hypot(dx, dz);
+      const clampedDist = Math.min(dist, rangeM - 0.35);
+      const scale = dist > 1e-4 ? clampedDist / dist : 0;
+      const { radarX, radarY } = projectWorldToRadar(dx * scale, dz * scale, yaw);
+      const sx = cx + radarX * pxPerM;
+      const sy = cy + radarY * pxPerM;
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.45)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#a5f3fc';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
     }
 
     // 3. Player katamari facing wedge + arrow at radar center
