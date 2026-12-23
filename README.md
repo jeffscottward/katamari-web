@@ -6,7 +6,7 @@ A modular, data-driven Three.js Katamari rolling-ball game built as an npm/pnpm 
 
 ## Features (Phase 3 — Multiplayer Arena, Global High Scores & Offline Ghosts, `v0.3.0`)
 
-- **Hybrid Online Multiplayer (`@katamari/net` + Cloudflare SQLite Durable Objects)**:
+- **Hybrid Online Multiplayer (`@jeffscottward/katamari-net` + Cloudflare SQLite Durable Objects)**:
   - Up to **8 players** share a room by 6-character code or `?room=CODE` invite link, see color-coded rival Katamari balls + floating nameplates + circular minimap blips, compete for shared collectibles (first-claim wins with authoritative rollback), and track live standings.
   - Supports **Cloudflare Edge DO (SQLite WebSocket Hibernation)**, **WebRTC P2P Browser-as-Server (Torrent-Style)** (public WebTorrent trackers or Worker signaling), and **automatic coordinated P2P → Edge fallback** on NAT/ICE failure.
   - **Zero-Freeze Host Migration**: If the room host leaves mid-match, another player automatically assumes host authority in `< 10 ms` without freezing or disconnecting anyone.
@@ -20,7 +20,7 @@ A modular, data-driven Three.js Katamari rolling-ball game built as an npm/pnpm 
 
 ## Features (Phase 2 — Story, Menus, Maps, Characters, Power-Ups & Audio)
 
-- **Splash Screen & Story Campaign (`@katamari/pack-story`)**:
+- **Splash Screen & Story Campaign (`@jeffscottward/katamari-pack-story`)**:
   - Live orbiting 3D splash screen (`Start Story Mode`, `Single Player & Missions`, `Multiplayer · Phase 3`, `Options & Music`, `Credits`, bottom-corner `v0.2.0` badge).
   - Original mentor **Grand Architect Nova** and **3 Story Chapters** (*Sunbeam Study*, *Clover Courtyard*, *Starlight Night Market*) plus *Sunny Living Room* Free Roll, mission results with `S/A/B/C/TRY AGAIN` grading, top pickups, explored %, and easter-egg tracking.
 - **Rigged Low-Poly Characters**:
@@ -35,12 +35,12 @@ A modular, data-driven Three.js Katamari rolling-ball game built as an npm/pnpm 
 ## Features (Phase 1 — Core Foundation)
 
 - **Modular Monorepo Architecture**:
-  - `@katamari/schema` — Draft 2020-12 JSON Schemas (`v1.0.0`) for objects, levels, characters, ball skins, and packs + Ajv validator + `katamari-validate` CLI.
-  - `@katamari/controls` — Unified Katamari twin-stick tank controller mapping Gamepad API, Keyboard (single-hand WASD/Arrows & twin-stick differential), and Mobile Dual Touch Sticks, with Spin Charge Dash and 180° Hop-Over-Ball Flip.
-  - `@katamari/pack-starter` — 30 original CC0-1.0 low-poly GLTF 2.0 models across 4 size tiers (`2.8 cm` → `128 cm`), plus original stiff-rig pusher character (`Cosmic Roller`) and faceted core ball skin.
-  - `@katamari/level-living-room` — *Sunny Living Room* JSON level manifest with climbable book-ramp, raised table platform, veranda ledge, and 117 placed collectibles.
-  - `@katamari/engine` — Pure Three.js renderer + deterministic `1/60 s` headless physics simulation (size-gated pickup, local-space object attachment & lumpy composite shape growth, high-speed knock-off with re-pickup cooldown, ramp/ledge climbing, Katamari dynamic zoom camera, original Web Audio procedural SFX).
-  - `@katamari/web` — Responsive Vite web app with tactile size gauge HUD, dash meter, multi-touch dual sticks, bottom-corner version label, and Cloudflare Workers Static Assets config (`katamari.jeffscott.world`).
+  - `@jeffscottward/katamari-schema` — Draft 2020-12 JSON Schemas (`v1.0.0`) for objects, levels, characters, ball skins, and packs + Ajv validator + `katamari-validate` CLI.
+  - `@jeffscottward/katamari-controls` — Unified Katamari twin-stick tank controller mapping Gamepad API, Keyboard (single-hand WASD/Arrows & twin-stick differential), and Mobile Dual Touch Sticks, with Spin Charge Dash and 180° Hop-Over-Ball Flip.
+  - `@jeffscottward/katamari-pack-starter` — 30 original CC0-1.0 low-poly GLTF 2.0 models across 4 size tiers (`2.8 cm` → `128 cm`), plus original stiff-rig pusher character (`Cosmic Roller`) and faceted core ball skin.
+  - `@jeffscottward/katamari-level-living-room` — *Sunny Living Room* JSON level manifest with climbable book-ramp, raised table platform, veranda ledge, and 117 placed collectibles.
+  - `@jeffscottward/katamari-engine` — Pure Three.js renderer + deterministic `1/60 s` headless physics simulation (size-gated pickup, local-space object attachment & lumpy composite shape growth, high-speed knock-off with re-pickup cooldown, ramp/ledge climbing, Katamari dynamic zoom camera, original Web Audio procedural SFX).
+  - `@jeffscottward/katamari-web` — Responsive Vite web app with tactile size gauge HUD, dash meter, multi-touch dual sticks, bottom-corner version label, and Cloudflare Workers Static Assets config (`katamari.jeffscott.world`).
 
 ## Controls
 
@@ -60,10 +60,10 @@ Every collectible is defined strictly by a validated JSON file + a self-containe
 # Validate any pack directory (schemas + GLTF 2.0 integrity + credits file)
 pnpm validate:packs
 # Or directly via the schema CLI:
-pnpm --filter @katamari/schema exec tsx src/cli.ts ./path/to/my-pack
+pnpm --filter @jeffscottward/katamari-schema exec tsx src/cli.ts ./path/to/my-pack
 ```
 
-Register your pack in `ContentRegistry.registerPack(myPackBundle)` or `ContentRegistry.registerObject(def, gltfAsset)` — no changes to `@katamari/engine` are needed.
+Register your pack in `ContentRegistry.registerPack(myPackBundle)` or `ContentRegistry.registerObject(def, gltfAsset)` — no changes to `@jeffscottward/katamari-engine` are needed.
 
 ## Development & Verification
 
