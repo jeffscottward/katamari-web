@@ -1,0 +1,35 @@
+{
+  "name": "@katamari/pack-starter",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Original CC0 low-poly GLTF 2.0 starter object, character, and ball-skin pack for Katamari Web",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./pack.json": "./pack.json",
+    "./objects/*": "./objects/*",
+    "./models/*": "./models/*"
+  },
+  "files": [
+    "dist",
+    "pack.json",
+    "objects",
+    "characters",
+    "ball-skins",
+    "models",
+    "CREDITS.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "generate": "node scripts/generate-pack.mjs",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@katamari/schema": "workspace:*"
+  }
+}

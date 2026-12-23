@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:battery",
+  "name": "AA Battery",
+  "category": "electronics",
+  "sizeCm": 6.5,
+  "weightGrams": 24,
+  "points": 25,
+  "model": {
+    "gltf": "models/battery.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "tiny",
+    "electronics"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

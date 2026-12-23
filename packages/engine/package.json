@@ -1,0 +1,35 @@
+{
+  "name": "@katamari/engine",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Pure Three.js + headless simulation engine for Katamari Web",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./sim": {
+      "types": "./dist/sim/index.d.ts",
+      "import": "./dist/sim/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@katamari/controls": "workspace:*",
+    "@katamari/schema": "workspace:*",
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.175.0",
+    "@katamari/pack-starter": "workspace:*",
+    "@katamari/level-living-room": "workspace:*"
+  }
+}

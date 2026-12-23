@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:book",
+  "name": "Hardcover Book",
+  "category": "household",
+  "sizeCm": 21.5,
+  "weightGrams": 540,
+  "points": 100,
+  "model": {
+    "gltf": "models/book.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "small",
+    "living-room",
+    "study"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:alarm-clock",
+  "name": "Twin-Bell Clock",
+  "category": "household",
+  "sizeCm": 16.5,
+  "weightGrams": 420,
+  "points": 85,
+  "model": {
+    "gltf": "models/alarm-clock.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "small",
+    "bedroom",
+    "retro"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

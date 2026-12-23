@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:apple",
+  "name": "Crisp Apple",
+  "category": "food",
+  "sizeCm": 9.2,
+  "weightGrams": 180,
+  "points": 40,
+  "model": {
+    "gltf": "models/apple.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "small",
+    "food",
+    "fruit"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

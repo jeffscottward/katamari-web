@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:pencil",
+  "name": "Hex Pencil",
+  "category": "stationery",
+  "sizeCm": 14.5,
+  "weightGrams": 12,
+  "points": 45,
+  "model": {
+    "gltf": "models/pencil.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "small",
+    "desk",
+    "stationery"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

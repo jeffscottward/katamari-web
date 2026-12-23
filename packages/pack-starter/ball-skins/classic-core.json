@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:classic-core",
+  "name": "Classic Faceted Core",
+  "shape": "dodecahedron",
+  "primaryColor": "#22c55e",
+  "accentColor": "#facc15",
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

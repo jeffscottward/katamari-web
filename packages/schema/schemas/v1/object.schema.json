@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://katamari.jeffscott.world/schemas/v1/object.schema.json",
+  "title": "Katamari Object Definition",
+  "description": "Machine-readable definition of a collectible/collidable 3D object in Katamari Web.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "category",
+    "sizeCm",
+    "weightGrams",
+    "points",
+    "model",
+    "sounds",
+    "tags",
+    "license",
+    "author"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9:_-]{1,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "sizeCm": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 100000
+    },
+    "weightGrams": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "points": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pickupRatioOverride": {
+      "type": "number",
+      "minimum": 0.2,
+      "maximum": 1.2
+    },
+    "volumeFactor": {
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 5.0
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gltf"],
+      "properties": {
+        "gltf": {
+          "type": "string",
+          "pattern": "\\.(gltf|glb)$"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "offset": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "collider": {
+          "type": "string",
+          "enum": ["sphere", "box", "capsule"]
+        },
+        "colliderExtents": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "pbrAsset": {
+          "type": "string"
+        }
+      }
+    },
+    "sounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pickup", "bump"],
+      "properties": {
+        "pickup": { "type": "string", "minLength": 1 },
+        "bump": { "type": "string", "minLength": 1 },
+        "drop": { "type": "string", "minLength": 1 },
+        "sfxCategory": {
+          "type": "string",
+          "enum": ["metal", "wood", "plastic", "ceramic", "soft", "organic", "glass", "electronic"]
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+      },
+      "uniqueItems": true
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

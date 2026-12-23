@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:chair",
+  "name": "Dining Chair",
+  "category": "furniture",
+  "sizeCm": 88,
+  "weightGrams": 7500,
+  "points": 680,
+  "model": {
+    "gltf": "models/chair.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "large",
+    "living-room",
+    "furniture"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

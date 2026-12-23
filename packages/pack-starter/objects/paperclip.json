@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:paperclip",
+  "name": "Paperclip",
+  "category": "stationery",
+  "sizeCm": 3.5,
+  "weightGrams": 1.5,
+  "points": 10,
+  "model": {
+    "gltf": "models/paperclip.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "tiny",
+    "desk",
+    "metal"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

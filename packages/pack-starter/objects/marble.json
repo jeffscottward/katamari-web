@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:marble",
+  "name": "Glass Marble",
+  "category": "toys",
+  "sizeCm": 3.6,
+  "weightGrams": 10,
+  "points": 15,
+  "model": {
+    "gltf": "models/marble.gltf",
+    "scale": 1,
+    "collider": "sphere"
+  },
+  "sounds": {
+    "pickup": "pickup_glass",
+    "bump": "bump_glass",
+    "drop": "drop_glass",
+    "sfxCategory": "glass"
+  },
+  "tags": [
+    "tiny",
+    "toy",
+    "round"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

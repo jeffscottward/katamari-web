@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:soda-can",
+  "name": "Fizzy Soda",
+  "category": "food",
+  "sizeCm": 13,
+  "weightGrams": 350,
+  "points": 60,
+  "model": {
+    "gltf": "models/soda-can.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "small",
+    "drink",
+    "metal"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

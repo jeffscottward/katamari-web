@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:coin",
+  "name": "Gold Coin",
+  "category": "household",
+  "sizeCm": 3.4,
+  "weightGrams": 8,
+  "points": 20,
+  "model": {
+    "gltf": "models/coin.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "tiny",
+    "shiny",
+    "metal"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

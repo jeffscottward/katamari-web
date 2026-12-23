@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'ws/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Build, Validate, Test & E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build all packages & web app
+        run: pnpm build
+
+      - name: Validate content packs against JSON Schema
+        run: pnpm validate:packs
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit & integration tests
+        run: pnpm test
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install chromium --with-deps
+
+      - name: Run Playwright browser tests
+        run: pnpm test:e2e
+        env:
+          CI: 'true'
+
+      - name: Upload Playwright screenshots artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: katamari-e2e-screenshots
+          path: |
+            docs/screenshots/
+            playwright-report/
+          if-no-files-found: ignore

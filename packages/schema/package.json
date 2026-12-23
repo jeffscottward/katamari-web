@@ -1,0 +1,33 @@
+{
+  "name": "@katamari/schema",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Versioned JSON Schemas, TypeScript types, and validator CLI for Katamari Web modular packs",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    },
+    "./schemas/v1/*": "./schemas/v1/*"
+  },
+  "bin": {
+    "katamari-validate": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schemas"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1"
+  }
+}

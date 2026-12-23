@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:soccer-ball",
+  "name": "Soccer Ball",
+  "category": "sports",
+  "sizeCm": 26,
+  "weightGrams": 430,
+  "points": 145,
+  "model": {
+    "gltf": "models/soccer-ball.gltf",
+    "scale": 1,
+    "collider": "sphere"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "medium",
+    "sport",
+    "round"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

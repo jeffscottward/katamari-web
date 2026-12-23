@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:dice",
+  "name": "Lucky Die",
+  "category": "toys",
+  "sizeCm": 3.2,
+  "weightGrams": 6,
+  "points": 15,
+  "model": {
+    "gltf": "models/dice.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "tiny",
+    "game",
+    "toy"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

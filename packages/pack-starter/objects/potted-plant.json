@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:potted-plant",
+  "name": "Sunny Fern",
+  "category": "decor",
+  "sizeCm": 38,
+  "weightGrams": 2400,
+  "points": 240,
+  "model": {
+    "gltf": "models/potted-plant.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_ceramic",
+    "bump": "bump_ceramic",
+    "drop": "drop_ceramic",
+    "sfxCategory": "ceramic"
+  },
+  "tags": [
+    "medium",
+    "living-room",
+    "plant"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://katamari.jeffscott.world/schemas/v1/level.schema.json",
+  "title": "Katamari Level Definition",
+  "description": "Machine-readable level layout with room bounds, climbable surfaces/ramps, lighting, and object placements.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "description",
+    "startDiameterCm",
+    "targetDiameterCm",
+    "timeLimitSec",
+    "playerSpawn",
+    "bounds",
+    "skyColor",
+    "lighting",
+    "surfaces",
+    "placements",
+    "packDependencies",
+    "tags",
+    "license",
+    "author"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9:_-]{1,63}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "startDiameterCm": { "type": "number", "exclusiveMinimum": 0 },
+    "targetDiameterCm": { "type": "number", "exclusiveMinimum": 0 },
+    "timeLimitSec": { "type": "integer", "minimum": 30 },
+    "rngSeed": { "type": "integer" },
+    "playerSpawn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "yaw"],
+      "properties": {
+        "position": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "yaw": { "type": "number" }
+      }
+    },
+    "multiplayerSpawns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["position", "yaw"],
+        "properties": {
+          "position": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "yaw": { "type": "number" }
+        }
+      }
+    },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minX", "maxX", "minZ", "maxZ", "wallHeight"],
+      "properties": {
+        "minX": { "type": "number" },
+        "maxX": { "type": "number" },
+        "minZ": { "type": "number" },
+        "maxZ": { "type": "number" },
+        "wallHeight": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "skyColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ambientColor", "ambientIntensity", "sunColor", "sunIntensity", "sunPosition"],
+      "properties": {
+        "ambientColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "ambientIntensity": { "type": "number", "minimum": 0 },
+        "sunColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "sunIntensity": { "type": "number", "minimum": 0 },
+        "sunPosition": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "surfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "position", "size", "color"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["floor", "rug", "platform", "ramp", "wall", "decor"] },
+          "position": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "size": {
+            "type": "array",
+            "items": { "type": "number", "exclusiveMinimum": 0 },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "rampDirection": {
+            "type": "string",
+            "enum": ["+x", "-x", "+z", "-z"]
+          },
+          "climbable": { "type": "boolean" },
+          "materialTag": { "type": "string" }
+        }
+      }
+    },
+    "placements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["objectId", "position"],
+        "properties": {
+          "instanceId": { "type": "string" },
+          "objectId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9:_-]{1,63}$" },
+          "position": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotationY": { "type": "number" },
+          "scaleMultiplier": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "targetValue", "label"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["diameterCm", "count", "points", "tagCount"] },
+          "targetValue": { "type": "number", "exclusiveMinimum": 0 },
+          "tag": { "type": "string" },
+          "label": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "packDependencies": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" },
+      "uniqueItems": true
+    },
+    "license": { "type": "string", "minLength": 1 },
+    "author": { "type": "string", "minLength": 1 }
+  }
+}
