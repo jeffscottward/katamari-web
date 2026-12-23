@@ -134,6 +134,10 @@ export const PEOPLE = [
 
 /** People that ride, juggle or walk a dog. They replace the old cone figures under the same IDs. */
 export const RIDERS = [
+  ['skate-cat', 'Skateboard Cat', 48, 120, 'wood', () => quadruped({ coat: '#5b5670', dark: INK, length: 0.52, height: 0.2, neck: 0.08, headSize: 0.26, ears: 'up', extra: (k) => {
+    k.box(0.3, 0.04, 0.86, 0, -0.05, 0, TEAL).box(0.3, 0.04, 0.16, 0, -0.03, 0.48, TEAL, { rx: -0.4 }).box(0.3, 0.04, 0.16, 0, -0.03, -0.48, TEAL, { rx: 0.4 }).box(0.2, 0.05, 0.03, 0, 0.27, 0.27, TOMATO);
+    for (const x of [-0.12, 0.12]) for (const z of [-0.3, 0.3]) k.cyl(0.055, 0.055, 0.05, x - 0.025, -0.1, z, GOLD, { n: 8, rz: -Math.PI / 2 });
+  } })],
   ['cyclist', 'Late Cyclist', 125, 200, 'metal', () => bicycle(kit(), TEAL).at(0, 0.36, -0.12, { rx: 0.18 }, (k) => rider(k, { coat: GOLD, legColor: '#4a5374', hat: 'helmet', hatColor: TOMATO }))],
   ['stilt-walker', 'Stilt Walker', 200, 300, 'wood', () => figureOn({ coat: PLUM, coat2: GOLD, legColor: GOLD, hat: 'straw', hatColor: INK, hair: 'curls', hairColor: TOMATO, body: stripes(GOLD) }, 1.1, (k) => { for (const [n, x] of [['LeftLegStilt', -0.09], ['RightLegStilt', 0.09]]) k.limb(n, x, 1.82, 0, () => k.box(0.07, 1.1, 0.07, x, 0, 0, WOOD).box(0.12, 0.05, 0.16, x, 1.06, 0.02, TOMATO)); })],
   ['unicycle-juggler', 'Unicycle Juggler', 135, 240, 'plastic', () => figureOn({ skin: 'tan', coat: TEAL, coat2: PINK, legColor: PINK, hair: 'tails', hairColor: '#7a3b25', body: stripes(CREAM) }, 0.34, (k) => { wheel(k, 0.27, 0, 0.27, 0); k.box(0.05, 0.3, 0.05, 0, 0.5, 0, INK); for (const [x, y, c] of [[-0.34, 1.9, TOMATO], [0, 2.25, GOLD], [0.34, 1.95, CREAM]]) k.ball(0.09, x, y, 0.2, c, { rings: 4, n: 7 }); })],

@@ -59,6 +59,7 @@ export const ground = [
   // Park
   { texture: 'grass', color: '#9ac56f', points: rect(-13.7, -5.4, 11.9, 17.9), layer: 2 },
   { texture: 'dirt', color: '#d9c19b', points: ribbon(pondPath, 1.7), layer: 3 },
+  { texture: 'dirt', color: '#d9c19b', points: ribbon([pondPath[31], pondPath[0], pondPath[1]], 1.7), layer: 3 },
   { texture: 'dirt', color: '#d9c19b', points: ribbon([[0, 18.2], [0, 17], [-0.4, 15.9]], 3.4), layer: 3 },
   { texture: 'dirt', color: '#d9c19b', points: ribbon([[-7.4, 5.2], [-8.6, 3.4], [-9.4, 0], [-9.6, -5.5]], 2.1), layer: 3 },
   { texture: 'sand', color: '#ead6a6', points: rounded(-13.1, -3.9, -4.4, 3.3, 1.6), layer: 4, border: { widthM: 0.16, heightM: 0.1, color: '#b98a5a' } },
@@ -128,7 +129,7 @@ put('bike-shed', -28.2, 11.2, PI); put('laundry', -21.5, 6.4, 0.2); put('tree-ro
 // Park
 fence('iron-fence', -13.8, 18, -2.7, 18, 1.35); fence('iron-fence', 2.7, 18, 12, 18, 1.35); fence('iron-fence', 12, -5.5, 12, 18, 1.35); fence('iron-fence', -13.8, -5.5, -13.8, 18, 1.35);
 fence('iron-fence', -7.3, -5.5, 12, -5.5, 1.35); fence('iron-fence', -13.8, -5.5, -11.8, -5.5, 1.35);
-for (const [cm, x, z, ry] of [[48, 3.5, 19.1, 0], [68, -13.6, 18.9, 0], [81, -6.6, -4.4, 0], [81, -13.7, -4.4, 0], [116, 1.9, -5.7, -PI / 2], [150, 18.2, -6.1, PI], [150, 18.2, 17.4, 0], [156, 12.2, 17.4, 0]]) put(`gate-sign-${cm}`, x, z, ry);
+for (const [cm, x, z, ry] of [[48, 3.5, 19.1, -PI / 4], [68, -13.6, 18.9, -PI / 4], [81, -6.6, -4.4, 0], [81, -13.7, -4.4, 0], [116, 1.9, -5.7, -PI / 2], [150, 18.2, -6.1, PI], [150, 18.2, 17.4, -PI / 4], [156, 12.2, 17.4, -PI / 4]]) put(`gate-sign-${cm}`, x, z, ry);
 put('park-arch', 0, 18); for (const x of [-2.6, 2.6]) solid(x, 18, 0.55, 0.55, 3);
 for (const x of [-11.8, -7.3]) { put('gate-pillar', x, -5.5, PI); solid(x, -5.5, 0.62, 0.62, 2.3); }
 put('bandstand', HILL.x, HILL.z, 0, 1.44); solid(HILL.x, HILL.z, 3.3, 3.3, 0.5, { y: 1.26, kind: 'platform', id: 'bandstand', color: '#e8553d' });

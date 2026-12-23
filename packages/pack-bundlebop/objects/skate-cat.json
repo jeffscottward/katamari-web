@@ -6,14 +6,15 @@
   "sizeCm": 48,
   "weightGrams": 1806,
   "points": 120,
+  "volumeFactor": 0.19,
   "model": {
     "gltf": "models/skate-cat.gltf",
     "scale": 1,
     "collider": "box",
     "colliderExtents": [
-      0.169,
-      0.48,
-      0.475
+      0.13,
+      0.353,
+      0.48
     ]
   },
   "sounds": {
