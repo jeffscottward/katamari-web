@@ -158,7 +158,7 @@ A child's room of 40 x 36 m, seen from the floor. The stage starts at 20 cm, bec
 | Zone | Set pieces | Item patterns |
 |---|---|---|
 | Rug Railway | Round rug, oval track with two trains, station, tunnel | Marbles, sweets and rubbers in a line around the track, chess pieces in two ranks |
-| Block City | Castle, eight houses of blocks, play mat with roads | Toy cars along the road, a class of peg dolls in the court |
+| Block City | Castle, ten houses of blocks, play mat with roads | Toy cars along the road, a class of peg dolls in the court |
 | Under the Bed | The bed with a sleeping child, 3 m above the floor | Socks in pairs along the wall, dust bunnies around a party of monsters |
 | Crayon Crossing | Two drawings, a sleeping cat | Crayons along the paper, teddies in a story circle |
 | Homework Desk, +2.6 m | Stairs of books, ruler, lamp, chair | Pencil pots around the mat, books in a row |
