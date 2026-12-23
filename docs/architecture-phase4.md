@@ -88,7 +88,7 @@ from `@katamari/<x>` to `@jeffscottward/katamari-<x>`.
 | `controls`, `engine`, `net` | renamed | input, renderer + simulation, online | MIT | yes | yes |
 | `mods` | new | npm source, `.tgz` read and write, install, storage | MIT | yes | yes |
 | `pack-starter`, `pack-story`, `level-living-room` | renamed | built-in content | CC0-1.0 | yes | yes |
-| `pack-realistic` | new | CC0 photo textures | CC0-1.0 | yes | loaded on first use |
+| `pack-realistic` | new | CC0 photo textures | CC0-1.0 | yes | addresses only; images load on first use |
 | `pack-carnival` | new | example pack | CC0-1.0 | yes | **no** |
 | `web` | renamed | the site | none | no (private) | is the app |
 
@@ -177,7 +177,7 @@ can be moved, rotated (surfaces in 90 degree steps), resized, duplicated and del
 size, start size, goal, time, colors, music. Undo keeps 50 steps. Scatter adds random objects. Problems are shown in words on each change,
 including "goal cannot be reached", found by rolling up reachable objects from small to large with the 0.78 pickup ratio.
 Actions: Test play (returns to the editor), Save, Open, Copy, Delete, Export JSON, Export pack (`.tgz`), Import JSON. Heights come from the surface under the
-point, with the same function the simulation uses.
+point, with the same function the simulation uses. The simulation now treats a wall inside the room as solid; walls on the room's edge change nothing.
 
 ### 5.8 Character and ball
 
@@ -191,7 +191,7 @@ Ball skins build the core from `shape` and two colors, or a GLTF scaled to radiu
 
 ### 5.9 Realistic mode
 
-Visual style is `low-poly` or a texture pack ID. "Realistic" is the bundled pack `realistic`, loaded with a dynamic import on first use; Use on any installed texture
+Visual style is `low-poly` or a texture pack ID. "Realistic" is the built-in pack `realistic`; its images are downloaded on first use; Use on any installed texture
 pack selects that one. Models have no UV coordinates, and their triangles are flat, so the engine computes box-projected UVs per triangle once, in object space:
 one texture read, standard materials, and the texture sticks to rolling objects. Surfaces pick a material by `materialTag`, then `kind`; objects by `sfxCategory`.
 Normals are smoothed at shallow angles and a neutral room environment adds reflections. Switching swaps materials and geometry in place.
@@ -234,7 +234,7 @@ Each step ends with `pnpm build`, `typecheck`, `lint`, `test` (and `validate:pac
 |---|---|---|
 | 1 | M every `package.json`, `pnpm-lock.yaml`, imports in `packages/*/{src,tests,scripts}`, `apps/web/{src,worker}`, `scripts/**`, `e2e/**`, `README.md`; M `packages/level-living-room/levels/living-room.json`, `packages/pack-story/{levels/*.json,scripts/generate-story-pack.mjs}`; C `LICENSE` in code packages | Scope rename, version 0.4.0, `license`, `files`, `keywords`, `publishConfig.access`; remove `private` from `net` and `pack-story`; npm names in `packDependencies` |
 | 2 | C `packages/schema/schemas/v1/{texture-pack,music}.schema.json`, `scripts/generate-validators.mjs`, `src/generated/validators.ts`, `src/{pack-rules,gltf-rules,image-rules,growth}.ts`; M `schemas/v1/{pack,character,level}.schema.json`, `src/{types,validate,node,cli,index}.ts`, `tests/schema.test.ts`, `packages/net/src/anti-cheat.ts` | New formats, gate, generated validators (a test fails when they are stale), shared sphere-volume helpers |
-| 3 | C `packages/mods/{package.json,tsconfig.json,LICENSE}`, `src/{pack-spec,npm-source,tar,install,store,level-draft,export-pack,index}.ts`, `tests/*.test.ts` | Contracts below |
+| 3 | C `packages/mods/{package.json,tsconfig.json,LICENSE}`, `src/{errors,pack-spec,npm-source,tar,install,store,level-draft,export-pack,index}.ts`, `tests/*.test.ts` | Contracts below |
 | 4 | M `packages/engine/src/{content/registry,audio/music-player,render/scene,render/character-animator,sim/simulation,game,index}.ts`; C `src/render/{ball-skin,character-style,surface-style,showroom}.ts`, `tests/phase4.test.ts` | Contracts below |
 | 5 | M `packages/pack-starter/{pack.json,src/index.ts,scripts/generate-pack.mjs}`, `package.json` (`validate:packs`); C `packages/pack-starter/ball-skins/*.json`, `packages/pack-carnival/**`, `packages/pack-realistic/**` | Content tables below |
 | 6 | C `apps/web/src/{mods-service,prefs,gallery-screen,customizer-screen,editor-screen,dom}.ts`, `src/mods.css`, `public/{_headers,blocked-packs.json}`; M `src/main.ts`, `index.html`, `package.json` | Screens, splash and options entries, mission list with installed and own levels, guards for local levels, online character ID rule |
@@ -255,14 +255,15 @@ checkLevel(level, lookupObject): GateIssue[]   // used by the CLI, the installer
 // mods (depends on schema only)
 parsePackSpec(text): { name: string; version: string } | null
 interface StoredPack { name; version; source: 'npm' | 'file'; integrity; installedAt; bytes; files: Record<string, Uint8Array> }
-interface ModStore { listPacks(); putPack(); deletePack(name); listLevels(); putLevel(); deleteLevel(); listCharacters(); putCharacter(); deleteCharacter(); persistent: boolean }
+interface ModStore { persistent: boolean; list(table); put(table, value); delete(table, key) }   // tables: packs, levels, characters
 preparePackInstall(input: { spec } | { tgz }, env: { fetch; builtIns; installed; blocked }): Promise<{ stored; pack }>  // throws PackError { issues, needs: string[] }
 simulateMaxDiameter(level, lookupObject): number
 buildPackTgz(files): Promise<Uint8Array>
 // engine
-ContentPackBundle += texturePacks?, music?, images?   // registerPack: check all, then commit; owner map for every ID and model path
+ContentPackBundle += texturePacks?, music?, imageUrls?   // registerPack: check all, then commit; owner map for every ID and model path
 registry.unregisterPack(packId); getAllBallSkins(); resolveBallSkinGltf(id); getAllTexturePacks(); getTexturePack(id); getAllMusic()
-game.setBallSkin(id); game.setVisualStyle('low-poly' | texturePackId); game.enterShowroom(characterDef, skinId); game.renderThumbnail(kind, id)
+game.addPack(bundle); game.removePack(packId); game.setBallSkin(id); game.setVisualStyle('low-poly' | texturePackId)
+game.showInShowroom({ characterId, customization, skinId }); game.renderThumbnail(kind, id)
 renderer.evictModels(ids)   // after unregisterPack and after a character is saved again
 ```
 
@@ -276,7 +277,7 @@ cotton-candy 24, strongman-bell 48, popcorn-cart 95, carousel-horse 110, striped
 character `carnival:ringmaster-rolo`; skin `carnival:gumball-machine` (GLTF) and `carnival:big-top` (sphere, #ef4444, #fef3c7); track `carnival:calliope-caper` (138 bpm).
 
 Realistic (pack ID `realistic`), ambientCG assets at 512 px with color and normal map: floor WoodFloor051, wood Wood049, metal Metal032, fabric Fabric030, carpet
-Carpet012, plaster PaintedPlaster017, ground Ground037, grass Grass004, paving PavingStones070, cardboard Cardboard001, plastic Plastic010, stone Marble012, paper Paper001.
+Carpet012, plaster PaintedPlaster017, ground Ground037, grass Grass004, paving PavingStones070, plastic Plastic010, stone Marble012, paper Paper001.
 Surfaces: floor floor, rug carpet, platform wood, ramp wood, wall plaster, decor plastic. Objects: metal metal, wood wood, plastic and electronic plastic, ceramic
 and glass stone, soft fabric, organic paper. Material tags are mapped from the tags that built-in levels use.
 

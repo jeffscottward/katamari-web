@@ -143,6 +143,22 @@ describe('box projection', () => {
   });
 });
 
+it('a wall inside the room stops the ball; the outer walls change nothing', () => {
+  const reg = new ContentRegistry();
+  reg.registerPack(STARTER_PACK);
+  const roll = (surfaces: typeof LIVING_ROOM_LEVEL.surfaces) => {
+    const sim = new KatamariSimulation({ ...LIVING_ROOM_LEVEL, surfaces, placements: [LIVING_ROOM_LEVEL.placements.at(-1)!] }, reg);
+    for (let i = 0; i < 240; i += 1) sim.update(1 / 60, { ...EMPTY_CONTROL_FRAME, throttle: 1 });
+    return sim.position.z;
+  };
+  const floor = LIVING_ROOM_LEVEL.surfaces.filter((s) => s.kind === 'floor');
+  const open = roll(floor);
+  expect(roll(LIVING_ROOM_LEVEL.surfaces.filter((s) => s.kind === 'floor' || s.kind === 'wall'))).toBe(open);
+  const wall = { id: 'w', kind: 'wall' as const, position: [0, 0.5, 1] as [number, number, number], size: [3, 1, 0.2] as [number, number, number], color: '#ffffff' };
+  expect(open).toBeLessThan(0);
+  expect(roll([...floor, wall])).toBeGreaterThan(1.1);
+});
+
 it('surfaceTopAt gives the height the simulation uses', () => {
   const s = LIVING_ROOM_LEVEL.surfaces;
   expect(surfaceTopAt(s, 4.1, 0).y).toBeCloseTo(0.28);

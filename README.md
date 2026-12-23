@@ -1,84 +1,66 @@
 # Katamari Web
 
-A modular, data-driven Three.js Katamari rolling-ball game built as an npm/pnpm workspace monorepo so every content pack (objects, levels, characters, ball skins) is a separately installable package defined in versioned JSON Schema + GLTF 2.0.
+A rolling-ball game for the browser, made of parts anyone can replace. Every object, level, character, ball, texture set and music track is
+a data file in an npm package. Play it at **[katamari.jeffscott.world](https://katamari.jeffscott.world)** on a phone, tablet or computer.
 
-![Phase 3 Online Architecture](./docs/assets/phase3-architecture.png)
+![Packs from npm go through a safety gate into the in-game gallery](./docs/assets/phase4-architecture.png)
 
-## Features (Phase 3 — Multiplayer Arena, Global High Scores & Offline Ghosts, `v0.3.0`)
+| I want to | Read |
+|---|---|
+| play: controls, modes, gallery, saving | [docs/play.md](./docs/play.md) |
+| make and publish a pack | [docs/make-packs.md](./docs/make-packs.md) |
+| make a level | [docs/make-levels.md](./docs/make-levels.md) |
+| understand or change the code | [docs/architecture.md](./docs/architecture.md) |
+| see what may come next | [docs/v2-roadmap.md](./docs/v2-roadmap.md) |
 
-- **Hybrid Online Multiplayer (`@jeffscottward/katamari-net` + Cloudflare SQLite Durable Objects)**:
-  - Up to **8 players** share a room by 6-character code or `?room=CODE` invite link, see color-coded rival Katamari balls + floating nameplates + circular minimap blips, compete for shared collectibles (first-claim wins with authoritative rollback), and track live standings.
-  - Supports **Cloudflare Edge DO (SQLite WebSocket Hibernation)**, **WebRTC P2P Browser-as-Server (Torrent-Style)** (public WebTorrent trackers or Worker signaling), and **automatic coordinated P2P → Edge fallback** on NAT/ICE failure.
-  - **Zero-Freeze Host Migration**: If the room host leaves mid-match, another player automatically assumes host authority in `< 10 ms` without freezing or disconnecting anyone.
-  - Full 4-client measured transport comparison in [`docs/transport-benchmark.md`](./docs/transport-benchmark.md) and architecture spec in [`docs/architecture-phase3.md`](./docs/architecture-phase3.md).
-- **Global High Scores with Server-Side Anti-Cheat & Rate Limits**:
-  - Backed by singleton SQLite `LeaderboardDurableObject` on the **Cloudflare Workers Free Tier** ($0/mo) with zero PII stored (sanitized nickname only).
-  - Canonical level-catalog bounds validation (volume conservation, power-up points, Easter-egg S-rank parity, mandatory ghost-replay speed/spawn/bounds proof → HTTP `422` on forged scores) and daily-peppered IP-hash burst/window rate limits (`429`).
-- **Offline-Ready Ghost Replays**:
-  - Every run records at `5 Hz` into compact 7-field JSON (`~18–55 KB`) and saves automatically to the browser's IndexedDB **Offline Ghost Vault**.
-  - Download any top global leaderboard ghost once and race side-by-side against its translucent glowing Ghost Ball with a live `±cm` split delta HUD — even **100% offline**.
+## What is in the game
 
-## Features (Phase 2 — Story, Menus, Maps, Characters, Power-Ups & Audio)
+- Three story chapters, a free-roll level, power-ups, hidden relics, grades, a circular minimap and a 3D map of explored areas on the pause screen.
+- Online rooms for up to 8 players, a global leaderboard that checks scores, and ghost races that also work offline.
+- A gallery that installs packs from npm without a terminal, a level editor for mouse and touch, a character and ball customizer, and a realistic
+  style with photo textures.
+- Keyboard, twin-stick gamepad and touch controls.
 
-- **Splash Screen & Story Campaign (`@jeffscottward/katamari-pack-story`)**:
-  - Live orbiting 3D splash screen (`Start Story Mode`, `Single Player & Missions`, `Multiplayer · Phase 3`, `Options & Music`, `Credits`, bottom-corner `v0.2.0` badge).
-  - Original mentor **Grand Architect Nova** and **3 Story Chapters** (*Sunbeam Study*, *Clover Courtyard*, *Starlight Night Market*) plus *Sunny Living Room* Free Roll, mission results with `S/A/B/C/TRY AGAIN` grading, top pickups, explored %, and easter-egg tracking.
-- **Rigged Low-Poly Characters**:
-  - 4 playable original CC0 hierarchical GLTF 2.0 character rigs (`Cosmic Roller`, `Prism Scout`, `Orbit Sprout`, `Nebula Knight`) with 12 Hz quantized stiff mode and smooth articulated mode.
-- **HUD, Circular Minimap & Pause 3D Explored Automap**:
-  - Size gauge vs goal, countdown timer, active power-up timers, Launch Star early-finish CTA, and GTA-style circular corner minimap driven by a shared `ExplorationGrid` fog-of-war tracker.
-  - Pause (`Esc`/`P`/Gamepad `Start`/Minimap tap) switches the single WebGL canvas to a rotatable isometric 3D automap rendering **explored areas only**.
-- **Power-Ups, Easter Eggs, VFX & Original Audio**:
-  - 3 original power-ups (`Star Magnet`, `Hyper Bolt`, `Mega Bloom`) and 5 original CC0 video-game nod easter eggs (`Mystery Question Cube`, `Emerald Chaos Gem`, `Weighted Heart Cube`, `Voxel Relic Blade`, `Golden Tri-Shard`).
-  - Material-aware Web Audio SFX, 4 original CC0 procedural Web Audio synth tracks (*Sunny Tatami Bounce*, *Clover Courtyard Waltz*, *Neon Lantern Funk*, *Constellation Parade*), and a privacy-safe client-only local music file loader (`URL.createObjectURL`, never leaves your device).
+## Packages
 
-## Features (Phase 1 — Core Foundation)
+| Package | What it is |
+|---|---|
+| [`@jeffscottward/katamari-schema`](./packages/schema) | JSON Schemas, types, the pack safety gate and the `katamari-validate` command |
+| [`@jeffscottward/katamari-mods`](./packages/mods) | installs, stores and exports packs, in the browser or in Node |
+| [`@jeffscottward/katamari-engine`](./packages/engine) | simulation without a screen, Three.js renderer, audio |
+| [`@jeffscottward/katamari-controls`](./packages/controls) | keyboard, gamepad and touch input |
+| [`@jeffscottward/katamari-net`](./packages/net) | rooms, score checks and ghosts |
+| [`@jeffscottward/katamari-pack-starter`](./packages/pack-starter) | 30 objects, one character, five balls |
+| [`@jeffscottward/katamari-pack-story`](./packages/pack-story) | three chapters, 18 objects, three characters |
+| [`@jeffscottward/katamari-level-living-room`](./packages/level-living-room) | the free-roll level |
+| [`@jeffscottward/katamari-pack-realistic`](./packages/pack-realistic) | CC0 photo textures |
+| [`@jeffscottward/katamari-pack-carnival`](./packages/pack-carnival) | an example pack that is not part of the game build |
 
-- **Modular Monorepo Architecture**:
-  - `@jeffscottward/katamari-schema` — Draft 2020-12 JSON Schemas (`v1.0.0`) for objects, levels, characters, ball skins, and packs + Ajv validator + `katamari-validate` CLI.
-  - `@jeffscottward/katamari-controls` — Unified Katamari twin-stick tank controller mapping Gamepad API, Keyboard (single-hand WASD/Arrows & twin-stick differential), and Mobile Dual Touch Sticks, with Spin Charge Dash and 180° Hop-Over-Ball Flip.
-  - `@jeffscottward/katamari-pack-starter` — 30 original CC0-1.0 low-poly GLTF 2.0 models across 4 size tiers (`2.8 cm` → `128 cm`), plus original stiff-rig pusher character (`Cosmic Roller`) and faceted core ball skin.
-  - `@jeffscottward/katamari-level-living-room` — *Sunny Living Room* JSON level manifest with climbable book-ramp, raised table platform, veranda ledge, and 117 placed collectibles.
-  - `@jeffscottward/katamari-engine` — Pure Three.js renderer + deterministic `1/60 s` headless physics simulation (size-gated pickup, local-space object attachment & lumpy composite shape growth, high-speed knock-off with re-pickup cooldown, ramp/ledge climbing, Katamari dynamic zoom camera, original Web Audio procedural SFX).
-  - `@jeffscottward/katamari-web` — Responsive Vite web app with tactile size gauge HUD, dash meter, multi-touch dual sticks, bottom-corner version label, and Cloudflare Workers Static Assets config (`katamari.jeffscott.world`).
+`apps/web` is the site and the Cloudflare Worker.
 
-## Controls
+## Development
 
-| Action | Keyboard | Gamepad (Twin-Stick Tank) | Mobile Touch |
-|---|---|---|---|
-| Roll Forward / Back | `W`/`S` or `↑`/`↓` | Left + Right sticks forward/back | Left + Right virtual sticks |
-| Turn / Pivot | `A`/`D`, `←`/`→`, or `W`+`↓` twin-stick | Differential Left/Right sticks | Differential Left/Right sticks |
-| Crab Strafe | `A`+`←` / `D`+`→` | Both sticks left or right | Both sticks left or right |
-| Spin Charge Dash | Hold `Shift` + release | Rapidly alternate L/R sticks or hold `RT`/`LT`/`A` | Hold `DASH` + release (or wiggle sticks) |
-| 180° Hop-Over-Ball Flip | `Q`, `Space`, or `F` | `L3 + R3` or `Y`/`Triangle` | Tap `180°` |
-
-## Adding a Custom Object Pack (Zero Engine Code Changes)
-
-Every collectible is defined strictly by a validated JSON file + a self-contained GLTF 2.0 (`.gltf`/`.glb`) model:
-
-```bash
-# Validate any pack directory (schemas + GLTF 2.0 integrity + credits file)
-pnpm validate:packs
-# Or directly via the schema CLI:
-pnpm --filter @jeffscottward/katamari-schema exec tsx src/cli.ts ./path/to/my-pack
-```
-
-Register your pack in `ContentRegistry.registerPack(myPackBundle)` or `ContentRegistry.registerObject(def, gltfAsset)` — no changes to `@jeffscottward/katamari-engine` are needed.
-
-## Development & Verification
+Needs Node 22 and pnpm 10.
 
 ```bash
 pnpm install
-pnpm dev             # Start local dev server (http://localhost:5173)
-pnpm validate:packs  # Validate all content packs against JSON Schema v1
-pnpm typecheck       # Strict TypeScript check across all 6 workspace packages
-pnpm lint            # ESLint (--max-warnings 0)
-pnpm test            # Vitest unit & physics integration tests
-pnpm build           # Build all workspace packages + Vite production bundle
-pnpm test:e2e        # Playwright browser E2E (Keyboard, Gamepad API, Touch, 4 viewports)
-pnpm deploy:cf       # Deploy apps/web/dist to Cloudflare (katamari.jeffscott.world)
+pnpm build           # all packages and the site
+pnpm dev             # http://localhost:5173
+pnpm validate:packs  # the safety gate, on every pack in this repository
+pnpm typecheck && pnpm lint && pnpm test
+pnpm test:e2e        # browser tests against a local server
 ```
 
-## IP & Asset Licensing
+## Release
 
-All models, level layouts, and procedural Web Audio SFX in this repository are **100% original CC0-1.0 works**. No copyrighted Bandai Namco assets, music, textures, or models are included. See `CREDITS.md` and `LICENSE` inside each pack.
+1. Merge to `main` and wait until CI is green on that commit.
+2. `pnpm deploy:cf` builds and deploys the site to Cloudflare (`npx wrangler rollback` undoes it).
+3. `npm login`, then `pnpm publish:npm` publishes package versions that are not on npm yet (`node scripts/publish-packages.mjs --dry-run` only checks).
+
+To refuse a harmful community pack, add its npm name to `apps/web/public/blocked-packs.json` and deploy.
+
+## License
+
+Code is MIT. Content packs are CC0-1.0; each pack has a `CREDITS.md`. All models, levels, sounds and music are original work, and the photos of the
+realistic style are CC0 textures from [ambientCG](https://ambientcg.com). This is a fan-made homage: it contains no assets of the Katamari Damacy
+games and is not connected to Bandai Namco.

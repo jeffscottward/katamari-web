@@ -213,6 +213,8 @@ export class KatamariSimulation {
   readonly items: WorldItemState[] = [];
   private readonly stuckOrder: WorldItemState[] = [];
   private readonly climbSurfaces: LevelSurfaceDef[] = [];
+  /** Platforms (block until the ball can step up) and walls that stand inside the room (always block). */
+  private readonly blockers: LevelSurfaceDef[] = [];
   private collectibleTotal = 0;
 
   // Core ball state
@@ -271,6 +273,13 @@ export class KatamariSimulation {
       if (s.kind === 'platform' || s.kind === 'ramp' || s.kind === 'rug') {
         this.climbSurfaces.push(s);
       }
+    }
+    const { minX, maxX, minZ, maxZ } = level.bounds;
+    for (const s of level.surfaces) {
+      const [x, , z] = s.position;
+      // The outer walls lie on or behind the bounds, which already stop the ball.
+      const inside = x > minX && x < maxX && z > minZ && z < maxZ;
+      if (s.kind === 'platform' || (s.kind === 'wall' && inside)) this.blockers.push(s);
     }
     const floorColor = level.surfaces.find((s) => s.kind === 'floor')?.color ?? '#64748b';
     this.exploration = new ExplorationGrid(level.bounds, (wx, wz) =>
@@ -859,13 +868,12 @@ export class KatamariSimulation {
     const r = this.compositeRadiusM;
     const maxStep = this.getMaxStepClimbM(onRamp);
 
-    for (const s of this.climbSurfaces) {
-      if (s.kind !== 'platform') continue;
+    for (const s of this.blockers) {
       const [cx, cy, cz] = s.position;
       const [sx, sy, sz] = s.size;
       const topY = cy + sy * 0.5;
       // If katamari is already high enough or big enough to climb the ledge, allow entry!
-      if (topY <= currentFootY + maxStep) continue;
+      if (s.kind !== 'wall' && topY <= currentFootY + maxStep) continue;
 
       const minX = cx - sx * 0.5 - r;
       const maxX = cx + sx * 0.5 + r;
