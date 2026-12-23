@@ -6,10 +6,16 @@
   "sizeCm": 12,
   "weightGrams": 65,
   "points": 12,
+  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/jam-jar.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.117,
+      0.12,
+      0.117
+    ]
   },
   "sounds": {
     "pickup": "pickup_glass",

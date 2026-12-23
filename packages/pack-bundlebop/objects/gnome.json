@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:gnome",
+  "name": "Garden Gnome",
+  "category": "prop",
+  "sizeCm": 44,
+  "weightGrams": 1466,
+  "points": 48,
+  "volumeFactor": 0.242,
+  "model": {
+    "gltf": "models/gnome.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.184,
+      0.44,
+      0.185
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_ceramic",
+    "bump": "bump_ceramic",
+    "drop": "drop_ceramic",
+    "sfxCategory": "ceramic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

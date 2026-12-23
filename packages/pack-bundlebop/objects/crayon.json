@@ -6,10 +6,16 @@
   "sizeCm": 9,
   "weightGrams": 33,
   "points": 8,
+  "volumeFactor": 0.149,
   "model": {
     "gltf": "models/crayon.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.024,
+      0.09,
+      0.021
+    ]
   },
   "sounds": {
     "pickup": "pickup_plastic",

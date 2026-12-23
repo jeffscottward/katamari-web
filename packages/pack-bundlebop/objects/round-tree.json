@@ -6,10 +6,16 @@
   "sizeCm": 220,
   "weightGrams": 69769,
   "points": 240,
+  "volumeFactor": 0.104,
   "model": {
     "gltf": "models/round-tree.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      1.281,
+      2.2,
+      1.024
+    ]
   },
   "sounds": {
     "pickup": "pickup_wood",

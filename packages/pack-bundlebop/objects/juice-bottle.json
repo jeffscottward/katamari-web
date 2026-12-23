@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:juice-bottle",
+  "name": "Cherry Fizz",
+  "category": "prop",
+  "sizeCm": 26,
+  "weightGrams": 415,
+  "points": 24,
+  "volumeFactor": 0.367,
+  "model": {
+    "gltf": "models/juice-bottle.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.102,
+      0.26,
+      0.102
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_glass",
+    "bump": "bump_glass",
+    "drop": "drop_glass",
+    "sfxCategory": "glass"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

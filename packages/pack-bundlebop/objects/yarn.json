@@ -6,10 +6,16 @@
   "sizeCm": 13,
   "weightGrams": 79,
   "points": 12,
+  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/yarn.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.124,
+      0.124,
+      0.13
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",

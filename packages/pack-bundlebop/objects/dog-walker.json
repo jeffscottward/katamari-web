@@ -6,10 +6,16 @@
   "sizeCm": 115,
   "weightGrams": 14707,
   "points": 190,
+  "volumeFactor": 0.119,
   "model": {
     "gltf": "models/dog-walker.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.46,
+      1.15,
+      0.896
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",
@@ -18,7 +24,8 @@
     "sfxCategory": "soft"
   },
   "tags": [
-    "mover"
+    "mover",
+    "flees"
   ],
   "license": "CC0-1.0",
   "author": "Bundlebop contributors"

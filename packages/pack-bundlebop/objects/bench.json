@@ -6,10 +6,16 @@
   "sizeCm": 100,
   "weightGrams": 10516,
   "points": 100,
+  "volumeFactor": 0.105,
   "model": {
     "gltf": "models/bench.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      1,
+      0.76,
+      0.36
+    ]
   },
   "sounds": {
     "pickup": "pickup_wood",

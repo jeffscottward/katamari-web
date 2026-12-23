@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:paper-boat",
+  "name": "Paper Boat",
+  "category": "prop",
+  "sizeCm": 24,
+  "weightGrams": 342,
+  "points": 26,
+  "volumeFactor": 0.43,
+  "model": {
+    "gltf": "models/paper-boat.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.24,
+      0.144,
+      0.072
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

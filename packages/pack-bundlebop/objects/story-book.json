@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:story-book",
+  "name": "Story Book",
+  "category": "prop",
+  "sizeCm": 24,
+  "weightGrams": 342,
+  "points": 24,
+  "volumeFactor": 0.356,
+  "model": {
+    "gltf": "models/story-book.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.172,
+      0.05,
+      0.24
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

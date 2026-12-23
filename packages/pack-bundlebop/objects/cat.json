@@ -2,14 +2,20 @@
   "schemaVersion": "1.0.0",
   "id": "bundlebop:cat",
   "name": "Loaf Cat",
-  "category": "prop",
+  "category": "animal",
   "sizeCm": 28,
   "weightGrams": 495,
   "points": 34,
+  "volumeFactor": 0.42,
   "model": {
     "gltf": "models/cat.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.075,
+      0.184,
+      0.28
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",
@@ -18,7 +24,8 @@
     "sfxCategory": "soft"
   },
   "tags": [
-    "prop"
+    "animal",
+    "flees"
   ],
   "license": "CC0-1.0",
   "author": "Bundlebop contributors"

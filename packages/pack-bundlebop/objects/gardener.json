@@ -2,14 +2,20 @@
   "schemaVersion": "1.0.0",
   "id": "bundlebop:gardener",
   "name": "Gardener",
-  "category": "prop",
+  "category": "person",
   "sizeCm": 110,
   "weightGrams": 13219,
   "points": 130,
+  "volumeFactor": 0.08,
   "model": {
     "gltf": "models/gardener.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.519,
+      1.1,
+      0.367
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",
@@ -18,7 +24,8 @@
     "sfxCategory": "soft"
   },
   "tags": [
-    "prop"
+    "person",
+    "flees"
   ],
   "license": "CC0-1.0",
   "author": "Bundlebop contributors"

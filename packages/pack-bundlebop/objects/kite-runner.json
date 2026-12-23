@@ -6,10 +6,16 @@
   "sizeCm": 150,
   "weightGrams": 27827,
   "points": 210,
+  "volumeFactor": 0.08,
   "model": {
     "gltf": "models/kite-runner.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.725,
+      1.5,
+      0.296
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",
@@ -18,7 +24,8 @@
     "sfxCategory": "soft"
   },
   "tags": [
-    "mover"
+    "mover",
+    "flees"
   ],
   "license": "CC0-1.0",
   "author": "Bundlebop contributors"

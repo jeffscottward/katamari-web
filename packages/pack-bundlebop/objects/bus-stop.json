@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:bus-stop",
+  "name": "Bus Stop Sign",
+  "category": "prop",
+  "sizeCm": 220,
+  "weightGrams": 69769,
+  "points": 200,
+  "volumeFactor": 0.08,
+  "model": {
+    "gltf": "models/bus-stop.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.595,
+      2.2,
+      0.402
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

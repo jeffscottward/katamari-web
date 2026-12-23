@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:a-board",
+  "name": "Shop Board",
+  "category": "prop",
+  "sizeCm": 88,
+  "weightGrams": 7738,
+  "points": 88,
+  "volumeFactor": 0.219,
+  "model": {
+    "gltf": "models/a-board.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.533,
+      0.88,
+      0.439
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

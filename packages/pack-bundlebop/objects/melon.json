@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:melon",
+  "name": "Striped Melon",
+  "category": "prop",
+  "sizeCm": 32,
+  "weightGrams": 683,
+  "points": 34,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/melon.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.3,
+      0.32,
+      0.316
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

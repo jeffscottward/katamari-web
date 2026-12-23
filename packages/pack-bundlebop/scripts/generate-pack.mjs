@@ -4,6 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MeshBuilder, buildRiggedCharacterGltf } from '../../../scripts/lib/gltf-builder.mjs';
+// Built by `pnpm --filter @jeffscottward/katamari-schema build`.
+import { expandPattern } from '../../schema/dist/layout.js';
+import { PEOPLE, RIDERS } from './models/people.mjs';
+import { SCENERY } from './models/scenery.mjs';
+import { ANIMALS, TOWN } from './models/town-objects.mjs';
+import * as buttonhookCity from './stages/buttonhook-city.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATOR = 'bundlebop generator';
@@ -30,15 +36,6 @@ class Toy extends MeshBuilder {
 }
 const t = () => new Toy();
 
-/** Card-toy person: cone coat, coarse head, one oversized hat. Faces +Z. */
-const person = (b, y, coat, hat, skin = '#d99a6c') =>
-  b.C(0.09, 0.22, 0.5, 0, y + 0.25, 0, coat).S(0.15, 0, y + 0.62, 0, skin).C(0.05, 0.22, 0.16, 0, y + 0.79, 0, hat)
-    .B(0.5, 0.08, 0.1, 0, y + 0.38, 0.08, coat);
-const beast = (b, body, face, { h = 0.3, len = 0.6, neck = 0.12 } = {}) => {
-  b.B(0.28, 0.26, len, 0, h, 0, body).B(0.24, 0.24, 0.24, 0, h + neck + 0.1, len * 0.55, face);
-  for (const x of [-0.09, 0.09]) for (const z of [-len * 0.35, len * 0.35]) b.B(0.08, h, 0.08, x, h / 2, z, INK);
-  return b;
-};
 const wheels = (b, r, x, z) => { for (const sx of [-x, x]) for (const sz of [-z, z]) b.W(r, sx, r, sz); return b; };
 
 // id, name, size cm, points, sound, model
@@ -54,23 +51,14 @@ const OBJECTS = [
   ['sandwich', 'Triangle Sandwich', 14, 14, 'soft', () => t().C(0.5, 0.5, 0.12, 0, -0.12, 0, OAT, 3).C(0.54, 0.54, 0.1, 0, 0, 0, LEAF, 3).C(0.5, 0.5, 0.12, 0, 0.12, 0, OAT, 3)],
   ['paint-tin', 'Paint Tin', 18, 18, 'metal', () => t().C(0.36, 0.36, 0.6, 0, 0, 0, CREAM).C(0.37, 0.37, 0.22, 0, 0, 0, TEAL).C(0.32, 0.32, 0.04, 0, 0.32, 0, GOLD)],
   ['toy-block', 'Wooden Block', 18, 18, 'wood', () => t().B(0.8, 0.8, 0.8, 0, 0, 0, GOLD).B(0.4, 0.4, 0.84, 0, 0, 0, TOMATO).B(0.84, 0.4, 0.4, 0, 0, 0, TEAL)],
-  ['pigeon', 'Fat Pigeon', 20, 24, 'soft', () => t().S(0.32, 0, 0.32, 0, DUSK).S(0.16, 0, 0.66, 0.2, '#5d7db5').C(0, 0.06, 0.16, 0, 0.64, 0.38, GOLD, 4).B(0.24, 0.06, 0.34, 0, 0.36, -0.36, '#5d7db5')],
   ['boot', 'Lost Boot', 22, 22, 'soft', () => t().C(0.2, 0.18, 0.6, 0, 0.3, -0.1, GOLD).B(0.32, 0.22, 0.66, 0, 0.06, 0.1, GOLD).B(0.36, 0.08, 0.7, 0, -0.08, 0.1, INK)],
   ['radio', 'Pocket Radio', 24, 26, 'electronic', () => t().B(0.9, 0.55, 0.26, 0, 0, 0, TOMATO).C(0.18, 0.18, 0.06, -0.22, 0, 0.14, CREAM, 8).B(0.26, 0.1, 0.06, 0.22, 0.12, 0.14, INK).B(0.03, 0.5, 0.03, 0.36, 0.48, 0, INK, -0.3)],
-  ['cat', 'Loaf Cat', 28, 34, 'soft', () => t().B(0.4, 0.34, 0.7, 0, 0.17, 0, GOLD).B(0.34, 0.28, 0.26, 0, 0.44, 0.34, GOLD).C(0, 0.09, 0.16, -0.11, 0.65, 0.34, TOMATO, 4).C(0, 0.09, 0.16, 0.11, 0.65, 0.34, TOMATO, 4).B(0.08, 0.4, 0.08, 0, 0.42, -0.34, GOLD)],
   ['flowerpot', 'Tulip Pot', 30, 30, 'ceramic', () => t().C(0.26, 0.18, 0.34, 0, 0, 0, TOMATO).C(0.03, 0.03, 0.5, 0, 0.4, 0, LEAF, 4).O(0.17, 0, 0.72, 0, PINK, 1.3).B(0.36, 0.05, 0.1, 0, 0.36, 0, LEAF, 0.5)],
   ['lunch-crate', 'Fruit Crate', 36, 38, 'wood', () => t().B(0.9, 0.36, 0.6, 0, 0, 0, WOOD).S(0.17, -0.25, 0.22, 0, TOMATO).S(0.17, 0.05, 0.22, 0.1, GOLD).S(0.17, 0.28, 0.22, -0.08, LEAF)],
-  ['dog', 'Sausage Dog', 38, 46, 'soft', () => beast(t(), WOOD, '#8d5a34', { h: 0.18, len: 0.95 }).B(0.3, 0.2, 0.08, 0, 0.42, 0.44, '#6d4326')],
-  ['goose', 'Bossy Goose', 42, 50, 'soft', () => t().S(0.3, 0, 0.36, 0, CREAM).C(0.07, 0.1, 0.5, 0, 0.74, 0.24, CREAM).S(0.12, 0, 1, 0.26, CREAM).B(0.09, 0.07, 0.2, 0, 0.98, 0.42, GOLD).B(0.08, 0.2, 0.08, -0.1, 0.06, 0, GOLD).B(0.08, 0.2, 0.08, 0.1, 0.06, 0, GOLD)],
   ['hydrant', 'Water Post', 50, 52, 'metal', () => t().C(0.2, 0.24, 0.7, 0, 0, 0, TEAL).S(0.2, 0, 0.38, 0, GOLD).C(0.08, 0.08, 0.6, 0, 0.1, 0, GOLD, 6, Math.PI / 2)],
   ['stool', 'Milking Stool', 52, 54, 'wood', () => t().C(0.42, 0.42, 0.12, 0, 0.3, 0, TOMATO, 8).B(0.08, 0.6, 0.08, -0.22, 0, 0.14, WOOD, 0.15).B(0.08, 0.6, 0.08, 0.22, 0, 0.14, WOOD, -0.15).B(0.08, 0.6, 0.08, 0, 0, -0.24, WOOD)],
-  ['sheep', 'Card Sheep', 62, 70, 'soft', () => beast(t(), CREAM, INK, { h: 0.34, len: 0.6 }).S(0.32, 0, 0.42, -0.04, CREAM)],
   ['bin', 'Swing Bin', 70, 72, 'metal', () => t().C(0.3, 0.24, 0.8, 0, 0, 0, DUSK, 8).C(0.04, 0.32, 0.2, 0, 0.5, 0, INK, 8)],
   ['bench', 'Slat Bench', 100, 100, 'wood', () => t().B(1, 0.08, 0.34, 0, 0.1, 0, WOOD).B(1, 0.3, 0.06, 0, 0.36, -0.16, WOOD).B(0.08, 0.34, 0.32, -0.38, -0.08, 0, INK).B(0.08, 0.34, 0.32, 0.38, -0.08, 0, INK)],
-  ['baker', 'Baker', 110, 130, 'soft', () => person(t(), 0, CREAM, CREAM).S(0.17, 0, 0.94, 0, CREAM)],
-  ['gardener', 'Gardener', 110, 130, 'soft', () => person(t(), 0, LEAF, OAT, '#8a5a3c').B(0.05, 0.8, 0.05, 0.28, 0.4, 0.1, WOOD)],
-  ['tuba-player', 'Tuba Player', 115, 140, 'metal', () => person(t(), 0, TOMATO, INK).C(0.3, 0.06, 0.5, 0.2, 0.72, 0.12, GOLD, 8, -0.4)],
-  ['cow', 'Patchwork Cow', 130, 160, 'soft', () => beast(t(), CREAM, PINK, { h: 0.36, len: 0.8 }).B(0.3, 0.14, 0.3, 0, 0.45, -0.1, PLUM).C(0, 0.04, 0.16, -0.12, 0.76, 0.44, GOLD, 4).C(0, 0.04, 0.16, 0.12, 0.76, 0.44, GOLD, 4)],
   ['post-box', 'Parcel Box', 120, 125, 'metal', () => t().B(0.5, 0.8, 0.42, 0, 0, 0, PLUM).C(0.21, 0.21, 0.5, 0, 0.4, 0, PLUM, 8, Math.PI / 2).B(0.34, 0.06, 0.04, 0, 0.22, 0.22, CREAM)],
   ['fruit-stall', 'Fruit Stall', 190, 230, 'wood', () => t().B(1, 0.36, 0.5, 0, 0, 0, WOOD).B(0.05, 0.6, 0.05, -0.46, 0.46, 0, CREAM).B(0.05, 0.6, 0.05, 0.46, 0.46, 0, CREAM).B(0.36, 0.08, 0.7, -0.36, 0.8, 0, TOMATO).B(0.36, 0.08, 0.7, 0, 0.8, 0, CREAM).B(0.36, 0.08, 0.7, 0.36, 0.8, 0, TOMATO).O(0.15, -0.25, 0.26, 0, GOLD).O(0.15, 0.05, 0.26, 0, LEAF).O(0.15, 0.32, 0.26, 0, PINK)],
   ['round-tree', 'Pom-pom Tree', 220, 240, 'wood', () => t().C(0.07, 0.1, 0.6, 0, 0, 0, WOOD).S(0.36, 0, 0.55, 0, LEAF).S(0.22, 0.2, 0.82, 0.05, '#7cc46b')],
@@ -79,38 +67,59 @@ const OBJECTS = [
 ];
 const GOOSLING = (b, x, z, s) => b.S(0.12 * s, x, 0.14 * s, z, s > 1.4 ? CREAM : GOLD).S(0.07 * s, x, 0.32 * s, z + 0.08 * s, s > 1.4 ? CREAM : GOLD).C(0, 0.04 * s, 0.1 * s, x, 0.31 * s, z + 0.17 * s, TOMATO, 4);
 const MOVERS = [
-  ['cyclist', 'Late Cyclist', 125, 200, 'metal', () => person(t().W(0.22, 0, 0.22, -0.34).W(0.22, 0, 0.22, 0.34).B(0.06, 0.07, 0.66, 0, 0.36, 0, TEAL).B(0.4, 0.05, 0.05, 0, 0.6, 0.32, INK), 0.4, GOLD, TOMATO)],
   ['delivery-van', 'Parcel Van', 210, 340, 'metal', () => wheels(t().B(0.56, 0.52, 0.8, 0, 0.44, -0.12, GOLD).B(0.54, 0.32, 0.3, 0, 0.32, 0.42, TOMATO).B(0.46, 0.18, 0.04, 0, 0.56, 0.3, DUSK).B(0.3, 0.3, 0.3, 0, 0.84, -0.2, WOOD), 0.13, 0.27, 0.34)],
-  ['stilt-walker', 'Stilt Walker', 200, 300, 'wood', () => person(t().B(0.07, 0.9, 0.07, -0.12, 0.45, 0.08, WOOD).B(0.07, 0.9, 0.07, 0.12, 0.45, -0.08, WOOD), 0.86, PLUM, GOLD)],
-  ['unicycle-juggler', 'Unicycle Juggler', 135, 240, 'plastic', () => person(t().W(0.26, 0, 0.26, 0).B(0.05, 0.3, 0.05, 0, 0.5, 0, INK), 0.56, TEAL, PINK).S(0.08, -0.3, 1.2, 0.1, TOMATO).S(0.08, 0, 1.62, 0.1, GOLD).S(0.08, 0.3, 1.2, 0.1, CREAM)],
-  ['dog-walker', 'Dog Walker', 115, 190, 'soft', () => person(t(), 0, DUSK, PLUM).B(0.14, 0.14, 0.4, 0.1, 0.16, 0.6, WOOD).B(0.14, 0.14, 0.14, 0.1, 0.3, 0.82, WOOD).B(0.02, 0.02, 0.5, 0.14, 0.32, 0.36, INK)],
   ['goose-parade', 'Goose Parade', 80, 170, 'soft', () => { const b = t(); GOOSLING(b, 0, 0.5, 2); for (let i = 0; i < 2; i++) GOOSLING(b, i % 2 ? 0.08 : -0.08, 0.05 - i * 0.3, 1); return b; }],
   ['skate-cat', 'Skateboard Cat', 48, 120, 'wood', () => wheels(t().B(0.26, 0.05, 0.9, 0, 0.14, 0, TEAL), 0.07, 0.1, 0.3).B(0.24, 0.4, 0.24, 0, 0.36, 0, INK).B(0.26, 0.24, 0.24, 0, 0.66, 0.04, INK).C(0, 0.07, 0.14, -0.08, 0.84, 0.04, PINK, 4).C(0, 0.07, 0.14, 0.08, 0.84, 0.04, PINK, 4)],
   ['windup-robot', 'Wind-up Robot', 44, 110, 'electronic', () => t().B(0.5, 0.5, 0.36, 0, 0.42, 0, DUSK).B(0.4, 0.28, 0.32, 0, 0.84, 0, CREAM).B(0.28, 0.08, 0.04, 0, 0.86, 0.17, TOMATO).B(0.16, 0.2, 0.26, -0.14, 0.1, 0.04, INK).B(0.16, 0.2, 0.26, 0.14, 0.1, 0.04, INK).B(0.3, 0.12, 0.05, 0, 0.45, -0.28, GOLD)],
-  ['kite-runner', 'Kite Runner', 150, 210, 'soft', () => person(t(), 0, TOMATO, TEAL, '#8a5a3c').B(0.02, 0.8, 0.02, 0.26, 0.8, 0, INK).O(0.24, 0.26, 1.36, -0.02, PINK, 1.3)],
   ['toy-train', 'Tin Train', 90, 220, 'metal', () => t().C(0.17, 0.17, 0.46, 0, 0.3, 0.3, TEAL, 8, 0, 0).B(0.32, 0.4, 0.3, 0, 0.32, 0, TOMATO).C(0.1, 0.06, 0.2, 0, 0.62, 0.32, GOLD).B(0.3, 0.24, 0.4, 0, 0.24, -0.42, GOLD).B(0.3, 0.24, 0.4, 0, 0.24, -0.88, PLUM).B(0.34, 0.1, 1.6, 0, 0.07, -0.3, INK)],
   ['paper-plane', 'Paper Plane', 46, 130, 'soft', () => t().B(0.5, 0.03, 0.7, -0.24, 0.06, 0, CREAM, 0.2).B(0.5, 0.03, 0.7, 0.24, 0.06, 0, CREAM, -0.2).B(0.04, 0.24, 0.9, 0, -0.04, 0, DUSK)],
-  ['pie-waiter', 'Pie Waiter', 112, 190, 'ceramic', () => person(t(), 0, INK, CREAM).B(0.05, 0.4, 0.05, 0.24, 0.6, 0.1, INK).C(0.26, 0.2, 0.08, 0.24, 0.84, 0.1, WOOD, 8).S(0.16, 0.24, 0.9, 0.1, GOLD, 0.6)],
 ];
 const SIZE = {};
-const addObject = (kind, budget) => ([id, name, sizeCm, points, sfx, build]) => {
+/** Triangles and size of any model, from the old builder or the new one. */
+const count = (b) => ('triangles' in b ? b.triangles : triangles(b));
+const sizeOf = (b) => {
+  if (b.bounds) return b.bounds().size;
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of b.parts) p.positions.forEach((v, i) => { lo[i % 3] = Math.min(lo[i % 3], v); hi[i % 3] = Math.max(hi[i % 3], v); });
+  return hi.map((v, i) => v - lo[i]);
+};
+const addObject = (kind, budget) => ([id, name, sizeCm, points, sfx, build, { flees = false } = {}]) => {
   const b = build();
   const max = budget(sizeCm);
-  if (triangles(b) > max) throw new Error(`${id}: ${triangles(b)} triangles, budget ${max}`);
+  if (count(b) > max) throw new Error(`${id}: ${count(b)} triangles, budget ${max}`);
   SIZE[id] = sizeCm;
   const gltf = `models/${id}.gltf`;
-  write(gltf, b.toGltf(id, sizeCm / 100, true, GENERATOR), false);
+  const size = sizeOf(b), scale = sizeCm / 100 / Math.max(...size);
+  const extents = size.map((v) => Number(Math.max(0.01, v * scale).toFixed(3)));
+  // A thin object adds less to the ball than a round one of the same length, and large objects count less, so that
+  // the ball does not double in size within one street.
+  const fill = (extents[0] * extents[1] * extents[2]) / ((Math.PI / 6) * (sizeCm / 100) ** 3);
+  const weight = sizeCm < 40 ? 1.25 : sizeCm < 70 ? 0.72 : sizeCm < 100 ? 0.38 : 0.2;
+  write(gltf, b.bounds ? b.toGltf(id, sizeCm / 100) : b.toGltf(id, sizeCm / 100, true, GENERATOR), false);
   write(`objects/${id}.json`, {
     schemaVersion: '1.0.0', id: `bundlebop:${id}`, name, category: kind, sizeCm,
-    weightGrams: Math.max(1, Math.round(sizeCm ** 2.4 / 6)), points,
-    model: { gltf, scale: 1, collider: 'box' },
+    weightGrams: Math.max(1, Math.round(sizeCm ** 2.4 / 6)), points, volumeFactor: Number(Math.max(0.08, Math.min(0.85, fill * weight)).toFixed(3)),
+    model: { gltf, scale: 1, collider: 'box', colliderExtents: extents },
     sounds: { pickup: `pickup_${sfx}`, bump: `bump_${sfx}`, drop: `drop_${sfx}`, sfxCategory: sfx },
-    tags: [kind], ...BASE,
+    tags: [kind, ...(flees ? ['flees'] : [])], ...BASE,
   });
   entries.objects.push(`objects/${id}.json`);
 };
 OBJECTS.forEach(addObject('prop', (sizeCm) => (sizeCm < 20 ? 80 : 150)));
 MOVERS.forEach(addObject('mover', () => 300));
+TOWN.forEach(addObject('prop', (sizeCm) => (sizeCm < 20 ? 320 : sizeCm < 160 ? 500 : 850)));
+ANIMALS.forEach(addObject('animal', () => 400));
+PEOPLE.forEach((p) => addObject('person', () => 800)([...p, { flees: true }]));
+RIDERS.forEach((p) => addObject('mover', () => 1000)([...p, { flees: ['dog-walker', 'kite-runner', 'pie-waiter'].includes(p[0]) }]));
+
+// === Scenery: models that levels place, but that never stick to the ball ===
+const SCENERY_BUDGET = 2400;
+for (const [id, build] of SCENERY) {
+  const model = build();
+  if (model.triangles > SCENERY_BUDGET) throw new Error(`${id}: ${model.triangles} triangles, budget ${SCENERY_BUDGET}`);
+  if (SIZE[id]) throw new Error(`${id} is an item and scenery`);
+  write(`models/${id}.gltf`, model.toGltf(id), false);
+}
 
 // === The Mending Crew ===
 const limb = (color, end) => ({
@@ -254,32 +263,43 @@ function level({ id, name, description, seed, half, colors, surfaces, movers, la
 const small = [['button', 9], ['thimble', 7], ['acorn', 6], ['crayon', 7], ['plum', 6], ['jam-jar', 7], ['yarn', 7], ['snail', 5], ['sandwich', 6]];
 const medium = [['paint-tin', 6], ['toy-block', 6], ['pigeon', 6], ['boot', 5], ['radio', 4], ['cat', 5], ['flowerpot', 5], ['lunch-crate', 4], ['dog', 4], ['goose', 4]];
 
-level({
-  id: 'buttonhook-city', order: 1, name: 'Buttonhook City', seed: 101, half: 16, count: 760, music: 'buttonhook-bustle', sky: '#bfe3ee', light: '#fff1d0',
-  description: 'Stacked roofs, crowded stalls and a tram that never stops. Take the plank ramps up and the awning back down.',
-  briefing: ['The workshop needs a city, and this one is lying around in pieces.', 'Start in the market. Ride the tram, then climb the roofs.'],
-  colors: { floor: '#d9cfc0', wall: DUSK },
-  surfaces: [
-    box('rug', 'main-street', 0, 0, 3.6, 32, 0.02, '#8d93a8'), box('rug', 'cross-street', 0, 2, 32, 3.2, 0.03, '#8d93a8'),
-    deck('roof-low', -9, -4, 6, 5, 1, TOMATO), ramp('plank-a', -9, 0, 2.4, 3, 0, 1, '-z', WOOD),
-    deck('roof-mid', -9, -10.5, 6, 5, 2, GOLD), ramp('plank-b', -9, -7.25, 2.2, 1.5, 1, 2, '-z', WOOD),
-    deck('roof-high', -2.6, -12.5, 4, 5, 2.8, TEAL), ramp('plank-c', -5.3, -12, 1.4, 2.2, 2, 2.8, '+x', WOOD),
-    deck('arcade', 9, -8, 7, 6, 1.4, PLUM), ramp('arcade-ramp', 9, -3.4, 2.6, 3.2, 0, 1.4, '-z', WOOD),
-    deck('plaza', 10, 10, 7, 6, 0.5, OAT), ramp('plaza-ramp', 5.4, 10, 2.2, 3, 0, 0.5, '+x', WOOD),
-    pad('awning', 4, -13.5, 2, 8.5), pad('awning-2', -14, 6, 1.8, 7.5),
-    deck('tram', -13, 2, 2.6, 1.8, 0.22, CREAM, { motion: { points: [[0, 0, 0], [26, 0, 0]], speedMps: 1.6, style: 'roll' } }),
-  ],
-  movers: [
-    ['cyclist', -1.2, -9, rect(2.4, 22), 2.6, 'roll'], ['cyclist', -14, 1.7, rect(28, 1.7), 2.9, 'roll'],
-    ['delivery-van', -1, -8.4, rect(2, 17.4), 2.2, 'roll'], ['delivery-van', 3.4, -4.2, rect(2, 5), 1.4, 'roll'],
-    ['stilt-walker', -13, 8, rect(6, 5), 0.8, 'walk'], ['unicycle-juggler', 3, 5, rect(3, 3), 1.3, 'roll'], ['dog-walker', -6, 5, rect(4, 3), 0.9, 'walk'],
-    ['pie-waiter', 8, 8.4, rect(3, 2.6), 0.9, 'walk', 0.5], ['skate-cat', -4, 8, rect(3, 5), 1.9, 'roll'], ['windup-robot', 6.5, -9.8, rect(4, 3), 0.6, 'hop', 1.4],
-    ['goose-parade', -12, 13, rect(9, 1.5), 0.7, 'walk'], ['kite-runner', 4, 13.6, rect(9, 1), 1.7, 'walk'], ['paper-plane', -10, -8, rect(18, 14), 2.8, 'fly', 3.4],
-    ['toy-train', -11, -5.4, rect(3.6, 2.4), 0.9, 'roll', 1],
-  ],
-  landmarks: [['fruit-stall', -4, 4.6], ['fruit-stall', 4.4, 4.8], ['fruit-stall', 7.4, 5.6], ['street-lamp', -2.4, 7], ['street-lamp', 2.4, -2], ['street-lamp', -2.4, -6], ['post-box', 2.8, 8], ['tuba-player', 11.6, 11.6], ['round-tree', 13.8, 4.6], ['round-tree', -14, 13.6]],
-  mix: [...small, ...medium, ['hydrant', 3], ['stool', 3], ['bin', 3], ['bench', 2], ['baker', 3], ['post-box', 1], ['tuba-player', 1]],
-});
+/** Builds a stage that was laid out by hand: patterns become placements, and scenery and ground are copied. */
+function authored({ stage, zones, route, patterns, surfaces, scenery, ground, lines, loose }) {
+  const { bounds } = stage;
+  const walls = surfaces.filter((s) => s.kind === 'wall' && !s.motion);
+  const floor = { id: 'ground', kind: 'floor', position: [0, -0.1, 0], size: [bounds.maxX - bounds.minX, 0.2, bounds.maxZ - bounds.minZ], color: '#d3cabb' };
+  const placements = patterns.flatMap((p) => expandPattern(p).map((item, i) => ({ instanceId: `${p.id}-${i}`, ...item })));
+  const used = placements.map((p) => ({ x: p.position[0], z: p.position[2], r: (SIZE[p.objectId.split(':')[1]] * (p.scaleMultiplier ?? 1)) / 200 }));
+  const rand = rng(stage.seed);
+  let extra = 0;
+  for (const [objects, amount, x0, z0, x1, z1] of loose) {
+    for (let done = 0, tries = 0; done < amount; tries++) {
+      if (tries > 5000) throw new Error('no room for loose items');
+      const x = x0 + rand() * (x1 - x0), z = z0 + rand() * (z1 - z0), obj = objects[done % objects.length], r = SIZE[obj] / 200;
+      const taken = used.some((u) => Math.hypot(u.x - x, u.z - z) < Math.min(u.r, 0.8) + r + 0.25);
+      const onSurface = surfaces.some((s) => Math.abs(x - s.position[0]) < s.size[0] / 2 + 0.2 && Math.abs(z - s.position[2]) < s.size[2] / 2 + 0.2);
+      if (taken || onSurface) continue;
+      placements.push({ instanceId: `loose-${extra++}`, objectId: `bundlebop:${obj}`, position: [r2(x), 0, r2(z)], rotationY: r2(rand() * 6.28) });
+      used.push({ x, z, r });
+      done++;
+    }
+  }
+  const inside = (p, s) => Math.abs(p.position[0] - s.position[0]) < s.size[0] / 2 && Math.abs(p.position[2] - s.position[2]) < s.size[2] / 2;
+  const inWall = placements.filter((p) => !p.motion && walls.some((s) => s.position[1] - s.size[1] / 2 < 1.2 && inside(p, s)));
+  if (inWall.length) throw new Error(`items inside walls: ${inWall.map((p) => p.instanceId).join(', ')}`);
+  write(`levels/${stage.id}.json`, {
+    schemaVersion: '1.0.0', id: `bundlebop:${stage.id}`, name: stage.name, description: stage.description, startDiameterCm: stage.start, targetDiameterCm: stage.target, timeLimitSec: stage.time,
+    playerSpawn: stage.spawn, bounds: { ...bounds, wallHeight: 6 }, skyColor: stage.sky, lighting: stage.lighting,
+    surfaces: [floor, ...surfaces], zones, route, scenery, ground, lines, placements, objectives: [{ kind: 'diameterCm', targetValue: stage.target, label: `Roll a ${stage.target} cm bundle` }],
+    story: { chapter: stage.order, order: stage.order, musicTrackId: `bundlebop:${stage.music}`, briefing: stage.briefing, successLine: 'Good bundle. The workshop can work with this.', retryLine: 'Loose stitching. Roll it again.' },
+    packDependencies: [], tags: ['bundlebop'], ...BASE,
+  }, false);
+  // The tests compute the patterns again from this file.
+  write(`layouts/${stage.id}.json`, { zones, route, patterns }, false);
+  entries.levels.push(`levels/${stage.id}.json`);
+  console.log(`${stage.id}: ${placements.length} placements, ${extra} of them loose, ${patterns.length} patterns, ${scenery.length} scenery pieces`);
+}
+authored(buttonhookCity);
 level({
   id: 'picnic-park', order: 2, name: 'Picnic Park', seed: 202, half: 17, count: 780, music: 'gingham-hill', sky: '#cfeefa', light: '#fff6da',
   description: 'A terraced hill, a treehouse deck and a pond ferry. Everybody brought lunch and nobody is watching it.',
@@ -324,7 +344,7 @@ level({
   mix: [...small, ['crayon', 6], ['toy-block', 12], ...medium, ['yarn', 5], ['stool', 2], ['sheep', 3], ['cow', 1], ['baker', 1], ['radio', 3]],
 });
 
-write('pack.json', { schemaVersion: '1.0.0', id: 'bundlebop', name: 'Bundlebop', version: '0.6.0', packType: 'mixed', description: `The Mending Crew, the Quilt Bundle, ${entries.objects.length} low-poly objects, three dense levels and three tunes.`, entries, ...BASE, creditsFile: 'CREDITS.md' });
+write('pack.json', { schemaVersion: '1.0.0', id: 'bundlebop', name: 'Bundlebop', version: '0.7.0', packType: 'mixed', description: `The Mending Crew, the Quilt Bundle, ${entries.objects.length} low-poly objects, three levels and three tunes.`, entries, ...BASE, creditsFile: 'CREDITS.md' });
 
 // === src/index.ts and the bundled models ===
 const TYPES = { objects: 'KatamariObjectDef', levels: 'KatamariLevelDef', characters: 'KatamariCharacterDef', ballSkins: 'KatamariBallSkinDef', music: 'KatamariMusicDef' };

@@ -6,10 +6,16 @@
   "sizeCm": 135,
   "weightGrams": 21610,
   "points": 240,
+  "volumeFactor": 0.08,
   "model": {
     "gltf": "models/unicycle-juggler.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.495,
+      1.35,
+      0.314
+    ]
   },
   "sounds": {
     "pickup": "pickup_plastic",

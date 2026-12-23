@@ -6,6 +6,7 @@ import type {
   MissionGrade,
   MotionPathDef,
   PowerUpKind,
+  SurfaceKind,
 } from '@jeffscottward/katamari-schema';
 import {
   DEFAULT_PICKUP_RATIO,
@@ -18,6 +19,15 @@ import type { ContentRegistry } from '../content/registry.js';
 import type { ExplorationCellMeta } from './exploration.js';
 import { ExplorationGrid } from './exploration.js';
 import { pathPoseAt } from './motion.js';
+import {
+  WATER_DROP_M,
+  boxToPoint,
+  groundNormalAt,
+  insidePolygon,
+  isInWater,
+  rampTopAt,
+  roundTopAt,
+} from './terrain.js';
 import type { Quat, Vec3 } from './math3d.js';
 import {
   quatFromAxisAngle,
@@ -40,6 +50,12 @@ const FLIP_DURATION_SEC = 0.28;
 /** Landings slower than this stop instead of bouncing. */
 const MIN_BOUNCE_MPS = 0.6;
 const DEFAULT_LAUNCH_MPS = 7;
+/** Water takes this share of the top speed away from a ball that rolls through it. */
+const WATER_SPEED = 0.7;
+/** People and animals that the ball could pick up run away when it comes this close, and stop at the second distance. */
+const FLEE_START_M = 3;
+const FLEE_STOP_M = 6;
+const FLEE_SPEED_MPS = 1.9;
 
 /** Share of the landing speed that a bounce returns: 45% for a small ball, 25% for a very large one. */
 export function bounceRestitution(diameterCm: number): number {
@@ -61,6 +77,11 @@ export interface WorldItemState {
   scaleMultiplier: number;
   sizeCm: number;
   radiusM: number;
+  /** Half of the real box of the object; null for objects that collide as a sphere. */
+  half: Vec3 | null;
+  /** People and animals with the tag `flees`: they run from a ball that could pick them up. */
+  alive: boolean;
+  fleeing: boolean;
   state: 'world' | 'stuck' | 'consumed';
   /** Cooldown after knock-off before item can stick again */
   pickupCooldownSec: number;
@@ -113,6 +134,7 @@ export interface SimulationEvent {
     | 'dash'
     | 'bounce'
     | 'launch'
+    | 'splash'
     | 'flip'
     | 'goalReached'
     | 'powerUpStart'
@@ -194,19 +216,9 @@ interface SurfaceQueryResult {
   onRamp: boolean;
 }
 
-/** Height of a ramp at a point. Beside the ramp it is the height of the nearest end. */
-function rampTopAt(s: LevelSurfaceDef, x: number, z: number): number {
-  const [cx, cy, cz] = s.position;
-  const [sx, sy, sz] = s.size;
-  let t = 0;
-  if (s.rampDirection === '+x') t = (x - cx) / sx + 0.5;
-  else if (s.rampDirection === '-x') t = (cx - x) / sx + 0.5;
-  else if (s.rampDirection === '+z') t = (z - cz) / sz + 0.5;
-  else if (s.rampDirection === '-z') t = (cz - z) / sz + 0.5;
-  return cy - sy * 0.5 + Math.max(0, Math.min(1, t)) * sy;
-}
+const STANDING_KINDS: ReadonlySet<SurfaceKind> = new Set(['rug', 'platform', 'ramp', 'launcher', 'hill', 'pond']);
 
-/** Height of the highest rug, platform or ramp above a point; 0 is the floor. */
+/** Height of the highest surface at a point; 0 is the floor. On a pond it is the height of the water. */
 export function surfaceTopAt(
   surfaces: readonly LevelSurfaceDef[],
   wx: number,
@@ -215,19 +227,32 @@ export function surfaceTopAt(
   let y = 0;
   let surface: LevelSurfaceDef | null = null;
   for (const s of surfaces) {
-    if (s.kind !== 'rug' && s.kind !== 'platform' && s.kind !== 'ramp' && s.kind !== 'launcher') continue;
+    if (!STANDING_KINDS.has(s.kind)) continue;
     const [cx, cy, cz] = s.position;
     const [sx, sy, sz] = s.size;
     const halfX = sx * 0.5;
     const halfZ = sz * 0.5;
     if (wx < cx - halfX || wx > cx + halfX || wz < cz - halfZ || wz > cz + halfZ) continue;
-    const top = s.kind === 'ramp' ? rampTopAt(s, wx, wz) : cy + sy * 0.5;
+    if (s.kind === 'pond') {
+      if (surface === null && isInWater(s, wx, wz)) {
+        y = cy + sy * 0.5 - WATER_DROP_M;
+        surface = s;
+      }
+      continue;
+    }
+    if (s.kind === 'hill' && roundTopAt(s, wx, wz) <= cy - sy * 0.5) continue;
+    const top = s.kind === 'ramp' ? rampTopAt(s, wx, wz) : s.kind === 'hill' ? roundTopAt(s, wx, wz) : cy + sy * 0.5;
     if (top >= y) {
       y = top;
       surface = s;
     }
   }
   return { y, surface };
+}
+
+function halfExtents(def: KatamariObjectDef, scale: number): Vec3 | null {
+  const box = def.model.colliderExtents;
+  return box ? { x: (box[0] * scale) / 2, y: (box[1] * scale) / 2, z: (box[2] * scale) / 2 } : null;
 }
 
 export class KatamariSimulation {
@@ -258,6 +283,7 @@ export class KatamariSimulation {
   compositeRadiusM = 0.06;
   lumpyLiftM = 0;
   grounded = true;
+  inWater = false;
 
   // Dash & 180 flip state
   private dashCharge = 0;
@@ -306,9 +332,7 @@ export class KatamariSimulation {
       return own;
     });
     for (const s of surfaces) {
-      if (s.kind === 'platform' || s.kind === 'ramp' || s.kind === 'rug' || s.kind === 'launcher') {
-        this.climbSurfaces.push(s);
-      }
+      if (STANDING_KINDS.has(s.kind)) this.climbSurfaces.push(s);
     }
     const { minX, maxX, minZ, maxZ } = level.bounds;
     for (const s of surfaces) {
@@ -326,6 +350,12 @@ export class KatamariSimulation {
 
   private sampleSurfaceMeta(wx: number, wz: number, floorColor: string): ExplorationCellMeta {
     const top = surfaceTopAt(this.climbSurfaces, wx, wz);
+    if (top.surface === null || top.surface.hidden) {
+      const painted = (this.level.ground ?? [])
+        .filter((g) => Math.abs((g.y ?? 0) - top.y) < 0.3 && insidePolygon(g.points, wx, wz))
+        .sort((a, b) => (b.layer ?? 0) - (a.layer ?? 0))[0];
+      if (painted) return { topY: top.y, color: painted.color, kind: top.surface?.kind ?? 'floor' };
+    }
     return { topY: top.y, color: top.surface?.color ?? floorColor, kind: top.surface?.kind ?? 'floor' };
   }
 
@@ -368,6 +398,7 @@ export class KatamariSimulation {
     this.quaternion = quatIdentity();
     this.facingYaw = this.level.playerSpawn.yaw;
     this.grounded = true;
+    this.inWater = false;
     this.groundSurfaceId = 'floor';
     this.rampLiftMps = 0;
 
@@ -430,6 +461,9 @@ export class KatamariSimulation {
         scaleMultiplier: scaleMult,
         sizeCm,
         radiusM,
+        half: halfExtents(def, scaleMult),
+        alive: def.tags.includes('flees'),
+        fleeing: false,
         state: 'world',
         pickupCooldownSec: 0,
         localPos: { x: 0, y: 0, z: 0 },
@@ -478,6 +512,19 @@ export class KatamariSimulation {
     this.facingYaw = yaw;
     this.velocity = { x: 0, y: 0, z: 0 };
     this.exploration.reset();
+    this.revealAroundKatamari();
+  }
+
+  /** Puts the ball somewhere with a given size, for tests and pictures. */
+  placeBall(x: number, z: number, yaw: number, diameterCm: number): void {
+    this.volumeCm3 = sphereVolumeCm3(diameterCm);
+    this.diameterCm = diameterCm;
+    this.coreRadiusM = diameterCm / 200;
+    this.compositeRadiusM = this.coreRadiusM;
+    this.position = { x, y: surfaceTopAt(this.climbSurfaces, x, z).y + this.coreRadiusM, z };
+    this.velocity = { x: 0, y: 0, z: 0 };
+    this.facingYaw = yaw;
+    this.grounded = true;
     this.revealAroundKatamari();
   }
 
@@ -745,7 +792,7 @@ export class KatamariSimulation {
     const speedMult = Math.min(2.45, baseSpeedMult + (turboActive ? 0.35 : 0));
     const accelMult = Math.min(3.1, (dashActive ? 2.5 : chargeBrake) * (turboActive ? 1.38 : 1));
 
-    const maxSpeed = baseMaxSpeed * speedMult;
+    const maxSpeed = baseMaxSpeed * speedMult * (this.inWater ? WATER_SPEED : 1);
     const accel = baseAccel * accelMult;
 
     this.velocity.x += (fwdX * throttle + rightX * control.strafe * 0.72) * accel * dt;
@@ -837,6 +884,13 @@ export class KatamariSimulation {
       if (this.position.y <= targetY && !launcher) this.land(targetY, -this.velocity.y);
     }
     this.groundSurfaceId = ground.surfaceId;
+    const wet =
+      this.grounded &&
+      this.climbSurfaces.some((s) => s.id === ground.surfaceId && isInWater(s, this.position.x, this.position.z));
+    if (wet && !this.inWater) {
+      this.pendingEvents.push({ type: 'splash', position: { ...this.position }, intensity: 1 });
+    }
+    this.inWater = wet;
 
     // 7. Rolling quaternion update from surface displacement (guarded against zero displacement)
     const dx = this.position.x - prevX;
@@ -898,6 +952,14 @@ export class KatamariSimulation {
     let onRamp = false;
 
     for (const s of this.climbSurfaces) {
+      if (s.kind === 'pond' && bestId === 'floor' && isInWater(s, x, z)) {
+        bestY = roundTopAt(s, x, z);
+        bestNormal = groundNormalAt(s, x, z);
+        bestId = s.id;
+        onRamp = true;
+      }
+    }
+    for (const s of this.climbSurfaces) {
       const [cx, cy, cz] = s.position;
       const [sx, sy, sz] = s.size;
       const halfX = sx * 0.5;
@@ -914,15 +976,12 @@ export class KatamariSimulation {
           bestId = s.id;
           onRamp = false;
         }
-      } else if (s.kind === 'ramp') {
-        const rampY = rampTopAt(s, x, z);
+      } else if (s.kind === 'ramp' || s.kind === 'hill') {
+        const rampY = s.kind === 'ramp' ? rampTopAt(s, x, z) : roundTopAt(s, x, z);
         // A ramp far above the foot is a wall or a bridge, not the ground.
         if (rampY <= currentFootY + this.getMaxStepClimbM(true) + STEP_TOLERANCE_M && rampY > bestY) {
-          const nx = s.rampDirection === '+x' ? -sy / sx : s.rampDirection === '-x' ? sy / sx : 0;
-          const nz = s.rampDirection === '+z' ? -sy / sz : s.rampDirection === '-z' ? sy / sz : 0;
-          const nLen = Math.hypot(nx, 1, nz);
           bestY = rampY;
-          bestNormal = { x: nx / nLen, y: 1 / nLen, z: nz / nLen };
+          bestNormal = groundNormalAt(s, x, z);
           bestId = s.id;
           onRamp = true;
         }
@@ -1232,14 +1291,25 @@ export class KatamariSimulation {
         }
       }
 
-      // Check contact with katamari
-      const dx = item.position.x - this.position.x;
-      const dy = item.position.y - this.position.y;
-      const dz = item.position.z - this.position.z;
-      const dist = Math.hypot(dx, dy, dz);
-      const contactDist = this.compositeRadiusM + item.radiusM * 0.92;
+      if (item.alive) this.runFromBall(item, dt);
 
-      if (dist >= contactDist) continue;
+      // Check contact with katamari: `out` points from the item to the ball, `gap` is the free space between them.
+      let out: Vec3;
+      let gap: number;
+      if (item.half) {
+        const center = { x: item.position.x, y: item.position.y - item.radiusM + item.half.y, z: item.position.z };
+        const reach = boxToPoint(center, item.half, item.rotationY, this.position);
+        out = reach;
+        gap = reach.dist - this.compositeRadiusM;
+      } else {
+        out = {
+          x: this.position.x - item.position.x,
+          y: this.position.y - item.position.y,
+          z: this.position.z - item.position.z,
+        };
+        gap = Math.hypot(out.x, out.y, out.z) - this.compositeRadiusM - item.radiusM * 0.92;
+      }
+      if (gap >= 0) continue;
 
       // Power-ups are always collectible on touch and transition to 'consumed'
       if (item.def.powerUp) {
@@ -1255,12 +1325,11 @@ export class KatamariSimulation {
         this.attachItem(item);
       } else if (item.pickupCooldownSec <= 0) {
         // Too big to pick up: push katamari back and evaluate hard-impact knock-off!
-        const horizDist = Math.hypot(dx, dz);
-        const nx = horizDist > 1e-5 ? -dx / horizDist : 0;
-        const nz = horizDist > 1e-5 ? -dz / horizDist : 1;
-        const overlap = contactDist - dist;
-        this.position.x += nx * overlap;
-        this.position.z += nz * overlap;
+        const horizDist = Math.hypot(out.x, out.z);
+        const nx = horizDist > 1e-5 ? out.x / horizDist : 0;
+        const nz = horizDist > 1e-5 ? out.z / horizDist : 1;
+        this.position.x -= nx * gap;
+        this.position.z -= nz * gap;
         const impactSpeed = -(this.velocity.x * nx + this.velocity.z * nz);
         if (impactSpeed > 0) {
           this.handleHardImpact(
@@ -1272,6 +1341,49 @@ export class KatamariSimulation {
         }
       }
     }
+  }
+
+  /** Moves a person or animal away from a ball that is large enough to pick it up. */
+  private runFromBall(item: WorldItemState, dt: number): void {
+    const dx = item.position.x - this.position.x;
+    const dz = item.position.z - this.position.z;
+    const free = Math.hypot(dx, dz) - this.compositeRadiusM;
+    const catchable = item.pickupCooldownSec <= 0 && item.sizeCm <= this.diameterCm * this.getEffectivePickupRatio(item);
+    if (!catchable || free > (item.fleeing ? FLEE_STOP_M : FLEE_START_M) || item.carrierId !== null) {
+      item.fleeing = false;
+      return;
+    }
+    if (item.motion?.style === 'fly') return;
+    item.fleeing = true;
+    item.motion = null;
+    const away = Math.atan2(dx, dz);
+    const rest = item.position.y - item.radiusM;
+    // Straight away first; along the obstacle when something stands in the way.
+    for (const turn of [0, 0.7, -0.7, 1.4, -1.4]) {
+      const a = away + turn;
+      const x = item.position.x + Math.sin(a) * FLEE_SPEED_MPS * dt;
+      const z = item.position.z + Math.cos(a) * FLEE_SPEED_MPS * dt;
+      const ahead = { x: item.position.x + Math.sin(a) * 0.4, z: item.position.z + Math.cos(a) * 0.4 };
+      const { y, surface } = surfaceTopAt(this.climbSurfaces, x, z);
+      if (Math.abs(y - rest) > 0.06 || surface?.motion || surface?.kind === 'pond' || !this.isFree(ahead.x, ahead.z, rest)) continue;
+      item.position = { x, y: y + item.radiusM, z };
+      item.rotationY = a;
+      return;
+    }
+  }
+
+  /** Whether a person who stands at this height can be here: inside the level and not in a wall or a high block. */
+  private isFree(x: number, z: number, footY: number): boolean {
+    const { minX, maxX, minZ, maxZ } = this.level.bounds;
+    if (x < minX + 0.3 || x > maxX - 0.3 || z < minZ + 0.3 || z > maxZ - 0.3) return false;
+    return !this.blockers.some((s) => {
+      const [cx, cy, cz] = s.position;
+      const [sx, sy, sz] = s.size;
+      return (
+        Math.abs(x - cx) < sx / 2 && Math.abs(z - cz) < sz / 2 && cy + sy / 2 > footY + 0.3 && cy - sy / 2 < footY + 1 &&
+        !(s.kind === 'ramp' && rampTopAt(s, x, z) < footY + 0.3)
+      );
+    });
   }
 
   private consumePowerUp(item: WorldItemState): void {
@@ -1315,9 +1427,10 @@ export class KatamariSimulation {
     // Transform contact offset into katamari local space and embed nicely onto shell
     const worldOffset = {
       x: item.position.x - this.position.x,
-      y: item.position.y - this.position.y,
+      y: item.position.y - (item.half ? item.radiusM - item.half.y : 0) - this.position.y,
       z: item.position.z - this.position.z,
     };
+    item.fleeing = false;
     const invBallQ = quatInverse(this.quaternion);
     const rawLocal = rotateVecByQuat(worldOffset, invBallQ);
     const rawLen = Math.hypot(rawLocal.x, rawLocal.y, rawLocal.z);

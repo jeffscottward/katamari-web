@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:frog",
+  "name": "Pond Frog",
+  "category": "prop",
+  "sizeCm": 18,
+  "weightGrams": 172,
+  "points": 22,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/frog.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.18,
+      0.111,
+      0.144
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

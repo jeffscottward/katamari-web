@@ -6,10 +6,16 @@
   "sizeCm": 18,
   "weightGrams": 172,
   "points": 18,
+  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/toy-block.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.18,
+      0.171,
+      0.18
+    ]
   },
   "sounds": {
     "pickup": "pickup_wood",

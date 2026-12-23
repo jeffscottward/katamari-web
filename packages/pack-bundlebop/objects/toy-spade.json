@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toy-spade",
+  "name": "Toy Spade",
+  "category": "prop",
+  "sizeCm": 27,
+  "weightGrams": 454,
+  "points": 24,
+  "volumeFactor": 0.08,
+  "model": {
+    "gltf": "models/toy-spade.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.085,
+      0.27,
+      0.017
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toy-bucket",
+  "name": "Sand Bucket",
+  "category": "prop",
+  "sizeCm": 24,
+  "weightGrams": 342,
+  "points": 24,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/toy-bucket.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.217,
+      0.24,
+      0.214
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

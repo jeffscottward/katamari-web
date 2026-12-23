@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:pupil-c",
+  "name": "Pupil Ayo",
+  "category": "person",
+  "sizeCm": 88,
+  "weightGrams": 7738,
+  "points": 90,
+  "volumeFactor": 0.092,
+  "model": {
+    "gltf": "models/pupil-c.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.386,
+      0.88,
+      0.254
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

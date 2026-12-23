@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:beach-ball",
+  "name": "Beach Ball",
+  "category": "prop",
+  "sizeCm": 34,
+  "weightGrams": 790,
+  "points": 34,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/beach-ball.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.32,
+      0.34,
+      0.32
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -199,7 +199,9 @@
               "ramp",
               "wall",
               "decor",
-              "launcher"
+              "launcher",
+              "hill",
+              "pond"
             ]
           },
           "position": {
@@ -284,6 +286,29 @@
                 ]
               }
             }
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}:[a-z0-9][a-z0-9_-]{0,63}$"
+          },
+          "texture": {
+            "type": "string",
+            "enum": [
+              "plain",
+              "asphalt",
+              "paving",
+              "brick",
+              "grass",
+              "dirt",
+              "sand",
+              "planks",
+              "blocks",
+              "tiles",
+              "gravel"
+            ]
           }
         }
       }
@@ -362,6 +387,11 @@
                 ]
               }
             }
+          },
+          "patternId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           }
         }
       }
@@ -475,6 +505,229 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 64
+    },
+    "zones": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "rect"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "rect": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "fromCm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "route": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "scenery": {
+      "type": "array",
+      "maxItems": 600,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "position"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}:[a-z0-9][a-z0-9_-]{0,63}$"
+          },
+          "position": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotationY": {
+            "type": "number"
+          },
+          "scale": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            ]
+          }
+        }
+      }
+    },
+    "ground": {
+      "type": "array",
+      "maxItems": 300,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "texture",
+          "color",
+          "points"
+        ],
+        "properties": {
+          "texture": {
+            "type": "string",
+            "enum": [
+              "plain",
+              "asphalt",
+              "paving",
+              "brick",
+              "grass",
+              "dirt",
+              "sand",
+              "planks",
+              "blocks",
+              "tiles",
+              "gravel"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "points": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 80,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "y": {
+            "type": "number"
+          },
+          "layer": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "border": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "widthM",
+              "heightM",
+              "color"
+            ],
+            "properties": {
+              "widthM": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "heightM": {
+                "type": "number",
+                "minimum": 0
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "maxItems": 400,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "points",
+          "widthM",
+          "color"
+        ],
+        "properties": {
+          "points": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 80,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "widthM": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "dashM": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "closed": {
+            "type": "boolean"
+          }
+        }
+      }
     }
   }
 }

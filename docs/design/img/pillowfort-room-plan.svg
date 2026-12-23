@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 672 656" width="672" height="656" font-family="system-ui, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffd447"/></marker></defs>
+<rect width="672" height="656" fill="#14161f"/><text x="20" y="34" font-size="20" font-weight="700" fill="#fff">Stage 3: Pillowfort Room (plan for card 12)</text>
+<rect x="208.0" y="384.0" width="320" height="256" fill="#9fb4d8" fill-opacity=".34" stroke="#9fb4d8" stroke-width="2"/>
+<rect x="16.0" y="416.0" width="192" height="224" fill="#e6c26a" fill-opacity=".34" stroke="#e6c26a" stroke-width="2"/>
+<rect x="16.0" y="64.0" width="224" height="352" fill="#a89ac0" fill-opacity=".34" stroke="#a89ac0" stroke-width="2"/>
+<rect x="464.0" y="64.0" width="192" height="224" fill="#c49a6c" fill-opacity=".34" stroke="#c49a6c" stroke-width="2"/>
+<rect x="528.0" y="288.0" width="128" height="352" fill="#7fc1b4" fill-opacity=".34" stroke="#7fc1b4" stroke-width="2"/>
+<rect x="240.0" y="64.0" width="224" height="320" fill="#efb3c4" fill-opacity=".34" stroke="#efb3c4" stroke-width="2"/>
+<rect x="256" y="424" width="224" height="176" fill="none" stroke="#dfe5f2" stroke-width="6" stroke-dasharray="3 7"/>
+<text x="368.0" y="516.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Oval toy railway</text>
+<rect x="40" y="448" width="144" height="160" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="112.0" y="532.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Streets made of blocks</text>
+<rect x="32" y="80" width="192" height="288" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="128.0" y="228.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Bed (roof +3 m)</text>
+<rect x="480" y="104" width="160" height="144" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="560.0" y="180.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Desk, book stairs</text>
+<ellipse cx="352.0" cy="208.0" rx="88" ry="80" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
+<ellipse cx="352.0" cy="208.0" rx="61.599999999999994" ry="56" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
+<ellipse cx="352.0" cy="208.0" rx="35.2" ry="32" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
+<text x="352.0" y="212.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Fort made of cushions</text>
+<polyline points="336.0,608.0 464.0,576.0 464.0,448.0 272.0,448.0 224.0,528.0 96.0,592.0 96.0,464.0 128.0,384.0 128.0,160.0 240.0,272.0 400.0,352.0 496.0,304.0 544.0,208.0 608.0,256.0 592.0,480.0 544.0,592.0 512.0,368.0 352.0,208.0" fill="none" stroke="#ffd447" stroke-width="5" stroke-linejoin="round" stroke-dasharray="2 9" stroke-linecap="round" marker-end="url(#a)"/>
+<circle cx="208.0" cy="528.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="208.0" y="532.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">20</text>
+<circle cx="128.0" cy="416.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="128.0" y="420.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">30</text>
+<circle cx="480.0" cy="304.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="480.0" y="308.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">45</text>
+<circle cx="528.0" cy="384.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="528.0" y="388.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">60</text>
+<text x="368.0" y="401.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Rug Railway · from 12 cm</text>
+<text x="112.0" y="433.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Block City · from 20 cm</text>
+<text x="128.0" y="81.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Under the Bed · from 30 cm</text>
+<text x="560.0" y="81.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Homework Desk +2.6 m · from 45 cm</text>
+<text x="592.0" y="305.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Shelf Street · from 60 cm</text>
+<text x="352.0" y="81.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Pillow Fort · from 80 cm</text>
+<circle cx="336.0" cy="608.0" r="9" fill="#fff"/>
+<text x="336.0" y="632.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">START</text>
+<text x="656" y="34" text-anchor="end" font-size="13" fill="#ffd447">yellow: item route · red: size gate in cm</text></svg>

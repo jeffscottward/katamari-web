@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:fish",
+  "name": "Silver Fish",
+  "category": "prop",
+  "sizeCm": 36,
+  "weightGrams": 906,
+  "points": 38,
+  "volumeFactor": 0.375,
+  "model": {
+    "gltf": "models/fish.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.106,
+      0.192,
+      0.36
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

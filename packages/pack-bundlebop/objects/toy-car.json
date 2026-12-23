@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toy-car",
+  "name": "Toy Racer",
+  "category": "prop",
+  "sizeCm": 17,
+  "weightGrams": 150,
+  "points": 18,
+  "volumeFactor": 0.611,
+  "model": {
+    "gltf": "models/toy-car.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.1,
+      0.074,
+      0.17
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

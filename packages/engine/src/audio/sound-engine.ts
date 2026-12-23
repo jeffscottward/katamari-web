@@ -267,6 +267,10 @@ export class SoundEngine {
           this.recordEvent('bounce');
           if (this.canSynthesize()) this.playSpring(150, 90, 0.12, 0.1 + 0.16 * (ev.intensity ?? 0.5));
           break;
+        case 'splash':
+          this.recordEvent('splash');
+          if (this.canSynthesize()) this.playSpring(620, 140, 0.22, 0.16);
+          break;
         case 'launch':
           this.recordEvent('launch');
           if (this.canSynthesize()) this.playSpring(180, 720, 0.34, 0.2);

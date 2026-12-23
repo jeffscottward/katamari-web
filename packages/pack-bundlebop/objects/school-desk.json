@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:school-desk",
+  "name": "School Desk",
+  "category": "prop",
+  "sizeCm": 84,
+  "weightGrams": 6920,
+  "points": 84,
+  "volumeFactor": 0.433,
+  "model": {
+    "gltf": "models/school-desk.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.824,
+      0.84,
+      0.511
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

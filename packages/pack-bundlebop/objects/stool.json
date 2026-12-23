@@ -6,10 +6,16 @@
   "sizeCm": 52,
   "weightGrams": 2189,
   "points": 54,
+  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/stool.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.52,
+      0.41,
+      0.52
+    ]
   },
   "sounds": {
     "pickup": "pickup_wood",

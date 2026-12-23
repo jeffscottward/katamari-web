@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:teacup",
+  "name": "Teacup",
+  "category": "prop",
+  "sizeCm": 14,
+  "weightGrams": 94,
+  "points": 14,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/teacup.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.14,
+      0.071,
+      0.133
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_ceramic",
+    "bump": "bump_ceramic",
+    "drop": "drop_ceramic",
+    "sfxCategory": "ceramic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

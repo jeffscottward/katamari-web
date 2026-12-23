@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 976" width="1120" height="976" font-family="system-ui, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffd447"/></marker></defs>
+<rect width="1120" height="976" fill="#14161f"/><text x="20" y="34" font-size="20" font-weight="700" fill="#fff">Stage 2: Picnic Park (plan for card 12)</text>
+<rect x="16.0" y="640.0" width="352" height="320" fill="#a9d88a" fill-opacity=".34" stroke="#a9d88a" stroke-width="2"/>
+<rect x="16.0" y="288.0" width="352" height="352" fill="#c7b277" fill-opacity=".34" stroke="#c7b277" stroke-width="2"/>
+<rect x="368.0" y="352.0" width="480" height="352" fill="#8dc5dd" fill-opacity=".34" stroke="#8dc5dd" stroke-width="2"/>
+<rect x="368.0" y="704.0" width="736" height="256" fill="#eba7b7" fill-opacity=".34" stroke="#eba7b7" stroke-width="2"/>
+<rect x="16.0" y="64.0" width="640" height="224" fill="#86c07f" fill-opacity=".34" stroke="#86c07f" stroke-width="2"/>
+<rect x="848.0" y="64.0" width="256" height="640" fill="#d7b48a" fill-opacity=".34" stroke="#d7b48a" stroke-width="2"/>
+<ellipse cx="608.0" cy="528.0" rx="208" ry="144" fill="#3aa0dc"/>
+<text x="608.0" y="532.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Lake -0.6 m, island</text>
+<ellipse cx="304.0" cy="176.0" rx="208" ry="104" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
+<ellipse cx="304.0" cy="176.0" rx="145.6" ry="72.8" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
+<ellipse cx="304.0" cy="176.0" rx="83.2" ry="41.6" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
+<text x="304.0" y="180.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Three terraces, +3 m</text>
+<rect x="64" y="352" width="256" height="224" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="192.0" y="468.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Vegetable beds in rows</text>
+<rect x="704" y="784" width="160" height="128" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="784.0" y="852.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Carousel and stalls</text>
+<rect x="920" y="240" width="144" height="160" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="992.0" y="324.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Barn</text>
+<rect x="592" y="96" width="416" height="64" fill="none" stroke="#dfe5f2" stroke-width="6" stroke-dasharray="3 7"/>
+<text x="800.0" y="132.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Miniature railway</text>
+<polyline points="80.0,896.0 320.0,832.0 208.0,704.0 208.0,544.0 112.0,416.0 272.0,352.0 384.0,432.0 400.0,608.0 560.0,688.0 624.0,752.0 784.0,752.0 976.0,832.0 976.0,640.0 944.0,416.0 784.0,288.0 624.0,224.0 368.0,272.0 304.0,176.0" fill="none" stroke="#ffd447" stroke-width="5" stroke-linejoin="round" stroke-dasharray="2 9" stroke-linecap="round" marker-end="url(#a)"/>
+<circle cx="208.0" cy="640.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="208.0" y="644.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">50</text>
+<circle cx="368.0" cy="448.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="368.0" y="452.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">75</text>
+<circle cx="592.0" cy="713.6" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="592.0" y="718.1" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">110</text>
+<circle cx="976.0" cy="704.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="976.0" y="708.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">140</text>
+<text x="192.0" y="657.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Gingham Lawn · from 30 cm</text>
+<text x="192.0" y="305.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Allotments · from 50 cm</text>
+<text x="608.0" y="369.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Boating Lake · from 75 cm</text>
+<text x="736.0" y="721.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Fairground · from 110 cm</text>
+<text x="336.0" y="81.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Bandstand Hill · from 140 cm</text>
+<text x="976.0" y="81.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Farm Gate · from 170 cm</text>
+<circle cx="80.0" cy="896.0" r="9" fill="#fff"/>
+<text x="80.0" y="920.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">START</text>
+<text x="1104" y="34" text-anchor="end" font-size="13" fill="#ffd447">yellow: item route · red: size gate in cm</text></svg>

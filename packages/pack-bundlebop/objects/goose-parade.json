@@ -6,10 +6,16 @@
   "sizeCm": 80,
   "weightGrams": 6156,
   "points": 170,
+  "volumeFactor": 0.163,
   "model": {
     "gltf": "models/goose-parade.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.301,
+      0.477,
+      0.8
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",

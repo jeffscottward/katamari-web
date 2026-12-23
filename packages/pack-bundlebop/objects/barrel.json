@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:barrel",
+  "name": "Pickle Barrel",
+  "category": "prop",
+  "sizeCm": 92,
+  "weightGrams": 8609,
+  "points": 92,
+  "volumeFactor": 0.402,
+  "model": {
+    "gltf": "models/barrel.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.702,
+      0.92,
+      0.668
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

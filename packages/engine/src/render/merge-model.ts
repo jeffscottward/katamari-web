@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { limbOf } from './people.js';
 
 /**
  * Bakes the part colors of a plain model into its vertices, so the whole object is one draw call.
@@ -10,6 +11,7 @@ export function mergeModel(root: THREE.Object3D): THREE.Group | null {
   const parts: THREE.BufferGeometry[] = [];
   let roughness = 0;
   let plain = true;
+  const limbs: Array<ReturnType<typeof limbOf>> = [];
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh || !plain) return;
@@ -28,11 +30,21 @@ export function mergeModel(root: THREE.Object3D): THREE.Group | null {
     part.applyMatrix4(mesh.matrixWorld);
     part.computeVertexNormals();
     parts.push(part);
+    limbs.push(limbOf(mesh));
     roughness += mat.roughness;
   });
-  if (!plain || parts.length < 2) {
+  if (!plain || parts.length === 0) {
     for (const p of parts) p.dispose();
     return null;
+  }
+  // Figures also carry, for every point, the limb it belongs to and the joint that limb turns around.
+  if (limbs.some((l) => l.index > 0)) {
+    parts.forEach((part, i) => {
+      const { index, pivot } = limbs[i]!;
+      const data = new Float32Array(part.getAttribute('position').count * 4);
+      for (let k = 0; k < data.length; k += 4) data.set([pivot.x, pivot.y, pivot.z, index], k);
+      part.setAttribute('aLimb', new THREE.BufferAttribute(data, 4));
+    });
   }
   const geometry = mergeGeometries(parts);
   for (const p of parts) p.dispose();

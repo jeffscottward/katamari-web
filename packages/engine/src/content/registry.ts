@@ -245,6 +245,12 @@ export class ContentRegistry {
     return this.asset('object', objectId, this.getObject(objectId)?.model.gltf);
   }
 
+  /** A scenery model: `pack:name` is the file `models/name.gltf` of that pack. */
+  resolveSceneryGltf(model: string): GltfAssetSource | undefined {
+    const [packId, name] = model.split(':');
+    return this.gltf.get(`${packId}::models/${name}.gltf`) ?? this.gltf.get(`${packId}::models/${name}.glb`);
+  }
+
   resolveCharacterGltf(characterId: string): GltfAssetSource | undefined {
     return this.asset('character', characterId, this.getCharacter(characterId)?.model.gltf);
   }

@@ -6,10 +6,16 @@
   "sizeCm": 48,
   "weightGrams": 1806,
   "points": 120,
+  "volumeFactor": 0.479,
   "model": {
     "gltf": "models/skate-cat.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.169,
+      0.48,
+      0.475
+    ]
   },
   "sounds": {
     "pickup": "pickup_wood",

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:strawberry",
+  "name": "Strawberry",
+  "category": "prop",
+  "sizeCm": 9,
+  "weightGrams": 33,
+  "points": 8,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/strawberry.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.072,
+      0.09,
+      0.072
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:goal",
+  "name": "Goal",
+  "category": "prop",
+  "sizeCm": 300,
+  "weightGrams": 146872,
+  "points": 290,
+  "volumeFactor": 0.081,
+  "model": {
+    "gltf": "models/goal.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      3,
+      2.021,
+      0.94
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

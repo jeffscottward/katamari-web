@@ -8,6 +8,7 @@ import type {
   KatamariSnapshot,
   MissionGrade,
   MissionResultSummary,
+  PhotoView,
   SimulationEvent,
 } from '@jeffscottward/katamari-engine';
 import { BUNDLEBOP_LEVELS, BUNDLEBOP_PACK } from '@jeffscottward/bundlebop-pack';
@@ -73,6 +74,9 @@ interface KatamariWindowHandle {
   reset: () => void;
   setTouchOverlayVisible: (visible: boolean) => void;
   stepManual: (dtSec: number) => KatamariSnapshot;
+  /** For pictures and tests, only in levels without a score list: a fixed camera, and a ball of any size anywhere. */
+  photoView: (view: PhotoView | null) => void;
+  placeBall: (x: number, z: number, yaw: number, diameterCm: number) => void;
   // Phase 3 Online, Multiplayer, Leaderboard & Offline Ghost hooks
   openMultiplayer: () => void;
   openLeaderboard: () => Promise<void>;
@@ -2019,6 +2023,14 @@ async function bootstrap(): Promise<void> {
       game.sceneRenderer.sync(snap, game.simulation.items, events, game.simulation.level, dtSec);
       updateHud(snap, events);
       return snap;
+    },
+    photoView: (view) => {
+      game.sceneRenderer.cameraController.photo = view;
+    },
+    placeBall: (x, z, yaw, diameterCm) => {
+      if (isOnlineLevel(game.simulation.level.id)) throw new Error('This level has a score list.');
+      game.simulation.placeBall(x, z, yaw, diameterCm);
+      game.sceneRenderer.cameraController.reset();
     },
     openMultiplayer: () => setScreen('multiplayer'),
     openLeaderboard: async () => {

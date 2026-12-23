@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:school-chair",
+  "name": "School Chair",
+  "category": "prop",
+  "sizeCm": 74,
+  "weightGrams": 5105,
+  "points": 74,
+  "volumeFactor": 0.187,
+  "model": {
+    "gltf": "models/school-chair.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.385,
+      0.74,
+      0.366
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toddler",
+  "name": "Toddler",
+  "category": "person",
+  "sizeCm": 66,
+  "weightGrams": 3879,
+  "points": 70,
+  "volumeFactor": 0.122,
+  "model": {
+    "gltf": "models/toddler.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.298,
+      0.66,
+      0.13
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

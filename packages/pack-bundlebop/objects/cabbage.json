@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:cabbage",
+  "name": "Cabbage",
+  "category": "prop",
+  "sizeCm": 28,
+  "weightGrams": 495,
+  "points": 28,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/cabbage.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.28,
+      0.208,
+      0.277
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

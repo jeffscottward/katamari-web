@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:swing",
+  "name": "Swing Set",
+  "category": "prop",
+  "sizeCm": 250,
+  "weightGrams": 94821,
+  "points": 260,
+  "volumeFactor": 0.138,
+  "model": {
+    "gltf": "models/swing.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      2.5,
+      2.071,
+      1.087
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -6,10 +6,16 @@
   "sizeCm": 46,
   "weightGrams": 1631,
   "points": 130,
+  "volumeFactor": 0.369,
   "model": {
     "gltf": "models/paper-plane.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.46,
+      0.134,
+      0.424
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",

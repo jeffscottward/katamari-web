@@ -6,10 +6,16 @@
   "sizeCm": 90,
   "weightGrams": 8166,
   "points": 220,
+  "volumeFactor": 0.08,
   "model": {
     "gltf": "models/toy-train.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.191,
+      0.394,
+      0.9
+    ]
   },
   "sounds": {
     "pickup": "pickup_metal",

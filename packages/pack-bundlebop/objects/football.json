@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:football",
+  "name": "Football",
+  "category": "prop",
+  "sizeCm": 26,
+  "weightGrams": 415,
+  "points": 30,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/football.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.25,
+      0.26,
+      0.256
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

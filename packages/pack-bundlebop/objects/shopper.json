@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:shopper",
+  "name": "Shopper",
+  "category": "person",
+  "sizeCm": 108,
+  "weightGrams": 12649,
+  "points": 125,
+  "volumeFactor": 0.08,
+  "model": {
+    "gltf": "models/shopper.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.473,
+      1.08,
+      0.233
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

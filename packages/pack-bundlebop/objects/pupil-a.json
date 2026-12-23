@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:pupil-a",
+  "name": "Pupil Pim",
+  "category": "person",
+  "sizeCm": 88,
+  "weightGrams": 7738,
+  "points": 90,
+  "volumeFactor": 0.105,
+  "model": {
+    "gltf": "models/pupil-a.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.413,
+      0.88,
+      0.272
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

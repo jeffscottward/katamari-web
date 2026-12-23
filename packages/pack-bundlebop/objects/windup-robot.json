@@ -6,10 +6,16 @@
   "sizeCm": 44,
   "weightGrams": 1466,
   "points": 110,
+  "volumeFactor": 0.353,
   "model": {
     "gltf": "models/windup-robot.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.224,
+      0.44,
+      0.222
+    ]
   },
   "sounds": {
     "pickup": "pickup_electronic",

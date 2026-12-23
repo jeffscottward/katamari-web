@@ -6,10 +6,16 @@
   "sizeCm": 230,
   "weightGrams": 77624,
   "points": 220,
+  "volumeFactor": 0.08,
   "model": {
     "gltf": "models/street-lamp.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.522,
+      2.3,
+      0.452
+    ]
   },
   "sounds": {
     "pickup": "pickup_metal",

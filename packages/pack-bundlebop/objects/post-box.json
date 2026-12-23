@@ -6,10 +6,16 @@
   "sizeCm": 120,
   "weightGrams": 16289,
   "points": 125,
+  "volumeFactor": 0.084,
   "model": {
     "gltf": "models/post-box.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.594,
+      1.2,
+      0.535
+    ]
   },
   "sounds": {
     "pickup": "pickup_metal",

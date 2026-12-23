@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:backpack",
+  "name": "School Backpack",
+  "category": "prop",
+  "sizeCm": 44,
+  "weightGrams": 1466,
+  "points": 46,
+  "volumeFactor": 0.524,
+  "model": {
+    "gltf": "models/backpack.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.328,
+      0.44,
+      0.225
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -6,10 +6,16 @@
   "sizeCm": 70,
   "weightGrams": 4468,
   "points": 72,
+  "volumeFactor": 0.297,
   "model": {
     "gltf": "models/bin.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.448,
+      0.7,
+      0.448
+    ]
   },
   "sounds": {
     "pickup": "pickup_metal",

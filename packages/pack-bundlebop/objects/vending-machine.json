@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:vending-machine",
+  "name": "Drinks Machine",
+  "category": "prop",
+  "sizeCm": 185,
+  "weightGrams": 46032,
+  "points": 190,
+  "volumeFactor": 0.085,
+  "model": {
+    "gltf": "models/vending-machine.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.97,
+      1.85,
+      0.789
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_electronic",
+    "bump": "bump_electronic",
+    "drop": "drop_electronic",
+    "sfxCategory": "electronic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

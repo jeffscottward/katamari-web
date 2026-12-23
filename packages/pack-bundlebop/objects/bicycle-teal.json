@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:bicycle-teal",
+  "name": "Teal Bicycle",
+  "category": "prop",
+  "sizeCm": 160,
+  "weightGrams": 32489,
+  "points": 165,
+  "volumeFactor": 0.08,
+  "model": {
+    "gltf": "models/bicycle-teal.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.485,
+      0.929,
+      1.6
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

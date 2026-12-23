@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:pencil",
+  "name": "Pencil",
+  "category": "prop",
+  "sizeCm": 19,
+  "weightGrams": 195,
+  "points": 16,
+  "volumeFactor": 0.08,
+  "model": {
+    "gltf": "models/pencil.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.19,
+      0.032,
+      0.028
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

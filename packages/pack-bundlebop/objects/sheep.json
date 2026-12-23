@@ -2,14 +2,20 @@
   "schemaVersion": "1.0.0",
   "id": "bundlebop:sheep",
   "name": "Card Sheep",
-  "category": "prop",
+  "category": "animal",
   "sizeCm": 62,
   "weightGrams": 3339,
   "points": 70,
+  "volumeFactor": 0.567,
   "model": {
     "gltf": "models/sheep.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.365,
+      0.434,
+      0.62
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",
@@ -18,7 +24,8 @@
     "sfxCategory": "soft"
   },
   "tags": [
-    "prop"
+    "animal",
+    "flees"
   ],
   "license": "CC0-1.0",
   "author": "Bundlebop contributors"

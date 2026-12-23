@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:bread",
+  "name": "Market Loaf",
+  "category": "prop",
+  "sizeCm": 32,
+  "weightGrams": 683,
+  "points": 32,
+  "volumeFactor": 0.3,
+  "model": {
+    "gltf": "models/bread.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.134,
+      0.096,
+      0.32
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

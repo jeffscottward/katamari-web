@@ -6,10 +6,16 @@
   "sizeCm": 9,
   "weightGrams": 33,
   "points": 8,
+  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/plum.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.076,
+      0.09,
+      0.066
+    ]
   },
   "sounds": {
     "pickup": "pickup_organic",

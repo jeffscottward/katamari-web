@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:school-book",
+  "name": "Sum Book",
+  "category": "prop",
+  "sizeCm": 26,
+  "weightGrams": 415,
+  "points": 26,
+  "volumeFactor": 0.361,
+  "model": {
+    "gltf": "models/school-book.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.186,
+      0.055,
+      0.26
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

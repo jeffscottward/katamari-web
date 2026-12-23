@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:carrot",
+  "name": "Carrot",
+  "category": "prop",
+  "sizeCm": 20,
+  "weightGrams": 221,
+  "points": 17,
+  "volumeFactor": 0.223,
+  "model": {
+    "gltf": "models/carrot.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.2,
+      0.078,
+      0.048
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

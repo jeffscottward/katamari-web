@@ -2,14 +2,20 @@
   "schemaVersion": "1.0.0",
   "id": "bundlebop:dog",
   "name": "Sausage Dog",
-  "category": "prop",
+  "category": "animal",
   "sizeCm": 38,
   "weightGrams": 1031,
   "points": 46,
+  "volumeFactor": 0.256,
   "model": {
     "gltf": "models/dog.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.087,
+      0.178,
+      0.38
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",
@@ -18,7 +24,8 @@
     "sfxCategory": "soft"
   },
   "tags": [
-    "prop"
+    "animal",
+    "flees"
   ],
   "license": "CC0-1.0",
   "author": "Bundlebop contributors"

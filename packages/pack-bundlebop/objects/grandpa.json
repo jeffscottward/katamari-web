@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:grandpa",
+  "name": "Grandpa",
+  "category": "person",
+  "sizeCm": 104,
+  "weightGrams": 11554,
+  "points": 120,
+  "volumeFactor": 0.08,
+  "model": {
+    "gltf": "models/grandpa.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.483,
+      1.04,
+      0.221
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

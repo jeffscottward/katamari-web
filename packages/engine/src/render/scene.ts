@@ -23,6 +23,9 @@ import { applyCustomization, customizableRegions } from './character-style.js';
 import type { ItemView } from './item-stage.js';
 import { ItemStage } from './item-stage.js';
 import { Showroom } from './showroom.js';
+import { ItemBatches, liesStill } from './item-batches.js';
+import { Figure, type Mood } from './people.js';
+import { StageSet } from './stage-set.js';
 import { LOW_POLY, SurfaceStyler } from './surface-style.js';
 
 export interface RemotePlayerVisualState {
@@ -115,6 +118,8 @@ export class KatamariSceneRenderer {
 
   private readonly loader = new GLTFLoader();
   private readonly gltfTemplateCache = new Map<string, THREE.Group>();
+  /** Objects whose template is a single mesh. */
+  private readonly mergedTemplates = new Set<string>();
   private readonly worldItemMeshes = new Map<string, THREE.Object3D>();
   /** Metres from an item's centre down to the lowest point of its model. */
   private readonly itemBaseDrop = new Map<string, number>();
@@ -135,6 +140,10 @@ export class KatamariSceneRenderer {
   private readonly surfaceMeshes: Array<{ mesh: THREE.Object3D; surface: LevelSurfaceDef }> = [];
   private readonly itemLooks = new Map<string, { objectId: string; category?: SfxCategory; sizeM: number }>();
   private gridHelper: THREE.GridHelper | null = null;
+  /** Ground and scenery of a level that brings its own. */
+  private stage: StageSet | null = null;
+  private readonly batches = new ItemBatches();
+  private readonly figures = new Map<string, Figure>();
   private lights: { ambient: THREE.HemisphereLight; sun: THREE.DirectionalLight; level: KatamariLevelDef } | null = null;
   private environment: THREE.WebGLRenderTarget | null = null;
   private visualStyle: string = LOW_POLY;
@@ -215,6 +224,7 @@ export class KatamariSceneRenderer {
 
     this.scene.add(this.levelGroup);
     this.scene.add(this.itemsGroup);
+    this.scene.add(this.batches.group);
     this.scene.add(this.remoteGroup);
     this.scene.add(this.katamariGroup);
     this.scene.add(this.pusherPivot);
@@ -344,6 +354,10 @@ export class KatamariSceneRenderer {
 
   private applyPhotoLook(): void {
     for (const { mesh, surface } of this.surfaceMeshes) this.styler.styleSurface(mesh, surface);
+    for (const { mesh, tag } of this.stage?.parts ?? []) this.styler.styleStagePart(mesh, tag);
+    for (const { mesh, item } of this.batches.kinds()) {
+      this.styler.styleObject(mesh, item.def.sounds.sfxCategory, item.def.sizeCm / 100 / (item.def.model.scale ?? 1));
+    }
     for (const [id, look] of this.itemLooks) {
       const obj = this.worldItemMeshes.get(id);
       if (obj) this.styler.styleObject(obj, look.category, look.sizeM);
@@ -371,11 +385,12 @@ export class KatamariSceneRenderer {
     }
     this.itemStage.evict(ids);
     for (const id of ids) {
-      for (const kind of ['obj', 'char', 'skin']) {
+      for (const kind of ['obj', 'char', 'skin', 'set']) {
         const key = `${kind}::${id}`;
         const template = this.gltfTemplateCache.get(key);
         if (!template) continue;
         this.gltfTemplateCache.delete(key);
+        this.mergedTemplates.delete(id);
         this.disposeTemplate(template);
       }
     }
@@ -583,6 +598,7 @@ export class KatamariSceneRenderer {
     gltf.scene.traverse((o) => (o.userData = {}));
     // Levels hold hundreds of objects: one draw call each instead of one per colored part.
     const merged = cacheKey.startsWith('obj::') ? mergeModel(gltf.scene) : null;
+    if (merged) this.mergedTemplates.add(cacheKey.slice(5));
     if (merged) this.disposeGroupResources(gltf.scene);
     const template = merged ?? gltf.scene;
     this.gltfTemplateCache.set(cacheKey, template);
@@ -611,6 +627,7 @@ export class KatamariSceneRenderer {
         }
       }),
     );
+    const scenery = await this.loadScenery(level, registry);
     if (this.disposed || token !== this.levelLoadToken) return;
 
     this.clearLevel();
@@ -624,8 +641,11 @@ export class KatamariSceneRenderer {
     const cz = (level.bounds.minZ + level.bounds.maxZ) * 0.5;
 
     // Sky & atmospheric lighting
+    const isStage = StageSet.isStage(level);
     this.scene.background = new THREE.Color(level.skyColor);
-    this.scene.fog = new THREE.Fog(level.skyColor, maxSpan * 0.9, maxSpan * 2.4);
+    this.scene.fog = isStage
+      ? new THREE.Fog(new THREE.Color('#f4f1e6').lerp(new THREE.Color(level.skyColor), 0.35), 30, 135)
+      : new THREE.Fog(level.skyColor, maxSpan * 0.9, maxSpan * 2.4);
 
     const hemi = new THREE.HemisphereLight(
       new THREE.Color(level.lighting.ambientColor),
@@ -640,7 +660,8 @@ export class KatamariSceneRenderer {
     );
     sun.position.set(...level.lighting.sunPosition);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    const shadowSide = isStage ? 2048 : 1024;
+    sun.shadow.mapSize.set(shadowSide, shadowSide);
     sun.shadow.camera.near = 2;
     sun.shadow.camera.far = Math.max(52, maxSpan * 2.2);
     const d = maxSpan * 0.65;
@@ -649,63 +670,57 @@ export class KatamariSceneRenderer {
     sun.shadow.camera.top = d;
     sun.shadow.camera.bottom = -d;
     sun.shadow.bias = -0.0005;
-    this.levelGroup.add(sun);
+    this.levelGroup.add(sun, sun.target);
     this.lights = { ambient: hemi, sun, level };
+    if (isStage) {
+      this.stage = new StageSet(level, scenery.models);
+      this.levelGroup.add(this.stage.group);
+    }
 
     // Build stylized room surfaces (floors, rugs, platforms, true wedge ramps, walls, windows)
     for (const surface of level.surfaces) {
-      const mesh = this.createSurfaceMesh(surface);
+      const model = surface.model ? scenery.models.get(surface.model) : undefined;
+      // Without its scenery a level shows what the ball bumps into, so nothing is invisible.
+      const drawnByStage = isStage && surface.kind !== 'launcher' && !surface.motion && !(surface.hidden && !scenery.complete);
+      if (!model && ((surface.hidden && scenery.complete) || drawnByStage)) continue;
+      let mesh: THREE.Object3D;
+      if (model && this.stage) {
+        // Models stand on their origin; a surface is placed by its middle.
+        const body = this.stage.movingModel(model);
+        body.position.y = -surface.size[1] / 2;
+        mesh = new THREE.Group().add(body);
+        mesh.position.set(...surface.position);
+      } else mesh = this.createSurfaceMesh(surface);
       this.surfaceMeshes.push({ mesh, surface });
       this.levelGroup.add(mesh);
     }
 
-    // Subtle floor grid accent lines scaled dynamically to level bounds
-    const gridDivs = Math.max(12, Math.round(maxSpan));
-    const gridHelper = new THREE.GridHelper(maxSpan, gridDivs, 0xc79563, 0xd8a877);
-    gridHelper.position.set(cx, 0.003, cz);
-    const gridMats = Array.isArray(gridHelper.material)
-      ? gridHelper.material
-      : [gridHelper.material];
-    for (const m of gridMats) {
-      m.transparent = true;
-      m.opacity = 0.22;
+    if (!isStage) {
+      // Subtle floor grid accent lines scaled dynamically to level bounds
+      const gridDivs = Math.max(12, Math.round(maxSpan));
+      const gridHelper = new THREE.GridHelper(maxSpan, gridDivs, 0xc79563, 0xd8a877);
+      gridHelper.position.set(cx, 0.003, cz);
+      const gridMats = Array.isArray(gridHelper.material)
+        ? gridHelper.material
+        : [gridHelper.material];
+      for (const m of gridMats) {
+        m.transparent = true;
+        m.opacity = 0.22;
+      }
+      this.levelGroup.add(gridHelper);
+      this.gridHelper = gridHelper;
     }
-    this.levelGroup.add(gridHelper);
-    this.gridHelper = gridHelper;
 
-    // Spawn item instances from preloaded templates
     for (const item of items) {
-      const template = this.gltfTemplateCache.get(`obj::${item.objectId}`);
-      let meshObj: THREE.Object3D;
-      if (template) {
-        meshObj = template.clone(true);
-      } else {
-        // Fallback geometric primitive if a pack object omits GLTF in a custom test
-        const fallback = new THREE.Mesh(
-          new THREE.BoxGeometry(item.radiusM * 2, item.radiusM * 2, item.radiusM * 2),
-          new THREE.MeshStandardMaterial({ color: 0xf43f5e, flatShading: true }),
-        );
-        fallback.castShadow = true;
-        fallback.receiveShadow = true;
-        this.ownedFallbackMeshes.push(fallback);
-        meshObj = fallback;
-      }
-      const scale = (item.def.model.scale ?? 1) * item.scaleMultiplier;
-      meshObj.scale.setScalar(scale);
-      const drop = modelBaseDrop(meshObj, item.radiusM);
-      this.itemBaseDrop.set(item.instanceId, drop);
-      placeOnSurface(meshObj, item, level.surfaces, item.rotationY, drop);
-
-      this.worldItemMeshes.set(item.instanceId, meshObj);
-      if (!item.def.powerUp) {
-        this.itemLooks.set(item.instanceId, {
-          objectId: item.objectId,
-          category: item.def.sounds.sfxCategory,
-          sizeM: item.def.sizeCm / 100 / (item.def.model.scale ?? 1),
-        });
-      }
-      this.itemsGroup.add(meshObj);
+      if (item.def.powerUp) continue;
+      this.itemLooks.set(item.instanceId, {
+        objectId: item.objectId,
+        category: item.def.sounds.sfxCategory,
+        sizeM: item.def.sizeCm / 100 / (item.def.model.scale ?? 1),
+      });
     }
+    this.batches.build(items, (id) => this.mergedTemplates.has(id) ? this.gltfTemplateCache.get(`obj::${id}`) : undefined, level.surfaces);
+    for (const item of items) if (!this.batches.has(item.instanceId)) this.spawnItem(item, level.surfaces);
 
     // Load requested or default playable rigged character
     const targetCharId = characterId ?? this.activeCharacterId ?? registry.getAllCharacters()[0]?.id;
@@ -719,7 +734,80 @@ export class KatamariSceneRenderer {
       if (template) this.itemStage.add(id, template);
     }
     this.applyVisualStyle();
+    this.cameraController.setBlockers(level.surfaces);
     this.cameraController.reset();
+  }
+
+  /** Models of houses, trees and trains. `complete` is false when one is missing or broken. */
+  private async loadScenery(level: KatamariLevelDef, registry: ContentRegistry) {
+    const models = new Map<string, THREE.Object3D>();
+    await Promise.all(
+      StageSet.modelsOf(level).map(async (name) => {
+        const source = registry.resolveSceneryGltf(name);
+        try {
+          if (source) models.set(name, await this.loadGltfTemplate(`set::${name}`, source));
+          else console.warn(`Scenery "${name}" is not in any loaded pack`);
+        } catch (err) {
+          console.warn(`Scenery "${name}" did not load`, err);
+        }
+      }),
+    );
+    return { models, complete: models.size === StageSet.modelsOf(level).length };
+  }
+
+  /** Gives an item its own mesh. */
+  private spawnItem(item: WorldItemState, surfaces: readonly LevelSurfaceDef[]): THREE.Object3D {
+    const template = this.gltfTemplateCache.get(`obj::${item.objectId}`);
+    let meshObj: THREE.Object3D;
+    if (template) {
+      meshObj = template.clone(true);
+      const figure = Figure.of(meshObj, (item.motionOrigin.x * 1.7 + item.motionOrigin.z * 2.3) % 10);
+      if (figure) this.figures.set(item.instanceId, figure);
+    } else {
+      // Fallback geometric primitive if a pack object omits GLTF in a custom test
+      const fallback = new THREE.Mesh(
+        new THREE.BoxGeometry(item.radiusM * 2, item.radiusM * 2, item.radiusM * 2),
+        new THREE.MeshStandardMaterial({ color: 0xf43f5e, flatShading: true }),
+      );
+      fallback.castShadow = true;
+      fallback.receiveShadow = true;
+      this.ownedFallbackMeshes.push(fallback);
+      meshObj = fallback;
+    }
+    const scale = (item.def.model.scale ?? 1) * item.scaleMultiplier;
+    meshObj.scale.setScalar(scale);
+    const drop = modelBaseDrop(meshObj, item.radiusM);
+    this.itemBaseDrop.set(item.instanceId, drop);
+    placeOnSurface(meshObj, item, surfaces, item.rotationY, drop);
+
+    this.worldItemMeshes.set(item.instanceId, meshObj);
+    if (!item.def.powerUp) {
+      this.itemLooks.set(item.instanceId, {
+        category: item.def.sounds.sfxCategory,
+        sizeM: item.def.sizeCm / 100 / (item.def.model.scale ?? 1),
+      });
+    }
+    this.itemsGroup.add(meshObj);
+    return meshObj;
+  }
+
+  /** Keeps the shadow map around the ball, so that shadows stay sharp in a large level. */
+  private followSun(x: number, y: number, z: number, radiusM: number): void {
+    if (!this.lights || !this.stage) return;
+    const { sun, level } = this.lights;
+    const half = 13 + radiusM * 16;
+    const camera = sun.shadow.camera;
+    if (Math.abs(camera.right - half) > half * 0.12) {
+      camera.left = camera.bottom = -half;
+      camera.right = camera.top = half;
+      camera.updateProjectionMatrix();
+    }
+    // Whole shadow pixels only; a smooth move would make the edges crawl.
+    const texel = (camera.right * 2) / sun.shadow.mapSize.x;
+    const snap = (n: number) => Math.round(n / (texel * 8)) * texel * 8;
+    sun.target.position.set(snap(x), y, snap(z));
+    const dir = new THREE.Vector3(...level.lighting.sunPosition).normalize();
+    sun.position.copy(sun.target.position).addScaledVector(dir, 45);
   }
 
   /** Hot-swaps the active rigged pusher character without reloading the level. */
@@ -849,6 +937,10 @@ export class KatamariSceneRenderer {
     this.styler.restore();
     this.surfaceMeshes.length = 0;
     this.itemLooks.clear();
+    this.batches.clear();
+    for (const figure of this.figures.values()) figure.dispose();
+    this.figures.clear();
+    this.stage = null;
     this.gridHelper = null;
     this.lights = null;
     this.disposeGroupResources(this.levelGroup);
@@ -1175,8 +1267,20 @@ export class KatamariSceneRenderer {
 
     // 2. Sync world vs stuck vs consumed meshes
     for (const item of items) {
+      if (this.batches.has(item.instanceId)) {
+        if (liesStill(item)) continue;
+        this.batches.release(item.instanceId);
+        const own = this.spawnItem(item, level.surfaces);
+        const look = this.itemLooks.get(item.instanceId);
+        if (look && this.styler.active) this.styler.styleObject(own, look.category, look.sizeM);
+      }
       const obj = this.worldItemMeshes.get(item.instanceId);
       if (!obj) continue;
+      const figure = this.figures.get(item.instanceId);
+      if (figure && item.state !== 'consumed') {
+        const mood: Mood = item.state === 'stuck' ? 'stuck' : item.fleeing ? 'flee' : item.motion ? 'walk' : 'idle';
+        figure.update(mood, this.visualTimeSec, dtSec, item.radiusM * 2, item.motion?.speedMps);
+      }
 
       if (item.state === 'consumed') {
         obj.visible = false;
@@ -1216,7 +1320,7 @@ export class KatamariSceneRenderer {
             ? item.rotationY + this.visualTimeSec * 1.1
             : item.rotationY;
         placeOnSurface(obj, item, level.surfaces, spinY, this.itemBaseDrop.get(item.instanceId) ?? item.radiusM);
-        if (item.motion) {
+        if (item.motion && !(figure && item.motion.style === 'walk')) {
           const phase = item.motionOrigin.x * 1.7 + item.motionOrigin.z;
           applyMotionStyle(obj, item.motion.style ?? 'roll', this.visualTimeSec, phase, item.radiusM * 2);
         }
@@ -1268,6 +1372,9 @@ export class KatamariSceneRenderer {
       } else if (ev.type === 'bounce') {
         this.cameraController.addShake((ev.intensity ?? 0.3) * 0.4);
         this.spawnDustPuffs(ev.position, 0xfff4dc, 4);
+      } else if (ev.type === 'splash') {
+        this.spawnRingBurst(ev.position, 0xe6f7ff, 2.6);
+        this.spawnDustPuffs(ev.position, 0xbfe8ff, 7);
       } else if (ev.type === 'launch') {
         this.spawnRingBurst(ev.position, 0xf58fb0, 2.2);
       } else if (ev.type === 'knockoff') {
@@ -1313,6 +1420,9 @@ export class KatamariSceneRenderer {
 
     this.updateEffects(dtSec);
 
+    this.stage?.update(this.visualTimeSec);
+    this.followSun(snapshot.position.x, snapshot.position.y - snapshot.coreRadiusM, snapshot.position.z, snapshot.compositeRadiusM);
+
     // 6. Update camera and render frame
     this.cameraController.update(snapshot, level.bounds, dtSec);
     this.renderer.render(this.scene, this.cameraController.camera);
@@ -1338,7 +1448,9 @@ export class KatamariSceneRenderer {
         placeOnSurface(obj, item, level.surfaces, this.visualTimeSec * 1.4, this.itemBaseDrop.get(item.instanceId) ?? item.radiusM);
       }
     }
-    this.cameraController.updateAttractOrbit(level.bounds, this.visualTimeSec);
+    this.stage?.update(this.visualTimeSec);
+    this.followSun((level.bounds.minX + level.bounds.maxX) / 2, 0, (level.bounds.minZ + level.bounds.maxZ) / 2, 1.2);
+    this.cameraController.updateAttractOrbit(level.bounds, this.visualTimeSec, this.stage !== null);
     this.renderer.render(this.scene, this.cameraController.camera);
   }
 

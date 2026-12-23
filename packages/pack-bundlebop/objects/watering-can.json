@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:watering-can",
+  "name": "Watering Can",
+  "category": "prop",
+  "sizeCm": 40,
+  "weightGrams": 1166,
+  "points": 40,
+  "volumeFactor": 0.306,
+  "model": {
+    "gltf": "models/watering-can.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.177,
+      0.201,
+      0.4
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

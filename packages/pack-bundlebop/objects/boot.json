@@ -6,10 +6,16 @@
   "sizeCm": 22,
   "weightGrams": 278,
   "points": 22,
+  "volumeFactor": 0.85,
   "model": {
     "gltf": "models/boot.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.122,
+      0.219,
+      0.22
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",

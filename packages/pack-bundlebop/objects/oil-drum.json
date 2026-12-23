@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:oil-drum",
+  "name": "Paint Drum",
+  "category": "prop",
+  "sizeCm": 98,
+  "weightGrams": 10018,
+  "points": 98,
+  "volumeFactor": 0.321,
+  "model": {
+    "gltf": "models/oil-drum.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.653,
+      0.98,
+      0.65
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

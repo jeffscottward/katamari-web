@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:ticket-gate",
+  "name": "Ticket Gate",
+  "category": "prop",
+  "sizeCm": 116,
+  "weightGrams": 15016,
+  "points": 118,
+  "volumeFactor": 0.207,
+  "model": {
+    "gltf": "models/ticket-gate.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.744,
+      0.982,
+      1.16
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_electronic",
+    "bump": "bump_electronic",
+    "drop": "drop_electronic",
+    "sfxCategory": "electronic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

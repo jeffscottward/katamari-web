@@ -3,6 +3,8 @@ export type SchemaVersion = '1.0.0';
 export type MissionGrade = 'S' | 'A' | 'B' | 'C' | 'TRY_AGAIN';
 
 export type Vec3Tuple = [number, number, number];
+/** x and z on the ground. */
+export type Vec2Tuple = [number, number];
 
 export type ColliderKind = 'sphere' | 'box' | 'capsule';
 
@@ -21,6 +23,7 @@ export interface ObjectModelRef {
   scale?: number;
   offset?: Vec3Tuple;
   collider?: ColliderKind;
+  /** Width, height and depth in metres. With it the ball meets the real box of the object instead of a sphere. */
   colliderExtents?: Vec3Tuple;
   pbrAsset?: string;
 }
@@ -64,7 +67,24 @@ export interface KatamariObjectDef {
   author: string;
 }
 
-export type SurfaceKind = 'floor' | 'rug' | 'platform' | 'ramp' | 'wall' | 'decor' | 'launcher';
+/** `hill` and `pond` are ellipses inside their box: a round rise, and a round hollow below the floor. */
+export type SurfaceKind = 'floor' | 'rug' | 'platform' | 'ramp' | 'wall' | 'decor' | 'launcher' | 'hill' | 'pond';
+
+/** Patterns that the renderer draws on the ground and on scenery, without image files. */
+export const GROUND_TEXTURES = [
+  'plain',
+  'asphalt',
+  'paving',
+  'brick',
+  'grass',
+  'dirt',
+  'sand',
+  'planks',
+  'blocks',
+  'tiles',
+  'gravel',
+] as const;
+export type GroundTexture = (typeof GROUND_TEXTURES)[number];
 export type RampDirection = '+x' | '-x' | '+z' | '-z';
 
 export type MotionStyle = 'walk' | 'roll' | 'hop' | 'fly';
@@ -92,6 +112,51 @@ export interface LevelSurfaceDef {
   launchSpeedMps?: number;
   /** A moving platform carries the ball that stands on it. */
   motion?: MotionPathDef;
+  /** Only for collisions: scenery or ground shows this place. */
+  hidden?: boolean;
+  /** Scenery model (`pack:name`) that is drawn instead of a box, also while it moves. */
+  model?: string;
+  texture?: GroundTexture;
+}
+
+/** A named part of a stage. */
+export interface LevelZoneDef {
+  id: string;
+  name: string;
+  /** minX, minZ, maxX, maxZ */
+  rect: [number, number, number, number];
+  /** Ball size in cm at which the zone is meant to open. */
+  fromCm?: number;
+}
+
+/** A model that never sticks to the ball. `pack:name` is the file `models/name.gltf` of that pack. */
+export interface LevelSceneryDef {
+  model: string;
+  position: Vec3Tuple;
+  rotationY?: number;
+  scale?: number | Vec3Tuple;
+}
+
+/** A flat piece of painted ground. */
+export interface LevelGroundDef {
+  texture: GroundTexture;
+  color: string;
+  points: Vec2Tuple[];
+  /** Height in metres of the surface it lies on. */
+  y?: number;
+  /** Pieces with a higher layer cover pieces with a lower one. */
+  layer?: number;
+  /** A kerb around the piece. */
+  border?: { widthM: number; heightM: number; color: string };
+}
+
+/** A painted line, for example the edge of a road or a chalk drawing. */
+export interface LevelLineDef {
+  points: Vec2Tuple[];
+  widthM: number;
+  color: string;
+  dashM?: number;
+  closed?: boolean;
 }
 
 export interface LevelPlacementDef {
@@ -101,6 +166,8 @@ export interface LevelPlacementDef {
   rotationY?: number;
   scaleMultiplier?: number;
   motion?: MotionPathDef;
+  /** Name of the row, ring or scene that this object was placed with. */
+  patternId?: string;
 }
 
 export interface LevelObjectiveDef {
@@ -156,6 +223,12 @@ export interface KatamariLevelDef {
   lighting: LevelLightingDef;
   surfaces: LevelSurfaceDef[];
   placements: LevelPlacementDef[];
+  zones?: LevelZoneDef[];
+  /** The way through the stage, as points on the ground. */
+  route?: Vec2Tuple[];
+  scenery?: LevelSceneryDef[];
+  ground?: LevelGroundDef[];
+  lines?: LevelLineDef[];
   objectives?: LevelObjectiveDef[];
   story?: LevelStoryDef;
   /** Track to play when the level has no story block. */

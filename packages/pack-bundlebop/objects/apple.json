@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:apple",
+  "name": "Apple",
+  "category": "prop",
+  "sizeCm": 11,
+  "weightGrams": 53,
+  "points": 9,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/apple.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.104,
+      0.11,
+      0.102
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

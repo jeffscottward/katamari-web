@@ -2,14 +2,20 @@
   "schemaVersion": "1.0.0",
   "id": "bundlebop:tuba-player",
   "name": "Tuba Player",
-  "category": "prop",
+  "category": "person",
   "sizeCm": 115,
   "weightGrams": 14707,
   "points": 140,
+  "volumeFactor": 0.102,
   "model": {
     "gltf": "models/tuba-player.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.773,
+      1.15,
+      0.457
+    ]
   },
   "sounds": {
     "pickup": "pickup_metal",
@@ -18,7 +24,8 @@
     "sfxCategory": "metal"
   },
   "tags": [
-    "prop"
+    "person",
+    "flees"
   ],
   "license": "CC0-1.0",
   "author": "Bundlebop contributors"

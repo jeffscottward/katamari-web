@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:black-cat",
+  "name": "Midnight Cat",
+  "category": "animal",
+  "sizeCm": 28,
+  "weightGrams": 495,
+  "points": 36,
+  "volumeFactor": 0.42,
+  "model": {
+    "gltf": "models/black-cat.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.075,
+      0.184,
+      0.28
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "animal",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

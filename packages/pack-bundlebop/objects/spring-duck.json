@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:spring-duck",
+  "name": "Spring Duck",
+  "category": "prop",
+  "sizeCm": 96,
+  "weightGrams": 9535,
+  "points": 100,
+  "volumeFactor": 0.316,
+  "model": {
+    "gltf": "models/spring-duck.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.494,
+      0.96,
+      0.812
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

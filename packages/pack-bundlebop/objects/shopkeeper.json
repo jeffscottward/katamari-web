@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:shopkeeper",
+  "name": "Shopkeeper",
+  "category": "person",
+  "sizeCm": 112,
+  "weightGrams": 13803,
+  "points": 130,
+  "volumeFactor": 0.08,
+  "model": {
+    "gltf": "models/shopkeeper.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.464,
+      1.12,
+      0.234
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

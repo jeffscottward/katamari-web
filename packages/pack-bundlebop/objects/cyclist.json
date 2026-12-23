@@ -6,10 +6,16 @@
   "sizeCm": 125,
   "weightGrams": 17965,
   "points": 200,
+  "volumeFactor": 0.115,
   "model": {
     "gltf": "models/cyclist.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.449,
+      1.25,
+      1.045
+    ]
   },
   "sounds": {
     "pickup": "pickup_metal",

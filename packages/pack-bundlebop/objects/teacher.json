@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:teacher",
+  "name": "Teacher",
+  "category": "person",
+  "sizeCm": 116,
+  "weightGrams": 15016,
+  "points": 145,
+  "volumeFactor": 0.08,
+  "model": {
+    "gltf": "models/teacher.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.484,
+      1.16,
+      0.233
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

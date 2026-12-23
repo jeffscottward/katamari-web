@@ -185,6 +185,14 @@ export class SurfaceStyler {
     this.apply(root, byTag ?? byKind, null);
   }
 
+  /** Ground and scenery of a stage. `tag` is the name of the ground pattern, or `scenery`. */
+  styleStagePart(mesh: THREE.Mesh, tag: string): void {
+    if (!this.def) return;
+    const tags = this.def.materialTags ?? {};
+    const name = Object.hasOwn(tags, tag) ? tags[tag] : tag === 'scenery' ? this.def.surfaces.wall : this.def.surfaces.floor;
+    this.apply(mesh, name, null);
+  }
+
   /** `sizeM` is the size of the object, so that small and large things both show about one tile. */
   styleObject(root: THREE.Object3D, category: SfxCategory | undefined, sizeM: number): void {
     if (this.def) this.apply(root, this.def.objects[category ?? 'plastic'], Math.max(0.01, sizeM * 0.9));
@@ -197,6 +205,8 @@ export class SurfaceStyler {
     root.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh || this.originals.has(mesh) || Array.isArray(mesh.material)) return;
+      // Figures keep the material that moves their limbs.
+      if (mesh.geometry.hasAttribute('aLimb')) return;
       const base = mesh.material as THREE.MeshStandardMaterial;
       // Glass, lamps and models that bring their own texture keep their look.
       if (!base.isMeshStandardMaterial || base.transparent || base.map || base.emissive.getHex() !== 0) return;

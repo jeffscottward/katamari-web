@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:town-tree",
+  "name": "Street Tree",
+  "category": "prop",
+  "sizeCm": 420,
+  "weightGrams": 329342,
+  "points": 380,
+  "volumeFactor": 0.1,
+  "model": {
+    "gltf": "models/town-tree.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      2.422,
+      4.2,
+      1.912
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

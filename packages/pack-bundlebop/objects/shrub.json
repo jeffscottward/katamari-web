@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:shrub",
+  "name": "Round Shrub",
+  "category": "prop",
+  "sizeCm": 92,
+  "weightGrams": 8609,
+  "points": 80,
+  "volumeFactor": 0.384,
+  "model": {
+    "gltf": "models/shrub.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.92,
+      0.699,
+      0.641
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

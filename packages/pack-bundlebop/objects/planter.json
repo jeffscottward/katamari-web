@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:planter",
+  "name": "Flower Planter",
+  "category": "prop",
+  "sizeCm": 48,
+  "weightGrams": 1806,
+  "points": 50,
+  "volumeFactor": 0.513,
+  "model": {
+    "gltf": "models/planter.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.48,
+      0.333,
+      0.258
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

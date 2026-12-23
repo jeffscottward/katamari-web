@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:lily-pad",
+  "name": "Water Lily",
+  "category": "prop",
+  "sizeCm": 30,
+  "weightGrams": 585,
+  "points": 26,
+  "volumeFactor": 0.59,
+  "model": {
+    "gltf": "models/lily-pad.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.3,
+      0.078,
+      0.285
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

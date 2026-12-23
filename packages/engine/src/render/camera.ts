@@ -1,6 +1,12 @@
 import * as THREE from 'three';
-import type { LevelBoundsDef } from '@jeffscottward/katamari-schema';
+import type { LevelBoundsDef, LevelSurfaceDef } from '@jeffscottward/katamari-schema';
 import type { KatamariSnapshot } from '../sim/simulation.js';
+
+export interface PhotoView {
+  from: [number, number, number];
+  to: [number, number, number];
+  fov?: number;
+}
 
 /**
  * Classic Katamari third-person camera:
@@ -16,6 +22,13 @@ export class KatamariCameraController {
   private currentFov = 54;
   private shakeIntensity = 0;
   private initialized = false;
+  /** A fixed camera for pictures. Null while the camera follows the ball. */
+  photo: PhotoView | null = null;
+
+  /** Buildings that can stand between the camera and the ball. */
+  private blockers: LevelSurfaceDef[] = [];
+  /** Share of the normal distance that is free; it closes at once and opens slowly. */
+  private free = 1;
 
   constructor(aspect: number) {
     this.camera = new THREE.PerspectiveCamera(54, aspect, 0.04, 140);
@@ -24,6 +37,33 @@ export class KatamariCameraController {
   resize(width: number, height: number): void {
     this.camera.aspect = Math.max(width, 1) / Math.max(height, 1);
     this.camera.updateProjectionMatrix();
+  }
+
+  setBlockers(surfaces: readonly LevelSurfaceDef[]): void {
+    this.blockers = surfaces.filter((s) => s.kind === 'wall' && s.hidden && !s.motion && s.size[1] > 1.2);
+  }
+
+  /** How far a straight line gets before it meets a building, from 0 to 1. */
+  private freeShare(from: THREE.Vector3, to: THREE.Vector3): number {
+    let nearest = 1;
+    for (const s of this.blockers) {
+      let enter = 0;
+      let leave = 1;
+      for (let axis = 0; axis < 3; axis += 1) {
+        const half = s.size[axis]! / 2 + 0.25;
+        const start = from.getComponent(axis) - s.position[axis]!;
+        const delta = to.getComponent(axis) - from.getComponent(axis);
+        if (Math.abs(delta) < 1e-6) {
+          if (Math.abs(start) > half) leave = -1;
+          continue;
+        }
+        const [a, b] = [(-half - start) / delta, (half - start) / delta];
+        enter = Math.max(enter, Math.min(a, b));
+        leave = Math.min(leave, Math.max(a, b));
+      }
+      if (enter < leave && enter > 0) nearest = Math.min(nearest, enter);
+    }
+    return nearest;
   }
 
   addShake(intensity: number): void {
@@ -43,12 +83,17 @@ export class KatamariCameraController {
   }
 
   /** Gentle scenic orbit around the room center used on the Splash/Select backdrop. */
-  updateAttractOrbit(bounds: LevelBoundsDef, timeSec: number): void {
+  updateAttractOrbit(bounds: LevelBoundsDef, timeSec: number, aboveRoofs = false): void {
     const cx = (bounds.minX + bounds.maxX) * 0.5;
     const cz = (bounds.minZ + bounds.maxZ) * 0.5;
     const span = Math.min(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ);
     const radius = Math.max(4.5, span * 0.34);
-    const angle = timeSec * 0.24;
+    const angle = timeSec * (aboveRoofs ? 0.1 : 0.24);
+    if (aboveRoofs) {
+      this.camera.position.set(cx + Math.sin(angle) * span * 0.46, span * 0.26, cz + Math.cos(angle) * span * 0.46);
+      this.camera.lookAt(cx, 0, cz);
+      return;
+    }
     this.camera.position.set(
       cx + Math.sin(angle) * radius,
       3.4 + Math.sin(timeSec * 0.5) * 0.35,
@@ -58,6 +103,14 @@ export class KatamariCameraController {
   }
 
   update(snapshot: KatamariSnapshot, bounds: LevelBoundsDef, dtSec: number): void {
+    if (this.photo) {
+      this.camera.fov = this.currentFov = this.photo.fov ?? 50;
+      this.camera.updateProjectionMatrix();
+      this.camera.position.set(...this.photo.from);
+      this.camera.lookAt(...this.photo.to);
+      this.initialized = false;
+      return;
+    }
     const dt = Math.min(Math.max(dtSec, 0.001), 0.05);
     // Smooth angular interpolation toward facingYaw (faster during 180 flip)
     const yawRate = snapshot.flipActive ? 14 : 7.5;
@@ -92,6 +145,18 @@ export class KatamariCameraController {
     desiredX = Math.max(bounds.minX + margin, Math.min(bounds.maxX - margin, desiredX));
     desiredZ = Math.max(bounds.minZ + margin, Math.min(bounds.maxZ - margin, desiredZ));
     desiredY = Math.max(0.35, Math.min(bounds.wallHeight + 3.5, desiredY));
+    if (this.blockers.length > 0) {
+      const ball = new THREE.Vector3(snapshot.position.x, snapshot.position.y + r * 0.6, snapshot.position.z);
+      const share = this.freeShare(ball, new THREE.Vector3(desiredX, desiredY, desiredZ));
+      this.free = share < this.free ? share : this.free + (share - this.free) * (1 - Math.exp(-2.5 * dt));
+      if (this.free < 0.999) {
+        // Closer, but also steeper, so that the ball does not cover the way ahead.
+        const keep = Math.max(0.3, this.free * 0.96);
+        desiredX = ball.x + (desiredX - ball.x) * keep;
+        desiredZ = ball.z + (desiredZ - ball.z) * keep;
+        desiredY = ball.y + (desiredY - ball.y) * Math.max(keep, 0.75) + r * (1 - keep);
+      }
+    }
 
     const lookX = snapshot.position.x - backX * (r * 1.6);
     const lookY = snapshot.position.y + r * 0.45;

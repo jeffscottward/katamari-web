@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:umbrella",
+  "name": "Lost Umbrella",
+  "category": "prop",
+  "sizeCm": 80,
+  "weightGrams": 6156,
+  "points": 78,
+  "volumeFactor": 0.544,
+  "model": {
+    "gltf": "models/umbrella.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.8,
+      0.697,
+      0.688
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}
