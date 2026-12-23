@@ -1,6 +1,6 @@
 {
   "name": "katamari-web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Modular Three.js Katamari rolling-ball game monorepo with npm-installable content packs",
   "packageManager": "pnpm@10.34.5",
@@ -13,7 +13,7 @@
     "build": "pnpm -r --workspace-concurrency=1 build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . --max-warnings 0",
-    "validate:packs": "pnpm --filter @katamari/schema exec tsx src/cli.ts ../../packages/pack-starter ../../packages/level-living-room",
+    "validate:packs": "pnpm --filter @katamari/schema exec tsx src/cli.ts ../../packages/pack-starter ../../packages/level-living-room ../../packages/pack-story",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "deploy:cf": "pnpm build && pnpm --filter @katamari/web deploy:cf"

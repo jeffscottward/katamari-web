@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:park-bench",
+  "name": "Garden Park Bench",
+  "category": "garden",
+  "sizeCm": 138,
+  "weightGrams": 34000,
+  "points": 1350,
+  "model": {
+    "gltf": "models/park-bench.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "large",
+    "garden",
+    "furniture"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

@@ -46,6 +46,23 @@ export interface ControlsConfig {
   wiggleMinFlips?: number;
 }
 
+export interface UiActionFrame {
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
+  confirm: boolean;
+  back: boolean;
+  pause: boolean;
+  launchStar: boolean;
+  /** Continuous right-stick azimuth/elevation orbit for 3D pause automap */
+  orbitX: number;
+  orbitY: number;
+  /** Continuous bumper/trigger zoom delta (-1..1) for 3D pause automap */
+  zoomDelta: number;
+  activeSource: InputSource;
+}
+
 export const EMPTY_CONTROL_FRAME: ControlFrame = {
   leftStick: { x: 0, y: 0 },
   rightStick: { x: 0, y: 0 },
@@ -57,5 +74,20 @@ export const EMPTY_CONTROL_FRAME: ControlFrame = {
   dashBurstTriggered: false,
   dashBurstStrength: 0,
   flip180Triggered: false,
+  activeSource: 'none',
+};
+
+export const EMPTY_UI_ACTION_FRAME: UiActionFrame = {
+  up: false,
+  down: false,
+  left: false,
+  right: false,
+  confirm: false,
+  back: false,
+  pause: false,
+  launchStar: false,
+  orbitX: 0,
+  orbitY: 0,
+  zoomDelta: 0,
   activeSource: 'none',
 };

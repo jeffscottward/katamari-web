@@ -2,8 +2,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { KatamariLevelDef, LevelSurfaceDef } from '@katamari/schema';
 import type { ContentRegistry, GltfAssetSource } from '../content/registry.js';
+import type { ExplorationGrid } from '../sim/exploration.js';
 import type { KatamariSnapshot, SimulationEvent, WorldItemState } from '../sim/simulation.js';
+import type { AutomapViewState } from './automap-scene.js';
+import { PauseAutomapScene } from './automap-scene.js';
 import { KatamariCameraController } from './camera.js';
+import { CharacterAnimator } from './character-animator.js';
 
 interface BurstEffect {
   mesh: THREE.Mesh;
@@ -22,6 +26,8 @@ export class KatamariSceneRenderer {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene: THREE.Scene;
   readonly cameraController: KatamariCameraController;
+  readonly automapScene: PauseAutomapScene;
+  readonly characterAnimator = new CharacterAnimator();
 
   private readonly loader = new GLTFLoader();
   private readonly gltfTemplateCache = new Map<string, THREE.Group>();
@@ -36,12 +42,21 @@ export class KatamariSceneRenderer {
   private readonly katamariGroup = new THREE.Group();
   private readonly katamariCoreGroup = new THREE.Group();
   private readonly pusherPivot = new THREE.Group();
+  private readonly auraRingMesh: THREE.Mesh;
+  private readonly auraRingMat: THREE.MeshBasicMaterial;
   private pusherModel: THREE.Object3D | null = null;
+  private activeCharacterId: string | null = null;
+  private levelLoadToken = 0;
+  private charLoadToken = 0;
+  private disposed = false;
   private dashTrailAccum = 0;
+  private visualTimeSec = 0;
+  private contextLostHandler: ((e: Event) => void) | null = null;
 
   // Shared FX geometries
   private readonly ringGeo = new THREE.RingGeometry(0.06, 0.1, 16);
   private readonly puffGeo = new THREE.DodecahedronGeometry(0.055, 0);
+  private readonly auraGeo = new THREE.RingGeometry(1.15, 1.38, 28);
 
   constructor(container: HTMLElement) {
     const width = Math.max(container.clientWidth, 320);
@@ -64,13 +79,30 @@ export class KatamariSceneRenderer {
     this.renderer.domElement.style.height = '100%';
     container.appendChild(this.renderer.domElement);
 
+    this.contextLostHandler = (e: Event) => {
+      e.preventDefault();
+    };
+    this.renderer.domElement.addEventListener('webglcontextlost', this.contextLostHandler, false);
+
     this.scene = new THREE.Scene();
     this.cameraController = new KatamariCameraController(width / height);
+    this.automapScene = new PauseAutomapScene(width / height);
+
+    this.auraRingMat = new THREE.MeshBasicMaterial({
+      color: 0x22d3ee,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.72,
+    });
+    this.auraRingMesh = new THREE.Mesh(this.auraGeo, this.auraRingMat);
+    this.auraRingMesh.rotation.x = -Math.PI / 2;
+    this.auraRingMesh.visible = false;
 
     this.scene.add(this.levelGroup);
     this.scene.add(this.itemsGroup);
     this.scene.add(this.katamariGroup);
     this.scene.add(this.pusherPivot);
+    this.scene.add(this.auraRingMesh);
     this.scene.add(this.fxGroup);
 
     this.buildCoreBallVisual();
@@ -156,6 +188,10 @@ export class KatamariSceneRenderer {
       }
     });
 
+    if (this.disposed) {
+      this.disposeGroupResources(gltf.scene);
+      return gltf.scene;
+    }
     this.gltfTemplateCache.set(cacheKey, gltf.scene);
     return gltf.scene;
   }
@@ -164,12 +200,35 @@ export class KatamariSceneRenderer {
     level: KatamariLevelDef,
     items: readonly WorldItemState[],
     registry: ContentRegistry,
+    characterId?: string,
   ): Promise<void> {
-    this.clearLevel();
+    const token = ++this.levelLoadToken;
 
-    // Sky & atmospheric warm lighting
+    // Preload unique GLTF object templates BEFORE clearing/mutating live scene groups
+    const uniqueObjIds = Array.from(new Set(items.map((it) => it.objectId)));
+    await Promise.all(
+      uniqueObjIds.map(async (objectId) => {
+        const src = registry.resolveObjectGltf(objectId);
+        if (src) {
+          await this.loadGltfTemplate(`obj::${objectId}`, src);
+        }
+      }),
+    );
+    if (this.disposed || token !== this.levelLoadToken) return;
+
+    this.clearLevel();
+    this.automapScene.invalidate();
+
+    // Derive fog, shadow frustum, and floor grid dynamically from level.bounds
+    const spanX = Math.max(12, level.bounds.maxX - level.bounds.minX);
+    const spanZ = Math.max(12, level.bounds.maxZ - level.bounds.minZ);
+    const maxSpan = Math.max(spanX, spanZ);
+    const cx = (level.bounds.minX + level.bounds.maxX) * 0.5;
+    const cz = (level.bounds.minZ + level.bounds.maxZ) * 0.5;
+
+    // Sky & atmospheric lighting
     this.scene.background = new THREE.Color(level.skyColor);
-    this.scene.fog = new THREE.Fog(level.skyColor, 20, 52);
+    this.scene.fog = new THREE.Fog(level.skyColor, maxSpan * 0.9, maxSpan * 2.4);
 
     const hemi = new THREE.HemisphereLight(
       new THREE.Color(level.lighting.ambientColor),
@@ -186,8 +245,8 @@ export class KatamariSceneRenderer {
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 48;
-    const d = 15;
+    sun.shadow.camera.far = Math.max(52, maxSpan * 2.2);
+    const d = maxSpan * 0.65;
     sun.shadow.camera.left = -d;
     sun.shadow.camera.right = d;
     sun.shadow.camera.top = d;
@@ -200,30 +259,20 @@ export class KatamariSceneRenderer {
       this.levelGroup.add(this.createSurfaceMesh(surface));
     }
 
-    // Subtle floor plank grid accent lines for joyful speed sense when rolling
-    const gridHelper = new THREE.GridHelper(24, 24, 0xc79563, 0xd8a877);
-    gridHelper.position.y = 0.003;
+    // Subtle floor grid accent lines scaled dynamically to level bounds
+    const gridDivs = Math.max(12, Math.round(maxSpan));
+    const gridHelper = new THREE.GridHelper(maxSpan, gridDivs, 0xc79563, 0xd8a877);
+    gridHelper.position.set(cx, 0.003, cz);
     const gridMats = Array.isArray(gridHelper.material)
       ? gridHelper.material
       : [gridHelper.material];
     for (const m of gridMats) {
       m.transparent = true;
-      m.opacity = 0.25;
+      m.opacity = 0.22;
     }
     this.levelGroup.add(gridHelper);
 
-    // Load unique GLTF object templates in parallel
-    const uniqueObjIds = Array.from(new Set(items.map((it) => it.objectId)));
-    await Promise.all(
-      uniqueObjIds.map(async (objectId) => {
-        const src = registry.resolveObjectGltf(objectId);
-        if (src) {
-          await this.loadGltfTemplate(`obj::${objectId}`, src);
-        }
-      }),
-    );
-
-    // Spawn item instances
+    // Spawn item instances from preloaded templates
     for (const item of items) {
       const template = this.gltfTemplateCache.get(`obj::${item.objectId}`);
       let meshObj: THREE.Object3D;
@@ -249,21 +298,49 @@ export class KatamariSceneRenderer {
       this.itemsGroup.add(meshObj);
     }
 
-    // Load original pusher character GLTF (Cosmic Roller)
-    const characters = registry.getAllCharacters();
-    const defaultChar = characters[0];
-    if (defaultChar) {
-      const charSrc = registry.resolveCharacterGltf(defaultChar.id);
-      if (charSrc) {
-        const charTpl = await this.loadGltfTemplate(`char::${defaultChar.id}`, charSrc);
-        this.pusherModel = charTpl.clone(true);
-        // GLTF character faces +Z by default; rotate 180° so arms push toward -Z (the ball)
-        this.pusherModel.rotation.y = Math.PI;
-        this.pusherPivot.add(this.pusherModel);
-      }
+    // Load requested or default playable rigged character
+    const targetCharId = characterId ?? this.activeCharacterId ?? registry.getAllCharacters()[0]?.id;
+    if (targetCharId) {
+      await this.setCharacter(targetCharId, registry);
+      if (this.disposed || token !== this.levelLoadToken) return;
     }
 
     this.cameraController.reset();
+  }
+
+  /** Hot-swaps the active rigged pusher character without reloading the level. */
+  async setCharacter(characterId: string, registry: ContentRegistry): Promise<void> {
+    const token = ++this.charLoadToken;
+    const def = registry.getCharacter(characterId) ?? registry.getAllCharacters()[0];
+    if (!def) return;
+    const charSrc = registry.resolveCharacterGltf(def.id);
+    if (!charSrc) return;
+    const charTpl = await this.loadGltfTemplate(`char::${def.id}`, charSrc);
+    if (this.disposed || token !== this.charLoadToken) return;
+    if (this.pusherModel) {
+      this.pusherPivot.remove(this.pusherModel);
+      this.pusherModel = null;
+    }
+    this.pusherModel = charTpl.clone(true);
+    this.pusherModel.rotation.y = Math.PI;
+    this.pusherPivot.add(this.pusherModel);
+    this.characterAnimator.bind(this.pusherModel, def.rigStyle);
+    this.activeCharacterId = def.id;
+  }
+
+  getActiveCharacterId(): string | null {
+    return this.activeCharacterId;
+  }
+
+  clearFx(): void {
+    for (const fx of this.effects) {
+      this.fxGroup.remove(fx.mesh);
+      (fx.mesh.material as THREE.Material).dispose();
+    }
+    this.effects.length = 0;
+    this.fxGroup.clear();
+    this.dashTrailAccum = 0;
+    this.auraRingMesh.visible = false;
   }
 
   private createSurfaceMesh(surface: LevelSurfaceDef): THREE.Object3D {
@@ -370,6 +447,8 @@ export class KatamariSceneRenderer {
       this.pusherPivot.remove(this.pusherModel);
       this.pusherModel = null;
     }
+    this.characterAnimator.clear();
+    this.auraRingMesh.visible = false;
   }
 
   sync(
@@ -379,6 +458,8 @@ export class KatamariSceneRenderer {
     level: KatamariLevelDef,
     dtSec: number,
   ): void {
+    this.visualTimeSec += Math.min(0.05, Math.max(0.001, dtSec));
+
     // 1. Update katamari transform (including lumpy vertical rolling bounce!)
     this.katamariGroup.position.set(
       snapshot.position.x,
@@ -393,11 +474,22 @@ export class KatamariSceneRenderer {
     );
     this.katamariCoreGroup.scale.setScalar(snapshot.coreRadiusM);
 
-    // 2. Sync world vs stuck meshes (parent stuck objects right onto katamariGroup!)
+    // 2. Sync world vs stuck vs consumed meshes
     for (const item of items) {
       const obj = this.worldItemMeshes.get(item.instanceId);
       if (!obj) continue;
 
+      if (item.state === 'consumed') {
+        obj.visible = false;
+        if (this.attachedIds.has(item.instanceId)) {
+          this.katamariGroup.remove(obj);
+          this.itemsGroup.add(obj);
+          this.attachedIds.delete(item.instanceId);
+        }
+        continue;
+      }
+
+      obj.visible = true;
       if (item.state === 'stuck') {
         if (!this.attachedIds.has(item.instanceId)) {
           this.itemsGroup.remove(obj);
@@ -417,53 +509,51 @@ export class KatamariSceneRenderer {
           this.itemsGroup.add(obj);
           this.attachedIds.delete(item.instanceId);
         }
-        obj.position.set(item.position.x, item.position.y, item.position.z);
-        obj.rotation.set(0, item.rotationY, 0);
+        const isPowerUp = Boolean(item.def.powerUp);
+        const isEasterEgg = Boolean(item.def.easterEgg);
+        const floatY = isPowerUp
+          ? 0.14 + Math.sin(this.visualTimeSec * 3.4 + item.position.x) * 0.06
+          : isEasterEgg
+            ? Math.sin(this.visualTimeSec * 2.8 + item.position.z) * 0.03
+            : 0;
+        obj.position.set(item.position.x, item.position.y + floatY, item.position.z);
+        const spinY = isPowerUp
+          ? this.visualTimeSec * 2.1
+          : isEasterEgg
+            ? item.rotationY + this.visualTimeSec * 1.1
+            : item.rotationY;
+        obj.rotation.set(0, spinY, 0);
       }
     }
 
-    // 3. Animate stiff-rig pusher behind the ball (plus parabolic hop-over-ball 180 flip!)
-    if (this.pusherModel) {
-      const r = snapshot.compositeRadiusM;
-      const charScale = Math.max(0.42, Math.min(1.55, 0.34 + r * 1.35));
-      this.pusherModel.scale.setScalar(charScale);
+    // 3. Animate hierarchical rigged pusher behind the ball (stiff or articulated + 180 flip!)
+    this.characterAnimator.update(this.pusherPivot, snapshot, dtSec);
 
-      const backX = Math.sin(snapshot.facingYaw);
-      const backZ = Math.cos(snapshot.facingYaw);
-      const standDist = r + 0.11 * charScale;
-
-      let hopY = 0;
-      let hopPitch = 0;
-      if (snapshot.flipActive) {
-        const arc = Math.sin(snapshot.flipProgress * Math.PI);
-        hopY = arc * (r * 2.3 + 0.25);
-        hopPitch = snapshot.flipProgress * Math.PI * 2;
-      }
-
-      const strideBob =
-        snapshot.speedMps > 0.12 && !snapshot.flipActive
-          ? Math.abs(Math.sin(snapshot.elapsedSec * (9 + snapshot.speedMps * 3))) * 0.035 * charScale
-          : 0;
-      const stiffWaddle =
-        snapshot.speedMps > 0.12 && !snapshot.flipActive
-          ? Math.sin(snapshot.elapsedSec * (9 + snapshot.speedMps * 3)) * 0.16
-          : 0;
-
-      const groundY = snapshot.position.y - snapshot.coreRadiusM;
-      this.pusherPivot.position.set(
-        snapshot.position.x + backX * standDist,
-        groundY + hopY + strideBob,
-        snapshot.position.z + backZ * standDist,
+    // 4. Power-up aura ring around the katamari
+    const topPower = snapshot.activePowerUps[0];
+    if (topPower) {
+      this.auraRingMesh.visible = true;
+      const auraColor =
+        topPower.kind === 'magnet'
+          ? 0x22d3ee
+          : topPower.kind === 'turbo'
+            ? 0xfbbf24
+            : 0xf43f5e;
+      this.auraRingMat.color.setHex(auraColor);
+      this.auraRingMat.opacity = 0.55 + Math.sin(this.visualTimeSec * 8) * 0.2;
+      const auraScale = snapshot.compositeRadiusM * (1.2 + Math.sin(this.visualTimeSec * 6) * 0.08);
+      this.auraRingMesh.scale.setScalar(Math.max(0.14, auraScale));
+      this.auraRingMesh.position.set(
+        snapshot.position.x,
+        snapshot.position.y - snapshot.coreRadiusM + 0.03,
+        snapshot.position.z,
       );
-      this.pusherPivot.rotation.set(0, snapshot.facingYaw, 0);
-      this.pusherModel.rotation.set(
-        (snapshot.dashActive ? -0.35 : -0.14) + hopPitch,
-        Math.PI,
-        stiffWaddle,
-      );
+      this.auraRingMesh.rotation.z = this.visualTimeSec * 2.2;
+    } else {
+      this.auraRingMesh.visible = false;
     }
 
-    // 4. Spawn arcade FX for simulation events
+    // 5. Spawn arcade FX for simulation events
     for (const ev of events) {
       if (ev.type === 'pickup') {
         this.spawnRingBurst(ev.position, 0xfacc15, 0.9 + (ev.sizeCm ?? 5) * 0.04);
@@ -476,17 +566,29 @@ export class KatamariSceneRenderer {
         this.spawnDustPuffs(ev.position, 0xfda4af, 6);
       } else if (ev.type === 'dash') {
         this.spawnRingBurst(ev.position, 0x38bdf8, 1.5);
-      } else if (ev.type === 'goalReached') {
-        this.spawnRingBurst(ev.position, 0x34d399, 2.8);
+      } else if (ev.type === 'powerUpStart') {
+        const pHex =
+          ev.powerUpKind === 'magnet' ? 0x22d3ee : ev.powerUpKind === 'turbo' ? 0xfbbf24 : 0xf43f5e;
+        this.spawnRingBurst(ev.position, pHex, 2.4);
+        this.spawnDustPuffs(ev.position, pHex, 6);
+      } else if (ev.type === 'easterEgg') {
+        this.spawnRingBurst(ev.position, 0xfacc15, 3.0);
+        this.spawnDustPuffs(ev.position, 0xfef08a, 10);
+      } else if (ev.type === 'milestone') {
+        this.spawnRingBurst(ev.position, 0x34d399, 2.2);
+      } else if (ev.type === 'goalReached' || ev.type === 'missionComplete') {
+        this.spawnRingBurst(ev.position, 0x34d399, 3.2);
+        this.spawnDustPuffs(ev.position, 0xfacc15, 10);
       }
     }
 
-    // Dash trail puffs
-    if (snapshot.dashActive || snapshot.dashCharge > 0.2) {
+    // Dash / Turbo trail puffs
+    const turboActive = snapshot.activePowerUps.some((p) => p.kind === 'turbo');
+    if (snapshot.dashActive || snapshot.dashCharge > 0.2 || (turboActive && snapshot.speedMps > 0.6)) {
       this.dashTrailAccum += dtSec;
       if (this.dashTrailAccum >= 0.055) {
         this.dashTrailAccum = 0;
-        const color = snapshot.dashActive ? 0xf59e0b : 0x38bdf8;
+        const color = snapshot.dashActive || turboActive ? 0xf59e0b : 0x38bdf8;
         this.spawnDustPuffs(
           {
             x: snapshot.position.x,
@@ -501,9 +603,46 @@ export class KatamariSceneRenderer {
 
     this.updateEffects(dtSec);
 
-    // 5. Update camera and render frame
+    // 6. Update camera and render frame
     this.cameraController.update(snapshot, level.bounds, dtSec);
     this.renderer.render(this.scene, this.cameraController.camera);
+  }
+
+  /** Renders a gentle orbiting scenic backdrop for Splash & Select screens (no simulation tick). */
+  renderAttract(
+    snapshot: KatamariSnapshot,
+    items: readonly WorldItemState[],
+    level: KatamariLevelDef,
+    dtSec: number,
+  ): void {
+    this.visualTimeSec += Math.min(0.05, Math.max(0.001, dtSec));
+    this.katamariGroup.position.set(snapshot.position.x, snapshot.position.y, snapshot.position.z);
+    this.katamariCoreGroup.scale.setScalar(snapshot.coreRadiusM);
+    this.characterAnimator.update(this.pusherPivot, snapshot, dtSec);
+    for (const item of items) {
+      const obj = this.worldItemMeshes.get(item.instanceId);
+      if (!obj || item.state !== 'world') continue;
+      if (item.def.powerUp || item.def.easterEgg) {
+        obj.rotation.y = this.visualTimeSec * 1.4;
+      }
+    }
+    this.cameraController.updateAttractOrbit(level.bounds, this.visualTimeSec);
+    this.renderer.render(this.scene, this.cameraController.camera);
+  }
+
+  /** Renders the rotatable isometric 3D explored-areas-only automap inside the single WebGLRenderer. */
+  renderAutomap(
+    level: KatamariLevelDef,
+    snapshot: KatamariSnapshot,
+    items: readonly WorldItemState[],
+    exploration: ExplorationGrid,
+    dtSec: number,
+  ): void {
+    this.automapScene.render(this.renderer, level, snapshot, items, exploration, dtSec);
+  }
+
+  getAutomapState(active: boolean): AutomapViewState {
+    return this.automapScene.getState(active);
   }
 
   private spawnRingBurst(pos: { x: number; y: number; z: number }, colorHex: number, scale: number): void {
@@ -569,10 +708,15 @@ export class KatamariSceneRenderer {
   resize(width: number, height: number): void {
     this.renderer.setSize(Math.max(width, 1), Math.max(height, 1));
     this.cameraController.resize(width, height);
+    this.automapScene.resize(width, height);
   }
 
   dispose(): void {
+    this.disposed = true;
+    this.levelLoadToken += 1;
+    this.charLoadToken += 1;
     this.clearLevel();
+    this.automapScene.dispose();
     for (const template of this.gltfTemplateCache.values()) {
       this.disposeGroupResources(template);
     }
@@ -580,6 +724,12 @@ export class KatamariSceneRenderer {
     this.disposeGroupResources(this.katamariCoreGroup);
     this.ringGeo.dispose();
     this.puffGeo.dispose();
+    this.auraGeo.dispose();
+    this.auraRingMat.dispose();
+    if (this.contextLostHandler) {
+      this.renderer.domElement.removeEventListener('webglcontextlost', this.contextLostHandler);
+      this.contextLostHandler = null;
+    }
     this.renderer.dispose();
     if (this.renderer.domElement.parentElement) {
       this.renderer.domElement.parentElement.removeChild(this.renderer.domElement);

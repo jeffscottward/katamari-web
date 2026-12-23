@@ -50,6 +50,9 @@ importers:
       '@katamari/pack-starter':
         specifier: workspace:*
         version: link:../../packages/pack-starter
+      '@katamari/pack-story':
+        specifier: workspace:*
+        version: link:../../packages/pack-story
       '@katamari/schema':
         specifier: workspace:*
         version: link:../../packages/schema
@@ -78,6 +81,9 @@ importers:
       '@katamari/pack-starter':
         specifier: workspace:*
         version: link:../pack-starter
+      '@katamari/pack-story':
+        specifier: workspace:*
+        version: link:../pack-story
       '@types/three':
         specifier: ^0.175.0
         version: 0.175.0
@@ -89,6 +95,12 @@ importers:
         version: link:../schema
 
   packages/pack-starter:
+    dependencies:
+      '@katamari/schema':
+        specifier: workspace:*
+        version: link:../schema
+
+  packages/pack-story:
     dependencies:
       '@katamari/schema':
         specifier: workspace:*

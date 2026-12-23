@@ -1,0 +1,64 @@
+/**
+ * Kinetic arcade VFX overlay: floating pickup/milestone/easter-egg text pops,
+ * screen-edge speed lines during Dash/Turbo, and confetti celebration bursts.
+ */
+export class VfxOverlay {
+  private readonly popLayer: HTMLElement;
+  private readonly speedLinesEl: HTMLElement;
+  private readonly confettiLayer: HTMLElement;
+
+  constructor(popLayer: HTMLElement, speedLinesEl: HTMLElement, confettiLayer: HTMLElement) {
+    this.popLayer = popLayer;
+    this.speedLinesEl = speedLinesEl;
+    this.confettiLayer = confettiLayer;
+  }
+
+  spawnFloatingText(
+    text: string,
+    variant: 'pickup' | 'powerup' | 'easter-egg' | 'milestone' | 'knockoff' = 'pickup',
+  ): void {
+    // Cap concurrent popups so rapid pickup combos never bloat the DOM
+    while (this.popLayer.childElementCount >= 6) {
+      this.popLayer.firstElementChild?.remove();
+    }
+    const el = document.createElement('div');
+    el.className = `vfx-pop vfx-pop-${variant}`;
+    el.textContent = text;
+    const jitterX = (Math.random() - 0.5) * 90;
+    const jitterY = (Math.random() - 0.5) * 28;
+    el.style.setProperty('--vfx-x', `${jitterX.toFixed(1)}px`);
+    el.style.setProperty('--vfx-y', `${jitterY.toFixed(1)}px`);
+    this.popLayer.appendChild(el);
+    window.setTimeout(() => {
+      el.remove();
+    }, 980);
+  }
+
+  setSpeedLinesActive(active: boolean, golden = false): void {
+    this.speedLinesEl.classList.toggle('active', active);
+    this.speedLinesEl.classList.toggle('golden', golden);
+  }
+
+  spawnConfettiBurst(count = 26): void {
+    const colors = ['#facc15', '#34d399', '#38bdf8', '#f43f5e', '#a78bfa', '#fb923c'];
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'vfx-confetti';
+      piece.style.left = `${(10 + Math.random() * 80).toFixed(1)}%`;
+      piece.style.background = colors[i % colors.length] ?? '#facc15';
+      piece.style.setProperty('--confetti-dx', `${((Math.random() - 0.5) * 180).toFixed(0)}px`);
+      piece.style.setProperty('--confetti-rot', `${(Math.random() * 540 - 270).toFixed(0)}deg`);
+      piece.style.animationDelay = `${(Math.random() * 0.25).toFixed(2)}s`;
+      this.confettiLayer.appendChild(piece);
+      window.setTimeout(() => {
+        piece.remove();
+      }, 1700);
+    }
+  }
+
+  clear(): void {
+    this.popLayer.replaceChildren();
+    this.confettiLayer.replaceChildren();
+    this.setSpeedLinesActive(false);
+  }
+}

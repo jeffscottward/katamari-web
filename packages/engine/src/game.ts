@@ -1,27 +1,43 @@
 import { KatamariControls } from '@katamari/controls';
+import type { UiActionFrame } from '@katamari/controls';
 import type { ContentPackBundle } from './content/registry.js';
 import { ContentRegistry } from './content/registry.js';
+import { MusicPlayer } from './audio/music-player.js';
 import { SoundEngine } from './audio/sound-engine.js';
+import type { AutomapViewState } from './render/automap-scene.js';
 import { KatamariSceneRenderer } from './render/scene.js';
-import type { KatamariSnapshot, SimulationEvent } from './sim/simulation.js';
+import type { ExplorationGrid } from './sim/exploration.js';
+import type {
+  KatamariSnapshot,
+  MissionResultSummary,
+  SimulationEvent,
+} from './sim/simulation.js';
 import { KatamariSimulation } from './sim/simulation.js';
+
+export type GameMode = 'attract' | 'playing' | 'paused' | 'ended';
 
 export interface KatamariGameOptions {
   container: HTMLElement;
   packs: readonly ContentPackBundle[];
   levelId: string;
+  characterId?: string;
+  initialMode?: GameMode;
   onStateChange?: (snapshot: KatamariSnapshot, events: readonly SimulationEvent[]) => void;
+  onUiActions?: (actions: UiActionFrame, dtSec: number) => void;
+  onAudioNotice?: (message: string) => void;
 }
 
 /**
  * High-level browser game host tying together modular packs, controls,
- * deterministic simulation, Three.js renderer, and original Web Audio SFX.
+ * deterministic simulation, Three.js renderer + single-context 3D pause automap,
+ * unified Web Audio SFX + procedural/local music player.
  */
 export class KatamariGame {
   readonly registry = new ContentRegistry();
   readonly controls = new KatamariControls();
   readonly sound = new SoundEngine();
-  readonly simulation: KatamariSimulation;
+  readonly music: MusicPlayer;
+  simulation: KatamariSimulation;
   readonly sceneRenderer: KatamariSceneRenderer;
 
   private readonly container: HTMLElement;
@@ -29,15 +45,27 @@ export class KatamariGame {
     snapshot: KatamariSnapshot,
     events: readonly SimulationEvent[],
   ) => void;
+  private readonly onUiActions?: (actions: UiActionFrame, dtSec: number) => void;
+  private mode: GameMode;
+  private activeCharacterId?: string;
   private rafId: number | null = null;
   private lastTimestampMs = 0;
   private resizeObserver: ResizeObserver | null = null;
   private unlockHandler: (() => void) | null = null;
   private disposed = false;
+  private loadToken = 0;
+  private isLoadingMission = false;
 
   constructor(options: KatamariGameOptions) {
     this.container = options.container;
     this.onStateChange = options.onStateChange;
+    this.onUiActions = options.onUiActions;
+    this.mode = options.initialMode ?? 'playing';
+    this.activeCharacterId = options.characterId;
+
+    this.music = new MusicPlayer(this.sound, {
+      onError: (msg) => options.onAudioNotice?.(msg),
+    });
 
     for (const pack of options.packs) {
       this.registry.registerPack(pack);
@@ -50,6 +78,7 @@ export class KatamariGame {
 
     this.simulation = new KatamariSimulation(level, this.registry);
     this.sceneRenderer = new KatamariSceneRenderer(this.container);
+    this.controls.setGameplayEnabled(this.mode === 'playing');
   }
 
   async start(): Promise<void> {
@@ -57,15 +86,19 @@ export class KatamariGame {
       this.simulation.level,
       this.simulation.items,
       this.registry,
+      this.activeCharacterId,
     );
+    if (this.disposed) return;
 
     this.controls.attachWindow(window);
 
     this.unlockHandler = () => {
       this.sound.unlock();
+      this.music.syncMixerVolume();
     };
     window.addEventListener('pointerdown', this.unlockHandler, { once: false, passive: true });
     window.addEventListener('keydown', this.unlockHandler, { once: false, passive: true });
+    window.addEventListener('touchend', this.unlockHandler, { once: false, passive: true });
 
     this.resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -76,7 +109,11 @@ export class KatamariGame {
 
     // Render initial frame immediately
     const initialSnap = this.simulation.getSnapshot();
-    this.sceneRenderer.sync(initialSnap, this.simulation.items, [], this.simulation.level, 1 / 60);
+    if (this.mode === 'attract') {
+      this.sceneRenderer.renderAttract(initialSnap, this.simulation.items, this.simulation.level, 1 / 60);
+    } else {
+      this.sceneRenderer.sync(initialSnap, this.simulation.items, [], this.simulation.level, 1 / 60);
+    }
     this.onStateChange?.(initialSnap, []);
 
     this.lastTimestampMs = performance.now();
@@ -85,22 +122,157 @@ export class KatamariGame {
       const dtSec = Math.min(0.05, Math.max(0.001, (nowMs - this.lastTimestampMs) / 1000));
       this.lastTimestampMs = nowMs;
 
-      const frame = this.controls.poll(dtSec);
-      const events = this.simulation.update(dtSec, frame);
-      const snap = this.simulation.getSnapshot();
+      // Always poll gamepad menu/pause/orbit actions on every RAF tick
+      const uiActions = this.controls.pollUiActions(dtSec);
+      this.onUiActions?.(uiActions, dtSec);
 
-      this.sound.playEvents(events);
-      this.sceneRenderer.sync(snap, this.simulation.items, events, this.simulation.level, dtSec);
-      this.onStateChange?.(snap, events);
+      if (!this.isLoadingMission) {
+        if (this.mode === 'playing') {
+          const frame = this.controls.poll(dtSec);
+          const events = this.simulation.update(dtSec, frame);
+          const snap = this.simulation.getSnapshot();
+
+          if (frame.dashCharging && !snap.dashActive) {
+            this.sound.playDashChargeTick(snap.dashCharge, snap.elapsedSec);
+          }
+          this.sound.playEvents(events);
+          this.sceneRenderer.sync(snap, this.simulation.items, events, this.simulation.level, dtSec);
+          if (snap.missionEnded) {
+            this.mode = 'ended';
+            this.controls.setGameplayEnabled(false);
+          }
+          this.onStateChange?.(snap, events);
+        } else if (this.mode === 'paused') {
+          if (Math.abs(uiActions.orbitX) > 0.01 || Math.abs(uiActions.orbitY) > 0.01 || uiActions.zoomDelta !== 0) {
+            this.sceneRenderer.automapScene.orbit(
+              uiActions.orbitX * 2.1 * dtSec,
+              uiActions.orbitY * 1.4 * dtSec,
+              uiActions.zoomDelta * 1.2 * dtSec,
+            );
+          }
+          const snap = this.simulation.getSnapshot();
+          this.sceneRenderer.renderAutomap(
+            this.simulation.level,
+            snap,
+            this.simulation.items,
+            this.simulation.exploration,
+            dtSec,
+          );
+        } else if (this.mode === 'attract') {
+          const snap = this.simulation.getSnapshot();
+          this.sceneRenderer.renderAttract(snap, this.simulation.items, this.simulation.level, dtSec);
+        } else if (this.mode === 'ended') {
+          const snap = this.simulation.getSnapshot();
+          this.sceneRenderer.sync(snap, this.simulation.items, [], this.simulation.level, dtSec);
+        }
+      }
 
       this.rafId = window.requestAnimationFrame(tick);
     };
     this.rafId = window.requestAnimationFrame(tick);
   }
 
+  /** Loads any registered level/mission cleanly with race protection and optional character/mode. */
+  async loadMission(
+    levelId: string,
+    opts?: { characterId?: string; mode?: GameMode },
+  ): Promise<KatamariSnapshot> {
+    const level = this.registry.getLevel(levelId);
+    if (!level) {
+      throw new Error(`Level "${levelId}" not found in registered packs`);
+    }
+    const token = ++this.loadToken;
+    this.isLoadingMission = true;
+    this.controls.setGameplayEnabled(false);
+
+    if (opts?.characterId) {
+      this.activeCharacterId = opts.characterId;
+    }
+
+    const nextSim = new KatamariSimulation(level, this.registry);
+    try {
+      await this.sceneRenderer.loadLevel(level, nextSim.items, this.registry, this.activeCharacterId);
+      if (token !== this.loadToken || this.disposed) {
+        return this.simulation.getSnapshot();
+      }
+      this.simulation = nextSim;
+      this.sound.resetMissionState();
+      this.sceneRenderer.clearFx();
+      this.sceneRenderer.automapScene.resetView();
+      this.sceneRenderer.automapScene.invalidate();
+      this.controls.reset();
+    } finally {
+      if (token === this.loadToken) {
+        this.isLoadingMission = false;
+      }
+    }
+
+    const nextMode = opts?.mode ?? 'playing';
+    this.setMode(nextMode);
+
+    if (level.story?.musicTrackId && !this.music.getCurrentTrack().id.startsWith('local:')) {
+      this.music.selectTrack(level.story.musicTrackId, nextMode === 'playing');
+    } else if (nextMode === 'playing') {
+      this.music.setPlaying(true);
+    }
+
+    const snap = this.simulation.getSnapshot();
+    if (nextMode === 'attract') {
+      this.sceneRenderer.renderAttract(snap, this.simulation.items, this.simulation.level, 1 / 60);
+    } else {
+      this.sceneRenderer.sync(snap, this.simulation.items, [], this.simulation.level, 1 / 60);
+    }
+    this.onStateChange?.(snap, []);
+    return snap;
+  }
+
+  async setCharacter(characterId: string): Promise<void> {
+    this.activeCharacterId = characterId;
+    await this.sceneRenderer.setCharacter(characterId, this.registry);
+  }
+
+  getMode(): GameMode {
+    return this.mode;
+  }
+
+  setMode(mode: GameMode): void {
+    this.mode = mode;
+    this.controls.setGameplayEnabled(mode === 'playing');
+    if (mode !== 'playing') {
+      this.simulation.clearLatches();
+    }
+    this.music.setPausedForOverlay(mode === 'paused');
+    if (mode === 'paused') {
+      this.sceneRenderer.automapScene.invalidate();
+      const snap = this.simulation.getSnapshot();
+      this.sceneRenderer.renderAutomap(
+        this.simulation.level,
+        snap,
+        this.simulation.items,
+        this.simulation.exploration,
+        1 / 60,
+      );
+    }
+  }
+
+  finishMissionNow(forceEvenIfIncomplete = false): MissionResultSummary | null {
+    const summary = this.simulation.finishMissionNow(forceEvenIfIncomplete);
+    if (!summary) return null;
+    const events = this.simulation.drainEvents();
+    this.sound.playEvents(events);
+    this.setMode('ended');
+    const snap = this.simulation.getSnapshot();
+    this.onStateChange?.(snap, events);
+    return summary;
+  }
+
   reset(): void {
     this.simulation.reset();
+    this.sound.resetMissionState();
+    this.sceneRenderer.clearFx();
+    this.sceneRenderer.automapScene.invalidate();
     this.controls.reset();
+    this.setMode('playing');
     const snap = this.simulation.getSnapshot();
     this.sceneRenderer.cameraController.reset();
     this.sceneRenderer.sync(snap, this.simulation.items, [], this.simulation.level, 1 / 60);
@@ -109,6 +281,30 @@ export class KatamariGame {
 
   getSnapshot(): KatamariSnapshot {
     return this.simulation.getSnapshot();
+  }
+
+  getExplorationGrid(): ExplorationGrid {
+    return this.simulation.exploration;
+  }
+
+  getResultsSummary(): MissionResultSummary {
+    return this.simulation.getResultsSummary();
+  }
+
+  getCameraYaw(): number {
+    return this.sceneRenderer.cameraController.getYaw();
+  }
+
+  getAutomapState(): AutomapViewState {
+    return this.sceneRenderer.getAutomapState(this.mode === 'paused');
+  }
+
+  orbitAutomap(deltaAzimuthRad: number, deltaElevationRad: number, deltaZoom = 0): void {
+    this.sceneRenderer.automapScene.orbit(deltaAzimuthRad, deltaElevationRad, deltaZoom);
+  }
+
+  resetAutomapView(): void {
+    this.sceneRenderer.automapScene.resetView();
   }
 
   destroy(): void {
@@ -120,10 +316,12 @@ export class KatamariGame {
     if (this.unlockHandler) {
       window.removeEventListener('pointerdown', this.unlockHandler);
       window.removeEventListener('keydown', this.unlockHandler);
+      window.removeEventListener('touchend', this.unlockHandler);
       this.unlockHandler = null;
     }
     this.resizeObserver?.disconnect();
     this.controls.detachWindow();
+    this.music.dispose();
     this.sound.dispose();
     this.sceneRenderer.dispose();
   }

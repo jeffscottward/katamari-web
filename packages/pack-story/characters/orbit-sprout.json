@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:orbit-sprout",
+  "name": "Orbit Sprout",
+  "rigStyle": "stiff",
+  "heightCm": 25,
+  "model": {
+    "gltf": "models/orbit-sprout.gltf",
+    "scale": 1
+  },
+  "accentColor": "#fb7185",
+  "bio": "Cheerful twin-leaf botanical roller who loves courtyard clovers and shiny relics.",
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

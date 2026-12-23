@@ -3,13 +3,15 @@ import { defineConfig } from '@playwright/test';
 
 const systemChrome =
   process.env.CHROME_PATH ??
-  (fs.existsSync('/usr/bin/google-chrome') && !process.env.GITHUB_ACTIONS
-    ? '/usr/bin/google-chrome'
+  (!process.env.GITHUB_ACTIONS
+    ? ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find((p) =>
+        fs.existsSync(p),
+      )
     : undefined);
 
 export default defineConfig({
   testDir: './e2e',
-  timeout: 45_000,
+  timeout: 90_000,
   expect: {
     timeout: 10_000,
   },

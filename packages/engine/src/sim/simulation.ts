@@ -1,6 +1,14 @@
 import type { ControlFrame } from '@katamari/controls';
-import type { KatamariLevelDef, KatamariObjectDef, LevelSurfaceDef } from '@katamari/schema';
+import type {
+  KatamariLevelDef,
+  KatamariObjectDef,
+  LevelSurfaceDef,
+  PowerUpKind,
+  SurfaceKind,
+} from '@katamari/schema';
 import type { ContentRegistry } from '../content/registry.js';
+import type { ExplorationCellMeta } from './exploration.js';
+import { ExplorationGrid } from './exploration.js';
 import type { Quat, Vec3 } from './math3d.js';
 import {
   quatFromAxisAngle,
@@ -31,7 +39,7 @@ export interface WorldItemState {
   scaleMultiplier: number;
   sizeCm: number;
   radiusM: number;
-  state: 'world' | 'stuck';
+  state: 'world' | 'stuck' | 'consumed';
   /** Cooldown after knock-off before item can stick again */
   pickupCooldownSec: number;
   /** Local attachment data when stuck to katamari */
@@ -41,8 +49,54 @@ export interface WorldItemState {
   volumeContribCm3: number;
 }
 
+export interface ActivePowerUpState {
+  kind: PowerUpKind;
+  remainingSec: number;
+  durationSec: number;
+  strength: number;
+}
+
+export interface DiscoveredEasterEgg {
+  objectId: string;
+  name: string;
+  nod: string;
+}
+
+export type MissionGrade = 'S' | 'A' | 'B' | 'C' | 'TRY_AGAIN';
+
+export interface MissionResultSummary {
+  levelId: string;
+  levelName: string;
+  success: boolean;
+  grade: MissionGrade;
+  finalDiameterCm: number;
+  targetDiameterCm: number;
+  startDiameterCm: number;
+  points: number;
+  collectedCount: number;
+  totalItems: number;
+  elapsedSec: number;
+  timeRemainingSec: number;
+  exploredRatio: number;
+  powerUpsUsed: number;
+  easterEggsFound: DiscoveredEasterEgg[];
+  topItems: Array<{ objectId: string; name: string; sizeCm: number; points: number }>;
+}
+
 export interface SimulationEvent {
-  type: 'pickup' | 'bump' | 'knockoff' | 'dash' | 'flip' | 'goalReached';
+  type:
+    | 'pickup'
+    | 'bump'
+    | 'knockoff'
+    | 'dash'
+    | 'flip'
+    | 'goalReached'
+    | 'powerUpStart'
+    | 'powerUpEnd'
+    | 'easterEgg'
+    | 'milestone'
+    | 'timerWarning'
+    | 'missionComplete';
   position: Vec3;
   objectId?: string;
   objectName?: string;
@@ -51,9 +105,18 @@ export interface SimulationEvent {
   sfxCategory?: string;
   intensity?: number;
   count?: number;
+  powerUpKind?: PowerUpKind;
+  easterEggNod?: string;
+  milestoneCm?: number;
+  secondsLeft?: number;
+  success?: boolean;
+  grade?: MissionGrade;
 }
 
 export interface KatamariSnapshot {
+  levelId: string;
+  levelName: string;
+  startDiameterCm: number;
   position: Vec3;
   velocity: Vec3;
   quaternion: Quat;
@@ -79,7 +142,10 @@ export interface KatamariSnapshot {
   totalItems: number;
   points: number;
   targetDiameterCm: number;
+  /** Live boolean: true only while diameterCm >= targetDiameterCm */
   goalReached: boolean;
+  goalReachedEver: boolean;
+  missionEnded: boolean;
   elapsedSec: number;
   timeRemainingSec: number;
   activeControlSource: string;
@@ -87,6 +153,13 @@ export interface KatamariSnapshot {
   lastCollectedSizeCm: number | null;
   lastCollectedPoints: number | null;
   knockOffCount: number;
+  activePowerUps: ActivePowerUpState[];
+  powerUpsUsed: number;
+  easterEggsFoundCount: number;
+  exploredCount: number;
+  exploredTotal: number;
+  exploredRatio: number;
+  exploredVersion: number;
 }
 
 interface SurfaceQueryResult {
@@ -109,9 +182,11 @@ function diameterFromVolumeCm3(volumeCm3: number): number {
 export class KatamariSimulation {
   readonly level: KatamariLevelDef;
   private readonly registry: ContentRegistry;
+  readonly exploration: ExplorationGrid;
   readonly items: WorldItemState[] = [];
   private readonly stuckOrder: WorldItemState[] = [];
   private readonly climbSurfaces: LevelSurfaceDef[] = [];
+  private collectibleTotal = 0;
 
   // Core ball state
   position: Vec3 = { x: 0, y: 0.06, z: 0 };
@@ -135,9 +210,19 @@ export class KatamariSimulation {
   private flipTargetYaw = 0;
   private knockOffCooldown = 0;
 
+  // Power-ups, Easter eggs, milestones & mission lifecycle
+  private readonly activePowerUps = new Map<PowerUpKind, ActivePowerUpState>();
+  private readonly discoveredEasterEggIds = new Set<string>();
+  private readonly discoveredEasterEggs: DiscoveredEasterEgg[] = [];
+  private powerUpsUsed = 0;
+  private nextMilestoneCm = 20;
+  private lastWarnedSecond = 11;
+
   // Progress & stats
   points = 0;
   goalReached = false;
+  goalReachedEver = false;
+  missionEnded = false;
   elapsedSec = 0;
   activeControlSource = 'none';
   lastCollectedName: string | null = null;
@@ -151,6 +236,7 @@ export class KatamariSimulation {
   private latchedDashBurst = false;
   private latchedDashStrength = 0;
   private pendingEvents: SimulationEvent[] = [];
+
   constructor(level: KatamariLevelDef, registry: ContentRegistry) {
     this.level = level;
     this.registry = registry;
@@ -159,7 +245,57 @@ export class KatamariSimulation {
         this.climbSurfaces.push(s);
       }
     }
+    const floorColor = level.surfaces.find((s) => s.kind === 'floor')?.color ?? '#64748b';
+    this.exploration = new ExplorationGrid(level.bounds, (wx, wz) =>
+      this.sampleSurfaceMeta(wx, wz, floorColor),
+    );
     this.reset();
+  }
+
+  private sampleSurfaceMeta(wx: number, wz: number, floorColor: string): ExplorationCellMeta {
+    let bestY = 0;
+    let bestColor = floorColor;
+    let bestKind: SurfaceKind = 'floor';
+
+    for (const s of this.climbSurfaces) {
+      const [cx, cy, cz] = s.position;
+      const [sx, sy, sz] = s.size;
+      const halfX = sx * 0.5;
+      const halfZ = sz * 0.5;
+      if (wx < cx - halfX || wx > cx + halfX || wz < cz - halfZ || wz > cz + halfZ) {
+        continue;
+      }
+      if (s.kind === 'rug' || s.kind === 'platform') {
+        const topY = cy + sy * 0.5;
+        if (topY >= bestY) {
+          bestY = topY;
+          bestColor = s.color;
+          bestKind = s.kind;
+        }
+      } else if (s.kind === 'ramp') {
+        const baseY = cy - sy * 0.5;
+        let t = 0;
+        if (s.rampDirection === '+x') t = (wx - (cx - halfX)) / sx;
+        else if (s.rampDirection === '-x') t = (cx + halfX - wx) / sx;
+        else if (s.rampDirection === '+z') t = (wz - (cz - halfZ)) / sz;
+        else if (s.rampDirection === '-z') t = (cz + halfZ - wz) / sz;
+        const rampY = baseY + Math.max(0, Math.min(1, t)) * sy;
+        if (rampY >= bestY) {
+          bestY = rampY;
+          bestColor = s.color;
+          bestKind = 'ramp';
+        }
+      }
+    }
+    return { topY: bestY, color: bestColor, kind: bestKind };
+  }
+
+  /** Flushes pending fixed-step accumulator & one-shot latches (called when entering pause/menus). */
+  clearLatches(): void {
+    this.accumulator = 0;
+    this.latchedFlip180 = false;
+    this.latchedDashBurst = false;
+    this.latchedDashStrength = 0;
   }
 
   reset(): void {
@@ -187,18 +323,26 @@ export class KatamariSimulation {
     this.flipTimer = 0;
     this.knockOffCooldown = 0;
 
+    this.activePowerUps.clear();
+    this.discoveredEasterEggIds.clear();
+    this.discoveredEasterEggs.length = 0;
+    this.powerUpsUsed = 0;
+    this.nextMilestoneCm = Math.ceil((this.diameterCm + 1) / 10) * 10;
+    this.lastWarnedSecond = 11;
+
     this.points = 0;
     this.goalReached = false;
+    this.goalReachedEver = false;
+    this.missionEnded = false;
     this.elapsedSec = 0;
     this.activeControlSource = 'none';
     this.lastCollectedName = null;
     this.lastCollectedSizeCm = null;
     this.lastCollectedPoints = null;
     this.knockOffCount = 0;
-    this.accumulator = 0;
-    this.latchedFlip180 = false;
-    this.latchedDashBurst = false;
-    this.latchedDashStrength = 0;
+    this.collectibleTotal = 0;
+    this.clearLatches();
+
     for (let i = 0; i < this.level.placements.length; i++) {
       const p = this.level.placements[i]!;
       const def = this.registry.getObject(p.objectId);
@@ -209,6 +353,9 @@ export class KatamariSimulation {
       const sizeCm = def.sizeCm * scaleMult;
       const radiusM = (sizeCm * 0.5) / 100;
       const [px, py, pz] = p.position;
+      if (!def.powerUp) {
+        this.collectibleTotal += 1;
+      }
       this.items.push({
         instanceId: p.instanceId ?? `item_${i}`,
         objectId: p.objectId,
@@ -226,6 +373,94 @@ export class KatamariSimulation {
         volumeContribCm3: 0,
       });
     }
+
+    // Reset exploration fog and reveal immediate spawn area
+    this.exploration.reset();
+    this.revealAroundKatamari();
+  }
+
+  private revealAroundKatamari(): void {
+    const revealRadius = Math.max(2.8, this.compositeRadiusM * 4.5 + 1.8);
+    this.exploration.revealCircle(this.position.x, this.position.z, revealRadius);
+  }
+
+  private getMaxStepClimbM(onRamp: boolean): number {
+    const r = this.compositeRadiusM;
+    const base = onRamp ? Math.max(r * 1.4, 0.22) : Math.max(r * 0.92, 0.08);
+    return this.activePowerUps.has('turbo') ? base * 1.25 : base;
+  }
+
+  private getEffectivePickupRatio(item: WorldItemState): number {
+    const baseRatio = item.def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO;
+    const surge = this.activePowerUps.get('size-surge');
+    if (!surge) return baseRatio;
+    return Math.max(baseRatio, Math.min(1.0, baseRatio * surge.strength));
+  }
+
+  /**
+   * Ends the current mission immediately (used by "Launch Star!" CTA once goal is met,
+   * or by timer expiry). Returns the final summary if ended, or null if goal not yet met when forced early.
+   */
+  finishMissionNow(forceEvenIfIncomplete = false): MissionResultSummary | null {
+    if (this.missionEnded) return this.getResultsSummary();
+    if (!forceEvenIfIncomplete && !this.goalReached) return null;
+    this.missionEnded = true;
+    this.activePowerUps.clear();
+    this.clearLatches();
+    const summary = this.getResultsSummary();
+    this.pendingEvents.push({
+      type: 'missionComplete',
+      position: { ...this.position },
+      success: summary.success,
+      grade: summary.grade,
+    });
+    return summary;
+  }
+
+  getResultsSummary(): MissionResultSummary {
+    const success = this.diameterCm >= this.level.targetDiameterCm;
+    const ratio = this.diameterCm / Math.max(1, this.level.targetDiameterCm);
+    let grade: MissionGrade = 'TRY_AGAIN';
+    if (success) {
+      if (ratio >= 1.45 || (this.discoveredEasterEggs.length > 0 && ratio >= 1.25)) {
+        grade = 'S';
+      } else if (ratio >= 1.3) {
+        grade = 'A';
+      } else if (ratio >= 1.15) {
+        grade = 'B';
+      } else {
+        grade = 'C';
+      }
+    }
+
+    const topItems = [...this.stuckOrder]
+      .sort((a, b) => b.sizeCm - a.sizeCm || b.def.points - a.def.points)
+      .slice(0, 5)
+      .map((it) => ({
+        objectId: it.objectId,
+        name: it.def.name,
+        sizeCm: it.sizeCm,
+        points: it.def.points,
+      }));
+
+    return {
+      levelId: this.level.id,
+      levelName: this.level.name,
+      success,
+      grade,
+      finalDiameterCm: this.diameterCm,
+      targetDiameterCm: this.level.targetDiameterCm,
+      startDiameterCm: this.level.startDiameterCm,
+      points: this.points,
+      collectedCount: this.stuckOrder.length,
+      totalItems: this.collectibleTotal,
+      elapsedSec: this.elapsedSec,
+      timeRemainingSec: Math.max(0, this.level.timeLimitSec - this.elapsedSec),
+      exploredRatio: this.exploration.getStats().exploredRatio,
+      powerUpsUsed: this.powerUpsUsed,
+      easterEggsFound: [...this.discoveredEasterEggs],
+      topItems,
+    };
   }
 
   /** Step simulation with variable frame dt using deterministic 1/60 s fixed accumulator. */
@@ -259,6 +494,8 @@ export class KatamariSimulation {
 
   /** Execute one exact fixed simulation tick (used by accumulator, unit tests, and replays). */
   stepFixed(control: ControlFrame, dt = FIXED_TIMESTEP_SEC): void {
+    if (this.missionEnded) return;
+
     this.elapsedSec += dt;
     if (control.activeSource !== 'none') {
       this.activeControlSource = control.activeSource;
@@ -266,6 +503,33 @@ export class KatamariSimulation {
     this.dashCharge = control.dashCharge;
     if (this.knockOffCooldown > 0) {
       this.knockOffCooldown = Math.max(0, this.knockOffCooldown - dt);
+    }
+
+    // Tick active power-up timers
+    for (const [kind, pState] of this.activePowerUps.entries()) {
+      pState.remainingSec = Math.max(0, pState.remainingSec - dt);
+      if (pState.remainingSec <= 0) {
+        this.activePowerUps.delete(kind);
+        this.pendingEvents.push({
+          type: 'powerUpEnd',
+          position: { ...this.position },
+          powerUpKind: kind,
+        });
+      }
+    }
+
+    // Countdown warning ticks (once per integer second <= 10)
+    const timeLeft = Math.max(0, this.level.timeLimitSec - this.elapsedSec);
+    if (timeLeft <= 10 && timeLeft > 0) {
+      const secInt = Math.ceil(timeLeft);
+      if (secInt < this.lastWarnedSecond) {
+        this.lastWarnedSecond = secInt;
+        this.pendingEvents.push({
+          type: 'timerWarning',
+          position: { ...this.position },
+          secondsLeft: secInt,
+        });
+      }
     }
 
     // 1. Trigger 180-degree hop-over-ball flip
@@ -328,9 +592,11 @@ export class KatamariSimulation {
       throttle = Math.max(throttle, 0.92);
     }
 
+    const turboActive = this.activePowerUps.has('turbo');
     const chargeBrake = control.dashCharging && !dashActive ? 0.35 : 1.0;
-    const speedMult = dashActive ? 1.55 + 0.55 * this.dashStrength : chargeBrake;
-    const accelMult = dashActive ? 2.5 : chargeBrake;
+    const baseSpeedMult = dashActive ? 1.55 + 0.55 * this.dashStrength : chargeBrake;
+    const speedMult = Math.min(2.45, baseSpeedMult + (turboActive ? 0.35 : 0));
+    const accelMult = Math.min(3.1, (dashActive ? 2.5 : chargeBrake) * (turboActive ? 1.38 : 1));
 
     const maxSpeed = baseMaxSpeed * speedMult;
     const accel = baseAccel * accelMult;
@@ -421,6 +687,14 @@ export class KatamariSimulation {
 
     // 9. Recompute lumpy composite shape radius & vertical rolling wobble
     this.updateCompositeShape();
+
+    // 10. Reveal explored fog-of-war cells around katamari
+    this.revealAroundKatamari();
+
+    // 11. End mission cleanly when countdown reaches 0
+    if (this.elapsedSec >= this.level.timeLimitSec) {
+      this.finishMissionNow(true);
+    }
   }
 
   private sampleGround(x: number, z: number, currentFootY: number): SurfaceQueryResult {
@@ -491,7 +765,7 @@ export class KatamariSimulation {
         }
       } else if (s.kind === 'platform') {
         const topY = cy + sy * 0.5;
-        const maxClimbHeight = Math.max(this.compositeRadiusM * 0.92, 0.08);
+        const maxClimbHeight = this.getMaxStepClimbM(false);
         if (topY <= currentFootY + maxClimbHeight + 0.05 && topY > bestY) {
           bestY = topY;
           bestNormal = { x: 0, y: 1, z: 0 };
@@ -515,7 +789,7 @@ export class KatamariSimulation {
     let x = nextX;
     let z = nextZ;
     const r = this.compositeRadiusM;
-    const maxStep = onRamp ? Math.max(r * 1.4, 0.22) : Math.max(r * 0.92, 0.08);
+    const maxStep = this.getMaxStepClimbM(onRamp);
 
     for (const s of this.climbSurfaces) {
       if (s.kind !== 'platform') continue;
@@ -605,7 +879,8 @@ export class KatamariSimulation {
 
     const sizeScale = Math.pow(Math.max(this.diameterCm, 10) / 12, 0.25);
     const bumpThreshold = 0.7 * sizeScale;
-    const knockOffThreshold = 2.85 * sizeScale;
+    const turboBoostGuard = this.activePowerUps.has('turbo') ? 1.45 : 1.0;
+    const knockOffThreshold = 2.85 * sizeScale * turboBoostGuard;
 
     if (impactSpeed >= bumpThreshold) {
       this.pendingEvents.push({
@@ -678,6 +953,8 @@ export class KatamariSimulation {
     if (ejected > 0) {
       this.diameterCm = diameterFromVolumeCm3(this.volumeCm3);
       this.coreRadiusM = (this.diameterCm * 0.5) / 100;
+      // Keep live goalReached honest if knock-off dropped size below target
+      this.goalReached = this.diameterCm >= this.level.targetDiameterCm;
       this.knockOffCount += ejected;
       this.pendingEvents.push({
         type: 'knockoff',
@@ -689,6 +966,12 @@ export class KatamariSimulation {
   }
 
   private updateWorldItems(dt: number): void {
+    const magnet = this.activePowerUps.get('magnet');
+    const magnetRadius = magnet ? Math.max(2.5, this.compositeRadiusM * 5.2) : 0;
+    const ballSpeed = Math.hypot(this.velocity.x, this.velocity.z);
+    const magnetPullSpeed = magnet ? Math.max(4.5, ballSpeed + 2.5) * magnet.strength : 0;
+    const magnetBlend = 1 - Math.exp(-8 * dt);
+
     for (const item of this.items) {
       if (item.state !== 'world') continue;
 
@@ -696,7 +979,28 @@ export class KatamariSimulation {
         item.pickupCooldownSec = Math.max(0, item.pickupCooldownSec - dt);
       }
 
-      // Scatter motion for recently knocked-off items
+      // Magnet power-up: damped velocity attraction on eligible nearby collectibles (no orbiting!)
+      if (magnet && !item.def.powerUp && item.pickupCooldownSec <= 0) {
+        const effRatio = this.getEffectivePickupRatio(item);
+        if (item.sizeCm <= this.diameterCm * effRatio) {
+          const mdx = this.position.x - item.position.x;
+          const mdy = this.position.y - item.position.y;
+          const mdz = this.position.z - item.position.z;
+          const horizDist = Math.hypot(mdx, mdz);
+          if (
+            horizDist > 1e-4 &&
+            horizDist <= magnetRadius &&
+            Math.abs(mdy) <= Math.max(0.85, this.compositeRadiusM * 2.5)
+          ) {
+            const targetVx = (mdx / horizDist) * magnetPullSpeed;
+            const targetVz = (mdz / horizDist) * magnetPullSpeed;
+            item.velocity.x += (targetVx - item.velocity.x) * magnetBlend;
+            item.velocity.z += (targetVz - item.velocity.z) * magnetBlend;
+          }
+        }
+      }
+
+      // Scatter or magnet motion
       if (
         Math.abs(item.velocity.x) > 1e-4 ||
         Math.abs(item.velocity.y) > 1e-4 ||
@@ -741,7 +1045,13 @@ export class KatamariSimulation {
 
       if (dist >= contactDist) continue;
 
-      const pickupRatio = item.def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO;
+      // Power-ups are always collectible on touch and transition to 'consumed'
+      if (item.def.powerUp) {
+        this.consumePowerUp(item);
+        continue;
+      }
+
+      const pickupRatio = this.getEffectivePickupRatio(item);
       const canPickUp =
         item.pickupCooldownSec <= 0 && item.sizeCm <= this.diameterCm * pickupRatio;
 
@@ -766,6 +1076,35 @@ export class KatamariSimulation {
         }
       }
     }
+  }
+
+  private consumePowerUp(item: WorldItemState): void {
+    const pDef = item.def.powerUp;
+    if (!pDef) return;
+    item.state = 'consumed';
+    item.velocity = { x: 0, y: 0, z: 0 };
+    const existing = this.activePowerUps.get(pDef.kind);
+    const nextRemaining = existing ? Math.max(existing.remainingSec, pDef.durationSec) : pDef.durationSec;
+    this.activePowerUps.set(pDef.kind, {
+      kind: pDef.kind,
+      remainingSec: nextRemaining,
+      durationSec: pDef.durationSec,
+      strength: pDef.strength ?? 1.0,
+    });
+    this.powerUpsUsed += 1;
+    this.points += item.def.points;
+    this.lastCollectedName = item.def.name;
+    this.lastCollectedSizeCm = item.sizeCm;
+    this.lastCollectedPoints = item.def.points;
+
+    this.pendingEvents.push({
+      type: 'powerUpStart',
+      position: { ...item.position },
+      objectId: item.objectId,
+      objectName: item.def.name,
+      points: item.def.points,
+      powerUpKind: pDef.kind,
+    });
   }
 
   private attachItem(item: WorldItemState): void {
@@ -817,8 +1156,41 @@ export class KatamariSimulation {
       sfxCategory: item.def.sounds.sfxCategory ?? 'plastic',
     });
 
-    if (!this.goalReached && this.diameterCm >= this.level.targetDiameterCm) {
-      this.goalReached = true;
+    // Easter egg discovery (emitted once per unique objectId per mission, never revoked)
+    if (item.def.easterEgg && !this.discoveredEasterEggIds.has(item.objectId)) {
+      this.discoveredEasterEggIds.add(item.objectId);
+      this.discoveredEasterEggs.push({
+        objectId: item.objectId,
+        name: item.def.name,
+        nod: item.def.easterEgg.nod,
+      });
+      this.pendingEvents.push({
+        type: 'easterEgg',
+        position: { ...item.position },
+        objectId: item.objectId,
+        objectName: item.def.name,
+        easterEggNod: item.def.easterEgg.nod,
+        points: item.def.points,
+      });
+    }
+
+    // High-water +10 cm size growth milestones
+    if (this.diameterCm >= this.nextMilestoneCm) {
+      const hitCm = this.nextMilestoneCm;
+      while (this.diameterCm >= this.nextMilestoneCm) {
+        this.nextMilestoneCm += 10;
+      }
+      this.pendingEvents.push({
+        type: 'milestone',
+        position: { ...this.position },
+        milestoneCm: hitCm,
+      });
+    }
+
+    const meetsTarget = this.diameterCm >= this.level.targetDiameterCm;
+    this.goalReached = meetsTarget;
+    if (meetsTarget && !this.goalReachedEver) {
+      this.goalReachedEver = true;
       this.pendingEvents.push({
         type: 'goalReached',
         position: { ...this.position },
@@ -873,7 +1245,11 @@ export class KatamariSimulation {
   getSnapshot(): KatamariSnapshot {
     const flipActive = this.flipTimer > 0;
     const flipProgress = flipActive ? 1 - this.flipTimer / FLIP_DURATION_SEC : 0;
+    const exp = this.exploration.getStats();
     return {
+      levelId: this.level.id,
+      levelName: this.level.name,
+      startDiameterCm: this.level.startDiameterCm,
       position: { ...this.position },
       velocity: { ...this.velocity },
       quaternion: { ...this.quaternion },
@@ -890,10 +1266,12 @@ export class KatamariSimulation {
       flipActive,
       flipProgress,
       collectedCount: this.stuckOrder.length,
-      totalItems: this.items.length,
+      totalItems: this.collectibleTotal,
       points: this.points,
       targetDiameterCm: this.level.targetDiameterCm,
       goalReached: this.goalReached,
+      goalReachedEver: this.goalReachedEver,
+      missionEnded: this.missionEnded,
       elapsedSec: this.elapsedSec,
       timeRemainingSec: Math.max(0, this.level.timeLimitSec - this.elapsedSec),
       activeControlSource: this.activeControlSource,
@@ -901,6 +1279,13 @@ export class KatamariSimulation {
       lastCollectedSizeCm: this.lastCollectedSizeCm,
       lastCollectedPoints: this.lastCollectedPoints,
       knockOffCount: this.knockOffCount,
+      activePowerUps: Array.from(this.activePowerUps.values()).map((p) => ({ ...p })),
+      powerUpsUsed: this.powerUpsUsed,
+      easterEggsFoundCount: this.discoveredEasterEggs.length,
+      exploredCount: exp.exploredCount,
+      exploredTotal: exp.totalCells,
+      exploredRatio: exp.exploredRatio,
+      exploredVersion: exp.version,
     };
   }
 }

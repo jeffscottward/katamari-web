@@ -30,12 +30,31 @@ export class KatamariCameraController {
     this.shakeIntensity = Math.min(1, Math.max(this.shakeIntensity, intensity));
   }
 
+  getYaw(): number {
+    return this.currentYaw;
+  }
+
   reset(): void {
     this.initialized = false;
     this.shakeIntensity = 0;
     this.currentFov = 54;
     this.camera.fov = 54;
     this.camera.updateProjectionMatrix();
+  }
+
+  /** Gentle scenic orbit around the room center used on the Splash/Select backdrop. */
+  updateAttractOrbit(bounds: LevelBoundsDef, timeSec: number): void {
+    const cx = (bounds.minX + bounds.maxX) * 0.5;
+    const cz = (bounds.minZ + bounds.maxZ) * 0.5;
+    const span = Math.min(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ);
+    const radius = Math.max(4.5, span * 0.34);
+    const angle = timeSec * 0.24;
+    this.camera.position.set(
+      cx + Math.sin(angle) * radius,
+      3.4 + Math.sin(timeSec * 0.5) * 0.35,
+      cz + Math.cos(angle) * radius,
+    );
+    this.camera.lookAt(cx, 0.45, cz);
   }
 
   update(snapshot: KatamariSnapshot, bounds: LevelBoundsDef, dtSec: number): void {

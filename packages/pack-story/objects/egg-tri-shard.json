@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:egg-tri-shard",
+  "name": "Golden Tri-Shard",
+  "category": "easter-egg",
+  "sizeCm": 20,
+  "weightGrams": 700,
+  "points": 550,
+  "pickupRatioOverride": 0.92,
+  "model": {
+    "gltf": "models/egg-tri-shard.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "easterEgg": {
+    "nod": "Homage to timeless courage-wisdom-power kingdom quests",
+    "hint": "Glistens atop the sunlit courtyard gazebo."
+  },
+  "tags": [
+    "easter-egg",
+    "relic",
+    "golden"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

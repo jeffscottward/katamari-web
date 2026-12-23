@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:nebula-knight",
+  "name": "Nebula Knight",
+  "rigStyle": "articulated",
+  "heightCm": 28,
+  "model": {
+    "gltf": "models/nebula-knight.gltf",
+    "scale": 1
+  },
+  "accentColor": "#a78bfa",
+  "bio": "Smooth-striding starlight paladin with horned helm and articulated armored joints.",
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

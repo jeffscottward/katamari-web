@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:egg-block-blade",
+  "name": "Voxel Relic Blade",
+  "category": "easter-egg",
+  "sizeCm": 24,
+  "weightGrams": 540,
+  "points": 600,
+  "pickupRatioOverride": 0.92,
+  "model": {
+    "gltf": "models/egg-block-blade.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_electronic",
+    "bump": "bump_electronic",
+    "drop": "drop_electronic",
+    "sfxCategory": "electronic"
+  },
+  "easterEgg": {
+    "nod": "Homage to infinite voxel-crafting sandbox adventures",
+    "hint": "Stands proud near the night-market arcade stage."
+  },
+  "tags": [
+    "easter-egg",
+    "relic",
+    "voxel"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

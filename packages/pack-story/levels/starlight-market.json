@@ -1,0 +1,886 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:starlight-market",
+  "name": "Starlight Night Market",
+  "description": "Chapter 3: Sweep through glowing lantern stalls, festival bentos, and retro arcade cabinets to build a dazzling 130 cm star!",
+  "startDiameterCm": 20,
+  "targetDiameterCm": 130,
+  "timeLimitSec": 240,
+  "rngSeed": 303,
+  "playerSpawn": {
+    "position": [
+      0,
+      0,
+      9.6
+    ],
+    "yaw": 0
+  },
+  "bounds": {
+    "minX": -14,
+    "maxX": 14,
+    "minZ": -14,
+    "maxZ": 14,
+    "wallHeight": 4.4
+  },
+  "skyColor": "#1e1b4b",
+  "lighting": {
+    "ambientColor": "#c7d2fe",
+    "ambientIntensity": 0.95,
+    "sunColor": "#fde68a",
+    "sunIntensity": 1.35,
+    "sunPosition": [
+      -10,
+      16,
+      10
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "market-pavement",
+      "kind": "floor",
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "size": [
+        29,
+        0.2,
+        29
+      ],
+      "color": "#334155"
+    },
+    {
+      "id": "festival-carpet",
+      "kind": "rug",
+      "position": [
+        0,
+        0.01,
+        0.5
+      ],
+      "size": [
+        4.2,
+        0.02,
+        23
+      ],
+      "color": "#be123c"
+    },
+    {
+      "id": "festival-carpet-trim",
+      "kind": "rug",
+      "position": [
+        0,
+        0.015,
+        0.5
+      ],
+      "size": [
+        3.2,
+        0.014,
+        22
+      ],
+      "color": "#f59e0b"
+    },
+    {
+      "id": "arcade-stage",
+      "kind": "platform",
+      "position": [
+        0,
+        0.18,
+        -9.2
+      ],
+      "size": [
+        9.6,
+        0.36,
+        4.8
+      ],
+      "color": "#4338ca",
+      "climbable": true
+    },
+    {
+      "id": "arcade-ramp",
+      "kind": "ramp",
+      "position": [
+        0,
+        0.18,
+        -5.6
+      ],
+      "size": [
+        2.8,
+        0.36,
+        2.4
+      ],
+      "color": "#6366f1",
+      "rampDirection": "-z",
+      "climbable": true
+    },
+    {
+      "id": "east-stall-deck",
+      "kind": "platform",
+      "position": [
+        8.6,
+        0.14,
+        1
+      ],
+      "size": [
+        4.4,
+        0.28,
+        6.2
+      ],
+      "color": "#7c2d12",
+      "climbable": true
+    },
+    {
+      "id": "east-stall-ramp",
+      "kind": "ramp",
+      "position": [
+        5.5,
+        0.14,
+        1
+      ],
+      "size": [
+        1.8,
+        0.28,
+        2.2
+      ],
+      "color": "#b45309",
+      "rampDirection": "+x",
+      "climbable": true
+    },
+    {
+      "id": "wall-n",
+      "kind": "wall",
+      "position": [
+        0,
+        2.2,
+        -14.2
+      ],
+      "size": [
+        28.8,
+        4.4,
+        0.4
+      ],
+      "color": "#1e293b"
+    },
+    {
+      "id": "wall-s",
+      "kind": "wall",
+      "position": [
+        0,
+        2.2,
+        14.2
+      ],
+      "size": [
+        28.8,
+        4.4,
+        0.4
+      ],
+      "color": "#1e293b"
+    },
+    {
+      "id": "wall-w",
+      "kind": "wall",
+      "position": [
+        -14.2,
+        2.2,
+        0
+      ],
+      "size": [
+        0.4,
+        4.4,
+        28.8
+      ],
+      "color": "#0f172a"
+    },
+    {
+      "id": "wall-e",
+      "kind": "wall",
+      "position": [
+        14.2,
+        2.2,
+        0
+      ],
+      "size": [
+        0.4,
+        4.4,
+        28.8
+      ],
+      "color": "#0f172a"
+    }
+  ],
+  "placements": [
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        0,
+        0.02,
+        7.8
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        0,
+        0.02,
+        6.76
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        0,
+        0.02,
+        5.72
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        0,
+        0.02,
+        4.68
+      ],
+      "rotationY": 1.8
+    },
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        0,
+        0.02,
+        3.64
+      ],
+      "rotationY": 2.4
+    },
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        0,
+        0.02,
+        2.6
+      ],
+      "rotationY": 3
+    },
+    {
+      "objectId": "starter:donut",
+      "position": [
+        -1.4,
+        0.02,
+        7.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "starter:donut",
+      "position": [
+        -1.4,
+        0.02,
+        6.4
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "objectId": "starter:donut",
+      "position": [
+        -1.4,
+        0.02,
+        5.2
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "starter:donut",
+      "position": [
+        -1.4,
+        0.02,
+        4
+      ],
+      "rotationY": 1.8
+    },
+    {
+      "objectId": "starter:donut",
+      "position": [
+        -1.4,
+        0.02,
+        2.8
+      ],
+      "rotationY": 2.4
+    },
+    {
+      "objectId": "starter:alarm-clock",
+      "position": [
+        1.4,
+        0.02,
+        7.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "starter:alarm-clock",
+      "position": [
+        1.4,
+        0.02,
+        6.4
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "objectId": "starter:alarm-clock",
+      "position": [
+        1.4,
+        0.02,
+        5.2
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "starter:alarm-clock",
+      "position": [
+        1.4,
+        0.02,
+        4
+      ],
+      "rotationY": 1.8
+    },
+    {
+      "objectId": "starter:alarm-clock",
+      "position": [
+        1.4,
+        0.02,
+        2.8
+      ],
+      "rotationY": 2.4
+    },
+    {
+      "objectId": "story:bento-box",
+      "position": [
+        -3.41,
+        0,
+        5.8
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "objectId": "story:bento-box",
+      "position": [
+        -4.97,
+        0,
+        7.55
+      ],
+      "rotationY": 1.86
+    },
+    {
+      "objectId": "story:bento-box",
+      "position": [
+        -7.13,
+        0,
+        6.61
+      ],
+      "rotationY": 3.11
+    },
+    {
+      "objectId": "story:bento-box",
+      "position": [
+        -6.89,
+        0,
+        4.27
+      ],
+      "rotationY": 4.37
+    },
+    {
+      "objectId": "story:bento-box",
+      "position": [
+        -4.6,
+        0,
+        3.77
+      ],
+      "rotationY": 5.63
+    },
+    {
+      "objectId": "story:bento-box",
+      "position": [
+        6.96,
+        0,
+        7.16
+      ],
+      "rotationY": 1
+    },
+    {
+      "objectId": "story:bento-box",
+      "position": [
+        4.83,
+        0,
+        8.17
+      ],
+      "rotationY": 2.26
+    },
+    {
+      "objectId": "story:bento-box",
+      "position": [
+        3.22,
+        0,
+        6.46
+      ],
+      "rotationY": 3.51
+    },
+    {
+      "objectId": "story:bento-box",
+      "position": [
+        4.34,
+        0,
+        4.39
+      ],
+      "rotationY": 4.77
+    },
+    {
+      "objectId": "story:bento-box",
+      "position": [
+        6.65,
+        0,
+        4.83
+      ],
+      "rotationY": 6.03
+    },
+    {
+      "objectId": "starter:toaster",
+      "position": [
+        -3.64,
+        0,
+        -0.06
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "starter:toaster",
+      "position": [
+        -6.24,
+        0,
+        1.66
+      ],
+      "rotationY": 2.27
+    },
+    {
+      "objectId": "starter:toaster",
+      "position": [
+        -7.96,
+        0,
+        -0.94
+      ],
+      "rotationY": 3.84
+    },
+    {
+      "objectId": "starter:toaster",
+      "position": [
+        -5.36,
+        0,
+        -2.66
+      ],
+      "rotationY": 5.41
+    },
+    {
+      "objectId": "story:paper-lantern",
+      "position": [
+        2.87,
+        0.02,
+        1.09
+      ],
+      "rotationY": 0.8
+    },
+    {
+      "objectId": "story:paper-lantern",
+      "position": [
+        0.67,
+        0.02,
+        3.13
+      ],
+      "rotationY": 1.85
+    },
+    {
+      "objectId": "story:paper-lantern",
+      "position": [
+        -2.2,
+        0.02,
+        2.24
+      ],
+      "rotationY": 2.89
+    },
+    {
+      "objectId": "story:paper-lantern",
+      "position": [
+        -2.87,
+        0.02,
+        -0.69
+      ],
+      "rotationY": 3.94
+    },
+    {
+      "objectId": "story:paper-lantern",
+      "position": [
+        -0.67,
+        0.02,
+        -2.73
+      ],
+      "rotationY": 4.99
+    },
+    {
+      "objectId": "story:paper-lantern",
+      "position": [
+        2.2,
+        0.02,
+        -1.84
+      ],
+      "rotationY": 6.04
+    },
+    {
+      "objectId": "starter:traffic-cone",
+      "position": [
+        -4.77,
+        0,
+        -4.94
+      ],
+      "rotationY": 0.9
+    },
+    {
+      "objectId": "starter:traffic-cone",
+      "position": [
+        -7.66,
+        0,
+        -3.77
+      ],
+      "rotationY": 2.47
+    },
+    {
+      "objectId": "starter:traffic-cone",
+      "position": [
+        -8.83,
+        0,
+        -6.66
+      ],
+      "rotationY": 4.04
+    },
+    {
+      "objectId": "starter:traffic-cone",
+      "position": [
+        -5.94,
+        0,
+        -7.83
+      ],
+      "rotationY": 5.61
+    },
+    {
+      "objectId": "starter:lamp",
+      "position": [
+        8.96,
+        0,
+        -4.76
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "starter:lamp",
+      "position": [
+        6.36,
+        0,
+        -3.04
+      ],
+      "rotationY": 2.27
+    },
+    {
+      "objectId": "starter:lamp",
+      "position": [
+        4.64,
+        0,
+        -5.64
+      ],
+      "rotationY": 3.84
+    },
+    {
+      "objectId": "starter:lamp",
+      "position": [
+        7.24,
+        0,
+        -7.36
+      ],
+      "rotationY": 5.41
+    },
+    {
+      "objectId": "starter:stool",
+      "position": [
+        8.4,
+        0.28,
+        -1.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "starter:stool",
+      "position": [
+        8.4,
+        0.28,
+        0.27
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "objectId": "starter:stool",
+      "position": [
+        8.4,
+        0.28,
+        1.73
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "starter:stool",
+      "position": [
+        8.4,
+        0.28,
+        3.2
+      ],
+      "rotationY": 1.8
+    },
+    {
+      "objectId": "starter:tv-retro",
+      "position": [
+        -6.45,
+        0,
+        2.98
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "starter:tv-retro",
+      "position": [
+        -9.28,
+        0,
+        4.85
+      ],
+      "rotationY": 2.27
+    },
+    {
+      "objectId": "starter:tv-retro",
+      "position": [
+        -11.15,
+        0,
+        2.02
+      ],
+      "rotationY": 3.84
+    },
+    {
+      "objectId": "starter:tv-retro",
+      "position": [
+        -8.32,
+        0,
+        0.15
+      ],
+      "rotationY": 5.41
+    },
+    {
+      "objectId": "story:stone-lantern",
+      "position": [
+        11.13,
+        0,
+        9.55
+      ],
+      "rotationY": 1
+    },
+    {
+      "objectId": "story:stone-lantern",
+      "position": [
+        7.32,
+        0,
+        9.64
+      ],
+      "rotationY": 3.09
+    },
+    {
+      "objectId": "story:stone-lantern",
+      "position": [
+        9.15,
+        0,
+        6.3
+      ],
+      "rotationY": 5.19
+    },
+    {
+      "objectId": "story:arcade-cabinet",
+      "position": [
+        -3,
+        0.36,
+        -9.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:arcade-cabinet",
+      "position": [
+        0,
+        0.36,
+        -9.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:arcade-cabinet",
+      "position": [
+        3,
+        0.36,
+        -9.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:market-cart",
+      "position": [
+        -9.8,
+        0,
+        -2.5
+      ],
+      "rotationY": 1.57
+    },
+    {
+      "objectId": "story:market-cart",
+      "position": [
+        -9.8,
+        0,
+        7.5
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "story:market-cart",
+      "position": [
+        9.8,
+        0,
+        -9
+      ],
+      "rotationY": -0.6
+    },
+    {
+      "objectId": "story:market-cart",
+      "position": [
+        9.8,
+        0,
+        8.2
+      ],
+      "rotationY": -1.1
+    },
+    {
+      "objectId": "story:park-bench",
+      "position": [
+        -6.5,
+        0,
+        10.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:park-bench",
+      "position": [
+        6.5,
+        0,
+        10.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "starter:bookshelf",
+      "position": [
+        -10.8,
+        0,
+        -9.6
+      ],
+      "rotationY": 0.4
+    },
+    {
+      "objectId": "starter:bookshelf",
+      "position": [
+        10.8,
+        0,
+        -2.6
+      ],
+      "rotationY": -1.57
+    },
+    {
+      "objectId": "story:power-magnet",
+      "position": [
+        0,
+        0.02,
+        1.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:power-turbo",
+      "position": [
+        -5.6,
+        0,
+        2.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:power-bloom",
+      "position": [
+        8.4,
+        0.28,
+        1
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:egg-block-blade",
+      "position": [
+        0,
+        0.36,
+        -7.8
+      ],
+      "rotationY": 0.2
+    },
+    {
+      "objectId": "story:egg-mystery-block",
+      "position": [
+        8.6,
+        0.28,
+        -1.6
+      ],
+      "rotationY": 0.5
+    }
+  ],
+  "objectives": [
+    {
+      "kind": "diameterCm",
+      "targetValue": 130,
+      "label": "Grow your Katamari to 130 cm"
+    },
+    {
+      "kind": "tagCount",
+      "tag": "easter-egg",
+      "targetValue": 1,
+      "label": "Bonus: Claim a night-market relic"
+    }
+  ],
+  "story": {
+    "chapter": 3,
+    "order": 3,
+    "musicTrackId": "neon-lantern",
+    "briefing": [
+      "Grand Architect Nova: \"One grand centerpiece left! The Starlight Night Market is bursting with glowing lanterns and arcade cabinets!\"",
+      "Roll to 130 cm to restore the Crown Nebula — use Mega Bloom to snatch big market carts ahead of schedule!"
+    ],
+    "successLine": "Grand Architect Nova: \"All three constellations restored! The whole cosmos is dancing to your roll!\"",
+    "retryLine": "Grand Architect Nova: \"The night market is still open! Chain Magnet and Mega Bloom to sweep the arcade stage!\""
+  },
+  "packDependencies": [
+    "pack-starter",
+    "pack-story"
+  ],
+  "tags": [
+    "story",
+    "chapter-3",
+    "night"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

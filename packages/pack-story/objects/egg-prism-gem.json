@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:egg-prism-gem",
+  "name": "Emerald Chaos Gem",
+  "category": "easter-egg",
+  "sizeCm": 16,
+  "weightGrams": 480,
+  "points": 500,
+  "pickupRatioOverride": 0.92,
+  "model": {
+    "gltf": "models/egg-prism-gem.gltf",
+    "scale": 1,
+    "collider": "sphere"
+  },
+  "sounds": {
+    "pickup": "pickup_glass",
+    "bump": "bump_glass",
+    "drop": "drop_glass",
+    "sfxCategory": "glass"
+  },
+  "easterEgg": {
+    "nod": "Homage to supersonic ring-chasing emerald quests",
+    "hint": "Shimmers quietly beside the courtyard stone fountain."
+  },
+  "tags": [
+    "easter-egg",
+    "relic",
+    "crystal"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

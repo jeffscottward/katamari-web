@@ -1,0 +1,886 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:clover-courtyard",
+  "name": "Clover Courtyard",
+  "description": "Chapter 2: Roll across sunlit lawns, stepped garden terraces, and stone paths to weave a verdant 90 cm star.",
+  "startDiameterCm": 16,
+  "targetDiameterCm": 90,
+  "timeLimitSec": 210,
+  "rngSeed": 202,
+  "playerSpawn": {
+    "position": [
+      0,
+      0,
+      8.2
+    ],
+    "yaw": 0
+  },
+  "bounds": {
+    "minX": -12.5,
+    "maxX": 12.5,
+    "minZ": -12.5,
+    "maxZ": 12.5,
+    "wallHeight": 4
+  },
+  "skyColor": "#bae6fd",
+  "lighting": {
+    "ambientColor": "#ecfeff",
+    "ambientIntensity": 0.9,
+    "sunColor": "#fef08a",
+    "sunIntensity": 1.45,
+    "sunPosition": [
+      12,
+      18,
+      9
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "garden-grass",
+      "kind": "floor",
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "size": [
+        26,
+        0.2,
+        26
+      ],
+      "color": "#4ade80"
+    },
+    {
+      "id": "stone-path-ns",
+      "kind": "rug",
+      "position": [
+        0,
+        0.01,
+        0
+      ],
+      "size": [
+        3.2,
+        0.02,
+        22
+      ],
+      "color": "#cbd5e1"
+    },
+    {
+      "id": "stone-path-ew",
+      "kind": "rug",
+      "position": [
+        0,
+        0.01,
+        0
+      ],
+      "size": [
+        22,
+        0.02,
+        3.2
+      ],
+      "color": "#cbd5e1"
+    },
+    {
+      "id": "gazebo-platform",
+      "kind": "platform",
+      "position": [
+        0,
+        0.16,
+        -7.8
+      ],
+      "size": [
+        6.4,
+        0.32,
+        4.4
+      ],
+      "color": "#e2e8f0",
+      "climbable": true
+    },
+    {
+      "id": "gazebo-ramp",
+      "kind": "ramp",
+      "position": [
+        0,
+        0.16,
+        -4.6
+      ],
+      "size": [
+        2.4,
+        0.32,
+        2
+      ],
+      "color": "#94a3b8",
+      "rampDirection": "-z",
+      "climbable": true
+    },
+    {
+      "id": "west-terrace",
+      "kind": "platform",
+      "position": [
+        -7.8,
+        0.12,
+        1.5
+      ],
+      "size": [
+        4.2,
+        0.24,
+        5.4
+      ],
+      "color": "#a3e635",
+      "climbable": true
+    },
+    {
+      "id": "west-ramp",
+      "kind": "ramp",
+      "position": [
+        -4.8,
+        0.12,
+        1.5
+      ],
+      "size": [
+        1.8,
+        0.24,
+        2
+      ],
+      "color": "#84cc16",
+      "rampDirection": "-x",
+      "climbable": true
+    },
+    {
+      "id": "hedge-n",
+      "kind": "wall",
+      "position": [
+        0,
+        1.8,
+        -12.7
+      ],
+      "size": [
+        25.8,
+        3.6,
+        0.4
+      ],
+      "color": "#15803d"
+    },
+    {
+      "id": "hedge-s",
+      "kind": "wall",
+      "position": [
+        0,
+        1.8,
+        12.7
+      ],
+      "size": [
+        25.8,
+        3.6,
+        0.4
+      ],
+      "color": "#15803d"
+    },
+    {
+      "id": "hedge-w",
+      "kind": "wall",
+      "position": [
+        -12.7,
+        1.8,
+        0
+      ],
+      "size": [
+        0.4,
+        3.6,
+        25.8
+      ],
+      "color": "#166534"
+    },
+    {
+      "id": "hedge-e",
+      "kind": "wall",
+      "position": [
+        12.7,
+        1.8,
+        0
+      ],
+      "size": [
+        0.4,
+        3.6,
+        25.8
+      ],
+      "color": "#166534"
+    }
+  ],
+  "placements": [
+    {
+      "objectId": "story:clover-tuft",
+      "position": [
+        0,
+        0.02,
+        6.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:clover-tuft",
+      "position": [
+        0,
+        0.02,
+        5.48
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "objectId": "story:clover-tuft",
+      "position": [
+        0,
+        0.02,
+        4.56
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "story:clover-tuft",
+      "position": [
+        0,
+        0.02,
+        3.64
+      ],
+      "rotationY": 1.8
+    },
+    {
+      "objectId": "story:clover-tuft",
+      "position": [
+        0,
+        0.02,
+        2.72
+      ],
+      "rotationY": 2.4
+    },
+    {
+      "objectId": "story:clover-tuft",
+      "position": [
+        0,
+        0.02,
+        1.8
+      ],
+      "rotationY": 3
+    },
+    {
+      "objectId": "starter:apple",
+      "position": [
+        -1.2,
+        0.02,
+        6.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "starter:apple",
+      "position": [
+        -1.2,
+        0.02,
+        5.15
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "objectId": "starter:apple",
+      "position": [
+        -1.2,
+        0.02,
+        4.1
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "starter:apple",
+      "position": [
+        -1.2,
+        0.02,
+        3.05
+      ],
+      "rotationY": 1.8
+    },
+    {
+      "objectId": "starter:apple",
+      "position": [
+        -1.2,
+        0.02,
+        2
+      ],
+      "rotationY": 2.4
+    },
+    {
+      "objectId": "starter:rubber-duck",
+      "position": [
+        1.2,
+        0.02,
+        6.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "starter:rubber-duck",
+      "position": [
+        1.2,
+        0.02,
+        5.15
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "objectId": "starter:rubber-duck",
+      "position": [
+        1.2,
+        0.02,
+        4.1
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "starter:rubber-duck",
+      "position": [
+        1.2,
+        0.02,
+        3.05
+      ],
+      "rotationY": 1.8
+    },
+    {
+      "objectId": "starter:rubber-duck",
+      "position": [
+        1.2,
+        0.02,
+        2
+      ],
+      "rotationY": 2.4
+    },
+    {
+      "objectId": "story:red-mushroom",
+      "position": [
+        -3.04,
+        0,
+        6.9
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "story:red-mushroom",
+      "position": [
+        -4.77,
+        0,
+        8.49
+      ],
+      "rotationY": 1.96
+    },
+    {
+      "objectId": "story:red-mushroom",
+      "position": [
+        -6.82,
+        0,
+        7.33
+      ],
+      "rotationY": 3.21
+    },
+    {
+      "objectId": "story:red-mushroom",
+      "position": [
+        -6.35,
+        0,
+        5.03
+      ],
+      "rotationY": 4.47
+    },
+    {
+      "objectId": "story:red-mushroom",
+      "position": [
+        -4.02,
+        0,
+        4.76
+      ],
+      "rotationY": 5.73
+    },
+    {
+      "objectId": "story:red-mushroom",
+      "position": [
+        6.85,
+        0,
+        7.33
+      ],
+      "rotationY": 1.1
+    },
+    {
+      "objectId": "story:red-mushroom",
+      "position": [
+        4.64,
+        0,
+        8.12
+      ],
+      "rotationY": 2.36
+    },
+    {
+      "objectId": "story:red-mushroom",
+      "position": [
+        3.2,
+        0,
+        6.26
+      ],
+      "rotationY": 3.61
+    },
+    {
+      "objectId": "story:red-mushroom",
+      "position": [
+        4.53,
+        0,
+        4.32
+      ],
+      "rotationY": 4.87
+    },
+    {
+      "objectId": "story:red-mushroom",
+      "position": [
+        6.78,
+        0,
+        4.98
+      ],
+      "rotationY": 6.13
+    },
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        2.39,
+        0.02,
+        0.74
+      ],
+      "rotationY": 0.8
+    },
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        0.55,
+        0.02,
+        2.44
+      ],
+      "rotationY": 1.85
+    },
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        -1.83,
+        0.02,
+        1.7
+      ],
+      "rotationY": 2.89
+    },
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        -2.39,
+        0.02,
+        -0.74
+      ],
+      "rotationY": 3.94
+    },
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        -0.55,
+        0.02,
+        -2.44
+      ],
+      "rotationY": 4.99
+    },
+    {
+      "objectId": "starter:soda-can",
+      "position": [
+        1.83,
+        0.02,
+        -1.7
+      ],
+      "rotationY": 6.04
+    },
+    {
+      "objectId": "starter:soccer-ball",
+      "position": [
+        7.99,
+        0,
+        -0.98
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "objectId": "starter:soccer-ball",
+      "position": [
+        5.58,
+        0,
+        0.99
+      ],
+      "rotationY": 2.17
+    },
+    {
+      "objectId": "starter:soccer-ball",
+      "position": [
+        3.61,
+        0,
+        -1.42
+      ],
+      "rotationY": 3.74
+    },
+    {
+      "objectId": "starter:soccer-ball",
+      "position": [
+        6.02,
+        0,
+        -3.39
+      ],
+      "rotationY": 5.31
+    },
+    {
+      "objectId": "story:garden-gnome",
+      "position": [
+        -3.47,
+        0,
+        -2.58
+      ],
+      "rotationY": 0.9
+    },
+    {
+      "objectId": "story:garden-gnome",
+      "position": [
+        -6.22,
+        0,
+        -1.47
+      ],
+      "rotationY": 2.47
+    },
+    {
+      "objectId": "story:garden-gnome",
+      "position": [
+        -7.33,
+        0,
+        -4.22
+      ],
+      "rotationY": 4.04
+    },
+    {
+      "objectId": "story:garden-gnome",
+      "position": [
+        -4.58,
+        0,
+        -5.33
+      ],
+      "rotationY": 5.61
+    },
+    {
+      "objectId": "starter:potted-plant",
+      "position": [
+        8.56,
+        0,
+        2.84
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "starter:potted-plant",
+      "position": [
+        5.96,
+        0,
+        4.56
+      ],
+      "rotationY": 2.27
+    },
+    {
+      "objectId": "starter:potted-plant",
+      "position": [
+        4.24,
+        0,
+        1.96
+      ],
+      "rotationY": 3.84
+    },
+    {
+      "objectId": "starter:potted-plant",
+      "position": [
+        6.84,
+        0,
+        0.24
+      ],
+      "rotationY": 5.41
+    },
+    {
+      "objectId": "story:watering-can",
+      "position": [
+        7.16,
+        0,
+        -4.84
+      ],
+      "rotationY": 1
+    },
+    {
+      "objectId": "story:watering-can",
+      "position": [
+        4.44,
+        0,
+        -4.04
+      ],
+      "rotationY": 2.57
+    },
+    {
+      "objectId": "story:watering-can",
+      "position": [
+        3.64,
+        0,
+        -6.76
+      ],
+      "rotationY": 4.14
+    },
+    {
+      "objectId": "story:watering-can",
+      "position": [
+        6.36,
+        0,
+        -7.56
+      ],
+      "rotationY": 5.71
+    },
+    {
+      "objectId": "starter:traffic-cone",
+      "position": [
+        -9.2,
+        0,
+        -7.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "starter:traffic-cone",
+      "position": [
+        -7.67,
+        0,
+        -7.2
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "objectId": "starter:traffic-cone",
+      "position": [
+        -6.13,
+        0,
+        -7.2
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "starter:traffic-cone",
+      "position": [
+        -4.6,
+        0,
+        -7.2
+      ],
+      "rotationY": 1.8
+    },
+    {
+      "objectId": "starter:stool",
+      "position": [
+        4.8,
+        0,
+        -8.5
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "starter:stool",
+      "position": [
+        7.1,
+        0,
+        -8.5
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "objectId": "starter:stool",
+      "position": [
+        9.4,
+        0,
+        -8.5
+      ],
+      "rotationY": 1.2
+    },
+    {
+      "objectId": "story:stone-lantern",
+      "position": [
+        6.26,
+        0,
+        6.19
+      ],
+      "rotationY": 1.28
+    },
+    {
+      "objectId": "story:stone-lantern",
+      "position": [
+        -6.19,
+        0,
+        6.26
+      ],
+      "rotationY": 2.85
+    },
+    {
+      "objectId": "story:stone-lantern",
+      "position": [
+        -6.26,
+        0,
+        -6.19
+      ],
+      "rotationY": 4.42
+    },
+    {
+      "objectId": "story:stone-lantern",
+      "position": [
+        6.19,
+        0,
+        -6.26
+      ],
+      "rotationY": 5.99
+    },
+    {
+      "objectId": "story:park-bench",
+      "position": [
+        -8.4,
+        0,
+        8.2
+      ],
+      "rotationY": 0.5
+    },
+    {
+      "objectId": "story:park-bench",
+      "position": [
+        8.4,
+        0,
+        8.2
+      ],
+      "rotationY": -0.5
+    },
+    {
+      "objectId": "story:park-bench",
+      "position": [
+        8.6,
+        0,
+        -3.5
+      ],
+      "rotationY": 1.57
+    },
+    {
+      "objectId": "starter:low-table",
+      "position": [
+        -8,
+        0.24,
+        1.5
+      ],
+      "rotationY": 0.2
+    },
+    {
+      "objectId": "starter:chair",
+      "position": [
+        -6.8,
+        0.24,
+        2.6
+      ],
+      "rotationY": 0.9
+    },
+    {
+      "objectId": "starter:chair",
+      "position": [
+        -9,
+        0.24,
+        0.2
+      ],
+      "rotationY": -0.6
+    },
+    {
+      "objectId": "starter:bookshelf",
+      "position": [
+        9.8,
+        0,
+        3.2
+      ],
+      "rotationY": -1.57
+    },
+    {
+      "objectId": "story:power-turbo",
+      "position": [
+        0,
+        0.02,
+        0
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:power-magnet",
+      "position": [
+        -7.8,
+        0.24,
+        3.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:power-bloom",
+      "position": [
+        6.4,
+        0,
+        -2.5
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:egg-tri-shard",
+      "position": [
+        0,
+        0.32,
+        -8.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "story:egg-prism-gem",
+      "position": [
+        -8.4,
+        0.24,
+        0
+      ],
+      "rotationY": 0.6
+    }
+  ],
+  "objectives": [
+    {
+      "kind": "diameterCm",
+      "targetValue": 90,
+      "label": "Grow your Katamari to 90 cm"
+    },
+    {
+      "kind": "tagCount",
+      "tag": "easter-egg",
+      "targetValue": 1,
+      "label": "Bonus: Uncover a courtyard relic"
+    }
+  ],
+  "story": {
+    "chapter": 2,
+    "order": 2,
+    "musicTrackId": "clover-waltz",
+    "briefing": [
+      "Grand Architect Nova: \"Splendid warm-up! Now the Emerald Meadow constellation needs a lush 90 cm garden star.\"",
+      "Climb the stone ramps to the gazebo, grab Hyper Bolt for extra climbing punch, and watch for shimmering relics!"
+    ],
+    "successLine": "Grand Architect Nova: \"What a leafy marvel! Even the garden gnomes look proud orbiting up there!\"",
+    "retryLine": "Grand Architect Nova: \"Almost blooming! Scoop the watering cans and stone lanterns once you pass 55 cm.\""
+  },
+  "packDependencies": [
+    "pack-starter",
+    "pack-story"
+  ],
+  "tags": [
+    "story",
+    "chapter-2",
+    "outdoor"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

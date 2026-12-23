@@ -6,155 +6,591 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0f172a" />
-    <title>Katamari Web — Sunny Living Room</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%2322c55e' stroke='%230f172a' stroke-width='4'/%3E%3Ccircle cx='22' cy='20' r='7' fill='%23facc15'/%3E%3Ccircle cx='44' cy='26' r='6' fill='%23f43f5e'/%3E%3Ccircle cx='30' cy='46' r='6' fill='%2338bdf8'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#0b1120" />
+    <title>Katamari Web — Story &amp; Star Roll</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%2322c55e' stroke='%230f172a' stroke-width='4'/%3E%3Ccircle cx='22' cy='20' r='7' fill='%23facc15'/%3E%3Ccircle cx='44' cy='26' r='6' fill='%23f43f5e'/%3E%3Ccircle cx='30' cy='46' r='6' fill='%2338bdf8'/%3E%3C/svg%3E"
+    />
   </head>
   <body>
-    <div id="app">
+    <div id="app" data-screen="splash">
+      <!-- Single Full-Bleed WebGL Canvas (Attract Backdrop / Gameplay / Pause 3D Explored Automap) -->
       <div id="viewport" aria-label="Katamari 3D Game Canvas"></div>
 
-      <!-- Top HUD -->
-      <header class="hud-top">
-        <!-- Katamari Size Gauge -->
-        <section class="size-card" aria-label="Katamari Size Gauge">
-          <div class="gauge-ring-wrap">
-            <svg class="gauge-svg" viewBox="0 0 88 88" aria-hidden="true">
-              <circle class="gauge-track" cx="44" cy="44" r="36" />
-              <circle
-                id="gauge-arc"
-                class="gauge-progress"
-                cx="44"
-                cy="44"
-                r="36"
-                stroke-dasharray="226.19"
-                stroke-dashoffset="226.19"
-              />
+      <!-- Kinetic Arcade VFX Layers (Speed lines, Floating Text Popups, Confetti) -->
+      <div id="vfx-speed-lines" class="vfx-speed-lines" aria-hidden="true"></div>
+      <div id="vfx-pop-layer" class="vfx-pop-layer" aria-hidden="true"></div>
+      <div id="vfx-confetti-layer" class="vfx-confetti-layer" aria-hidden="true"></div>
+
+      <!-- ================================================================
+           SCREEN 1: SPLASH SCREEN
+           ================================================================ -->
+      <section
+        id="screen-splash"
+        class="screen-overlay screen-splash active"
+        aria-label="Splash Screen"
+        data-testid="screen-splash"
+      >
+        <div class="splash-card">
+          <div class="splash-emblem" aria-hidden="true">
+            <svg viewBox="0 0 80 80" width="72" height="72">
+              <defs>
+                <radialGradient id="splashBallGrad" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#4ade80" />
+                  <stop offset="70%" stop-color="#16a34a" />
+                  <stop offset="100%" stop-color="#14532d" />
+                </radialGradient>
+              </defs>
+              <circle cx="40" cy="40" r="30" fill="url(#splashBallGrad)" stroke="#facc15" stroke-width="4" />
+              <circle cx="28" cy="27" r="7" fill="#f43f5e" />
+              <circle cx="54" cy="34" r="6" fill="#38bdf8" />
+              <circle cx="38" cy="54" r="6" fill="#fbbf24" />
+              <polygon points="40,4 43,13 52,13 45,18 47,27 40,22 33,27 35,18 28,13 37,13" fill="#fde047" />
             </svg>
-            <div class="gauge-center">
-              <span id="hud-diameter" class="diameter-value" data-testid="hud-diameter">12.0</span>
-              <span class="diameter-unit">cm</span>
-            </div>
           </div>
-          <div class="size-meta">
-            <div class="level-title" id="hud-level-name">Sunny Living Room</div>
-            <div class="goal-row">
-              <span class="goal-pill" id="hud-goal-pill">Goal: 100 cm</span>
-            </div>
-            <div class="stats-row">
-              <span class="stat-chip" data-testid="hud-collected">
-                <strong id="hud-collected-count">0</strong>/<span id="hud-total-count">0</span> items
-              </span>
-              <span class="stat-chip" data-testid="hud-points">
-                <strong id="hud-points-val">0</strong> pts
-              </span>
-            </div>
-          </div>
-        </section>
+          <p class="splash-kicker">ORIGINAL MODULAR 3D ROLLING GAME</p>
+          <h1 class="splash-title">KATAMARI WEB</h1>
+          <p class="splash-subtitle">
+            Roll up rooms, gardens &amp; starlight markets into brand-new constellations.
+          </p>
 
-        <!-- Utility & Dash Meter Dock -->
-        <section class="utility-dock" aria-label="Controls and Actions">
-          <div class="dash-meter-card" aria-label="Spin Charge Dash Meter">
-            <div class="dash-meter-label">
-              <span>DASH</span>
-              <span id="hud-dash-state" class="dash-state-tag">READY</span>
-            </div>
-            <div class="dash-bar-track">
-              <div id="hud-dash-fill" class="dash-bar-fill" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <div class="dock-buttons">
-            <span id="hud-input-pill" class="input-pill" data-testid="hud-input-source">Keyboard</span>
+          <nav class="splash-menu" aria-label="Main Menu">
             <button
-              id="btn-touch-toggle"
-              class="icon-btn"
+              id="btn-start-story"
+              class="menu-btn menu-btn-primary"
               type="button"
-              title="Toggle Touch Controls"
-              aria-pressed="false"
-              data-testid="btn-touch-toggle"
+              data-testid="btn-start-story"
             >
-              Sticks
+              Start Story Mode
             </button>
             <button
-              id="btn-mute"
-              class="icon-btn"
+              id="btn-single-player"
+              class="menu-btn"
               type="button"
-              title="Toggle Sound"
-              aria-pressed="false"
-              data-testid="btn-mute"
+              data-testid="btn-single-player"
             >
-              SFX On
+              Single Player &amp; Missions
             </button>
             <button
-              id="btn-reset"
-              class="icon-btn icon-btn-accent"
+              id="btn-multiplayer"
+              class="menu-btn menu-btn-subtle"
               type="button"
-              title="Reset Level"
-              data-testid="btn-reset"
+              data-testid="btn-multiplayer"
             >
-              Reset
+              Multiplayer <span class="pill-tag">Phase 3</span>
+            </button>
+            <div class="splash-menu-row">
+              <button id="btn-options" class="menu-btn menu-btn-compact" type="button" data-testid="btn-options">
+                Options &amp; Music
+              </button>
+              <button id="btn-credits" class="menu-btn menu-btn-compact" type="button" data-testid="btn-credits">
+                Credits
+              </button>
+            </div>
+          </nav>
+
+          <p class="splash-hint">Keyboard · Twin-Stick Gamepad · Dual Touch Sticks</p>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCREEN 2: STORY / MISSION & CHARACTER SELECT (+ NOVA BRIEFING)
+           ================================================================ -->
+      <section
+        id="screen-select"
+        class="screen-overlay screen-select"
+        aria-label="Story Mission and Character Select"
+        data-testid="screen-select"
+      >
+        <div class="select-shell">
+          <div class="select-header">
+            <div>
+              <p class="panel-kicker">GRAND ARCHITECT NOVA'S STAR LOOM</p>
+              <h2 class="panel-title">Story Mode &amp; Missions</h2>
+            </div>
+            <button id="btn-select-back" class="icon-btn" type="button" data-testid="btn-select-back">
+              Back
             </button>
           </div>
-        </section>
-      </header>
 
-      <!-- Pickup / Event Ticker -->
-      <div id="hud-toast" class="hud-toast" aria-live="polite" data-testid="hud-toast"></div>
+          <div class="select-grid">
+            <!-- Left column: Mission Cards -->
+            <div class="select-col">
+              <h3 class="section-label">1. Choose Mission</h3>
+              <div id="mission-list" class="mission-list" data-testid="mission-list"></div>
+            </div>
 
-      <!-- Dual Touch Controls Overlay (auto on touch/mobile or toggled on) -->
-      <div id="touch-overlay" class="touch-overlay" data-testid="touch-overlay">
-        <div class="touch-cluster touch-cluster-left">
-          <button
-            id="touch-flip-btn"
-            class="touch-action-btn touch-flip-btn"
-            type="button"
-            data-testid="touch-flip-btn"
-          >
-            180°
-          </button>
-          <div
-            id="touch-stick-left"
-            class="touch-stick"
-            data-testid="touch-stick-left"
-            aria-label="Left Roll Stick"
-          >
-            <div class="touch-stick-label">L</div>
-            <div class="touch-stick-knob" id="touch-knob-left"></div>
+            <!-- Right column: Grand Architect Nova Briefing + Character Picker -->
+            <div class="select-col select-col-right">
+              <div class="nova-briefing-card" data-testid="nova-briefing">
+                <div class="nova-avatar" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="54" height="54">
+                    <polygon
+                      points="32,4 39,20 56,22 43,34 46,52 32,43 18,52 21,34 8,22 25,20"
+                      fill="#fbbf24"
+                      stroke="#fef08a"
+                      stroke-width="2"
+                    />
+                    <rect x="20" y="25" width="24" height="8" rx="4" fill="#0f172a" />
+                    <circle cx="27" cy="29" r="2.2" fill="#22d3ee" />
+                    <circle cx="37" cy="29" r="2.2" fill="#22d3ee" />
+                  </svg>
+                </div>
+                <div class="nova-copy">
+                  <div id="briefing-title" class="briefing-title">Sunbeam Study</div>
+                  <div id="briefing-lines" class="briefing-lines"></div>
+                  <div id="briefing-meta" class="briefing-meta"></div>
+                </div>
+              </div>
+
+              <h3 class="section-label">2. Choose Rigged Roller</h3>
+              <div id="character-list" class="character-list" data-testid="character-list"></div>
+
+              <div class="select-actions">
+                <button
+                  id="btn-launch-mission"
+                  class="menu-btn menu-btn-primary"
+                  type="button"
+                  data-testid="btn-launch-mission"
+                >
+                  Roll Out!
+                </button>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div class="touch-cluster touch-cluster-right">
+      <!-- ================================================================
+           SCREEN 3: GAMEPLAY HUD + CIRCULAR MINIMAP + TOUCH CONTROLS
+           ================================================================ -->
+      <div id="hud-gameplay" class="hud-gameplay" data-testid="hud-gameplay">
+        <header class="hud-top">
+          <!-- Katamari Size Gauge -->
+          <section class="size-card" aria-label="Katamari Size Gauge" data-testid="hud-size-card">
+            <div class="gauge-ring-wrap">
+              <svg class="gauge-svg" viewBox="0 0 88 88" aria-hidden="true">
+                <circle class="gauge-track" cx="44" cy="44" r="36" />
+                <circle
+                  id="gauge-arc"
+                  class="gauge-progress"
+                  cx="44"
+                  cy="44"
+                  r="36"
+                  stroke-dasharray="226.19"
+                  stroke-dashoffset="226.19"
+                />
+              </svg>
+              <div class="gauge-center">
+                <span id="hud-diameter" class="diameter-value" data-testid="hud-diameter">12.0</span>
+                <span class="diameter-unit">cm</span>
+              </div>
+            </div>
+            <div class="size-meta">
+              <div class="level-title" id="hud-level-name">Sunbeam Study</div>
+              <div class="goal-row">
+                <span class="goal-pill" id="hud-goal-pill" data-testid="hud-goal-pill">Goal: 55 cm</span>
+              </div>
+              <div class="stats-row">
+                <span class="stat-chip" data-testid="hud-collected">
+                  <strong id="hud-collected-count">0</strong>/<span id="hud-total-count">0</span>
+                </span>
+                <span class="stat-chip" data-testid="hud-points">
+                  <strong id="hud-points-val">0</strong> pts
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Center Countdown Timer -->
+          <div class="timer-pill" id="hud-timer-wrap" aria-label="Mission Timer" data-testid="hud-timer-wrap">
+            <span class="timer-label">TIME</span>
+            <span id="hud-timer" class="timer-value" data-testid="hud-timer">03:00</span>
+          </div>
+
+          <!-- Utility & Dash Meter Dock -->
+          <section class="utility-dock" aria-label="Controls and Actions">
+            <div class="dash-meter-card" aria-label="Spin Charge Dash Meter">
+              <div class="dash-meter-label">
+                <span>DASH</span>
+                <span id="hud-dash-state" class="dash-state-tag">READY</span>
+              </div>
+              <div class="dash-bar-track">
+                <div id="hud-dash-fill" class="dash-bar-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="dock-buttons">
+              <span id="hud-input-pill" class="input-pill desktop-only" data-testid="hud-input-source">Keyboard</span>
+              <button
+                id="btn-pause"
+                class="icon-btn icon-btn-cyan"
+                type="button"
+                title="Pause &amp; 3D Map (Esc / P)"
+                data-testid="btn-pause"
+              >
+                Pause
+              </button>
+              <button
+                id="btn-mute"
+                class="icon-btn"
+                type="button"
+                title="Toggle Audio"
+                aria-pressed="false"
+                data-testid="btn-mute"
+              >
+                Audio On
+              </button>
+              <button
+                id="btn-touch-toggle"
+                class="icon-btn desktop-only"
+                type="button"
+                title="Toggle Touch Controls"
+                aria-pressed="false"
+                data-testid="btn-touch-toggle"
+              >
+                Sticks
+              </button>
+              <button
+                id="btn-reset"
+                class="icon-btn icon-btn-accent desktop-only"
+                type="button"
+                title="Reset Mission"
+                data-testid="btn-reset"
+              >
+                Reset
+              </button>
+            </div>
+          </section>
+        </header>
+
+        <!-- Substrip: Active Power-Ups & Launch Star CTA (auto-hides when empty) -->
+        <div id="hud-substrip" class="hud-substrip">
+          <div id="hud-powerups" class="hud-powerups" data-testid="hud-powerups"></div>
           <button
-            id="touch-dash-btn"
-            class="touch-action-btn touch-dash-btn"
+            id="btn-launch-star"
+            class="launch-star-btn"
             type="button"
-            data-testid="touch-dash-btn"
+            data-testid="btn-launch-star"
           >
-            DASH
+            ★ Launch Star!
           </button>
-          <div
-            id="touch-stick-right"
-            class="touch-stick"
-            data-testid="touch-stick-right"
-            aria-label="Right Roll Stick"
-          >
-            <div class="touch-stick-label">R</div>
-            <div class="touch-stick-knob" id="touch-knob-right"></div>
+        </div>
+
+        <!-- Pickup / Event Ticker -->
+        <div id="hud-toast" class="hud-toast" aria-live="polite" data-testid="hud-toast"></div>
+
+        <!-- GTA 6-Style Circular Corner Minimap (Click/Tap opens 3D Pause Automap) -->
+        <button
+          id="minimap-wrap"
+          class="minimap-wrap"
+          type="button"
+          title="Explored Radar (Click for 3D Pause Map)"
+          aria-label="Circular Explored Radar Minimap"
+          data-testid="hud-minimap"
+        >
+          <canvas id="minimap-canvas" width="144" height="144"></canvas>
+          <span id="minimap-explored-badge" class="minimap-badge" data-testid="minimap-explored-pct">0%</span>
+        </button>
+
+        <!-- Dual Touch Controls Overlay -->
+        <div id="touch-overlay" class="touch-overlay" data-testid="touch-overlay">
+          <div class="touch-cluster touch-cluster-left">
+            <button
+              id="touch-flip-btn"
+              class="touch-action-btn touch-flip-btn"
+              type="button"
+              data-testid="touch-flip-btn"
+            >
+              180°
+            </button>
+            <div
+              id="touch-stick-left"
+              class="touch-stick"
+              data-testid="touch-stick-left"
+              aria-label="Left Roll Stick"
+            >
+              <div id="touch-knob-left" class="touch-knob">L</div>
+            </div>
+          </div>
+
+          <div class="touch-cluster touch-cluster-right">
+            <button
+              id="touch-dash-btn"
+              class="touch-action-btn touch-dash-btn"
+              type="button"
+              data-testid="touch-dash-btn"
+            >
+              DASH
+            </button>
+            <div
+              id="touch-stick-right"
+              class="touch-stick"
+              data-testid="touch-stick-right"
+              aria-label="Right Roll Stick"
+            >
+              <div id="touch-knob-right" class="touch-knob">R</div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Bottom Control Hints & Required Corner Version Label -->
-      <footer class="hud-bottom">
-        <div id="hud-hints" class="controls-hint">
-          <kbd>WASD</kbd> / <kbd>Arrows</kbd> Roll &amp; Turn ·
-          <kbd>Shift</kbd> Spin Dash ·
-          <kbd>Q</kbd>/<kbd>Space</kbd> 180° Flip ·
-          Gamepad Twin-Stick Ready
+      <!-- ================================================================
+           SCREEN 4: PAUSE OVERLAY OVER FULL-BLEED 3D ISOMETRIC AUTOMAP
+           ================================================================ -->
+      <section
+        id="screen-pause"
+        class="screen-overlay screen-pause"
+        aria-label="Pause and 3D Explored Automap"
+        data-testid="screen-pause"
+      >
+        <!-- Interactive drag/wheel surface driving the live 3D isometric automap -->
+        <div
+          id="pause-automap-surface"
+          class="pause-automap-surface"
+          aria-label="Rotatable 3D Explored Automap"
+          data-testid="pause-automap-surface"
+        ></div>
+
+        <div class="pause-header">
+          <div>
+            <p class="panel-kicker">EXPLORED AREAS ONLY · ISOMETRIC 3D AUTOMAP</p>
+            <h2 class="panel-title">PAUSED</h2>
+          </div>
+          <div class="pause-header-meta">
+            <span id="pause-explored-pct" class="stat-pill-cyan" data-testid="pause-explored-pct">
+              Explored: 0%
+            </span>
+            <button
+              id="btn-automap-reset"
+              class="icon-btn"
+              type="button"
+              data-testid="btn-automap-reset"
+            >
+              Reset View
+            </button>
+          </div>
         </div>
-        <div id="version-badge" class="version-badge" data-testid="version-badge">v0.1.0</div>
-      </footer>
+
+        <div class="pause-legend">
+          <span><i class="dot dot-floor"></i>Explored Floor</span>
+          <span><i class="dot dot-platform"></i>Platform</span>
+          <span><i class="dot dot-ramp"></i>Ramp</span>
+          <span><i class="dot dot-pick"></i>Pickable</span>
+          <span><i class="dot dot-big"></i>Too Big</span>
+          <span><i class="dot dot-power"></i>Power-Up</span>
+          <span><i class="dot dot-egg"></i>Easter Egg</span>
+          <span class="legend-hint">Drag / Arrows / R-Stick to Rotate · Scroll to Zoom</span>
+        </div>
+
+        <div class="pause-dock">
+          <button id="btn-resume" class="menu-btn menu-btn-primary menu-btn-compact" type="button" data-testid="btn-resume">
+            Resume
+          </button>
+          <button id="btn-pause-restart" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-restart">
+            Restart
+          </button>
+          <button id="btn-pause-options" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-options">
+            Options &amp; Music
+          </button>
+          <button id="btn-pause-select" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-select">
+            Missions
+          </button>
+          <button id="btn-pause-splash" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-splash">
+            Splash
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCREEN 5: LEVEL RESULTS SCREEN
+           ================================================================ -->
+      <section
+        id="screen-results"
+        class="screen-overlay screen-results"
+        aria-label="Mission Results"
+        data-testid="screen-results"
+      >
+        <div class="results-card">
+          <div class="results-top">
+            <div id="results-grade" class="results-grade" data-testid="results-grade">S</div>
+            <div class="results-headline">
+              <p id="results-kicker" class="panel-kicker">STAR LAUNCHED!</p>
+              <h2 id="results-level-name" class="panel-title">Sunbeam Study</h2>
+              <p id="results-nova-line" class="results-nova-line"></p>
+            </div>
+          </div>
+
+          <div class="results-stats-grid" id="results-stats-grid" data-testid="results-stats"></div>
+
+          <div class="results-split">
+            <div>
+              <h3 class="section-label">Biggest Pickups</h3>
+              <ul id="results-top-items" class="results-list" data-testid="results-top-items"></ul>
+            </div>
+            <div>
+              <h3 class="section-label">Easter Eggs Discovered</h3>
+              <ul id="results-easter-eggs" class="results-list" data-testid="results-easter-eggs"></ul>
+            </div>
+          </div>
+
+          <div class="results-actions">
+            <button
+              id="btn-next-mission"
+              class="menu-btn menu-btn-primary"
+              type="button"
+              data-testid="btn-next-mission"
+            >
+              Next Mission
+            </button>
+            <button id="btn-replay-mission" class="menu-btn" type="button" data-testid="btn-replay-mission">
+              Replay
+            </button>
+            <button id="btn-results-select" class="menu-btn" type="button" data-testid="btn-results-select">
+              Mission Select
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           MODAL 1: OPTIONS & MUSIC (WITH LOCAL AUDIO FILE LOADER)
+           ================================================================ -->
+      <section
+        id="modal-options"
+        class="modal-backdrop"
+        aria-label="Options and Music"
+        data-testid="modal-options"
+      >
+        <div class="modal-card">
+          <div class="select-header">
+            <div>
+              <p class="panel-kicker">SETTINGS · ORIGINAL SYNTH &amp; LOCAL PLAYLIST</p>
+              <h2 class="panel-title">Options &amp; Music</h2>
+            </div>
+            <button id="btn-options-close" class="icon-btn" type="button" data-testid="btn-options-close">
+              Done
+            </button>
+          </div>
+
+          <div class="options-group">
+            <label class="option-row">
+              <span>Master Audio</span>
+              <button id="opt-mute-btn" class="icon-btn" type="button" data-testid="opt-mute-btn">Audio On</button>
+            </label>
+            <label class="option-row">
+              <span>SFX Volume <strong id="opt-sfx-val">85%</strong></span>
+              <input id="opt-sfx-slider" type="range" min="0" max="100" value="85" data-testid="opt-sfx-slider" />
+            </label>
+            <label class="option-row">
+              <span>Music Volume <strong id="opt-music-val">55%</strong></span>
+              <input id="opt-music-slider" type="range" min="0" max="100" value="55" data-testid="opt-music-slider" />
+            </label>
+          </div>
+
+          <div class="options-group">
+            <h3 class="section-label">Music Playlist (100% Original CC0 Synth + Local Files)</h3>
+            <div class="music-controls-row">
+              <button id="btn-music-prev" class="icon-btn" type="button" data-testid="btn-music-prev">Prev</button>
+              <button id="btn-music-play" class="icon-btn icon-btn-cyan" type="button" data-testid="btn-music-play">
+                Play
+              </button>
+              <button id="btn-music-next" class="icon-btn" type="button" data-testid="btn-music-next">Next</button>
+              <select id="opt-track-select" class="track-select" aria-label="Select Music Track" data-testid="opt-track-select"></select>
+            </div>
+            <div class="local-music-row">
+              <label class="file-upload-btn">
+                Load Local Music Files
+                <input
+                  id="input-local-music"
+                  type="file"
+                  accept="audio/*"
+                  multiple
+                  data-testid="input-local-music"
+                />
+              </label>
+              <button id="btn-clear-local-music" class="icon-btn" type="button" data-testid="btn-clear-local-music">
+                Clear Local
+              </button>
+            </div>
+            <p class="privacy-note">
+              Local audio files play strictly in your browser via temporary Blob URLs and never leave your device.
+            </p>
+          </div>
+
+          <div class="options-group">
+            <label class="option-row">
+              <span>Circular Minimap Rotation</span>
+              <button id="opt-minimap-rotate" class="icon-btn" type="button" data-testid="opt-minimap-rotate">
+                Rotate w/ Camera
+              </button>
+            </label>
+            <label class="option-row">
+              <span>Virtual Dual Touch Sticks</span>
+              <button id="opt-touch-toggle" class="icon-btn" type="button" data-testid="opt-touch-toggle">
+                Auto
+              </button>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           MODAL 2: CREDITS & CC0 ASSET LICENSES
+           ================================================================ -->
+      <section
+        id="modal-credits"
+        class="modal-backdrop"
+        aria-label="Credits and Licenses"
+        data-testid="modal-credits"
+      >
+        <div class="modal-card modal-card-wide">
+          <div class="select-header">
+            <div>
+              <p class="panel-kicker">100% ORIGINAL CC0-1.0 ASSETS &amp; AUDIO</p>
+              <h2 class="panel-title">Credits &amp; Licenses</h2>
+            </div>
+            <button id="btn-credits-close" class="icon-btn" type="button" data-testid="btn-credits-close">
+              Close
+            </button>
+          </div>
+          <div id="credits-content" class="credits-content" data-testid="credits-content"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           MODAL 3: MULTIPLAYER PHASE 3 PREVIEW
+           ================================================================ -->
+      <section
+        id="modal-multiplayer"
+        class="modal-backdrop"
+        aria-label="Multiplayer Preview"
+        data-testid="modal-multiplayer"
+      >
+        <div class="modal-card">
+          <div class="select-header">
+            <div>
+              <p class="panel-kicker">COMING IN PHASE 3</p>
+              <h2 class="panel-title">Multiplayer &amp; Ghosts</h2>
+            </div>
+            <button id="btn-mp-close" class="icon-btn" type="button" data-testid="btn-mp-close">
+              Close
+            </button>
+          </div>
+          <p class="modal-body-copy">
+            Phase 3 brings peer-to-peer multi-ball competitive arenas, offline high-score Ghost replays, and global
+            leaderboards powered by the same deterministic <code>@katamari/engine</code> simulation.
+          </p>
+          <p class="modal-body-copy">
+            Meanwhile, play all 3 Story Chapters + Sunny Living Room Free Roll in Single Player!
+          </p>
+        </div>
+      </section>
+
+      <!-- Bottom-Corner Version Label (always visible, clear of sticks & minimap) -->
+      <div id="version-badge" class="version-badge" data-testid="version-badge">v0.2.0</div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

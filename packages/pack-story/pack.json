@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "pack-story",
+  "name": "Katamari Story & Relics Pack",
+  "version": "0.2.0",
+  "packType": "mixed",
+  "description": "3 original rigged characters, 3 power-ups, 5 video-game nod easter eggs, 10 garden/market objects, and 3 story levels (100% CC0-1.0).",
+  "entries": {
+    "objects": [
+      "objects/power-magnet.json",
+      "objects/power-turbo.json",
+      "objects/power-bloom.json",
+      "objects/egg-mystery-block.json",
+      "objects/egg-prism-gem.json",
+      "objects/egg-heart-cube.json",
+      "objects/egg-block-blade.json",
+      "objects/egg-tri-shard.json",
+      "objects/clover-tuft.json",
+      "objects/red-mushroom.json",
+      "objects/bento-box.json",
+      "objects/garden-gnome.json",
+      "objects/paper-lantern.json",
+      "objects/watering-can.json",
+      "objects/stone-lantern.json",
+      "objects/arcade-cabinet.json",
+      "objects/park-bench.json",
+      "objects/market-cart.json"
+    ],
+    "levels": [
+      "levels/sunbeam-study.json",
+      "levels/clover-courtyard.json",
+      "levels/starlight-market.json"
+    ],
+    "characters": [
+      "characters/prism-scout.json",
+      "characters/orbit-sprout.json",
+      "characters/nebula-knight.json"
+    ]
+  },
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors",
+  "creditsFile": "CREDITS.md"
+}

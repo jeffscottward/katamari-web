@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:power-magnet",
+  "name": "Star Magnet",
+  "category": "power-up",
+  "sizeCm": 28,
+  "weightGrams": 120,
+  "points": 200,
+  "model": {
+    "gltf": "models/power-magnet.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_electronic",
+    "bump": "bump_electronic",
+    "drop": "drop_electronic",
+    "sfxCategory": "electronic"
+  },
+  "powerUp": {
+    "kind": "magnet",
+    "durationSec": 8,
+    "strength": 1
+  },
+  "tags": [
+    "power-up",
+    "magnet",
+    "special"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}
