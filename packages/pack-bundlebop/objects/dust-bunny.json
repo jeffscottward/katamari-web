@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:dust-bunny",
+  "name": "Dust Bunny",
+  "category": "prop",
+  "sizeCm": 15,
+  "weightGrams": 111,
+  "points": 18,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/dust-bunny.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.126,
+      0.15,
+      0.126
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

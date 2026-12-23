@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toy-rocket",
+  "name": "Moon Rocket",
+  "category": "prop",
+  "sizeCm": 96,
+  "weightGrams": 9535,
+  "points": 100,
+  "volumeFactor": 0.112,
+  "model": {
+    "gltf": "models/toy-rocket.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.579,
+      0.96,
+      0.669
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

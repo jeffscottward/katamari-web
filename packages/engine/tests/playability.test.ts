@@ -106,7 +106,7 @@ describe('pickup', () => {
     const sim = new KatamariSimulation(level, registry);
     let cubed = level.startDiameterCm ** 3;
     for (const item of sim.items.filter((i) => !i.def.powerUp).sort((a, b) => a.sizeCm - b.sizeCm)) {
-      if (item.sizeCm <= Math.cbrt(cubed)) cubed += (item.def.volumeFactor ?? 0.72) * item.sizeCm ** 3;
+      if (item.sizeCm <= Math.cbrt(cubed)) cubed += (item.def.volumeFactor ?? 0.72) * (level.growth ?? 1) * item.sizeCm ** 3;
     }
     expect(Math.cbrt(cubed)).toBeGreaterThan(level.targetDiameterCm * 1.45);
   });

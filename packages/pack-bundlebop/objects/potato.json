@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:potato",
+  "name": "Potato",
+  "category": "prop",
+  "sizeCm": 12,
+  "weightGrams": 65,
+  "points": 10,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/potato.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.12,
+      0.088,
+      0.091
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

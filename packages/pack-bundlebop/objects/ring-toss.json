@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:ring-toss",
+  "name": "Ring Toss",
+  "category": "prop",
+  "sizeCm": 96,
+  "weightGrams": 9535,
+  "points": 96,
+  "volumeFactor": 0.148,
+  "model": {
+    "gltf": "models/ring-toss.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.96,
+      0.531,
+      0.96
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

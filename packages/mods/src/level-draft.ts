@@ -168,7 +168,7 @@ export function simulateMaxDiameter(
     return [
       {
         needsCm: sizeCm / (def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO),
-        volume: sphereVolumeCm3(sizeCm) * (def.volumeFactor ?? DEFAULT_VOLUME_FACTOR),
+        volume: sphereVolumeCm3(sizeCm) * (def.volumeFactor ?? DEFAULT_VOLUME_FACTOR) * (level.growth ?? 1),
       },
     ];
   });

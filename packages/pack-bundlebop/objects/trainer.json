@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:trainer",
+  "name": "Left Trainer",
+  "category": "prop",
+  "sizeCm": 34,
+  "weightGrams": 790,
+  "points": 34,
+  "volumeFactor": 0.513,
+  "model": {
+    "gltf": "models/trainer.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.126,
+      0.197,
+      0.34
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

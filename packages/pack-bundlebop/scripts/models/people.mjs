@@ -21,6 +21,14 @@ const HAT = {
   station: (k, c) => k.cyl(0.19, 0.165, 0.09, 0, 0.31, 0, c, { n: 8 }).box(0.24, 0.02, 0.1, 0, 0.31, 0.19, INK).box(0.06, 0.05, 0.02, 0, 0.33, 0.18, GOLD).cyl(0.168, 0.168, 0.03, 0, 0.3, 0, TOMATO, { n: 8 }),
   beret: (k, c) => k.cyl(0.13, 0.2, 0.07, 0.03, 0.33, 0, c, { n: 8, rz: -0.18 }).box(0.02, 0.05, 0.02, 0.05, 0.4, 0, c),
   scarf: (k, c) => k.box(0.32, 0.12, 0.31, 0, 0.27, -0.01, c, { tx: 0.8, tz: 0.8 }).box(0.33, 0.26, 0.09, 0, 0.05, -0.12, c).box(0.1, 0.07, 0.05, 0, -0.03, 0.1, c),
+  top: (k, c, band) => k.cyl(0.24, 0.24, 0.025, 0, 0.31, 0, c, { n: 11 }).cyl(0.17, 0.155, 0.26, 0, 0.33, 0, c, { n: 11 }).cyl(0.162, 0.16, 0.05, 0, 0.335, 0, band ?? TOMATO, { n: 11 }),
+  crown: (k, c) => { k.cyl(0.18, 0.17, 0.07, 0, 0.31, 0, c, { n: 10 }); for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; k.box(0.08, 0.1, 0.03, Math.sin(a) * 0.165, 0.37, Math.cos(a) * 0.165, c, { ry: a, tx: 0.2 }).ball(0.022, Math.sin(a) * 0.165, 0.48, Math.cos(a) * 0.165, TOMATO, { rings: 3, n: 5 }); } return k; },
+  veil: (k, c) => HAT.straw(k, c, INK).box(0.42, 0.33, 0.02, 0, -0.03, 0.22, '#5a5866', { tx: 1.1 }).box(0.42, 0.33, 0.02, 0, -0.03, -0.22, '#5a5866', { tx: 1.1 }),
+  pirate: (k, c) => k.prism([[-0.3, 0], [0.3, 0], [0.12, 0.2], [-0.12, 0.2]], 0.09, 0, 0.27, 0.12, c).prism([[-0.3, 0], [0.3, 0], [0.12, 0.17], [-0.12, 0.17]], 0.09, 0, 0.27, -0.13, c).box(0.3, 0.08, 0.26, 0, 0.29, 0, c).box(0.1, 0.08, 0.015, 0, 0.32, 0.17, CREAM).box(0.62, 0.025, 0.02, 0, 0.27, 0.168, GOLD),
+  bearskin: (k, c) => k.lathe([[0.17, 0], [0.2, 0.14], [0.17, 0.32], [0.06, 0.4]], 0, 0.27, 0, c, { n: 9 }).box(0.3, 0.03, 0.02, 0, 0.28, 0.17, GOLD).ball(0.04, 0.12, 0.6, 0.1, TOMATO, { rings: 3, n: 5 }),
+  wizard: (k, c) => k.cyl(0.31, 0.31, 0.025, 0, 0.3, 0, c, { n: 11 }).lathe([[0.18, 0], [0.11, 0.24], [0.03, 0.46]], 0, 0.32, 0, c, { n: 9, rz: 0.08 }).cyl(0.183, 0.186, 0.05, 0, 0.32, 0, GOLD, { n: 9 }).box(0.07, 0.07, 0.02, -0.02, 0.45, 0.135, GOLD, { rz: 0.78, rx: -0.3 }),
+  space: (k, c) => { k.box(0.4, 0.38, 0.06, 0, 0, -0.17, c).box(0.06, 0.38, 0.32, -0.2, 0, 0, c).box(0.06, 0.38, 0.32, 0.2, 0, 0, c).box(0.44, 0.07, 0.4, 0, 0.36, -0.01, c, { tx: 0.8, tz: 0.8 }).box(0.38, 0.05, 0.05, 0, 0.31, 0.16, TOMATO); return k.box(0.02, 0.14, 0.02, 0.2, 0.42, -0.06, INK).ball(0.03, 0.2, 0.57, -0.06, TOMATO, { rings: 3, n: 5 }); },
+  tiara: (k, c) => k.box(0.3, 0.035, 0.03, 0, 0.29, 0.13, c).prism([[-0.06, 0], [0.06, 0], [0, 0.09]], 0.02, 0, 0.32, 0.13, c),
   turnip: (k) => k.ball(0.14, 0, 0.41, 0, PINK, { rings: 4, n: 6 }).box(0.03, 0.14, 0.03, 0, 0.52, 0, LEAF, { rz: 0.3 }).box(0.03, 0.14, 0.03, 0, 0.52, 0, LEAF, { rz: -0.3 }),
 };
 
@@ -28,7 +36,7 @@ const HAT = {
 /** Brow angle and mouth. The look of a person decides which one it gets, so it stays the same in every build. */
 const MOODS = [{ brow: 0, mouth: 'smile' }, { brow: 0.14, mouth: 'plain' }, { brow: -0.05, mouth: 'smile' }, { brow: 0, mouth: 'open' }, { brow: 0.08, mouth: 'smile' }];
 
-function person({ skin = 'fair', hair = 'crop', hairColor = '#33291f', hat, hatColor = TOMATO, width = 1, coat, coat2, sleeves = 'long', legs = 'trousers', legColor = '#4a5374', shoes = '#3a3138', eyes = 'open', lips, face, body, carryL, carryR, back, legLength = 1 }) {
+export function person({ skin = 'fair', hair = 'crop', hairColor = '#33291f', hat, hatColor = TOMATO, width = 1, coat, coat2, sleeves = 'long', legs = 'trousers', legColor = '#4a5374', shoes = '#3a3138', eyes = 'open', lips, face, body, carryL, carryR, back, legLength = 1 }) {
   const k = kit();
   const [flesh, shade, blush] = SKIN[skin];
   const hipY = 0.72 * legLength;
@@ -87,26 +95,26 @@ function person({ skin = 'fair', hair = 'crop', hairColor = '#33291f', hat, hatC
 }
 
 // Clothes
-const buttons = (color, n = 3) => (k) => { for (let i = 0; i < n; i++) k.box(0.024, 0.024, 0.01, 0, 0.86 + i * 0.1, 0.11, color); };
-const suit = (tie, shirt = CREAM) => (k, { second }) => { k.box(0.12, 0.26, 0.012, 0, 0.94, 0.103, shirt, { tx: 1.4 }).box(0.036, 0.2, 0.012, 0, 0.97, 0.112, tie, { tx: 0.6 }).box(0.07, 0.24, 0.016, -0.09, 0.95, 0.108, second, { rz: -0.16 }).box(0.07, 0.24, 0.016, 0.09, 0.95, 0.108, second, { rz: 0.16 }).box(0.05, 0.02, 0.012, 0.12, 0.92, 0.112, CREAM); };
-const apron = (color, motif) => (k, { w }) => { k.box(w * 0.8, 0.5, 0.02, 0, 0.55, 0.13, color, { tx: 0.86 }).box(w * 0.55, 0.16, 0.02, 0, 1.0, 0.118, color).box(0.03, 0.16, 0.02, -w * 0.25, 1.1, 0.11, color).box(0.03, 0.16, 0.02, w * 0.25, 1.1, 0.11, color).box(0.14, 0.1, 0.015, 0, 0.72, 0.142, motif); };
-const stripes = (color) => (k, { w, d }) => { for (const y of [0.85, 0.96, 1.07]) k.box(w * 0.98 + (y - 0.79) * 0.1, 0.045, d * 1.04, 0, y, 0, color); };
-const bib = (color) => (k, { w }) => { k.box(w * 0.66, 0.24, 0.02, 0, 0.82, 0.112, color).box(0.045, 0.2, 0.02, -w * 0.28, 1.02, 0.108, color).box(0.045, 0.2, 0.02, w * 0.28, 1.02, 0.108, color).box(0.03, 0.03, 0.012, -w * 0.25, 1.02, 0.122, GOLD).box(0.03, 0.03, 0.012, w * 0.25, 1.02, 0.122, GOLD).box(0.12, 0.08, 0.012, 0, 0.88, 0.124, '#ffffff'); };
-const collar = (color, bow) => (k) => { k.box(0.26, 0.05, 0.24, 0, 1.17, 0, color, { tx: 0.7, tz: 0.8 }).box(0.05, 0.12, 0.012, -0.06, 1.06, 0.106, color, { rz: 0.5 }).box(0.05, 0.12, 0.012, 0.06, 1.06, 0.106, color, { rz: -0.5 }); if (bow) k.box(0.13, 0.06, 0.03, 0, 1.07, 0.115, bow).box(0.035, 0.05, 0.035, 0, 1.075, 0.118, INK); };
-const shawl = (color) => (k) => k.box(0.46, 0.14, 0.27, 0, 1.06, 0, color, { tx: 0.62, tz: 0.72 }).box(0.05, 0.05, 0.02, 0, 1.08, 0.13, GOLD);
-const vest = (color) => (k, { w }) => k.box(w * 1.02, 0.34, 0.235, 0, 0.84, 0, color, { tx: 1.08, tz: 0.94 }).box(w * 1.03, 0.035, 0.24, 0, 0.92, 0, CREAM).box(0.02, 0.32, 0.012, 0, 0.85, 0.12, INK);
-const backpack = (color) => (k) => k.box(0.28, 0.34, 0.13, 0, 0.84, -0.17, color, { tx: 0.9 }).box(0.2, 0.13, 0.04, 0, 0.86, -0.25, color).box(0.28, 0.04, 0.135, 0, 1.08, -0.17, CREAM).box(0.04, 0.36, 0.02, -0.12, 0.84, 0.105, color).box(0.04, 0.36, 0.02, 0.12, 0.84, 0.105, color);
+export const buttons = (color, n = 3) => (k) => { for (let i = 0; i < n; i++) k.box(0.024, 0.024, 0.01, 0, 0.86 + i * 0.1, 0.11, color); };
+export const suit = (tie, shirt = CREAM) => (k, { second }) => { k.box(0.12, 0.26, 0.012, 0, 0.94, 0.103, shirt, { tx: 1.4 }).box(0.036, 0.2, 0.012, 0, 0.97, 0.112, tie, { tx: 0.6 }).box(0.07, 0.24, 0.016, -0.09, 0.95, 0.108, second, { rz: -0.16 }).box(0.07, 0.24, 0.016, 0.09, 0.95, 0.108, second, { rz: 0.16 }).box(0.05, 0.02, 0.012, 0.12, 0.92, 0.112, CREAM); };
+export const apron = (color, motif) => (k, { w }) => { k.box(w * 0.8, 0.5, 0.02, 0, 0.55, 0.13, color, { tx: 0.86 }).box(w * 0.55, 0.16, 0.02, 0, 1.0, 0.118, color).box(0.03, 0.16, 0.02, -w * 0.25, 1.1, 0.11, color).box(0.03, 0.16, 0.02, w * 0.25, 1.1, 0.11, color).box(0.14, 0.1, 0.015, 0, 0.72, 0.142, motif); };
+export const stripes = (color) => (k, { w, d }) => { for (const y of [0.85, 0.96, 1.07]) k.box(w * 0.98 + (y - 0.79) * 0.1, 0.045, d * 1.04, 0, y, 0, color); };
+export const bib = (color) => (k, { w }) => { k.box(w * 0.66, 0.24, 0.02, 0, 0.82, 0.112, color).box(0.045, 0.2, 0.02, -w * 0.28, 1.02, 0.108, color).box(0.045, 0.2, 0.02, w * 0.28, 1.02, 0.108, color).box(0.03, 0.03, 0.012, -w * 0.25, 1.02, 0.122, GOLD).box(0.03, 0.03, 0.012, w * 0.25, 1.02, 0.122, GOLD).box(0.12, 0.08, 0.012, 0, 0.88, 0.124, '#ffffff'); };
+export const collar = (color, bow) => (k) => { k.box(0.26, 0.05, 0.24, 0, 1.17, 0, color, { tx: 0.7, tz: 0.8 }).box(0.05, 0.12, 0.012, -0.06, 1.06, 0.106, color, { rz: 0.5 }).box(0.05, 0.12, 0.012, 0.06, 1.06, 0.106, color, { rz: -0.5 }); if (bow) k.box(0.13, 0.06, 0.03, 0, 1.07, 0.115, bow).box(0.035, 0.05, 0.035, 0, 1.075, 0.118, INK); };
+export const shawl = (color) => (k) => k.box(0.46, 0.14, 0.27, 0, 1.06, 0, color, { tx: 0.62, tz: 0.72 }).box(0.05, 0.05, 0.02, 0, 1.08, 0.13, GOLD);
+export const vest = (color) => (k, { w }) => k.box(w * 1.02, 0.34, 0.235, 0, 0.84, 0, color, { tx: 1.08, tz: 0.94 }).box(w * 1.03, 0.035, 0.24, 0, 0.92, 0, CREAM).box(0.02, 0.32, 0.012, 0, 0.85, 0.12, INK);
+export const backpack = (color) => (k) => k.box(0.28, 0.34, 0.13, 0, 0.84, -0.17, color, { tx: 0.9 }).box(0.2, 0.13, 0.04, 0, 0.86, -0.25, color).box(0.28, 0.04, 0.135, 0, 1.08, -0.17, CREAM).box(0.04, 0.36, 0.02, -0.12, 0.84, 0.105, color).box(0.04, 0.36, 0.02, 0.12, 0.84, 0.105, color);
 // Things in the hand; the hand is at y = -0.56
 const briefcase = (color) => (k) => k.box(0.08, 0.22, 0.32, 0, -0.84, 0.02, color).box(0.03, 0.05, 0.12, 0, -0.62, 0.02, INK).box(0.085, 0.03, 0.04, 0, -0.68, 0.18, GOLD);
-const basket = (k) => k.box(0.2, 0.15, 0.28, 0, -0.82, 0.04, WOOD, { tx: 1.2, tz: 1.2 }).box(0.02, 0.16, 0.02, 0, -0.68, -0.08, WOOD, { rx: 0.35 }).box(0.02, 0.16, 0.02, 0, -0.68, 0.16, WOOD, { rx: -0.35 }).ball(0.07, -0.03, -0.67, 0.0, TOMATO, { rings: 4, n: 6 }).ball(0.07, 0.03, -0.67, 0.1, GOLD, { rings: 4, n: 6 }).box(0.05, 0.2, 0.05, 0.05, -0.7, 0.14, '#e9c48c', { rx: 0.3 });
-const broom = (k) => k.box(0.03, 1.15, 0.03, 0, -1.02, 0.09, WOOD).box(0.22, 0.17, 0.08, 0, -1.14, 0.09, GOLD, { tx: 0.45, tz: 0.6 });
+export const basket = (k) => k.box(0.2, 0.15, 0.28, 0, -0.82, 0.04, WOOD, { tx: 1.2, tz: 1.2 }).box(0.02, 0.16, 0.02, 0, -0.68, -0.08, WOOD, { rx: 0.35 }).box(0.02, 0.16, 0.02, 0, -0.68, 0.16, WOOD, { rx: -0.35 }).ball(0.07, -0.03, -0.67, 0.0, TOMATO, { rings: 4, n: 6 }).ball(0.07, 0.03, -0.67, 0.1, GOLD, { rings: 4, n: 6 }).box(0.05, 0.2, 0.05, 0.05, -0.7, 0.14, '#e9c48c', { rx: 0.3 });
+export const broom = (k) => k.box(0.03, 1.15, 0.03, 0, -1.02, 0.09, WOOD).box(0.22, 0.17, 0.08, 0, -1.14, 0.09, GOLD, { tx: 0.45, tz: 0.6 });
 const tray = (k) => k.cyl(0.24, 0.2, 0.03, 0, -0.5, 0.26, '#cfd6e6', { n: 10 }).cyl(0.15, 0.13, 0.05, 0, -0.47, 0.26, WOOD, { n: 8 }).ball(0.13, 0, -0.42, 0.26, GOLD, { rings: 4, n: 8, sy: 0.6 });
-const flag = (color) => (k) => k.box(0.02, 0.5, 0.02, 0, -0.62, 0.08, WOOD).box(0.02, 0.18, 0.26, 0, -0.32, 0.2, color);
+export const flag = (color) => (k) => k.box(0.02, 0.5, 0.02, 0, -0.62, 0.08, WOOD).box(0.02, 0.18, 0.26, 0, -0.32, 0.2, color);
 const whistle = (k) => k.box(0.05, 0.03, 0.05, 0, -0.52, 0.09, GOLD);
 
-const glasses = (color = INK) => (k) => { for (const x of [-0.068, 0.068]) k.box(0.085, 0.012, 0.012, x, 0.235, 0.14, color).box(0.085, 0.012, 0.012, x, 0.165, 0.14, color).box(0.012, 0.07, 0.012, x - 0.038, 0.17, 0.14, color).box(0.012, 0.07, 0.012, x + 0.038, 0.17, 0.14, color); k.box(0.05, 0.012, 0.012, 0, 0.215, 0.14, color); };
-const moustache = (color) => (k) => k.box(0.075, 0.035, 0.02, -0.038, 0.085, 0.13, color, { rz: 0.2 }).box(0.075, 0.035, 0.02, 0.038, 0.085, 0.13, color, { rz: -0.2 });
-const beard = (color) => (k) => { moustache(color)(k); k.box(0.24, 0.12, 0.06, 0, -0.05, 0.1, color, { tx: 1.05 }); };
+export const glasses = (color = INK) => (k) => { for (const x of [-0.068, 0.068]) k.box(0.085, 0.012, 0.012, x, 0.235, 0.14, color).box(0.085, 0.012, 0.012, x, 0.165, 0.14, color).box(0.012, 0.07, 0.012, x - 0.038, 0.17, 0.14, color).box(0.012, 0.07, 0.012, x + 0.038, 0.17, 0.14, color); k.box(0.05, 0.012, 0.012, 0, 0.215, 0.14, color); };
+export const moustache = (color) => (k) => k.box(0.075, 0.035, 0.02, -0.038, 0.085, 0.13, color, { rz: 0.2 }).box(0.075, 0.035, 0.02, 0.038, 0.085, 0.13, color, { rz: -0.2 });
+export const beard = (color) => (k) => { moustache(color)(k); k.box(0.24, 0.12, 0.06, 0, -0.05, 0.1, color, { tx: 1.05 }); };
 
 /** [id, name, size in cm, points, sound, model, extra tags] */
 export const PEOPLE = [

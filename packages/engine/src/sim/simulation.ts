@@ -1027,8 +1027,8 @@ export class KatamariSimulation {
         : cy + sy * 0.5;
       // If katamari is already high enough or big enough to climb the ledge, allow entry!
       if (s.kind !== 'wall' && topY <= currentFootY + maxStep) continue;
-      // The ball fits below a ramp that bridges a gap.
-      if (isRamp && currentFootY + r * 2 <= cy - sy * 0.5) continue;
+      // The ball fits below a ramp that bridges a gap, and below a wall that hangs, for example the frame of a bed.
+      if ((isRamp || s.kind === 'wall') && currentFootY + r * 2 <= cy - sy * 0.5) continue;
 
       const minX = cx - sx * 0.5 - r;
       const maxX = cx + sx * 0.5 + r;
@@ -1451,7 +1451,7 @@ export class KatamariSimulation {
 
     // Cubic snowball volume growth
     const volumeFactor = item.def.volumeFactor ?? DEFAULT_VOLUME_FACTOR;
-    const contrib = sphereVolumeCm3(item.sizeCm) * volumeFactor;
+    const contrib = sphereVolumeCm3(item.sizeCm) * volumeFactor * (this.level.growth ?? 1);
     item.volumeContribCm3 = contrib;
     this.volumeCm3 += contrib;
     this.diameterCm = diameterFromVolumeCm3(this.volumeCm3);

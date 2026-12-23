@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:urn",
+  "name": "Garden Urn",
+  "category": "prop",
+  "sizeCm": 96,
+  "weightGrams": 9535,
+  "points": 96,
+  "volumeFactor": 0.1,
+  "model": {
+    "gltf": "models/urn.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.603,
+      0.96,
+      0.574
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_ceramic",
+    "bump": "bump_ceramic",
+    "drop": "drop_ceramic",
+    "sfxCategory": "ceramic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

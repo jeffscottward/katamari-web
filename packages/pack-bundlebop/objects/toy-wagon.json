@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toy-wagon",
+  "name": "Pull Wagon",
+  "category": "prop",
+  "sizeCm": 29,
+  "weightGrams": 539,
+  "points": 30,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/toy-wagon.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.231,
+      0.202,
+      0.29
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

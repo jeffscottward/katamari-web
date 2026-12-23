@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:knight",
+  "name": "Tin Knight",
+  "category": "person",
+  "sizeCm": 48,
+  "weightGrams": 1806,
+  "points": 64,
+  "volumeFactor": 0.16,
+  "model": {
+    "gltf": "models/knight.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.242,
+      0.48,
+      0.16
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

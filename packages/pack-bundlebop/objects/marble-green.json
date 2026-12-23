@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:marble-green",
+  "name": "Green Marble",
+  "category": "prop",
+  "sizeCm": 5,
+  "weightGrams": 8,
+  "points": 5,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/marble-green.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.05,
+      0.05,
+      0.048
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_glass",
+    "bump": "bump_glass",
+    "drop": "drop_glass",
+    "sfxCategory": "glass"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:trowel",
+  "name": "Garden Trowel",
+  "category": "prop",
+  "sizeCm": 28,
+  "weightGrams": 495,
+  "points": 24,
+  "volumeFactor": 0.056,
+  "model": {
+    "gltf": "models/trowel.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.071,
+      0.026,
+      0.28
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

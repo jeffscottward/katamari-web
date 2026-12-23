@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:lemon",
+  "name": "Lemon",
+  "category": "prop",
+  "sizeCm": 10,
+  "weightGrams": 42,
+  "points": 9,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/lemon.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.1,
+      0.066,
+      0.064
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

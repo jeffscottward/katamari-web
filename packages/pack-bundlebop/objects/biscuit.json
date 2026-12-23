@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:biscuit",
+  "name": "Dropped Biscuit",
+  "category": "prop",
+  "sizeCm": 12,
+  "weightGrams": 65,
+  "points": 11,
+  "volumeFactor": 0.438,
+  "model": {
+    "gltf": "models/biscuit.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.12,
+      0.022,
+      0.12
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

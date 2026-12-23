@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:showman",
+  "name": "Fair Showman",
+  "category": "person",
+  "sizeCm": 124,
+  "weightGrams": 17622,
+  "points": 160,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/showman.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.536,
+      1.24,
+      0.476
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

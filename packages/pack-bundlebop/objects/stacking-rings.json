@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:stacking-rings",
+  "name": "Stacking Rings",
+  "category": "prop",
+  "sizeCm": 60,
+  "weightGrams": 3086,
+  "points": 60,
+  "volumeFactor": 0.127,
+  "model": {
+    "gltf": "models/stacking-rings.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.415,
+      0.6,
+      0.411
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

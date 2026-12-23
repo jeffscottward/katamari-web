@@ -215,6 +215,8 @@ export interface KatamariLevelDef {
   startDiameterCm: number;
   targetDiameterCm: number;
   timeLimitSec: number;
+  /** Share of each object's volume that the ball keeps in this level, from 0.05 to 1. Without it the ball keeps all. */
+  growth?: number;
   rngSeed?: number;
   playerSpawn: SpawnPointDef;
   multiplayerSpawns?: SpawnPointDef[];

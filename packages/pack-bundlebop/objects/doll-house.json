@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:doll-house",
+  "name": "Doll House",
+  "category": "prop",
+  "sizeCm": 168,
+  "weightGrams": 36525,
+  "points": 180,
+  "volumeFactor": 0.059,
+  "model": {
+    "gltf": "models/doll-house.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      1.443,
+      1.68,
+      0.924
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

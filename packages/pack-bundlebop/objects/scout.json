@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:scout",
+  "name": "Lost Scout",
+  "category": "person",
+  "sizeCm": 90,
+  "weightGrams": 8166,
+  "points": 95,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/scout.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.402,
+      0.9,
+      0.337
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:rowing-boat",
+  "name": "Rowing Boat",
+  "category": "prop",
+  "sizeCm": 230,
+  "weightGrams": 77624,
+  "points": 250,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/rowing-boat.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      2.3,
+      0.492,
+      1.669
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:alarm-clock",
+  "name": "Alarm Clock",
+  "category": "prop",
+  "sizeCm": 34,
+  "weightGrams": 790,
+  "points": 38,
+  "volumeFactor": 0.51,
+  "model": {
+    "gltf": "models/alarm-clock.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.252,
+      0.34,
+      0.098
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_electronic",
+    "bump": "bump_electronic",
+    "drop": "drop_electronic",
+    "sfxCategory": "electronic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

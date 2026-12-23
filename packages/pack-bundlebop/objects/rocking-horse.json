@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:rocking-horse",
+  "name": "Rocking Horse",
+  "category": "prop",
+  "sizeCm": 158,
+  "weightGrams": 31523,
+  "points": 160,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/rocking-horse.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.432,
+      1.318,
+      1.58
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:melon-slice",
+  "name": "Melon Slice",
+  "category": "prop",
+  "sizeCm": 27,
+  "weightGrams": 454,
+  "points": 24,
+  "volumeFactor": 0.244,
+  "model": {
+    "gltf": "models/melon-slice.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.27,
+      0.143,
+      0.052
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}
