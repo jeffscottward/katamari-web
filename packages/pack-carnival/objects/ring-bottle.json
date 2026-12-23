@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:ring-bottle",
+  "name": "Ring-Toss Bottle",
+  "category": "carnival",
+  "sizeCm": 16,
+  "weightGrams": 420,
+  "points": 70,
+  "model": {
+    "gltf": "models/ring-bottle.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_glass",
+    "bump": "bump_glass",
+    "drop": "drop_glass",
+    "sfxCategory": "glass"
+  },
+  "tags": [
+    "small",
+    "game"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

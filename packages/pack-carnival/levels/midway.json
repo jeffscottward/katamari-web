@@ -1,0 +1,1251 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:midway",
+  "name": "Moonlit Midway",
+  "description": "The carnival closed for the night and nobody locked up. Start with popcorn, leave with the tent.",
+  "startDiameterCm": 10,
+  "targetDiameterCm": 90,
+  "timeLimitSec": 240,
+  "playerSpawn": {
+    "position": [
+      0,
+      0,
+      10.5
+    ],
+    "yaw": 0
+  },
+  "bounds": {
+    "minX": -13.8,
+    "maxX": 13.8,
+    "minZ": -13.8,
+    "maxZ": 13.8,
+    "wallHeight": 3.6
+  },
+  "skyColor": "#1e1b4b",
+  "lighting": {
+    "ambientColor": "#c7d2fe",
+    "ambientIntensity": 1.05,
+    "sunColor": "#fde68a",
+    "sunIntensity": 1.7,
+    "sunPosition": [
+      -9,
+      16,
+      8
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "ground",
+      "kind": "floor",
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "size": [
+        28,
+        0.2,
+        28
+      ],
+      "color": "#4d7c0f",
+      "materialTag": "grass"
+    },
+    {
+      "id": "midway",
+      "kind": "rug",
+      "position": [
+        0,
+        0.01,
+        2
+      ],
+      "size": [
+        3.4,
+        0.02,
+        21
+      ],
+      "color": "#fca5a5",
+      "materialTag": "carpet"
+    },
+    {
+      "id": "crossing",
+      "kind": "rug",
+      "position": [
+        0,
+        0.014,
+        -2
+      ],
+      "size": [
+        22,
+        0.02,
+        3.2
+      ],
+      "color": "#fde68a",
+      "materialTag": "carpet"
+    },
+    {
+      "id": "stage",
+      "kind": "platform",
+      "position": [
+        8.6,
+        0.16,
+        4.6
+      ],
+      "size": [
+        5.4,
+        0.32,
+        5.4
+      ],
+      "color": "#b45309",
+      "climbable": true,
+      "materialTag": "walnut"
+    },
+    {
+      "id": "stage-ramp",
+      "kind": "ramp",
+      "position": [
+        4.9,
+        0.16,
+        4.6
+      ],
+      "size": [
+        2,
+        0.32,
+        2.4
+      ],
+      "color": "#f59e0b",
+      "rampDirection": "+x",
+      "climbable": true,
+      "materialTag": "walnut"
+    },
+    {
+      "id": "carousel",
+      "kind": "platform",
+      "position": [
+        -8.4,
+        0.12,
+        -7.8
+      ],
+      "size": [
+        6,
+        0.24,
+        6
+      ],
+      "color": "#7c3aed",
+      "climbable": true,
+      "materialTag": "metal-deck"
+    },
+    {
+      "id": "carousel-ramp",
+      "kind": "ramp",
+      "position": [
+        -8.4,
+        0.12,
+        -3.9
+      ],
+      "size": [
+        2.6,
+        0.24,
+        1.8
+      ],
+      "color": "#a78bfa",
+      "rampDirection": "-z",
+      "climbable": true,
+      "materialTag": "metal-deck"
+    },
+    {
+      "id": "wall-n",
+      "kind": "wall",
+      "position": [
+        0,
+        1.8,
+        -14
+      ],
+      "size": [
+        28,
+        3.6,
+        0.4
+      ],
+      "color": "#312e81"
+    },
+    {
+      "id": "wall-s",
+      "kind": "wall",
+      "position": [
+        0,
+        1.8,
+        14
+      ],
+      "size": [
+        28,
+        3.6,
+        0.4
+      ],
+      "color": "#312e81"
+    },
+    {
+      "id": "wall-w",
+      "kind": "wall",
+      "position": [
+        -14,
+        1.8,
+        0
+      ],
+      "size": [
+        0.4,
+        3.6,
+        28
+      ],
+      "color": "#312e81"
+    },
+    {
+      "id": "wall-e",
+      "kind": "wall",
+      "position": [
+        14,
+        1.8,
+        0
+      ],
+      "size": [
+        0.4,
+        3.6,
+        28
+      ],
+      "color": "#312e81"
+    }
+  ],
+  "placements": [
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        0,
+        0.02,
+        9.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        0,
+        0.02,
+        8.85
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        0,
+        0.02,
+        8.3
+      ],
+      "rotationY": 1.4
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        0,
+        0.02,
+        7.75
+      ],
+      "rotationY": 2.1
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        0,
+        0.02,
+        7.2
+      ],
+      "rotationY": 2.8
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        0,
+        0.02,
+        6.65
+      ],
+      "rotationY": 3.5
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        0,
+        0.02,
+        6.1
+      ],
+      "rotationY": 4.2
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        0,
+        0.02,
+        5.55
+      ],
+      "rotationY": 4.9
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        0,
+        0.02,
+        5
+      ],
+      "rotationY": 5.6
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        -0.8,
+        0.02,
+        9
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        -0.8,
+        0.02,
+        8.1
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        -0.8,
+        0.02,
+        7.2
+      ],
+      "rotationY": 1.4
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        -0.8,
+        0.02,
+        6.3
+      ],
+      "rotationY": 2.1
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        -0.8,
+        0.02,
+        5.4
+      ],
+      "rotationY": 2.8
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        -0.8,
+        0.02,
+        4.5
+      ],
+      "rotationY": 3.5
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        0.8,
+        0.02,
+        9
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        0.8,
+        0.02,
+        8.1
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        0.8,
+        0.02,
+        7.2
+      ],
+      "rotationY": 1.4
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        0.8,
+        0.02,
+        6.3
+      ],
+      "rotationY": 2.1
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        0.8,
+        0.02,
+        5.4
+      ],
+      "rotationY": 2.8
+    },
+    {
+      "objectId": "carnival:ticket",
+      "position": [
+        0.8,
+        0.02,
+        4.5
+      ],
+      "rotationY": 3.5
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        1,
+        0.02,
+        2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        0.62,
+        0.02,
+        2.78
+      ],
+      "rotationY": 0.9
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        -0.22,
+        0.02,
+        2.97
+      ],
+      "rotationY": 1.8
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        -0.9,
+        0.02,
+        2.43
+      ],
+      "rotationY": 2.69
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        -0.9,
+        0.02,
+        1.57
+      ],
+      "rotationY": 3.59
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        -0.22,
+        0.02,
+        1.03
+      ],
+      "rotationY": 4.49
+    },
+    {
+      "objectId": "carnival:popcorn-kernel",
+      "position": [
+        0.62,
+        0.02,
+        1.22
+      ],
+      "rotationY": 5.39
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        2.1,
+        0,
+        2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        1.48,
+        0,
+        3.48
+      ],
+      "rotationY": 0.79
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        0,
+        0,
+        4.1
+      ],
+      "rotationY": 1.57
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        -1.48,
+        0,
+        3.48
+      ],
+      "rotationY": 2.36
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        -2.1,
+        0,
+        2
+      ],
+      "rotationY": 3.14
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        -1.48,
+        0,
+        0.52
+      ],
+      "rotationY": 3.93
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        0,
+        0,
+        -0.1
+      ],
+      "rotationY": 4.71
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        1.48,
+        0,
+        0.52
+      ],
+      "rotationY": 5.5
+    },
+    {
+      "objectId": "carnival:peanut-bag",
+      "position": [
+        -2.9,
+        0,
+        6.5
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:peanut-bag",
+      "position": [
+        -3.65,
+        0,
+        7.8
+      ],
+      "rotationY": 1.05
+    },
+    {
+      "objectId": "carnival:peanut-bag",
+      "position": [
+        -5.15,
+        0,
+        7.8
+      ],
+      "rotationY": 2.09
+    },
+    {
+      "objectId": "carnival:peanut-bag",
+      "position": [
+        -5.9,
+        0,
+        6.5
+      ],
+      "rotationY": 3.14
+    },
+    {
+      "objectId": "carnival:peanut-bag",
+      "position": [
+        -5.15,
+        0,
+        5.2
+      ],
+      "rotationY": 4.19
+    },
+    {
+      "objectId": "carnival:peanut-bag",
+      "position": [
+        -3.65,
+        0,
+        5.2
+      ],
+      "rotationY": 5.24
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        -3.7,
+        0,
+        6.5
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        -4.4,
+        0,
+        7.2
+      ],
+      "rotationY": 1.57
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        -5.1,
+        0,
+        6.5
+      ],
+      "rotationY": 3.14
+    },
+    {
+      "objectId": "carnival:candy-apple",
+      "position": [
+        -4.4,
+        0,
+        5.8
+      ],
+      "rotationY": 4.71
+    },
+    {
+      "objectId": "carnival:ring-bottle",
+      "position": [
+        6.8,
+        0.32,
+        3.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:ring-bottle",
+      "position": [
+        7.75,
+        0.32,
+        3.2
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "carnival:ring-bottle",
+      "position": [
+        8.7,
+        0.32,
+        3.2
+      ],
+      "rotationY": 1.4
+    },
+    {
+      "objectId": "carnival:ring-bottle",
+      "position": [
+        9.65,
+        0.32,
+        3.2
+      ],
+      "rotationY": 2.1
+    },
+    {
+      "objectId": "carnival:ring-bottle",
+      "position": [
+        10.6,
+        0.32,
+        3.2
+      ],
+      "rotationY": 2.8
+    },
+    {
+      "objectId": "carnival:ring-bottle",
+      "position": [
+        6.8,
+        0.32,
+        4.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:ring-bottle",
+      "position": [
+        7.75,
+        0.32,
+        4.4
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "carnival:ring-bottle",
+      "position": [
+        8.7,
+        0.32,
+        4.4
+      ],
+      "rotationY": 1.4
+    },
+    {
+      "objectId": "carnival:ring-bottle",
+      "position": [
+        9.65,
+        0.32,
+        4.4
+      ],
+      "rotationY": 2.1
+    },
+    {
+      "objectId": "carnival:ring-bottle",
+      "position": [
+        10.6,
+        0.32,
+        4.4
+      ],
+      "rotationY": 2.8
+    },
+    {
+      "objectId": "carnival:juggling-pin",
+      "position": [
+        6.8,
+        0.32,
+        6.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:juggling-pin",
+      "position": [
+        8.07,
+        0.32,
+        6.2
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "carnival:juggling-pin",
+      "position": [
+        9.33,
+        0.32,
+        6.2
+      ],
+      "rotationY": 1.4
+    },
+    {
+      "objectId": "carnival:juggling-pin",
+      "position": [
+        10.6,
+        0.32,
+        6.2
+      ],
+      "rotationY": 2.1
+    },
+    {
+      "objectId": "carnival:peanut-bag",
+      "position": [
+        4.5,
+        0,
+        -2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:peanut-bag",
+      "position": [
+        3.74,
+        0,
+        -0.95
+      ],
+      "rotationY": 1.26
+    },
+    {
+      "objectId": "carnival:peanut-bag",
+      "position": [
+        2.51,
+        0,
+        -1.35
+      ],
+      "rotationY": 2.51
+    },
+    {
+      "objectId": "carnival:peanut-bag",
+      "position": [
+        2.51,
+        0,
+        -2.65
+      ],
+      "rotationY": 3.77
+    },
+    {
+      "objectId": "carnival:peanut-bag",
+      "position": [
+        3.74,
+        0,
+        -3.05
+      ],
+      "rotationY": 5.03
+    },
+    {
+      "objectId": "carnival:juggling-pin",
+      "position": [
+        -2.4,
+        0,
+        0.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:juggling-pin",
+      "position": [
+        -3.37,
+        0,
+        1.53
+      ],
+      "rotationY": 1.26
+    },
+    {
+      "objectId": "carnival:juggling-pin",
+      "position": [
+        -4.93,
+        0,
+        1.02
+      ],
+      "rotationY": 2.51
+    },
+    {
+      "objectId": "carnival:juggling-pin",
+      "position": [
+        -4.93,
+        0,
+        -0.62
+      ],
+      "rotationY": 3.77
+    },
+    {
+      "objectId": "carnival:juggling-pin",
+      "position": [
+        -3.37,
+        0,
+        -1.13
+      ],
+      "rotationY": 5.03
+    },
+    {
+      "objectId": "carnival:cotton-candy",
+      "position": [
+        1.7,
+        0,
+        -5.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:cotton-candy",
+      "position": [
+        0.85,
+        0,
+        -4.13
+      ],
+      "rotationY": 1.05
+    },
+    {
+      "objectId": "carnival:cotton-candy",
+      "position": [
+        -0.85,
+        0,
+        -4.13
+      ],
+      "rotationY": 2.09
+    },
+    {
+      "objectId": "carnival:cotton-candy",
+      "position": [
+        -1.7,
+        0,
+        -5.6
+      ],
+      "rotationY": 3.14
+    },
+    {
+      "objectId": "carnival:cotton-candy",
+      "position": [
+        -0.85,
+        0,
+        -7.07
+      ],
+      "rotationY": 4.19
+    },
+    {
+      "objectId": "carnival:cotton-candy",
+      "position": [
+        0.85,
+        0,
+        -7.07
+      ],
+      "rotationY": 5.24
+    },
+    {
+      "objectId": "carnival:toy-drum",
+      "position": [
+        7.1,
+        0,
+        -6
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:toy-drum",
+      "position": [
+        6.06,
+        0,
+        -4.57
+      ],
+      "rotationY": 1.26
+    },
+    {
+      "objectId": "carnival:toy-drum",
+      "position": [
+        4.39,
+        0,
+        -5.12
+      ],
+      "rotationY": 2.51
+    },
+    {
+      "objectId": "carnival:toy-drum",
+      "position": [
+        4.39,
+        0,
+        -6.88
+      ],
+      "rotationY": 3.77
+    },
+    {
+      "objectId": "carnival:toy-drum",
+      "position": [
+        6.06,
+        0,
+        -7.43
+      ],
+      "rotationY": 5.03
+    },
+    {
+      "objectId": "carnival:balloon",
+      "position": [
+        -7.9,
+        0,
+        2.8
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:balloon",
+      "position": [
+        -8.75,
+        0,
+        4.27
+      ],
+      "rotationY": 1.05
+    },
+    {
+      "objectId": "carnival:balloon",
+      "position": [
+        -10.45,
+        0,
+        4.27
+      ],
+      "rotationY": 2.09
+    },
+    {
+      "objectId": "carnival:balloon",
+      "position": [
+        -11.3,
+        0,
+        2.8
+      ],
+      "rotationY": 3.14
+    },
+    {
+      "objectId": "carnival:balloon",
+      "position": [
+        -10.45,
+        0,
+        1.33
+      ],
+      "rotationY": 4.19
+    },
+    {
+      "objectId": "carnival:balloon",
+      "position": [
+        -8.75,
+        0,
+        1.33
+      ],
+      "rotationY": 5.24
+    },
+    {
+      "objectId": "carnival:prize-bear",
+      "position": [
+        11.3,
+        0,
+        -4.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:prize-bear",
+      "position": [
+        10.26,
+        0,
+        -2.97
+      ],
+      "rotationY": 1.26
+    },
+    {
+      "objectId": "carnival:prize-bear",
+      "position": [
+        8.59,
+        0,
+        -3.52
+      ],
+      "rotationY": 2.51
+    },
+    {
+      "objectId": "carnival:prize-bear",
+      "position": [
+        8.59,
+        0,
+        -5.28
+      ],
+      "rotationY": 3.77
+    },
+    {
+      "objectId": "carnival:prize-bear",
+      "position": [
+        10.26,
+        0,
+        -5.83
+      ],
+      "rotationY": 5.03
+    },
+    {
+      "objectId": "carnival:prize-bear",
+      "position": [
+        -3.4,
+        0,
+        11.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:prize-bear",
+      "position": [
+        -5.4,
+        0,
+        11.6
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "carnival:prize-bear",
+      "position": [
+        -7.4,
+        0,
+        11.6
+      ],
+      "rotationY": 1.4
+    },
+    {
+      "objectId": "carnival:prize-bear",
+      "position": [
+        -9.4,
+        0,
+        11.6
+      ],
+      "rotationY": 2.1
+    },
+    {
+      "objectId": "carnival:strongman-bell",
+      "position": [
+        2,
+        0,
+        -9.8
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:strongman-bell",
+      "position": [
+        0,
+        0,
+        -7.8
+      ],
+      "rotationY": 1.57
+    },
+    {
+      "objectId": "carnival:strongman-bell",
+      "position": [
+        -2,
+        0,
+        -9.8
+      ],
+      "rotationY": 3.14
+    },
+    {
+      "objectId": "carnival:strongman-bell",
+      "position": [
+        0,
+        0,
+        -11.8
+      ],
+      "rotationY": 4.71
+    },
+    {
+      "objectId": "carnival:strongman-bell",
+      "position": [
+        4.5,
+        0,
+        10.8
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:strongman-bell",
+      "position": [
+        7,
+        0,
+        10.8
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "objectId": "carnival:strongman-bell",
+      "position": [
+        9.5,
+        0,
+        10.8
+      ],
+      "rotationY": 1.4
+    },
+    {
+      "objectId": "carnival:popcorn-cart",
+      "position": [
+        4.2,
+        0,
+        0.8
+      ],
+      "rotationY": 0.4
+    },
+    {
+      "objectId": "carnival:popcorn-cart",
+      "position": [
+        -10.8,
+        0,
+        7.2
+      ],
+      "rotationY": 1.4
+    },
+    {
+      "objectId": "carnival:popcorn-cart",
+      "position": [
+        11.2,
+        0,
+        -0.6
+      ],
+      "rotationY": -1.2
+    },
+    {
+      "objectId": "carnival:carousel-horse",
+      "position": [
+        -6.6,
+        0.24,
+        -8.2
+      ],
+      "rotationY": 0
+    },
+    {
+      "objectId": "carnival:carousel-horse",
+      "position": [
+        -8.4,
+        0.24,
+        -6.4
+      ],
+      "rotationY": 1.57
+    },
+    {
+      "objectId": "carnival:carousel-horse",
+      "position": [
+        -10.2,
+        0.24,
+        -8.2
+      ],
+      "rotationY": 3.14
+    },
+    {
+      "objectId": "carnival:carousel-horse",
+      "position": [
+        -8.4,
+        0.24,
+        -10
+      ],
+      "rotationY": 4.71
+    },
+    {
+      "objectId": "carnival:striped-tent",
+      "position": [
+        9.6,
+        0,
+        -10.2
+      ],
+      "rotationY": 0.3
+    },
+    {
+      "objectId": "carnival:striped-tent",
+      "position": [
+        3.6,
+        0,
+        -11.4
+      ],
+      "rotationY": 0.8
+    },
+    {
+      "objectId": "carnival:striped-tent",
+      "position": [
+        -11.6,
+        0,
+        11.2
+      ],
+      "rotationY": 0.1
+    }
+  ],
+  "objectives": [
+    {
+      "kind": "diameterCm",
+      "targetValue": 90,
+      "label": "Roll up a 90 cm Katamari"
+    }
+  ],
+  "musicTrackId": "carnival:calliope-caper",
+  "packDependencies": [],
+  "tags": [
+    "carnival",
+    "outdoor",
+    "night"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

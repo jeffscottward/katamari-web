@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:night-core",
+  "name": "Night Core",
+  "shape": "dodecahedron",
+  "primaryColor": "#312e81",
+  "accentColor": "#a78bfa",
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

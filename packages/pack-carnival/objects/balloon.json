@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:balloon",
+  "name": "Runaway Balloon",
+  "category": "carnival",
+  "sizeCm": 30,
+  "weightGrams": 30,
+  "points": 120,
+  "model": {
+    "gltf": "models/balloon.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "medium",
+    "toy"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:juggling-pin",
+  "name": "Juggling Pin",
+  "category": "carnival",
+  "sizeCm": 20,
+  "weightGrams": 240,
+  "points": 80,
+  "model": {
+    "gltf": "models/juggling-pin.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "medium",
+    "game"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:toy-drum",
+  "name": "Parade Drum",
+  "category": "carnival",
+  "sizeCm": 26,
+  "weightGrams": 900,
+  "points": 110,
+  "model": {
+    "gltf": "models/toy-drum.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "medium",
+    "music"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

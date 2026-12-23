@@ -2,9 +2,9 @@
   "schemaVersion": "1.0.0",
   "id": "pack-starter",
   "name": "Katamari Starter Pack",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "packType": "mixed",
-  "description": "28 original CC0 low-poly household objects across 4 size tiers, plus Cosmic Roller character and Classic Faceted Core ball skin.",
+  "description": "28 original CC0 low-poly household objects across 4 size tiers, plus the Cosmic Roller character and 5 ball skins.",
   "entries": {
     "objects": [
       "objects/thumbtack.json",
@@ -42,7 +42,11 @@
       "characters/cosmic-roller.json"
     ],
     "ballSkins": [
-      "ball-skins/classic-core.json"
+      "ball-skins/classic-core.json",
+      "ball-skins/smooth-orb.json",
+      "ball-skins/dice-cube.json",
+      "ball-skins/nova-star.json",
+      "ball-skins/night-core.json"
     ]
   },
   "license": "CC0-1.0",

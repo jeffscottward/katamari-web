@@ -1,6 +1,6 @@
 {
-  "name": "@katamari/pack-starter",
-  "version": "0.1.0",
+  "name": "@jeffscottward/katamari-pack-starter",
+  "version": "0.4.0",
   "type": "module",
   "description": "Original CC0 low-poly GLTF 2.0 starter object, character, and ball-skin pack for Katamari Web",
   "main": "./dist/index.js",
@@ -22,6 +22,7 @@
     "dist",
     "pack.json",
     "objects",
+    "levels",
     "characters",
     "ball-skins",
     "models",
@@ -34,6 +35,18 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@katamari/schema": "workspace:*"
+    "@jeffscottward/katamari-schema": "workspace:*"
+  },
+  "license": "CC0-1.0",
+  "author": "Jeff Scott Ward",
+  "homepage": "https://katamari.jeffscott.world",
+  "keywords": [
+    "katamari-web",
+    "game",
+    "threejs",
+    "katamari-pack"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

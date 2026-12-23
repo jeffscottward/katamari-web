@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:ticket",
+  "name": "Ride Ticket",
+  "category": "carnival",
+  "sizeCm": 4,
+  "weightGrams": 2,
+  "points": 15,
+  "model": {
+    "gltf": "models/ticket.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "tiny",
+    "paper"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

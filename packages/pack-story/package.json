@@ -1,7 +1,6 @@
 {
-  "name": "@katamari/pack-story",
-  "version": "0.2.0",
-  "private": true,
+  "name": "@jeffscottward/katamari-pack-story",
+  "version": "0.4.0",
   "type": "module",
   "description": "Katamari Web Phase 2 story pack: 3 rigged characters, 3 power-ups, 5 video-game easter eggs, 10 themed collectibles, and 3 story missions (100% CC0-1.0)",
   "main": "./dist/index.js",
@@ -22,6 +21,29 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@katamari/schema": "workspace:*"
-  }
+    "@jeffscottward/katamari-schema": "workspace:*"
+  },
+  "license": "CC0-1.0",
+  "author": "Jeff Scott Ward",
+  "homepage": "https://katamari.jeffscott.world",
+  "keywords": [
+    "katamari-web",
+    "game",
+    "threejs",
+    "katamari-pack"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "pack.json",
+    "objects",
+    "levels",
+    "characters",
+    "ball-skins",
+    "models",
+    "CREDITS.md",
+    "LICENSE"
+  ]
 }

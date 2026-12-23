@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:prize-bear",
+  "name": "Prize Bear",
+  "category": "carnival",
+  "sizeCm": 38,
+  "weightGrams": 650,
+  "points": 150,
+  "model": {
+    "gltf": "models/prize-bear.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "large",
+    "toy"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "starter:nova-star",
+  "name": "Nova Star",
+  "shape": "star",
+  "primaryColor": "#facc15",
+  "accentColor": "#fb7185",
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Deterministic generator for @katamari/pack-story:
+ * Deterministic generator for @jeffscottward/katamari-pack-story:
  * Produces 100% original CC0-1.0 low-poly GLTF 2.0 assets:
  *  - 3 rigged characters (Prism Scout, Orbit Sprout, Nebula Knight)
  *  - 3 power-up artifacts (Star Magnet, Hyper Bolt, Mega Bloom)
@@ -490,7 +490,7 @@ for (const ch of CHARACTER_SPECS) {
     ch.id.replace(/-/g, '_'),
     ch.heightCm / 100,
     ch.buildRig(),
-    '@katamari/pack-story procedural rig generator',
+    '@jeffscottward/katamari-pack-story procedural rig generator',
   );
   const modelRel = `models/${ch.id}.gltf`;
   fs.writeFileSync(path.join(PACK_ROOT, modelRel), JSON.stringify(gltf));
@@ -515,7 +515,7 @@ for (const ch of CHARACTER_SPECS) {
 }
 
 for (const spec of OBJECT_SPECS) {
-  const gltf = spec.build().toGltf(spec.id, spec.sizeCm / 100, true, '@katamari/pack-story generator');
+  const gltf = spec.build().toGltf(spec.id, spec.sizeCm / 100, true, '@jeffscottward/katamari-pack-story generator');
   const modelRel = `models/${spec.id}.gltf`;
   fs.writeFileSync(path.join(PACK_ROOT, modelRel), JSON.stringify(gltf));
   gltfAssetMap[modelRel] = gltf;
@@ -669,7 +669,7 @@ const LEVELS = [
         successLine: 'Grand Architect Nova: "Magnificent luster! That study cluster shines like a brand-new dawn star!"',
         retryLine: 'Grand Architect Nova: "A bit cozy still! Charge your Spin Dash and scoop up the desk shelves next try."',
       },
-      packDependencies: ['pack-starter', 'pack-story'],
+      packDependencies: ['@jeffscottward/katamari-pack-starter'],
       tags: ['story', 'chapter-1', 'indoor'],
       license: 'CC0-1.0',
       author: 'katamari-web contributors',
@@ -698,17 +698,17 @@ const LEVELS = [
         sunPosition: [12, 18, 9],
       },
       surfaces: [
-        { id: 'garden-grass', kind: 'floor', position: [0, -0.1, 0], size: [26, 0.2, 26], color: '#4ade80' },
-        { id: 'stone-path-ns', kind: 'rug', position: [0, 0.01, 0], size: [3.2, 0.02, 22], color: '#cbd5e1' },
-        { id: 'stone-path-ew', kind: 'rug', position: [0, 0.01, 0], size: [22, 0.02, 3.2], color: '#cbd5e1' },
-        { id: 'gazebo-platform', kind: 'platform', position: [0, 0.16, -7.8], size: [6.4, 0.32, 4.4], color: '#e2e8f0', climbable: true },
-        { id: 'gazebo-ramp', kind: 'ramp', position: [0, 0.16, -4.6], size: [2.4, 0.32, 2.0], color: '#94a3b8', rampDirection: '-z', climbable: true },
-        { id: 'west-terrace', kind: 'platform', position: [-7.8, 0.12, 1.5], size: [4.2, 0.24, 5.4], color: '#a3e635', climbable: true },
-        { id: 'west-ramp', kind: 'ramp', position: [-4.8, 0.12, 1.5], size: [1.8, 0.24, 2.0], color: '#84cc16', rampDirection: '-x', climbable: true },
-        { id: 'hedge-n', kind: 'wall', position: [0, 1.8, -12.7], size: [25.8, 3.6, 0.4], color: '#15803d' },
-        { id: 'hedge-s', kind: 'wall', position: [0, 1.8, 12.7], size: [25.8, 3.6, 0.4], color: '#15803d' },
-        { id: 'hedge-w', kind: 'wall', position: [-12.7, 1.8, 0], size: [0.4, 3.6, 25.8], color: '#166534' },
-        { id: 'hedge-e', kind: 'wall', position: [12.7, 1.8, 0], size: [0.4, 3.6, 25.8], color: '#166534' },
+        { id: 'garden-grass', kind: 'floor', position: [0, -0.1, 0], size: [26, 0.2, 26], color: '#4ade80', materialTag: 'grass' },
+        { id: 'stone-path-ns', kind: 'rug', position: [0, 0.01, 0], size: [3.2, 0.02, 22], color: '#cbd5e1', materialTag: 'stone-path' },
+        { id: 'stone-path-ew', kind: 'rug', position: [0, 0.01, 0], size: [22, 0.02, 3.2], color: '#cbd5e1', materialTag: 'stone-path' },
+        { id: 'gazebo-platform', kind: 'platform', position: [0, 0.16, -7.8], size: [6.4, 0.32, 4.4], color: '#e2e8f0', climbable: true, materialTag: 'stone' },
+        { id: 'gazebo-ramp', kind: 'ramp', position: [0, 0.16, -4.6], size: [2.4, 0.32, 2.0], color: '#94a3b8', rampDirection: '-z', climbable: true, materialTag: 'stone' },
+        { id: 'west-terrace', kind: 'platform', position: [-7.8, 0.12, 1.5], size: [4.2, 0.24, 5.4], color: '#a3e635', climbable: true, materialTag: 'grass' },
+        { id: 'west-ramp', kind: 'ramp', position: [-4.8, 0.12, 1.5], size: [1.8, 0.24, 2.0], color: '#84cc16', rampDirection: '-x', climbable: true, materialTag: 'grass' },
+        { id: 'hedge-n', kind: 'wall', position: [0, 1.8, -12.7], size: [25.8, 3.6, 0.4], color: '#15803d', materialTag: 'hedge' },
+        { id: 'hedge-s', kind: 'wall', position: [0, 1.8, 12.7], size: [25.8, 3.6, 0.4], color: '#15803d', materialTag: 'hedge' },
+        { id: 'hedge-w', kind: 'wall', position: [-12.7, 1.8, 0], size: [0.4, 3.6, 25.8], color: '#166534', materialTag: 'hedge' },
+        { id: 'hedge-e', kind: 'wall', position: [12.7, 1.8, 0], size: [0.4, 3.6, 25.8], color: '#166534', materialTag: 'hedge' },
       ],
       placements: [
         // Starter path clovers & fruit right ahead of spawn
@@ -756,7 +756,7 @@ const LEVELS = [
         successLine: 'Grand Architect Nova: "What a leafy marvel! Even the garden gnomes look proud orbiting up there!"',
         retryLine: 'Grand Architect Nova: "Almost blooming! Scoop the watering cans and stone lanterns once you pass 55 cm."',
       },
-      packDependencies: ['pack-starter', 'pack-story'],
+      packDependencies: ['@jeffscottward/katamari-pack-starter'],
       tags: ['story', 'chapter-2', 'outdoor'],
       license: 'CC0-1.0',
       author: 'katamari-web contributors',
@@ -785,11 +785,11 @@ const LEVELS = [
         sunPosition: [-10, 16, 10],
       },
       surfaces: [
-        { id: 'market-pavement', kind: 'floor', position: [0, -0.1, 0], size: [29, 0.2, 29], color: '#334155' },
+        { id: 'market-pavement', kind: 'floor', position: [0, -0.1, 0], size: [29, 0.2, 29], color: '#334155', materialTag: 'pavement' },
         { id: 'festival-carpet', kind: 'rug', position: [0, 0.01, 0.5], size: [4.2, 0.02, 23], color: '#be123c' },
         { id: 'festival-carpet-trim', kind: 'rug', position: [0, 0.015, 0.5], size: [3.2, 0.014, 22], color: '#f59e0b' },
-        { id: 'arcade-stage', kind: 'platform', position: [0, 0.18, -9.2], size: [9.6, 0.36, 4.8], color: '#4338ca', climbable: true },
-        { id: 'arcade-ramp', kind: 'ramp', position: [0, 0.18, -5.6], size: [2.8, 0.36, 2.4], color: '#6366f1', rampDirection: '-z', climbable: true },
+        { id: 'arcade-stage', kind: 'platform', position: [0, 0.18, -9.2], size: [9.6, 0.36, 4.8], color: '#4338ca', climbable: true, materialTag: 'metal-deck' },
+        { id: 'arcade-ramp', kind: 'ramp', position: [0, 0.18, -5.6], size: [2.8, 0.36, 2.4], color: '#6366f1', rampDirection: '-z', climbable: true, materialTag: 'metal-deck' },
         { id: 'east-stall-deck', kind: 'platform', position: [8.6, 0.14, 1.0], size: [4.4, 0.28, 6.2], color: '#7c2d12', climbable: true },
         { id: 'east-stall-ramp', kind: 'ramp', position: [5.5, 0.14, 1.0], size: [1.8, 0.28, 2.2], color: '#b45309', rampDirection: '+x', climbable: true },
         { id: 'wall-n', kind: 'wall', position: [0, 2.2, -14.2], size: [28.8, 4.4, 0.4], color: '#1e293b' },
@@ -846,7 +846,7 @@ const LEVELS = [
         successLine: 'Grand Architect Nova: "All three constellations restored! The whole cosmos is dancing to your roll!"',
         retryLine: 'Grand Architect Nova: "The night market is still open! Chain Magnet and Mega Bloom to sweep the arcade stage!"',
       },
-      packDependencies: ['pack-starter', 'pack-story'],
+      packDependencies: ['@jeffscottward/katamari-pack-starter'],
       tags: ['story', 'chapter-3', 'night'],
       license: 'CC0-1.0',
       author: 'katamari-web contributors',
@@ -865,7 +865,7 @@ const packJson = {
   schemaVersion: '1.0.0',
   id: 'pack-story',
   name: 'Katamari Story & Relics Pack',
-  version: '0.2.0',
+  version: '0.4.0',
   packType: 'mixed',
   description: '3 original rigged characters, 3 power-ups, 5 video-game nod easter eggs, 10 garden/market objects, and 3 story levels (100% CC0-1.0).',
   entries: {
@@ -883,7 +883,7 @@ fs.writeFileSync(path.join(PACK_ROOT, 'src/gltf-assets.json'), JSON.stringify(gl
 
 // Emit CREDITS.md covering every shipped asset + original Web Audio tracks
 const creditsLines = [
-  '# Credits & Licensing — @katamari/pack-story',
+  '# Credits & Licensing — @jeffscottward/katamari-pack-story',
   '',
   'Every 3D model, hierarchical character rig, power-up, easter-egg relic, level layout, and accompanying Web Audio music/SFX composition is **100% original work** created for `katamari-web` and dedicated under **CC0-1.0 Universal**.',
   'No copyrighted Bandai Namco assets, music, sound effects, models, or textures are included.',
@@ -906,7 +906,7 @@ fs.writeFileSync(path.join(PACK_ROOT, 'CREDITS.md'), creditsLines.join('\n'));
 // Emit src/index.ts
 const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 const tsLines = [
-  `import type { KatamariCharacterDef, KatamariLevelDef, KatamariObjectDef, KatamariPackManifest } from '@katamari/schema';`,
+  `import type { KatamariCharacterDef, KatamariLevelDef, KatamariObjectDef, KatamariPackManifest } from '@jeffscottward/katamari-schema';`,
   `import packManifestJson from '../pack.json' with { type: 'json' };`,
   `import gltfAssetsJson from './gltf-assets.json' with { type: 'json' };`,
   ...tsCharacterImports.map((c) => `import ${camel(c.id)}Char from '../${c.rel}' with { type: 'json' };`),
@@ -954,5 +954,5 @@ const tsLines = [
 fs.writeFileSync(path.join(PACK_ROOT, 'src/index.ts'), tsLines.join('\n'));
 
 console.log(
-  `Generated @katamari/pack-story: ${CHARACTER_SPECS.length} chars, ${OBJECT_SPECS.length} objects, ${LEVELS.length} levels.`,
+  `Generated @jeffscottward/katamari-pack-story: ${CHARACTER_SPECS.length} chars, ${OBJECT_SPECS.length} objects, ${LEVELS.length} levels.`,
 );

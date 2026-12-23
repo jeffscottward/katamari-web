@@ -1,4 +1,4 @@
-import type { KatamariLevelDef, KatamariPackManifest } from '@katamari/schema';
+import type { KatamariLevelDef, KatamariPackManifest } from '@jeffscottward/katamari-schema';
 import packManifestJson from '../pack.json' with { type: 'json' };
 import livingRoomJson from '../levels/living-room.json' with { type: 'json' };
 

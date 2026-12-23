@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:candy-apple",
+  "name": "Candy Apple",
+  "category": "carnival",
+  "sizeCm": 9,
+  "weightGrams": 180,
+  "points": 45,
+  "model": {
+    "gltf": "models/candy-apple.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "small",
+    "food"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

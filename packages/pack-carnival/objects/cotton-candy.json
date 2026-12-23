@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:cotton-candy",
+  "name": "Cotton Candy",
+  "category": "carnival",
+  "sizeCm": 24,
+  "weightGrams": 60,
+  "points": 90,
+  "model": {
+    "gltf": "models/cotton-candy.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "medium",
+    "food"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:striped-tent",
+  "name": "Striped Tent",
+  "category": "carnival",
+  "sizeCm": 180,
+  "weightGrams": 90000,
+  "points": 900,
+  "model": {
+    "gltf": "models/striped-tent.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "huge",
+    "building"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

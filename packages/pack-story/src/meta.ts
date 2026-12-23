@@ -1,4 +1,4 @@
-import type { KatamariCharacterDef, KatamariLevelDef, KatamariObjectDef, KatamariPackManifest } from '@katamari/schema';
+import type { KatamariCharacterDef, KatamariLevelDef, KatamariObjectDef, KatamariPackManifest } from '@jeffscottward/katamari-schema';
 import packManifestJson from '../pack.json' with { type: 'json' };
 import prismScoutChar from '../characters/prism-scout.json' with { type: 'json' };
 import orbitSproutChar from '../characters/orbit-sprout.json' with { type: 'json' };

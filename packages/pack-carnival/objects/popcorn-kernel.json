@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:popcorn-kernel",
+  "name": "Popcorn Kernel",
+  "category": "carnival",
+  "sizeCm": 3,
+  "weightGrams": 1,
+  "points": 10,
+  "model": {
+    "gltf": "models/popcorn-kernel.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "tiny",
+    "food"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

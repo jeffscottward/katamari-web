@@ -1,7 +1,11 @@
-import type { KatamariBallSkinDef, KatamariCharacterDef, KatamariObjectDef, KatamariPackManifest } from '@katamari/schema';
+import type { KatamariBallSkinDef, KatamariCharacterDef, KatamariObjectDef, KatamariPackManifest } from '@jeffscottward/katamari-schema';
 import packManifestJson from '../pack.json' with { type: 'json' };
 import cosmicRollerCharJson from '../characters/cosmic-roller.json' with { type: 'json' };
 import classicCoreSkinJson from '../ball-skins/classic-core.json' with { type: 'json' };
+import smoothOrbSkinJson from '../ball-skins/smooth-orb.json' with { type: 'json' };
+import diceCubeSkinJson from '../ball-skins/dice-cube.json' with { type: 'json' };
+import novaStarSkinJson from '../ball-skins/nova-star.json' with { type: 'json' };
+import nightCoreSkinJson from '../ball-skins/night-core.json' with { type: 'json' };
 import gltfAssetsJson from './gltf-assets.json' with { type: 'json' };
 import thumbtackObj from '../objects/thumbtack.json' with { type: 'json' };
 import paperclipObj from '../objects/paperclip.json' with { type: 'json' };
@@ -75,6 +79,10 @@ export const STARTER_CHARACTERS: readonly KatamariCharacterDef[] = [
 
 export const STARTER_BALL_SKINS: readonly KatamariBallSkinDef[] = [
   classicCoreSkinJson as KatamariBallSkinDef,
+  smoothOrbSkinJson as KatamariBallSkinDef,
+  diceCubeSkinJson as KatamariBallSkinDef,
+  novaStarSkinJson as KatamariBallSkinDef,
+  nightCoreSkinJson as KatamariBallSkinDef,
 ];
 
 export const STARTER_GLTF_ASSETS: Record<string, Record<string, unknown>> = gltfAssetsJson as unknown as Record<string, Record<string, unknown>>;

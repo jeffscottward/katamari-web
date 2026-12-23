@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "realistic",
+  "name": "Realistic mode",
+  "version": "0.4.0",
+  "packType": "texture-packs",
+  "description": "CC0 photo textures for every surface and object.",
+  "entries": {
+    "texturePacks": [
+      "styles/photo.json"
+    ]
+  },
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors",
+  "creditsFile": "CREDITS.md"
+}

@@ -901,8 +901,7 @@
     "retryLine": "Grand Architect Nova: \"A bit cozy still! Charge your Spin Dash and scoop up the desk shelves next try.\""
   },
   "packDependencies": [
-    "pack-starter",
-    "pack-story"
+    "@jeffscottward/katamari-pack-starter"
   ],
   "tags": [
     "story",

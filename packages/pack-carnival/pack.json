@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival",
+  "name": "Moonlit Carnival",
+  "version": "0.4.0",
+  "packType": "mixed",
+  "description": "A night carnival level with 14 objects, Ringmaster Rolo, two ball skins and a music track.",
+  "entries": {
+    "objects": [
+      "objects/popcorn-kernel.json",
+      "objects/ticket.json",
+      "objects/candy-apple.json",
+      "objects/peanut-bag.json",
+      "objects/ring-bottle.json",
+      "objects/juggling-pin.json",
+      "objects/cotton-candy.json",
+      "objects/toy-drum.json",
+      "objects/balloon.json",
+      "objects/prize-bear.json",
+      "objects/strongman-bell.json",
+      "objects/popcorn-cart.json",
+      "objects/carousel-horse.json",
+      "objects/striped-tent.json"
+    ],
+    "levels": [
+      "levels/midway.json"
+    ],
+    "characters": [
+      "characters/ringmaster-rolo.json"
+    ],
+    "ballSkins": [
+      "ball-skins/gumball-machine.json",
+      "ball-skins/big-top.json"
+    ],
+    "music": [
+      "music/calliope-caper.json"
+    ]
+  },
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors",
+  "creditsFile": "CREDITS.md"
+}

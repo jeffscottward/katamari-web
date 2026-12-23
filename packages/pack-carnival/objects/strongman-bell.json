@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:strongman-bell",
+  "name": "Strongman Bell",
+  "category": "carnival",
+  "sizeCm": 48,
+  "weightGrams": 5200,
+  "points": 210,
+  "model": {
+    "gltf": "models/strongman-bell.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "large",
+    "game"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

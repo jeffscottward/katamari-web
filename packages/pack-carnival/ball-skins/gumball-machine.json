@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:gumball-machine",
+  "name": "Gumball Globe",
+  "shape": "custom",
+  "primaryColor": "#bae6fd",
+  "accentColor": "#ef4444",
+  "model": {
+    "gltf": "models/gumball-machine.gltf"
+  },
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

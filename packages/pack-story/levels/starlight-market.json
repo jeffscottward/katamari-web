@@ -48,7 +48,8 @@
         0.2,
         29
       ],
-      "color": "#334155"
+      "color": "#334155",
+      "materialTag": "pavement"
     },
     {
       "id": "festival-carpet",
@@ -94,7 +95,8 @@
         4.8
       ],
       "color": "#4338ca",
-      "climbable": true
+      "climbable": true,
+      "materialTag": "metal-deck"
     },
     {
       "id": "arcade-ramp",
@@ -111,7 +113,8 @@
       ],
       "color": "#6366f1",
       "rampDirection": "-z",
-      "climbable": true
+      "climbable": true,
+      "materialTag": "metal-deck"
     },
     {
       "id": "east-stall-deck",
@@ -873,8 +876,7 @@
     "retryLine": "Grand Architect Nova: \"The night market is still open! Chain Magnet and Mega Bloom to sweep the arcade stage!\""
   },
   "packDependencies": [
-    "pack-starter",
-    "pack-story"
+    "@jeffscottward/katamari-pack-starter"
   ],
   "tags": [
     "story",

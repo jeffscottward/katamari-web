@@ -1,4 +1,4 @@
-# Credits & Licenses — `@katamari/pack-starter`
+# Credits & Licenses — `@jeffscottward/katamari-pack-starter`
 
 All 3D models (`models/*.gltf`), object definitions (`objects/*.json`), character definitions (`characters/*.json`), and ball skin definitions (`ball-skins/*.json`) in this pack are **100% original procedural low-poly works** created specifically for `katamari-web`.
 

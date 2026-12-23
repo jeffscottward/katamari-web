@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:carousel-horse",
+  "name": "Carousel Horse",
+  "category": "carnival",
+  "sizeCm": 110,
+  "weightGrams": 38000,
+  "points": 480,
+  "model": {
+    "gltf": "models/carousel-horse.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "huge",
+    "ride"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

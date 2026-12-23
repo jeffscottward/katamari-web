@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Deterministic generator for @katamari/pack-starter:
+ * Deterministic generator for @jeffscottward/katamari-pack-starter:
  * Produces 100% original CC0 low-poly GLTF 2.0 (.gltf with embedded base64 buffers)
  * plus validated JSON manifests for 28 objects (4 size tiers), 1 character, and 1 ball skin.
  */
@@ -283,7 +283,7 @@ class MeshBuilder {
     const gltf = {
       asset: {
         version: '2.0',
-        generator: '@katamari/pack-starter procedural low-poly generator',
+        generator: '@jeffscottward/katamari-pack-starter procedural low-poly generator',
         copyright: 'CC0-1.0 Original Work by katamari-web contributors',
       },
       scene: 0,
@@ -883,7 +883,7 @@ const pusherGltf = buildRiggedCharacterGltf(
       .addBox(0.11, 0.28, 0.13, 0, -0.14, 0, '#1e293b', 0.7)
       .addBox(0.12, 0.07, 0.18, 0, -0.265, 0.03, '#f43f5e', 0.55),
   },
-  '@katamari/pack-starter procedural rig generator',
+  '@jeffscottward/katamari-pack-starter procedural rig generator',
 );
 
 fs.writeFileSync(path.join(PACK_ROOT, 'models/cosmic-roller.gltf'), JSON.stringify(pusherGltf));
@@ -908,32 +908,39 @@ fs.writeFileSync(
   JSON.stringify(characterJson, null, 2) + '\n',
 );
 
-const ballSkinJson = {
-  schemaVersion: '1.0.0',
-  id: 'starter:classic-core',
-  name: 'Classic Faceted Core',
-  shape: 'dodecahedron',
-  primaryColor: '#22c55e',
-  accentColor: '#facc15',
-  license: 'CC0-1.0',
-  author: 'katamari-web contributors',
-};
-fs.writeFileSync(
-  path.join(PACK_ROOT, 'ball-skins/classic-core.json'),
-  JSON.stringify(ballSkinJson, null, 2) + '\n',
-);
+const BALL_SKINS = [
+  ['classic-core', 'Classic Faceted Core', 'dodecahedron', '#22c55e', '#facc15'],
+  ['smooth-orb', 'Smooth Orb', 'sphere', '#38bdf8', '#f8fafc'],
+  ['dice-cube', 'Dice Cube', 'cube', '#f8fafc', '#f43f5e'],
+  ['nova-star', 'Nova Star', 'star', '#facc15', '#fb7185'],
+  ['night-core', 'Night Core', 'dodecahedron', '#312e81', '#a78bfa'],
+].map(([file, name, shape, primaryColor, accentColor]) => {
+  const rel = `ball-skins/${file}.json`;
+  const skin = {
+    schemaVersion: '1.0.0',
+    id: `starter:${file}`,
+    name,
+    shape,
+    primaryColor,
+    accentColor,
+    license: 'CC0-1.0',
+    author: 'katamari-web contributors',
+  };
+  fs.writeFileSync(path.join(PACK_ROOT, rel), JSON.stringify(skin, null, 2) + '\n');
+  return { rel, varName: `${file.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}SkinJson` };
+});
 
 const packJson = {
   schemaVersion: '1.0.0',
   id: 'pack-starter',
   name: 'Katamari Starter Pack',
-  version: '0.1.0',
+  version: '0.4.0',
   packType: 'mixed',
-  description: '28 original CC0 low-poly household objects across 4 size tiers, plus Cosmic Roller character and Classic Faceted Core ball skin.',
+  description: '28 original CC0 low-poly household objects across 4 size tiers, plus the Cosmic Roller character and 5 ball skins.',
   entries: {
     objects: objectEntries,
     characters: ['characters/cosmic-roller.json'],
-    ballSkins: ['ball-skins/classic-core.json'],
+    ballSkins: BALL_SKINS.map((k) => k.rel),
   },
   license: 'CC0-1.0',
   author: 'katamari-web contributors',
@@ -954,10 +961,10 @@ fs.writeFileSync(
 );
 
 const lines = [
-  "import type { KatamariBallSkinDef, KatamariCharacterDef, KatamariObjectDef, KatamariPackManifest } from '@katamari/schema';",
+  "import type { KatamariBallSkinDef, KatamariCharacterDef, KatamariObjectDef, KatamariPackManifest } from '@jeffscottward/katamari-schema';",
   "import packManifestJson from '../pack.json' with { type: 'json' };",
   "import cosmicRollerCharJson from '../characters/cosmic-roller.json' with { type: 'json' };",
-  "import classicCoreSkinJson from '../ball-skins/classic-core.json' with { type: 'json' };",
+  ...BALL_SKINS.map((k) => `import ${k.varName} from '../${k.rel}' with { type: 'json' };`),
   "import gltfAssetsJson from './gltf-assets.json' with { type: 'json' };",
 ];
 
@@ -981,7 +988,7 @@ lines.push('  cosmicRollerCharJson as KatamariCharacterDef,');
 lines.push('];');
 lines.push('');
 lines.push('export const STARTER_BALL_SKINS: readonly KatamariBallSkinDef[] = [');
-lines.push('  classicCoreSkinJson as KatamariBallSkinDef,');
+for (const k of BALL_SKINS) lines.push(`  ${k.varName} as KatamariBallSkinDef,`);
 lines.push('];');
 lines.push('');
 lines.push('export const STARTER_GLTF_ASSETS: Record<string, Record<string, unknown>> = gltfAssetsJson as unknown as Record<string, Record<string, unknown>>;');
@@ -1005,4 +1012,4 @@ lines.push('');
 
 fs.writeFileSync(path.join(PACK_ROOT, 'src/index.ts'), lines.join('\n'));
 
-console.log(`Generated @katamari/pack-starter: ${OBJECT_SPECS.length} objects, 1 character, 1 ball-skin.`);
+console.log(`Generated @jeffscottward/katamari-pack-starter: ${OBJECT_SPECS.length} objects, 1 character, ${BALL_SKINS.length} ball skins.`);

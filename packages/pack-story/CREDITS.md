@@ -1,4 +1,4 @@
-# Credits & Licensing — @katamari/pack-story
+# Credits & Licensing — @jeffscottward/katamari-pack-story
 
 Every 3D model, hierarchical character rig, power-up, easter-egg relic, level layout, and accompanying Web Audio music/SFX composition is **100% original work** created for `katamari-web` and dedicated under **CC0-1.0 Universal**.
 No copyrighted Bandai Namco assets, music, sound effects, models, or textures are included.

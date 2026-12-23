@@ -1467,7 +1467,7 @@
     }
   ],
   "packDependencies": [
-    "@katamari/pack-starter"
+    "@jeffscottward/katamari-pack-starter"
   ],
   "tags": [
     "living-room",

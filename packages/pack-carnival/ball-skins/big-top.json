@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:big-top",
+  "name": "Big Top",
+  "shape": "sphere",
+  "primaryColor": "#ef4444",
+  "accentColor": "#fef3c7",
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

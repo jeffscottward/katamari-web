@@ -1,0 +1,203 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "realistic:photo",
+  "name": "Realistic",
+  "description": "Photo textures from ambientCG (CC0).",
+  "materials": {
+    "floor": {
+      "map": "textures/floor-color.jpg",
+      "normalMap": "textures/floor-normal.jpg",
+      "repeatM": 2.2,
+      "roughness": 0.55,
+      "metalness": 0,
+      "tint": 0.35
+    },
+    "wood": {
+      "map": "textures/wood-color.jpg",
+      "normalMap": "textures/wood-normal.jpg",
+      "repeatM": 1.2,
+      "roughness": 0.6,
+      "metalness": 0,
+      "tint": 0.45
+    },
+    "metal": {
+      "map": "textures/metal-color.jpg",
+      "normalMap": "textures/metal-normal.jpg",
+      "repeatM": 1,
+      "roughness": 0.32,
+      "metalness": 0.75,
+      "tint": 0.7
+    },
+    "fabric": {
+      "map": "textures/fabric-color.jpg",
+      "normalMap": "textures/fabric-normal.jpg",
+      "repeatM": 0.8,
+      "roughness": 0.95,
+      "metalness": 0,
+      "tint": 0.95
+    },
+    "carpet": {
+      "map": "textures/carpet-color.jpg",
+      "normalMap": "textures/carpet-normal.jpg",
+      "repeatM": 0.7,
+      "roughness": 1,
+      "metalness": 0,
+      "tint": 0.95
+    },
+    "plaster": {
+      "map": "textures/plaster-color.jpg",
+      "normalMap": "textures/plaster-normal.jpg",
+      "repeatM": 2.4,
+      "roughness": 0.9,
+      "metalness": 0,
+      "tint": 0.6
+    },
+    "ground": {
+      "map": "textures/ground-color.jpg",
+      "normalMap": "textures/ground-normal.jpg",
+      "repeatM": 2.4,
+      "roughness": 1,
+      "metalness": 0,
+      "tint": 0.15
+    },
+    "grass": {
+      "map": "textures/grass-color.jpg",
+      "normalMap": "textures/grass-normal.jpg",
+      "repeatM": 2,
+      "roughness": 1,
+      "metalness": 0,
+      "tint": 0.2
+    },
+    "paving": {
+      "map": "textures/paving-color.jpg",
+      "normalMap": "textures/paving-normal.jpg",
+      "repeatM": 2,
+      "roughness": 0.85,
+      "metalness": 0,
+      "tint": 0.3
+    },
+    "plastic": {
+      "map": "textures/plastic-color.jpg",
+      "normalMap": "textures/plastic-normal.jpg",
+      "repeatM": 1,
+      "roughness": 0.35,
+      "metalness": 0,
+      "tint": 1
+    },
+    "stone": {
+      "map": "textures/stone-color.jpg",
+      "normalMap": "textures/stone-normal.jpg",
+      "repeatM": 1.6,
+      "roughness": 0.4,
+      "metalness": 0,
+      "tint": 0.75
+    },
+    "paper": {
+      "map": "textures/paper-color.jpg",
+      "normalMap": "textures/paper-normal.jpg",
+      "repeatM": 0.8,
+      "roughness": 0.85,
+      "metalness": 0,
+      "tint": 1
+    }
+  },
+  "surfaces": {
+    "floor": "floor",
+    "rug": "carpet",
+    "platform": "wood",
+    "ramp": "wood",
+    "wall": "plaster",
+    "decor": "plastic"
+  },
+  "materialTags": {
+    "wood-floor": "floor",
+    "walnut": "wood",
+    "veranda-wood": "floor",
+    "wood-ramp": "wood",
+    "book-ramp": "paper",
+    "tatami-mat": "fabric",
+    "woven-rug": "carpet",
+    "carpet": "carpet",
+    "grass": "grass",
+    "hedge": "grass",
+    "stone-path": "paving",
+    "pavement": "paving",
+    "stone": "stone",
+    "metal-deck": "metal",
+    "ground": "ground"
+  },
+  "objects": {
+    "metal": "metal",
+    "wood": "wood",
+    "plastic": "plastic",
+    "electronic": "plastic",
+    "ceramic": "stone",
+    "glass": "stone",
+    "soft": "fabric",
+    "organic": "paper"
+  },
+  "sources": [
+    {
+      "name": "Wood Floor 051",
+      "url": "https://ambientcg.com/view?id=WoodFloor051",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Wood 049",
+      "url": "https://ambientcg.com/view?id=Wood049",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Metal 032",
+      "url": "https://ambientcg.com/view?id=Metal032",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Fabric 030",
+      "url": "https://ambientcg.com/view?id=Fabric030",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Carpet 012",
+      "url": "https://ambientcg.com/view?id=Carpet012",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Painted Plaster 017",
+      "url": "https://ambientcg.com/view?id=PaintedPlaster017",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Ground 037",
+      "url": "https://ambientcg.com/view?id=Ground037",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Grass 004",
+      "url": "https://ambientcg.com/view?id=Grass004",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Paving Stones 070",
+      "url": "https://ambientcg.com/view?id=PavingStones070",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Plastic 010",
+      "url": "https://ambientcg.com/view?id=Plastic010",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Marble 012",
+      "url": "https://ambientcg.com/view?id=Marble012",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "Paper 001",
+      "url": "https://ambientcg.com/view?id=Paper001",
+      "license": "CC0-1.0"
+    }
+  ],
+  "license": "CC0-1.0",
+  "author": "ambientCG photos, mapping by katamari-web contributors"
+}

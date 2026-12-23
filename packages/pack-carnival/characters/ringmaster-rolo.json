@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:ringmaster-rolo",
+  "name": "Ringmaster Rolo",
+  "rigStyle": "stiff",
+  "heightCm": 27,
+  "model": {
+    "gltf": "models/ringmaster-rolo.gltf",
+    "scale": 1
+  },
+  "accentColor": "#dc2626",
+  "bio": "Runs the only show in town where the audience rolls away with the tent.",
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

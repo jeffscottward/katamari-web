@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "carnival:popcorn-cart",
+  "name": "Popcorn Cart",
+  "category": "carnival",
+  "sizeCm": 95,
+  "weightGrams": 42000,
+  "points": 420,
+  "model": {
+    "gltf": "models/popcorn-cart.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "huge",
+    "food"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}
