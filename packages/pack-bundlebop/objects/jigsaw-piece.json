@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:jigsaw-piece",
+  "name": "Jigsaw Piece",
+  "category": "prop",
+  "sizeCm": 8,
+  "weightGrams": 25,
+  "points": 7,
+  "volumeFactor": 0.298,
+  "model": {
+    "gltf": "models/jigsaw-piece.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.08,
+      0.01,
+      0.08
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

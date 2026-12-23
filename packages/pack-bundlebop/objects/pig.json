@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:pig",
+  "name": "Rosy Pig",
+  "category": "prop",
+  "sizeCm": 92,
+  "weightGrams": 8609,
+  "points": 100,
+  "volumeFactor": 0.051,
+  "model": {
+    "gltf": "models/pig.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.322,
+      0.5,
+      0.92
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

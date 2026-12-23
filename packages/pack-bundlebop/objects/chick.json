@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:chick",
+  "name": "Fluffy Chick",
+  "category": "prop",
+  "sizeCm": 14,
+  "weightGrams": 94,
+  "points": 18,
+  "volumeFactor": 0.707,
+  "model": {
+    "gltf": "models/chick.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.066,
+      0.088,
+      0.14
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

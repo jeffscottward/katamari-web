@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:storage-box",
+  "name": "Toy Box",
+  "category": "prop",
+  "sizeCm": 92,
+  "weightGrams": 8609,
+  "points": 92,
+  "volumeFactor": 0.135,
+  "model": {
+    "gltf": "models/storage-box.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.92,
+      0.619,
+      0.69
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

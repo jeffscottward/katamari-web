@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:calculator",
+  "name": "Calculator",
+  "category": "prop",
+  "sizeCm": 30,
+  "weightGrams": 585,
+  "points": 30,
+  "volumeFactor": 0.219,
+  "model": {
+    "gltf": "models/calculator.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.188,
+      0.044,
+      0.3
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_electronic",
+    "bump": "bump_electronic",
+    "drop": "drop_electronic",
+    "sfxCategory": "electronic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

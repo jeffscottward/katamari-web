@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:peg-doll",
+  "name": "Peg Doll",
+  "category": "prop",
+  "sizeCm": 16,
+  "weightGrams": 129,
+  "points": 18,
+  "volumeFactor": 0.619,
+  "model": {
+    "gltf": "models/peg-doll.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.082,
+      0.16,
+      0.081
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

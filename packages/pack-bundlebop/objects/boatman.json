@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:boatman",
+  "name": "Boat Captain",
+  "category": "person",
+  "sizeCm": 114,
+  "weightGrams": 14402,
+  "points": 145,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/boatman.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.464,
+      1.14,
+      0.314
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

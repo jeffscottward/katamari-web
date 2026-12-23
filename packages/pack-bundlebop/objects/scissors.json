@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:scissors",
+  "name": "Round Scissors",
+  "category": "prop",
+  "sizeCm": 36,
+  "weightGrams": 906,
+  "points": 34,
+  "volumeFactor": 0.188,
+  "model": {
+    "gltf": "models/scissors.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.237,
+      0.043,
+      0.36
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

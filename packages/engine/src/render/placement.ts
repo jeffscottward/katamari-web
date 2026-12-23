@@ -19,10 +19,10 @@ export function surfaceNormal(surface: LevelSurfaceDef | null, x = 0, z = 0): TH
   return new THREE.Vector3(n.x, n.y, n.z);
 }
 
-/** Puts the lowest point of a loose item on the surface under it, tilted when that surface is a ramp. */
+/** Puts the lowest point of a loose item on the surface under it, tilted when that surface is a ramp. People stay upright. */
 export function placeOnSurface(
   obj: THREE.Object3D,
-  item: Pick<WorldItemState, 'position' | 'radiusM'>,
+  item: Pick<WorldItemState, 'position' | 'radiusM'> & Partial<Pick<WorldItemState, 'def'>>,
   surfaces: readonly LevelSurfaceDef[],
   yaw: number,
   drop: number,
@@ -31,7 +31,7 @@ export function placeOnSurface(
   const footY = y - item.radiusM;
   const top = surfaceTopAt(surfaces, x, z);
   const resting = Math.abs(footY - top.y) <= 0.02;
-  const normal = resting ? surfaceNormal(top.surface, x, z) : UP;
+  const normal = resting && item.def?.category !== 'person' ? surfaceNormal(top.surface, x, z) : UP;
   obj.rotation.set(0, yaw, 0);
   obj.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(UP, normal));
   obj.position.set(x, footY, z).addScaledVector(normal, drop);

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:rose-red",
+  "name": "Red Rose Bush",
+  "category": "prop",
+  "sizeCm": 60,
+  "weightGrams": 3086,
+  "points": 60,
+  "volumeFactor": 0.199,
+  "model": {
+    "gltf": "models/rose-red.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.552,
+      0.6,
+      0.485
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

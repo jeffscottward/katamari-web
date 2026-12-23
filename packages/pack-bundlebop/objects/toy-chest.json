@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toy-chest",
+  "name": "Treasure Chest",
+  "category": "prop",
+  "sizeCm": 134,
+  "weightGrams": 21228,
+  "points": 134,
+  "volumeFactor": 0.061,
+  "model": {
+    "gltf": "models/toy-chest.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      1.34,
+      0.946,
+      0.933
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

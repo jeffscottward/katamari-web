@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toy-phone",
+  "name": "Pull Phone",
+  "category": "prop",
+  "sizeCm": 44,
+  "weightGrams": 1466,
+  "points": 44,
+  "volumeFactor": 0.545,
+  "model": {
+    "gltf": "models/toy-phone.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.44,
+      0.341,
+      0.324
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

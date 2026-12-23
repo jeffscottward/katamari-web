@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:scarecrow",
+  "name": "Scarecrow",
+  "category": "prop",
+  "sizeCm": 178,
+  "weightGrams": 41962,
+  "points": 190,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/scarecrow.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      1.475,
+      1.78,
+      0.596
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

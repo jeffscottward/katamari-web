@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:water-butt",
+  "name": "Rain Barrel",
+  "category": "prop",
+  "sizeCm": 104,
+  "weightGrams": 11554,
+  "points": 100,
+  "volumeFactor": 0.069,
+  "model": {
+    "gltf": "models/water-butt.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.722,
+      1.04,
+      0.836
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

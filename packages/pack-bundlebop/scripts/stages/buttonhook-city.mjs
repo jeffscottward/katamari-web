@@ -2,6 +2,8 @@
  * Stage 1, Buttonhook City. X runs east, Z runs south, the street level is 0.
  * Plan: docs/design/img/buttonhook-city-plan.svg. Everything here is placed on purpose; `loose` is the only filler.
  */
+import { createStage, loop, oval, paintedBox as box, rect, ribbon, rounded } from '../lib/stage-kit.mjs';
+
 const CREAM = '#fff4dc', WHITE = '#f7f4ea', GOLD = '#f4b32e', PINK = '#f58fb0', DUSK = '#7f9fd1', TOMATO = '#e8553d';
 const PI = Math.PI;
 const ADULT = 1.3, CHILD = 1.25, PET = 1.5;
@@ -25,18 +27,6 @@ export const route = [
   [26, -9.4], [21.5, -9.8], [21.5, -4], [21.4, 2], [21.6, 8], [21.4, 13], [21.5, 15.6], [21.5, 21], [12, 22], [2, 22], [-10, 22], [-24, 22],
 ];
 
-const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-const oval = (x, z, rx, rz, n = 28) => Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * 2 * PI) * rx, z + Math.sin((i / n) * 2 * PI) * rz].map((v) => Number(v.toFixed(2))));
-const rounded = (x0, z0, x1, z1, r) => [[x0 + r, z0], [x1 - r, z0], [x1 - r * 0.3, z0 + r * 0.3], [x1, z0 + r], [x1, z1 - r], [x1 - r * 0.3, z1 - r * 0.3], [x1 - r, z1], [x0 + r, z1], [x0 + r * 0.3, z1 - r * 0.3], [x0, z1 - r], [x0, z0 + r], [x0 + r * 0.3, z0 + r * 0.3]];
-/** A strip of constant width along a line. */
-const ribbon = (pts, w) => {
-  const side = (s) => pts.map(([x, z], i) => {
-    const [ax, az] = pts[Math.max(0, i - 1)], [bx, bz] = pts[Math.min(pts.length - 1, i + 1)];
-    const l = Math.hypot(bx - ax, bz - az);
-    return [x - ((bz - az) / l) * s, z + ((bx - ax) / l) * s].map((v) => Number(v.toFixed(2)));
-  });
-  return [...side(w / 2), ...side(-w / 2).reverse()];
-};
 const POND = { x: -1.5, z: 10, w: 15, d: 10.5, depth: 0.42 };
 const HILL = { x: 6, z: -0.6, w: 11, d: 9.2, h: 1.7 };
 const pondPath = Array.from({ length: 33 }, (_, i) => { const a = PI * 0.47 + (i / 32) * PI * 1.985; return [POND.x + Math.cos(a) * 8.45, POND.z + Math.sin(a) * 6.25]; });
@@ -82,7 +72,6 @@ export const ground = [
 ];
 
 const crossing = (x, z, along, n = 6, len = 3.4) => Array.from({ length: n }, (_, i) => ({ points: along === 'x' ? [[x + i * 0.62, z - len / 2], [x + i * 0.62, z + len / 2]] : [[x - len / 2, z + i * 0.62], [x + len / 2, z + i * 0.62]], widthM: 0.32, color: WHITE }));
-const box = (x0, z0, x1, z1, color = WHITE, widthM = 0.07) => ({ points: rect(x0, z0, x1, z1), closed: true, widthM, color });
 export const lines = [
   { points: [[-46, 20.05], [12.3, 20.05]], widthM: 0.12, color: WHITE }, { points: [[16.8, 20.05], [46, 20.05]], widthM: 0.12, color: WHITE },
   { points: [[-46, 23.95], [46, 23.95]], widthM: 0.12, color: WHITE }, { points: [[-46, 22], [46, 22]], widthM: 0.1, color: '#f2dfa0', dashM: 1.1 },
@@ -102,17 +91,9 @@ export const lines = [
 ];
 
 // === Buildings and other scenery. `solid` gives the footprint that stops the ball. ===
-export const scenery = [];
-export const surfaces = [];
-let n = 0;
-const solid = (x, z, w, d, h, { y = 0, kind = 'wall', color = '#c9b79c', id } = {}) => surfaces.push({ id: id ?? `block-${++n}`, kind, position: [x, y + h / 2, z], size: [w, h, d], color, hidden: true, ...(kind === 'platform' ? { climbable: true } : {}) });
-const put = (model, x, z, rotationY = 0, y = 0, scale) => scenery.push({ model: `bundlebop:${model}`, position: [x, y, z], ...(rotationY ? { rotationY: Number(rotationY.toFixed(4)) } : {}), ...(scale ? { scale } : {}) });
-/** Repeats a 2 m piece from a to b, and blocks the way there. A ball that is much larger than the fence rolls over it. */
-const fence = (model, x0, z0, x1, z1, h, { y = 0, kind = 'platform' } = {}) => {
-  const len = Math.hypot(x1 - x0, z1 - z0), count = Math.max(1, Math.round(len / 2)), alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
-  for (let i = 0; i < count; i++) { const t = (i + 0.5) / count; put(model, Number((x0 + (x1 - x0) * t).toFixed(3)), Number((z0 + (z1 - z0) * t).toFixed(3)), alongX ? 0 : PI / 2, y, [len / count / 2, 1, 1]); }
-  solid((x0 + x1) / 2, (z0 + z1) / 2, alongX ? len : 0.24, alongX ? 0.24 : len, h, { y, kind, color: '#8fae7a' });
-};
+const stageKit = createStage();
+export const { scenery, surfaces, patterns } = stageKit;
+const { solid, put, fence, row, ring, grid, spiral, trail, scene } = stageKit;
 const HOUSES = { 'house-a': [5.4, 4.4], 'house-b': [5.4, 4.4], 'house-c': [4.6, 4.4], 'house-d': [5, 4.2] };
 
 // South side of Stitch Lane, just behind the edge of the stage
@@ -186,18 +167,6 @@ surfaces.push(
 );
 
 // === Items ===
-const P = (id) => `bundlebop:${id}`;
-const list = (o) => (Array.isArray(o) ? o : [o]).map(P);
-export const patterns = [];
-const add = (zoneId, id, kind, objects, rest) => patterns.push({ id, zoneId, kind, objects: list(objects), ...rest });
-const row = (zone, id, objects, from, to, count, rest) => add(zone, id, 'row', objects, { from, to, count, ...rest });
-const ring = (zone, id, objects, center, radius, count, rest) => add(zone, id, 'ring', objects, { center, radius, count, ...rest });
-const grid = (zone, id, objects, origin, cols, rows, stepX, stepZ, rest) => add(zone, id, 'grid', objects, { origin, cols, rows, stepX, stepZ, ...rest });
-const spiral = (zone, id, objects, center, fromRadius, toRadius, turns, count, rest) => add(zone, id, 'spiral', objects, { center, fromRadius, toRadius, turns, count, ...rest });
-const trail = (zone, id, objects, points, spacingM, rest) => add(zone, id, 'trail', objects, { points, spacingM, ...rest });
-/** Members: [object, x, z, yaw, scale, motion, y] */
-const scene = (zoneId, id, members) => patterns.push({ id, zoneId, kind: 'scene', members: members.map(([o, x, z, rotationY = 0, scale, motion, y]) => ({ objectId: P(o), x, z, rotationY, ...(scale ? { scale } : {}), ...(motion ? { motion } : {}), ...(y ? { y } : {}) })) });
-const loop = (w, d, speedMps, phase = 0, style = 'walk') => ({ points: [[0, 0, 0], [w, 0, 0], [w, 0, d], [0, 0, d]], speedMps, phase, style });
 
 // 1 Stitch Lane: small things in lines, then toys and garden things in front of the houses
 trail('stitch-lane', 'lane-line-1', ['button', 'bottle-cap', 'chalk'], [[-26.8, 22], [-22, 21.3], [-20, 21.7]], 0.42, { scale: 2 });

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:snow-globe",
+  "name": "Snow Globe",
+  "category": "prop",
+  "sizeCm": 24,
+  "weightGrams": 342,
+  "points": 28,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/snow-globe.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.194,
+      0.24,
+      0.203
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_glass",
+    "bump": "bump_glass",
+    "drop": "drop_glass",
+    "sfxCategory": "glass"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

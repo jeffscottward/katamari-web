@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:picnic-table",
+  "name": "Picnic Table",
+  "category": "prop",
+  "sizeCm": 192,
+  "weightGrams": 50324,
+  "points": 190,
+  "volumeFactor": 0.061,
+  "model": {
+    "gltf": "models/picnic-table.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      1.92,
+      1.093,
+      1.664
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

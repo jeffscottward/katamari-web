@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:daisy",
+  "name": "Daisy",
+  "category": "prop",
+  "sizeCm": 16,
+  "weightGrams": 129,
+  "points": 14,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/daisy.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.121,
+      0.16,
+      0.096
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

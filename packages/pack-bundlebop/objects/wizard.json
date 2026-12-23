@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:wizard",
+  "name": "Sock Wizard",
+  "category": "person",
+  "sizeCm": 48,
+  "weightGrams": 1806,
+  "points": 64,
+  "volumeFactor": 0.098,
+  "model": {
+    "gltf": "models/wizard.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.165,
+      0.48,
+      0.143
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

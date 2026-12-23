@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:corn-stalk",
+  "name": "Corn Plant",
+  "category": "prop",
+  "sizeCm": 168,
+  "weightGrams": 36525,
+  "points": 160,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/corn-stalk.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.671,
+      1.68,
+      0.672
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

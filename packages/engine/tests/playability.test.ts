@@ -71,7 +71,9 @@ describe('grounding', () => {
           gap = Math.min(gap, v.sub(origin).dot(normal));
         }
       });
-      expect(Math.abs(gap), `${item.instanceId} (${item.objectId}) gap in metres`).toBeLessThan(0.002);
+      // People stay upright on a slope, so one foot stands a little deeper than the other.
+      const lean = item.def.category === 'person' ? Math.sqrt(1 - normal.y ** 2) * 0.2 * (item.sizeCm / 100) : 0;
+      expect(Math.abs(gap), `${item.instanceId} (${item.objectId}) gap in metres`).toBeLessThan(0.002 + lean);
     }
   });
 });
@@ -106,7 +108,7 @@ describe('pickup', () => {
     const sim = new KatamariSimulation(level, registry);
     let cubed = level.startDiameterCm ** 3;
     for (const item of sim.items.filter((i) => !i.def.powerUp).sort((a, b) => a.sizeCm - b.sizeCm)) {
-      if (item.sizeCm <= Math.cbrt(cubed)) cubed += (item.def.volumeFactor ?? 0.72) * item.sizeCm ** 3;
+      if (item.sizeCm <= Math.cbrt(cubed)) cubed += (item.def.volumeFactor ?? 0.72) * (level.growth ?? 1) * item.sizeCm ** 3;
     }
     expect(Math.cbrt(cubed)).toBeGreaterThan(level.targetDiameterCm * 1.45);
   });

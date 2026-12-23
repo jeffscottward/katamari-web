@@ -6,20 +6,29 @@ import { fileURLToPath } from 'node:url';
 import { MeshBuilder, buildRiggedCharacterGltf } from '../../../scripts/lib/gltf-builder.mjs';
 // Built by `pnpm --filter @jeffscottward/katamari-schema build`.
 import { expandPattern } from '../../schema/dist/layout.js';
+import { PARK } from './models/park-objects.mjs';
+import { PARK_SCENERY } from './models/park-scenery.mjs';
 import { PEOPLE, RIDERS } from './models/people.mjs';
+import { ROOM_SCENERY } from './models/room-scenery.mjs';
 import { SCENERY } from './models/scenery.mjs';
+import { PARK_PEOPLE, TOY_PEOPLE } from './models/stage-people.mjs';
+import { TOYS } from './models/toy-objects.mjs';
 import { ANIMALS, TOWN } from './models/town-objects.mjs';
 import * as buttonhookCity from './stages/buttonhook-city.mjs';
+import * as picnicPark from './stages/picnic-park.mjs';
+import * as pillowfortRoom from './stages/pillowfort-room.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATOR = 'bundlebop generator';
 const BASE = { license: 'CC0-1.0', author: 'Bundlebop contributors' };
-const MINT = '#a8dcc0', OAT = '#f0dfbf', DUSK = '#7f9fd1', TOMATO = '#e8553d', GOLD = '#f4b32e';
+const OAT = '#f0dfbf', DUSK = '#7f9fd1', TOMATO = '#e8553d', GOLD = '#f4b32e';
 const TEAL = '#1f9e96', PLUM = '#7a4b8f', CREAM = '#fff4dc', INK = '#2b2a3d', PINK = '#f58fb0', WOOD = '#b9824f', LEAF = '#5fae57';
 
 const entries = { objects: [], levels: [], characters: [], ballSkins: [], music: [] };
+const written = new Set();
 const write = (rel, data, pretty = true) => {
   const file = path.join(ROOT, rel);
+  written.add(rel);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, pretty ? `${JSON.stringify(data, null, 2)}\n` : JSON.stringify(data));
 };
@@ -103,17 +112,20 @@ const addObject = (kind, budget, light = true) => ([id, name, sizeCm, points, sf
   });
   entries.objects.push(`objects/${id}.json`);
 };
-// The first objects of the pack keep the growth that Picnic Park and Pillowfort Room were tuned with.
+// The first objects of the pack keep the growth that levels of players were built with.
 OBJECTS.forEach(addObject('prop', (sizeCm) => (sizeCm < 20 ? 80 : 150), false));
 MOVERS.forEach(addObject('mover', () => 300, false));
 TOWN.forEach(addObject('prop', (sizeCm) => (sizeCm < 20 ? 320 : sizeCm < 160 ? 500 : 850)));
 ANIMALS.forEach(addObject('animal', () => 400, false));
 PEOPLE.forEach((p) => addObject('person', () => 800)([...p, { flees: true }]));
 RIDERS.forEach((p) => addObject('mover', () => 1000)([...p, { flees: ['dog-walker', 'kite-runner', 'pie-waiter'].includes(p[0]) }]));
+PARK.forEach(addObject('prop', (sizeCm) => (sizeCm < 20 ? 320 : sizeCm < 160 ? 500 : 850)));
+TOYS.forEach(addObject('prop', (sizeCm) => (sizeCm < 20 ? 320 : sizeCm < 160 ? 660 : 850)));
+[...PARK_PEOPLE, ...TOY_PEOPLE].forEach((p) => addObject('person', () => 1050)([...p, { flees: true }]));
 
 // === Scenery: models that levels place, but that never stick to the ball ===
 const SCENERY_BUDGET = 2400;
-for (const [id, build] of SCENERY) {
+for (const [id, build] of [...SCENERY, ...PARK_SCENERY, ...ROOM_SCENERY]) {
   const model = build();
   if (model.triangles > SCENERY_BUDGET) throw new Error(`${id}: ${model.triangles} triangles, budget ${SCENERY_BUDGET}`);
   if (SIZE[id]) throw new Error(`${id} is an item and scenery`);
@@ -192,75 +204,6 @@ tune('under-the-blanket', 'Under the Blanket', 120, 47, 'sine', [[60, 64, 67], [
 
 // === Levels ===
 const r2 = (n) => Number(n.toFixed(2));
-const box = (kind, id, x, z, sx, sz, top, color, extra = {}) => ({ id, kind, position: [x, r2(top / 2), z], size: [sx, top, sz], color, ...extra });
-const deck = (id, x, z, sx, sz, top, color, extra) => box('platform', id, x, z, sx, sz, top, color, { climbable: true, ...extra });
-/** Wedge from height y0 to y1. */
-const ramp = (id, x, z, sx, sz, y0, y1, dir, color) => ({ id, kind: 'ramp', position: [x, r2((y0 + y1) / 2), z], size: [sx, r2(y1 - y0), sz], color, rampDirection: dir, climbable: true });
-const pad = (id, x, z, size, speed, color = PINK) => box('launcher', id, x, z, size, size, 0.12, color, { launchSpeedMps: speed });
-const rect = (w, d) => [[0, 0, 0], [w, 0, 0], [w, 0, d], [0, 0, d]];
-const topAt = (surfaces, x, z) => {
-  let best = { y: 0, kind: 'floor' };
-  for (const s of surfaces) {
-    if (!['rug', 'platform', 'ramp', 'launcher'].includes(s.kind)) continue;
-    if (Math.abs(x - s.position[0]) > s.size[0] / 2 || Math.abs(z - s.position[2]) > s.size[2] / 2) continue;
-    const y = s.position[1] + s.size[1] / 2;
-    if (y >= best.y) best = { y, kind: s.motion ? 'carrier' : s.kind };
-  }
-  return best;
-};
-
-function level({ id, name, description, seed, half, colors, surfaces, movers, landmarks, mix, count, music, briefing, order, sky, light }) {
-  const rand = rng(seed);
-  const wall = (n, x, z, sx, sz) => ({ id: n, kind: 'wall', position: [x, 1.2, z], size: [sx, 2.4, sz], color: colors.wall });
-  const all = [
-    { id: 'ground', kind: 'floor', position: [0, -0.1, 0], size: [half * 2, 0.2, half * 2], color: colors.floor },
-    ...surfaces,
-    wall('wall-n', 0, -half - 0.2, half * 2, 0.4), wall('wall-s', 0, half + 0.2, half * 2, 0.4),
-    wall('wall-w', -half - 0.2, 0, 0.4, half * 2), wall('wall-e', half + 0.2, 0, 0.4, half * 2),
-  ];
-  const placements = [], used = [{ x: 0, z: half - 3, r: 1 }];
-  const put = (objectId, x, z, extra = {}) => placements.push({ objectId: `bundlebop:${objectId}`, position: [r2(x), r2(extra.y ?? topAt(all, x, z).y), r2(z)], rotationY: r2(rand() * 6.28), ...(extra.motion ? { motion: extra.motion } : {}) });
-  for (const [obj, x, z] of landmarks) { put(obj, x, z); used.push({ x, z, r: SIZE[obj] / 200 }); }
-  for (const [obj, x, z, points, speedMps, style, y = 0] of movers) put(obj, x, z, { y, motion: { points, speedMps, phase: r2(rand()), style } });
-  const trail = ['button', 'plum', 'acorn', 'crayon', 'thimble', 'yarn', 'jam-jar', 'sandwich'];
-  for (let i = 0; i < 60; i++) {
-    const arm = i % 5, step = 1.3 + Math.floor(i / 5) * 0.42;
-    const a = -Math.PI / 2 + (arm - 2) * 0.5 + (arm === 2 ? 0 : Math.sin(step * 1.4) * 0.16);
-    const x = Math.cos(a) * step, z = half - 3 + Math.sin(a) * step, obj = trail[(arm * 3 + Math.floor(i / 5)) % trail.length], r = SIZE[obj] / 200;
-    if (['ramp', 'launcher', 'carrier'].includes(topAt(all, x, z).kind) || used.some((u) => u.r < 1 && Math.hypot(u.x - x, u.z - z) < u.r + r)) continue;
-    put(obj, x, z);
-    used.push({ x, z, r });
-  }
-  const kinds = mix.flatMap(([obj, weight]) => Array(weight).fill(obj));
-  for (let tries = 0; placements.length < count && tries < 60000; tries++) {
-    const obj = kinds[Math.floor(rand() * kinds.length)];
-    const r = SIZE[obj] / 200;
-    const x = (rand() * 2 - 1) * (half - r - 0.3), z = (rand() * 2 - 1) * (half - r - 0.3);
-    if (['ramp', 'launcher', 'carrier'].includes(topAt(all, x, z).kind)) continue;
-    // Nothing larger than the start ball stands in the first 9 m of the start lane.
-    if (r > 0.14 && Math.abs(x) < r + 0.5 && z < half - 2 && z > half - 12) continue;
-    if (used.some((u) => Math.hypot(u.x - x, u.z - z) < u.r + r + 0.06)) continue;
-    // The whole footprint must stand on one height.
-    const y = topAt(all, x, z).y;
-    if ([[r, 0], [-r, 0], [0, r], [0, -r]].some(([dx, dz]) => topAt(all, x + dx, z + dz).y !== y)) continue;
-    put(obj, x, z);
-    used.push({ x, z, r });
-  }
-  if (placements.length < count) throw new Error(`${id}: only ${placements.length} of ${count} placements fit`);
-  if (new Set(movers.map((m) => m[0])).size < 10) throw new Error(`${id}: fewer than 10 mover kinds`);
-  write(`levels/${id}.json`, {
-    schemaVersion: '1.0.0', id: `bundlebop:${id}`, name, description, startDiameterCm: 30, targetDiameterCm: 170, timeLimitSec: 300,
-    playerSpawn: { position: [0, 0, half - 3], yaw: 0 }, bounds: { minX: -half, maxX: half, minZ: -half, maxZ: half, wallHeight: 2.4 },
-    skyColor: sky, lighting: { ambientColor: '#ffffff', ambientIntensity: 1.5, sunColor: light, sunIntensity: 1.8, sunPosition: [10, 20, 12] },
-    surfaces: all, placements, objectives: [{ kind: 'diameterCm', targetValue: 170, label: 'Roll a 170 cm bundle' }],
-    story: { chapter: order, order, musicTrackId: `bundlebop:${music}`, briefing, successLine: 'Good bundle. The workshop can work with this.', retryLine: 'Loose stitching. Roll it again.' },
-    packDependencies: [], tags: ['bundlebop'], ...BASE,
-  });
-  entries.levels.push(`levels/${id}.json`);
-  console.log(`${id}: ${placements.length} placements, ${movers.length} movers, ${surfaces.length} set surfaces`);
-}
-const small = [['button', 9], ['thimble', 7], ['acorn', 6], ['crayon', 7], ['plum', 6], ['jam-jar', 7], ['yarn', 7], ['snail', 5], ['sandwich', 6]];
-const medium = [['paint-tin', 6], ['toy-block', 6], ['pigeon', 6], ['boot', 5], ['radio', 4], ['cat', 5], ['flowerpot', 5], ['lunch-crate', 4], ['dog', 4], ['goose', 4]];
 
 /** Builds a stage that was laid out by hand: patterns become placements, and scenery and ground are copied. */
 function authored({ stage, zones, route, patterns, surfaces, scenery, ground, lines, loose }) {
@@ -287,7 +230,7 @@ function authored({ stage, zones, route, patterns, surfaces, scenery, ground, li
   const inWall = placements.filter((p) => !p.motion && walls.some((s) => s.position[1] - s.size[1] / 2 < 1.2 && inside(p, s)));
   if (inWall.length) throw new Error(`items inside walls: ${inWall.map((p) => p.instanceId).join(', ')}`);
   write(`levels/${stage.id}.json`, {
-    schemaVersion: '1.0.0', id: `bundlebop:${stage.id}`, name: stage.name, description: stage.description, startDiameterCm: stage.start, targetDiameterCm: stage.target, timeLimitSec: stage.time,
+    schemaVersion: '1.0.0', id: `bundlebop:${stage.id}`, name: stage.name, description: stage.description, startDiameterCm: stage.start, targetDiameterCm: stage.target, timeLimitSec: stage.time, ...(stage.growth ? { growth: stage.growth } : {}),
     playerSpawn: stage.spawn, bounds: { ...bounds, wallHeight: 6 }, skyColor: stage.sky, lighting: stage.lighting,
     surfaces: [floor, ...surfaces], zones, route, scenery, ground, lines, placements, objectives: [{ kind: 'diameterCm', targetValue: stage.target, label: `Roll a ${stage.target} cm bundle` }],
     story: { chapter: stage.order, order: stage.order, musicTrackId: `bundlebop:${stage.music}`, briefing: stage.briefing, successLine: 'Good bundle. The workshop can work with this.', retryLine: 'Loose stitching. Roll it again.' },
@@ -299,51 +242,13 @@ function authored({ stage, zones, route, patterns, surfaces, scenery, ground, li
   console.log(`${stage.id}: ${placements.length} placements, ${extra} of them loose, ${patterns.length} patterns, ${scenery.length} scenery pieces`);
 }
 authored(buttonhookCity);
-level({
-  id: 'picnic-park', order: 2, name: 'Picnic Park', seed: 202, half: 17, count: 780, music: 'gingham-hill', sky: '#cfeefa', light: '#fff6da',
-  description: 'A terraced hill, a treehouse deck and a pond ferry. Everybody brought lunch and nobody is watching it.',
-  briefing: ['Picnic day. Everything worth having is on the grass.', 'Roll up the hill, then use the seesaw to reach the treehouse.'],
-  colors: { floor: MINT, wall: LEAF },
-  surfaces: [
-    box('rug', 'path-ns', 0, 3, 2.4, 28, 0.02, OAT), box('rug', 'path-ew', 0, 4, 34, 2.2, 0.03, OAT), box('rug', 'pond', 9.5, 10.5, 11, 7, 0.02, DUSK), box('rug', 'gingham', -8, 11, 5, 4, 0.04, TOMATO),
-    deck('hill-1', -8, -8, 14, 13, 0.7, '#8fce9f'), deck('hill-2', -8.6, -9, 9.5, 9, 1.4, '#7cc28e'), deck('hill-3', -9, -9.6, 5, 5, 2.1, '#69b57c'),
-    ramp('hill-ramp-1', -6, 0, 3, 3, 0, 0.7, '-z', WOOD), ramp('hill-ramp-2', -6, -3.5, 2.6, 2, 0.7, 1.4, '-z', WOOD), ramp('hill-ramp-3', -9, -6.1, 2.2, 2, 1.4, 2.1, '-z', WOOD),
-    deck('treehouse', 10, -11, 6, 5, 2.4, WOOD), pad('seesaw', 10, -6.6, 2, 9, GOLD), ramp('treehouse-ramp', 5, -11, 4, 2.2, 0, 2.4, '+x', '#d5a06b'),
-    deck('bandstand', 8, -1.4, 4.4, 4, 0.5, PINK), ramp('bandstand-ramp', 4.8, -1.4, 2, 2.4, 0, 0.5, '+x', WOOD), pad('seesaw-2', -14.6, 7.6, 1.8, 7.5, GOLD),
-    deck('ferry', 6, 10.5, 2.4, 2.2, 0.2, CREAM, { motion: { points: [[0, 0, 0], [7, 0, 0]], speedMps: 0.9, style: 'roll' } }),
-  ],
-  movers: [
-    ['goose-parade', 5, 8, rect(9, 5), 0.8, 'walk'], ['goose-parade', -13, 9, rect(3, 5), 0.7, 'walk'], ['dog-walker', -14, 3.2, rect(28, 1.6), 1, 'walk'], ['cyclist', -0.6, -9, rect(1.6, 22), 2.7, 'roll'],
-    ['kite-runner', -14.4, -4, rect(1.2, 1.6), 1.2, 'walk', 0.7], ['unicycle-juggler', 6.8, -2.4, rect(2.4, 2), 1.1, 'roll', 0.5], ['stilt-walker', 2.4, 6, rect(2, 8), 0.8, 'walk'],
-    ['skate-cat', -4, 6, rect(2, 7), 1.8, 'roll'], ['paper-plane', -12, -10, rect(22, 16), 2.6, 'fly', 3.2], ['windup-robot', -9.6, 9.8, rect(3, 2.4), 0.6, 'hop', 0.04],
-    ['pie-waiter', -5, 13.4, rect(3.5, 1.4), 0.9, 'walk'], ['toy-train', 8.2, -12.6, rect(3.4, 3), 0.8, 'roll', 2.4], ['delivery-van', 13.8, -5, rect(1.6, 8), 1.3, 'roll'],
-  ],
-  landmarks: [['round-tree', -3, 2], ['round-tree', 3.4, 2], ['round-tree', 15, 2], ['cone-tree', -9, -9.6], ['cone-tree', 2.6, -14.8], ['cone-tree', 15, -15], ['round-tree', -15, 14.8], ['tuba-player', 8, -1.4], ['fruit-stall', 2.8, 14.6], ['cow', -13.4, -5]],
-  mix: [...small, ...medium, ['goose', 3], ['stool', 2], ['sheep', 4], ['bench', 2], ['gardener', 3], ['cow', 2], ['flowerpot', 5]],
-});
-level({
-  id: 'pillowfort-room', order: 3, name: 'Pillowfort Room', seed: 303, half: 14, count: 700, music: 'under-the-blanket', sky: '#f7dfe6', light: '#ffe9c4',
-  description: 'Bed, desk and shelves, seen from the carpet. Book stairs go up, mattress springs go further up.',
-  briefing: ['Bedtime was an hour ago. The floor is still busy.', 'Climb the books to the bed. The mattress does the rest.'],
-  colors: { floor: '#e6c79c', wall: '#f3b9c6' },
-  surfaces: [
-    box('rug', 'round-rug', 0, 3, 9, 8, 0.03, DUSK), box('rug', 'rug-patch', 0, 3, 5, 4.4, 0.05, CREAM),
-    deck('book-1', -4, -5, 2.6, 3, 0.4, TOMATO), deck('book-2', -6.2, -5, 2.4, 3, 0.8, TEAL), deck('bed', -10.4, -7.4, 6.4, 12, 1.2, CREAM), ramp('book-ramp', -2, -5, 1.6, 2.6, 0, 0.4, '+x', GOLD), ramp('book-ramp-2', -4.4, -8.6, 5.2, 2, 0, 1.2, '-x', GOLD),
-    deck('pillow', -10.4, -12, 5, 2.4, 1.8, PINK), pad('spring-bed', 1.6, -11.6, 2, 8.6, PLUM),
-    deck('desk', 9.4, -9.4, 7, 6, 2.6, WOOD), ramp('ruler-ramp', 9.4, -3.6, 2, 5.8, 0, 2.6, '-z', GOLD), deck('shelf', 12, 6, 3.4, 9, 1.4, TEAL), ramp('shelf-ramp', 8.7, 8, 3.2, 2.2, 0, 1.4, '+x', GOLD),
-    deck('fort', -9.6, 9.4, 6, 5, 0.7, PLUM), ramp('fort-ramp', -5.4, 9.4, 2.6, 2.8, 0, 0.7, '-x', GOLD), pad('spring-fort', -12.4, 3.4, 1.8, 7.4, PLUM),
-    deck('tea-tray', -3, -1.6, 2.2, 2, 0.18, GOLD, { motion: { points: [[0, 0, 0], [9, 0, 0]], speedMps: 1.1, style: 'roll' } }),
-  ],
-  movers: [
-    ['toy-train', -4, -0.2, rect(8, 6.6), 1.4, 'roll', 0.03], ['toy-train', 7, -11.4, rect(4.6, 3.6), 1, 'roll', 2.6], ['windup-robot', -2, 8.4, rect(4, 3), 0.7, 'hop'], ['windup-robot', -12, 8, rect(4, 2.6), 0.6, 'hop', 0.7],
-    ['skate-cat', 5.6, -2, rect(1.4, 9), 1.8, 'roll'], ['paper-plane', -9, -9, rect(17, 16), 2.6, 'fly', 3], ['cyclist', -11, 13, rect(20, 0.6), 1.8, 'roll'], ['unicycle-juggler', 1, 1.6, rect(2.4, 3), 1.2, 'roll', 0.05],
-    ['goose-parade', -12, -10, rect(3.4, 6), 0.7, 'walk', 1.2], ['stilt-walker', 4, 10.6, rect(3, 1.6), 0.7, 'walk'], ['delivery-van', -6.4, 1.4, rect(1.4, 5), 1.2, 'roll'], ['kite-runner', -1.8, -9.4, rect(2.6, 3), 1.2, 'walk'], ['pie-waiter', 11, 3, rect(1.6, 6), 0.8, 'walk', 1.4],
-  ],
-  landmarks: [['cow', -10, 9.6], ['street-lamp', 12.4, -7.4], ['stool', 6.6, 5.4], ['fruit-stall', 3.4, -6.6], ['tuba-player', -8.6, -6]],
-  mix: [...small, ['crayon', 6], ['toy-block', 12], ...medium, ['yarn', 5], ['stool', 2], ['sheep', 3], ['cow', 1], ['baker', 1], ['radio', 3]],
-});
+authored(picnicPark);
+authored(pillowfortRoom);
 
-write('pack.json', { schemaVersion: '1.0.0', id: 'bundlebop', name: 'Bundlebop', version: '0.8.0', packType: 'mixed', description: `The Mending Crew, the Quilt Bundle, ${entries.objects.length} low-poly objects, three levels and three tunes.`, entries, ...BASE, creditsFile: 'CREDITS.md' });
+write('pack.json', { schemaVersion: '1.0.0', id: 'bundlebop', name: 'Bundlebop', version: '0.9.0', packType: 'mixed', description: `The Mending Crew, the Quilt Bundle, ${entries.objects.length} low-poly objects, three levels and three tunes.`, entries, ...BASE, creditsFile: 'CREDITS.md' });
+
+// Files of things that no longer exist
+for (const folder of ['models', 'objects', 'levels', 'layouts']) for (const f of fs.readdirSync(path.join(ROOT, folder))) if (!written.has(`${folder}/${f}`)) fs.rmSync(path.join(ROOT, folder, f));
 
 // === src/index.ts and the bundled models ===
 const TYPES = { objects: 'KatamariObjectDef', levels: 'KatamariLevelDef', characters: 'KatamariCharacterDef', ballSkins: 'KatamariBallSkinDef', music: 'KatamariMusicDef' };

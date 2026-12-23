@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:honey-jar",
+  "name": "Honey Jar",
+  "category": "prop",
+  "sizeCm": 15,
+  "weightGrams": 111,
+  "points": 15,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/honey-jar.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.135,
+      0.15,
+      0.143
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_glass",
+    "bump": "bump_glass",
+    "drop": "drop_glass",
+    "sfxCategory": "glass"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

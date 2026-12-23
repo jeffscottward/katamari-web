@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:dump-truck",
+  "name": "Dump Truck",
+  "category": "prop",
+  "sizeCm": 54,
+  "weightGrams": 2397,
+  "points": 56,
+  "volumeFactor": 0.469,
+  "model": {
+    "gltf": "models/dump-truck.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.341,
+      0.42,
+      0.54
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

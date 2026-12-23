@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:fire-engine",
+  "name": "Fire Engine",
+  "category": "prop",
+  "sizeCm": 62,
+  "weightGrams": 3339,
+  "points": 64,
+  "volumeFactor": 0.084,
+  "model": {
+    "gltf": "models/fire-engine.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.303,
+      0.399,
+      0.62
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

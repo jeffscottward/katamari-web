@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:cool-box",
+  "name": "Cool Box",
+  "category": "prop",
+  "sizeCm": 50,
+  "weightGrams": 1992,
+  "points": 50,
+  "volumeFactor": 0.476,
+  "model": {
+    "gltf": "models/cool-box.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.5,
+      0.37,
+      0.337
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

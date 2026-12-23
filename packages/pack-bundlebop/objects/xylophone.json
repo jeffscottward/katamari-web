@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:xylophone",
+  "name": "Xylophone",
+  "category": "prop",
+  "sizeCm": 64,
+  "weightGrams": 3603,
+  "points": 62,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/xylophone.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.439,
+      0.163,
+      0.64
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

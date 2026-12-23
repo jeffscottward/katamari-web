@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:cupcake",
+  "name": "Cupcake",
+  "category": "prop",
+  "sizeCm": 13,
+  "weightGrams": 79,
+  "points": 13,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/cupcake.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.117,
+      0.13,
+      0.112
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

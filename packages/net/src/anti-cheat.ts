@@ -116,7 +116,7 @@ export function buildLevelScoreCatalog(
       const scaleMult = p.scaleMultiplier ?? 1;
       const sizeCm = def.sizeCm * scaleMult;
       const volFactor = def.volumeFactor ?? DEFAULT_VOLUME_FACTOR;
-      const volContrib = sphereVolumeCm3(sizeCm) * volFactor;
+      const volContrib = sphereVolumeCm3(sizeCm) * volFactor * (level.growth ?? 1);
       collectiblePoints.push(def.points);
       collectibleVolumes.push(volContrib);
       const maxRatio = Math.max(def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO, MAX_PICKUP_RATIO);
@@ -172,7 +172,7 @@ export function buildLevelScoreCatalog(
       },
     };
     levelMap.set(level.id, entry);
-    hashParts.push(`${level.id}:${level.placements.length}:${maxPoints}`);
+    hashParts.push(`${level.id}:${level.placements.length}:${maxPoints}${level.growth === undefined ? '' : `:${level.growth}`}`);
   }
 
   return {

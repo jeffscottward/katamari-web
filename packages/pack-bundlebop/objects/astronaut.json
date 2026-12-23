@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:astronaut",
+  "name": "Moon Explorer",
+  "category": "person",
+  "sizeCm": 46,
+  "weightGrams": 1631,
+  "points": 62,
+  "volumeFactor": 0.127,
+  "model": {
+    "gltf": "models/astronaut.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.183,
+      0.46,
+      0.154
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

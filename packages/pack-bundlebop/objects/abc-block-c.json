@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:abc-block-c",
+  "name": "Letter Block C",
+  "category": "prop",
+  "sizeCm": 24,
+  "weightGrams": 342,
+  "points": 24,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/abc-block-c.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.24,
+      0.237,
+      0.24
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:tractor",
+  "name": "Red Tractor",
+  "category": "prop",
+  "sizeCm": 320,
+  "weightGrams": 171478,
+  "points": 400,
+  "volumeFactor": 0.072,
+  "model": {
+    "gltf": "models/tractor.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      2.165,
+      2.762,
+      3.2
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

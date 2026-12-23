@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:thermos",
+  "name": "Soup Flask",
+  "category": "prop",
+  "sizeCm": 29,
+  "weightGrams": 539,
+  "points": 28,
+  "volumeFactor": 0.537,
+  "model": {
+    "gltf": "models/thermos.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.15,
+      0.29,
+      0.126
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

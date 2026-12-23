@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:book-stack",
+  "name": "Stack of Books",
+  "category": "prop",
+  "sizeCm": 50,
+  "weightGrams": 1992,
+  "points": 50,
+  "volumeFactor": 0.527,
+  "model": {
+    "gltf": "models/book-stack.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.434,
+      0.318,
+      0.5
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -99,11 +99,11 @@ Each mover follows a closed path, and the player can roll it up when the ball is
 | Level | Size feel | Raised areas | Launcher | Moving set piece |
 |---|---|---|---|---|
 | Buttonhook City | A town with eight zones, from a lane to a school | Hill with a bandstand, station platform, school terrace, pond below the street | Awning mat, trampoline | Shuttle train that carries the ball |
-| Picnic Park | Hills, pond, bandstand, allotments | Terraced hill and treehouse deck | Seesaw | Pond ferry |
-| Pillowfort Room | Bed, desk, shelves, block towers | Book stairs up to the bed and desk | Mattress springs | Toy train |
+| Picnic Park | A park with seven zones, from a lawn over a fair and a farm to a concert | Hill with three terraces, island, bridge | Trampoline, strongman pad | Park railway that carries the ball, carousel, bumper cars |
+| Pillowfort Room | A child's room with seven zones, from the rug to a fort of cushions | Desk at 2.6 m, low shelf, castle court, cushion hill | Mattress springs | Skateboard that carries the ball, toy trains, a parade |
 
 Each level has at least 300 placements and at least 10 mover kinds.
-Buttonhook City follows this guide in full. The other two still have the plain look of version 0.6; their plans are in [world-design.md](./design/world-design.md).
+All three follow this guide. Their maps and routes are in [world-design.md](./design/world-design.md).
 
 ## Physics feel
 

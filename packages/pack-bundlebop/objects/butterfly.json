@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:butterfly",
+  "name": "Blue Butterfly",
+  "category": "prop",
+  "sizeCm": 17,
+  "weightGrams": 150,
+  "points": 26,
+  "volumeFactor": 0.542,
+  "model": {
+    "gltf": "models/butterfly.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.17,
+      0.049,
+      0.134
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

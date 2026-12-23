@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:swan-boat",
+  "name": "Swan Boat",
+  "category": "prop",
+  "sizeCm": 240,
+  "weightGrams": 85972,
+  "points": 280,
+  "volumeFactor": 0.054,
+  "model": {
+    "gltf": "models/swan-boat.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      1.309,
+      1.899,
+      2.4
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

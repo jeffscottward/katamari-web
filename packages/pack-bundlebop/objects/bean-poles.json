@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:bean-poles",
+  "name": "Bean Poles",
+  "category": "prop",
+  "sizeCm": 190,
+  "weightGrams": 49075,
+  "points": 175,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/bean-poles.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.783,
+      1.9,
+      0.856
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

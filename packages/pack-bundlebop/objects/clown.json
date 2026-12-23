@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:clown",
+  "name": "Patchwork Clown",
+  "category": "person",
+  "sizeCm": 120,
+  "weightGrams": 16289,
+  "points": 160,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/clown.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.518,
+      1.2,
+      0.313
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

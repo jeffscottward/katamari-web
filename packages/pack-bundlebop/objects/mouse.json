@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:mouse",
+  "name": "Skirting Mouse",
+  "category": "prop",
+  "sizeCm": 16,
+  "weightGrams": 129,
+  "points": 24,
+  "volumeFactor": 0.346,
+  "model": {
+    "gltf": "models/mouse.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.057,
+      0.065,
+      0.16
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

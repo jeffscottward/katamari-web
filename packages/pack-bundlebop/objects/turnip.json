@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:turnip",
+  "name": "Prize Turnip",
+  "category": "prop",
+  "sizeCm": 25,
+  "weightGrams": 377,
+  "points": 22,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/turnip.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.182,
+      0.25,
+      0.159
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

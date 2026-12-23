@@ -226,6 +226,15 @@ test('editor: build, undo, save, reload, play and return', async ({ page }) => {
   await page.getByTestId('editor-goal').fill('26');
   await page.getByTestId('editor-goal').blur();
   await expect(page.getByTestId('editor-problems')).toContainText('Ready to play. 41 objects');
+  // The largest size that the editor promises follows the growth of the level.
+  const promised = async () => Number(/about (\d+) cm/.exec((await page.getByTestId('editor-problems').textContent()) ?? '')?.[1]);
+  const normal = await promised();
+  await page.getByTestId('editor-growth').fill('0.05');
+  await page.getByTestId('editor-growth').blur();
+  await expect.poll(promised).toBeLessThan(normal);
+  await page.getByTestId('editor-growth').fill('1');
+  await page.getByTestId('editor-growth').blur();
+  await expect.poll(promised).toBe(normal);
   await page.getByTestId('btn-editor-save').click();
   await expect(page.getByTestId('editor-title')).toHaveText('Duck Hill');
 

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:playing-card",
+  "name": "Playing Card",
+  "category": "prop",
+  "sizeCm": 19,
+  "weightGrams": 195,
+  "points": 17,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/playing-card.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.142,
+      0.19,
+      0.105
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

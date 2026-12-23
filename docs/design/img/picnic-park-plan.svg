@@ -1,41 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 976" width="1120" height="976" font-family="system-ui, sans-serif">
 <defs><marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffd447"/></marker></defs>
-<rect width="1120" height="976" fill="#14161f"/><text x="20" y="34" font-size="20" font-weight="700" fill="#fff">Stage 2: Picnic Park (plan for card 12)</text>
+<rect width="1120" height="976" fill="#14161f"/><text x="20" y="34" font-size="20" font-weight="700" fill="#fff">Stage 2: Picnic Park (as built)</text>
 <rect x="16.0" y="640.0" width="352" height="320" fill="#a9d88a" fill-opacity=".34" stroke="#a9d88a" stroke-width="2"/>
 <rect x="16.0" y="288.0" width="352" height="352" fill="#c7b277" fill-opacity=".34" stroke="#c7b277" stroke-width="2"/>
-<rect x="368.0" y="352.0" width="480" height="352" fill="#8dc5dd" fill-opacity=".34" stroke="#8dc5dd" stroke-width="2"/>
+<rect x="368.0" y="288.0" width="480" height="416" fill="#8dc5dd" fill-opacity=".34" stroke="#8dc5dd" stroke-width="2"/>
 <rect x="368.0" y="704.0" width="736" height="256" fill="#eba7b7" fill-opacity=".34" stroke="#eba7b7" stroke-width="2"/>
-<rect x="16.0" y="64.0" width="640" height="224" fill="#86c07f" fill-opacity=".34" stroke="#86c07f" stroke-width="2"/>
 <rect x="848.0" y="64.0" width="256" height="640" fill="#d7b48a" fill-opacity=".34" stroke="#d7b48a" stroke-width="2"/>
-<ellipse cx="608.0" cy="528.0" rx="208" ry="144" fill="#3aa0dc"/>
-<text x="608.0" y="532.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Lake -0.6 m, island</text>
-<ellipse cx="304.0" cy="176.0" rx="208" ry="104" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
-<ellipse cx="304.0" cy="176.0" rx="145.6" ry="72.8" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
-<ellipse cx="304.0" cy="176.0" rx="83.2" ry="41.6" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
-<text x="304.0" y="180.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Three terraces, +3 m</text>
-<rect x="64" y="352" width="256" height="224" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
-<text x="192.0" y="468.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Vegetable beds in rows</text>
-<rect x="704" y="784" width="160" height="128" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
-<text x="784.0" y="852.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Carousel and stalls</text>
-<rect x="920" y="240" width="144" height="160" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
-<text x="992.0" y="324.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Barn</text>
-<rect x="592" y="96" width="416" height="64" fill="none" stroke="#dfe5f2" stroke-width="6" stroke-dasharray="3 7"/>
-<text x="800.0" y="132.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Miniature railway</text>
-<polyline points="80.0,896.0 320.0,832.0 208.0,704.0 208.0,544.0 112.0,416.0 272.0,352.0 384.0,432.0 400.0,608.0 560.0,688.0 624.0,752.0 784.0,752.0 976.0,832.0 976.0,640.0 944.0,416.0 784.0,288.0 624.0,224.0 368.0,272.0 304.0,176.0" fill="none" stroke="#ffd447" stroke-width="5" stroke-linejoin="round" stroke-dasharray="2 9" stroke-linecap="round" marker-end="url(#a)"/>
+<rect x="656.0" y="64.0" width="192" height="224" fill="#d9a0b8" fill-opacity=".34" stroke="#d9a0b8" stroke-width="2"/>
+<rect x="16.0" y="64.0" width="640" height="224" fill="#86c07f" fill-opacity=".34" stroke="#86c07f" stroke-width="2"/>
+<ellipse cx="608.0" cy="504.0" rx="160" ry="107.2" fill="#3aa0dc"/>
+<text x="608.0" y="508.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Lake -0.6 m</text>
+<ellipse cx="608.0" cy="508.8" rx="59.2" ry="51.2" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
+<ellipse cx="608.0" cy="508.8" rx="41.44" ry="35.839999999999996" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
+<ellipse cx="608.0" cy="508.8" rx="23.680000000000003" ry="20.480000000000004" fill="#4f9a45" fill-opacity=".55" stroke="#bfe8a6"/>
+<text x="608.0" y="513.6" font-size="11" fill="#f5efe2" text-anchor="middle" >Island, bridge</text>
+<rect x="60.80000000000001" y="408" width="272" height="176" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="196.8" y="500.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Ten vegetable beds</text>
+<rect x="32" y="222.4" width="512" height="64" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="288.0" y="259.2" font-size="11" fill="#f5efe2" text-anchor="middle" >Terrace +1 m</text>
+<rect x="16" y="152" width="464" height="67.2" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="248.0" y="190.4" font-size="11" fill="#f5efe2" text-anchor="middle" >Terrace +2 m</text>
+<rect x="144" y="65.6" width="400" height="83.2" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="344.0" y="112.0" font-size="11" fill="#f5efe2" text-anchor="middle" >Terrace +3 m, bandstand</text>
+<rect x="504.00000000000006" y="812.8" width="118.4" height="70.4" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="563.2" y="852.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Bumper cars</text>
+<rect x="726.4" y="806.4" width="115.2" height="115.2" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="784.0" y="868.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Carousel</text>
+<rect x="947.2" y="908" width="153.6" height="43.2" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="1024.0" y="934.4" font-size="11" fill="#f5efe2" text-anchor="middle" >Big wheel</text>
+<rect x="720" y="144" width="64" height="64" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="752.0" y="180.8" font-size="11" fill="#f5efe2" text-anchor="middle" >Fountain</text>
+<rect x="953.6" y="99.2" width="128" height="102.4" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="1017.6" y="155.2" font-size="11" fill="#f5efe2" text-anchor="middle" >Barn</text>
+<rect x="980.8" y="414.4" width="121.6" height="185.6" fill="#2b2a3d" fill-opacity=".75" stroke="#f5efe2" stroke-opacity=".5"/>
+<text x="1041.6" y="512.0" font-size="11" fill="#f5efe2" text-anchor="middle" >Paddock</text>
+<rect x="376" y="296.8" width="480" height="25.6" fill="none" stroke="#dfe5f2" stroke-width="6" stroke-dasharray="3 7"/>
+<text x="616.0" y="314.4" font-size="11" fill="#f5efe2" text-anchor="middle" >Park railway, carries the ball</text>
+<polyline points="80.0,902.4 152.0,896.0 240.0,912.0 310.4,880.0 320.0,806.4 256.0,764.8 176.0,793.6 96.0,809.6 64.0,752.0 112.0,691.2 208.0,678.4 208.0,617.6 128.0,614.4 41.6,592.0 41.6,464.0 54.4,374.4 128.0,368.0 208.0,374.4 208.0,480.0 224.0,576.0 329.6,585.6 340.8,496.0 339.2,448.0 400.0,448.0 409.6,374.4 512.0,348.8 608.0,355.2 608.0,416.0 608.0,496.0 608.0,416.0 608.0,358.4 720.0,361.6 806.4,396.8 822.4,512.0 777.6,608.0 710.4,646.4 592.0,672.0 592.0,742.4 502.4,790.4 425.6,838.4 457.6,902.4 560.0,918.4 656.0,889.6 688.0,809.6 784.0,787.2 870.4,816.0 880.0,896.0 960.0,873.6 1033.6,841.6 982.4,761.6 976.0,665.6 902.4,608.0 896.0,512.0 902.4,416.0 969.6,364.8 1056.0,400.0 966.4,361.6 896.0,304.0 889.6,208.0 812.8,214.4 809.6,121.6 720.0,102.4 688.0,176.0 694.4,249.6 630.4,254.4 496.0,254.4 336.0,254.4 208.0,254.4 80.0,249.6 73.6,185.6 208.0,185.6 336.0,185.6 480.0,182.4 489.6,112.0 368.0,112.0 281.6,112.0 281.6,185.6 275.2,256.0 256.0,320.0 208.0,416.0 208.0,608.0 201.6,688.0 195.2,752.0 272.0,825.6 336.0,832.0 400.0,832.0 544.0,784.0 720.0,800.0 976.0,832.0 969.6,662.4 905.6,592.0 902.4,400.0 1008.0,377.6 902.4,377.6 902.4,576.0" fill="none" stroke="#ffd447" stroke-width="5" stroke-linejoin="round" stroke-dasharray="2 9" stroke-linecap="round" marker-end="url(#a)"/>
 <circle cx="208.0" cy="640.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
 <text x="208.0" y="644.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">50</text>
 <circle cx="368.0" cy="448.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
-<text x="368.0" y="452.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">75</text>
-<circle cx="592.0" cy="713.6" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
-<text x="592.0" y="718.1" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">110</text>
+<text x="368.0" y="452.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">78</text>
+<circle cx="592.0" cy="704.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="592.0" y="708.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">112</text>
 <circle cx="976.0" cy="704.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
 <text x="976.0" y="708.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">140</text>
+<circle cx="848.0" cy="208.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="848.0" y="212.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">156</text>
+<circle cx="256.0" cy="352.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="256.0" y="356.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">172</text>
+<circle cx="368.0" cy="832.0" r="17" fill="#e8553d" stroke="#fff" stroke-width="2"/>
+<text x="368.0" y="836.5" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">124</text>
 <text x="192.0" y="657.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Gingham Lawn · from 30 cm</text>
 <text x="192.0" y="305.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Allotments · from 50 cm</text>
-<text x="608.0" y="369.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Boating Lake · from 75 cm</text>
-<text x="736.0" y="721.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Fairground · from 110 cm</text>
-<text x="336.0" y="81.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Bandstand Hill · from 140 cm</text>
-<text x="976.0" y="81.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Farm Gate · from 170 cm</text>
-<circle cx="80.0" cy="896.0" r="9" fill="#fff"/>
-<text x="80.0" y="920.0" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">START</text>
+<text x="608.0" y="305.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Boating Lake · from 78 cm</text>
+<text x="736.0" y="721.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Fun Fair · from 112 cm</text>
+<text x="976.0" y="81.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Hayloft Farm · from 140 cm</text>
+<text x="752.0" y="81.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Rose Garden · from 156 cm</text>
+<text x="336.0" y="81.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700" stroke="#14161f" stroke-width="3" paint-order="stroke">Bandstand Hill · from 156 cm</text>
+<circle cx="80.0" cy="902.4" r="9" fill="#fff"/>
+<text x="80.0" y="926.4" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">START</text>
 <text x="1104" y="34" text-anchor="end" font-size="13" fill="#ffd447">yellow: item route · red: size gate in cm</text></svg>

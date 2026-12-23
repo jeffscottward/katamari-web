@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:wheat-sheaf",
+  "name": "Wheat Sheaf",
+  "category": "prop",
+  "sizeCm": 94,
+  "weightGrams": 9065,
+  "points": 90,
+  "volumeFactor": 0.097,
+  "model": {
+    "gltf": "models/wheat-sheaf.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.571,
+      0.94,
+      0.562
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:sundial",
+  "name": "Sundial",
+  "category": "prop",
+  "sizeCm": 104,
+  "weightGrams": 11554,
+  "points": 104,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/sundial.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.629,
+      1.04,
+      0.629
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_ceramic",
+    "bump": "bump_ceramic",
+    "drop": "drop_ceramic",
+    "sfxCategory": "ceramic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

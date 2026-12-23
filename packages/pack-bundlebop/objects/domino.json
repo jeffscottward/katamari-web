@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:domino",
+  "name": "Domino",
+  "category": "prop",
+  "sizeCm": 21,
+  "weightGrams": 248,
+  "points": 18,
+  "volumeFactor": 0.21,
+  "model": {
+    "gltf": "models/domino.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.105,
+      0.21,
+      0.037
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

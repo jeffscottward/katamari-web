@@ -73,23 +73,26 @@ describe('Bundlebop levels', () => {
     expect(floating).toEqual([]);
   });
 
-  it('the seesaw in Picnic Park reaches the treehouse', () => {
+  it('the bridge in Picnic Park carries the ball over the water to the island', () => {
     const level = BUNDLEBOP_LEVELS.find((l) => l.id === 'bundlebop:picnic-park')!;
-    const deck = level.surfaces.find((s) => s.id === 'treehouse')!;
+    const bridge = level.surfaces.find((s) => s.id === 'bridge')!;
     const sim = new KatamariSimulation(empty(level), registry);
-    drop(sim, 10, -5, 0);
-    let landed = false;
-    for (let i = 0; i < 240; i++) {
+    sim.placeBall(bridge.position[0], bridge.position[2] - bridge.size[2] / 2 - 0.8, Math.PI, 78);
+    let wet = false;
+    for (let i = 0; i < 150; i++) {
       sim.stepFixed({ ...EMPTY_CONTROL_FRAME, throttle: 1 });
-      landed ||= sim.grounded && Math.abs(sim.position.y - sim.coreRadiusM - top(deck)) < 0.02;
+      wet ||= sim.inWater;
+      if (sim.position.z > -1.8) break;
     }
-    expect(landed).toBe(true);
+    expect(wet).toBe(false);
+    expect(sim.position.z).toBeGreaterThan(-1.8);
   });
 
   it('rolling down a ramp does not bounce', () => {
     const level = BUNDLEBOP_LEVELS.find((l) => l.id === 'bundlebop:pillowfort-room')!;
+    const ramp = level.surfaces.find((s) => s.id === 'ruler-ramp')!;
     const sim = new KatamariSimulation(empty(level), registry);
-    drop(sim, 9.4, -6.2, 2.5);
+    drop(sim, ramp.position[0], ramp.position[2] - ramp.size[2] / 2 + 0.2, 2.5);
     sim.facingYaw = Math.PI;
     let bounces = 0;
     for (let i = 0; i < 300; i++) {

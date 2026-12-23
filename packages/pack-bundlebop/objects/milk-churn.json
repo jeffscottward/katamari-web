@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:milk-churn",
+  "name": "Milk Churn",
+  "category": "prop",
+  "sizeCm": 74,
+  "weightGrams": 5105,
+  "points": 72,
+  "volumeFactor": 0.086,
+  "model": {
+    "gltf": "models/milk-churn.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.434,
+      0.74,
+      0.405
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

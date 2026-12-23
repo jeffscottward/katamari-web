@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:push-pin",
+  "name": "Push Pin",
+  "category": "prop",
+  "sizeCm": 7,
+  "weightGrams": 18,
+  "points": 6,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/push-pin.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.07,
+      0.052,
+      0.042
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

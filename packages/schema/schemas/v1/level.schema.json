@@ -54,6 +54,11 @@
       "type": "integer",
       "minimum": 30
     },
+    "growth": {
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 1
+    },
     "rngSeed": {
       "type": "integer"
     },

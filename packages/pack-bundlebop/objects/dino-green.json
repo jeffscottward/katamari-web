@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:dino-green",
+  "name": "Green Dinosaur",
+  "category": "prop",
+  "sizeCm": 66,
+  "weightGrams": 3879,
+  "points": 72,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/dino-green.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.165,
+      0.301,
+      0.66
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

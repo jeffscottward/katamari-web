@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:teddy",
+  "name": "Button Teddy",
+  "category": "prop",
+  "sizeCm": 58,
+  "weightGrams": 2845,
+  "points": 60,
+  "volumeFactor": 0.474,
+  "model": {
+    "gltf": "models/teddy.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.456,
+      0.58,
+      0.366
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

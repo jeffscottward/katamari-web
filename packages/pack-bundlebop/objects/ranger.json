@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:ranger",
+  "name": "Bedroom Ranger",
+  "category": "person",
+  "sizeCm": 46,
+  "weightGrams": 1631,
+  "points": 60,
+  "volumeFactor": 0.126,
+  "model": {
+    "gltf": "models/ranger.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.183,
+      0.46,
+      0.153
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

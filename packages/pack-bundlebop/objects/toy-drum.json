@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toy-drum",
+  "name": "Tin Drum",
+  "category": "prop",
+  "sizeCm": 48,
+  "weightGrams": 1806,
+  "points": 50,
+  "volumeFactor": 0.66,
+  "model": {
+    "gltf": "models/toy-drum.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.48,
+      0.332,
+      0.48
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

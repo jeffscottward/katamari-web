@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:tin-drummer",
+  "name": "Tin Drummer",
+  "category": "person",
+  "sizeCm": 44,
+  "weightGrams": 1466,
+  "points": 60,
+  "volumeFactor": 0.118,
+  "model": {
+    "gltf": "models/tin-drummer.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.156,
+      0.44,
+      0.154
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:puppy",
+  "name": "Runaway Puppy",
+  "category": "prop",
+  "sizeCm": 44,
+  "weightGrams": 1466,
+  "points": 56,
+  "volumeFactor": 0.137,
+  "model": {
+    "gltf": "models/puppy.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.11,
+      0.253,
+      0.44
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

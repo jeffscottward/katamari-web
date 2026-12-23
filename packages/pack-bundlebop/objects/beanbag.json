@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:beanbag",
+  "name": "Beanbag",
+  "category": "prop",
+  "sizeCm": 142,
+  "weightGrams": 24397,
+  "points": 138,
+  "volumeFactor": 0.09,
+  "model": {
+    "gltf": "models/beanbag.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      1.42,
+      1.043,
+      1.406
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

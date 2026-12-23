@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:dino-long",
+  "name": "Long Dinosaur",
+  "category": "prop",
+  "sizeCm": 100,
+  "weightGrams": 10516,
+  "points": 104,
+  "volumeFactor": 0.05,
+  "model": {
+    "gltf": "models/dino-long.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.227,
+      0.654,
+      1
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:comic",
+  "name": "Rainy Day Comic",
+  "category": "prop",
+  "sizeCm": 32,
+  "weightGrams": 683,
+  "points": 28,
+  "volumeFactor": 0.146,
+  "model": {
+    "gltf": "models/comic.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.224,
+      0.028,
+      0.32
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

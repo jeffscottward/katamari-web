@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:sticky-tape",
+  "name": "Sticky Tape",
+  "category": "prop",
+  "sizeCm": 17,
+  "weightGrams": 150,
+  "points": 16,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/sticky-tape.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.17,
+      0.064,
+      0.17
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

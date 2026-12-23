@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:queen-doll",
+  "name": "Paper Queen",
+  "category": "person",
+  "sizeCm": 46,
+  "weightGrams": 1631,
+  "points": 62,
+  "volumeFactor": 0.077,
+  "model": {
+    "gltf": "models/queen-doll.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.186,
+      0.46,
+      0.092
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "person",
+    "flees"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -4,7 +4,7 @@ import { kit } from '../lib/model-kit.mjs';
 const INK = '#3a3a48', CREAM = '#f3ead6', STONE = '#b9b4ab', DARKSTONE = '#8f8b86', GLASS = '#6f93ad', GLASSLIGHT = '#a9c8d6', WOOD = '#a8784c', RAIL = '#8f98a8', LEAF = '#7fae5c', LEAF2 = '#6a9a4e', TOMATO = '#d8604a', GOLD = '#e8b04a', TEAL = '#4c9c94', PINK = '#e8a5b4', PLUM = '#86658f';
 
 /** Window in a wall that faces +Z: frame, glass with a light corner, sill. */
-function windowPane(k, w, h, x, y, z, { frame = CREAM, bars = 2, shutters, box, ry = 0 } = {}) {
+export function windowPane(k, w, h, x, y, z, { frame = CREAM, bars = 2, shutters, box, ry = 0 } = {}) {
   return k.at(x, y, z, { ry }, () => {
     k.box(w + 0.14, h + 0.14, 0.06, 0, -0.07, 0, frame, { skip: 'k' }).box(w, h, 0.02, 0, 0, 0.035, GLASS, { skip: 'k' });
     k.prism([[-w / 2, h * 0.5], [-w * 0.05, h], [-w / 2, h]], 0.004, 0, 0, 0.05, GLASSLIGHT);
@@ -14,7 +14,7 @@ function windowPane(k, w, h, x, y, z, { frame = CREAM, bars = 2, shutters, box, 
     if (box) { k.box(w + 0.1, 0.16, 0.2, 0, -0.26, 0.15, WOOD); for (let i = 0; i < 5; i++) k.ball(0.08, -w / 2 + (w * (i + 0.5)) / 5, -0.05, 0.15, [TOMATO, GOLD, PINK][i % 3], { rings: 3, n: 5 }); }
   });
 }
-function door(k, x, y, z, color, { w = 0.95, h = 2.05, ry = 0, step = true } = {}) {
+export function door(k, x, y, z, color, { w = 0.95, h = 2.05, ry = 0, step = true } = {}) {
   return k.at(x, y, z, { ry }, () => {
     k.box(w + 0.2, h + 0.12, 0.08, 0, 0, 0, CREAM, { skip: 'k' }).box(w, h, 0.05, 0, 0, 0.03, color, { skip: 'k' });
     k.box(w * 0.62, h * 0.3, 0.02, 0, h * 0.58, 0.06, GLASS, { skip: 'k' }).box(w * 0.62, h * 0.34, 0.02, 0, h * 0.12, 0.06, INK, { skip: 'k' }).box(w * 0.54, h * 0.3, 0.025, 0, h * 0.14, 0.062, color, { skip: 'k' });
@@ -23,7 +23,7 @@ function door(k, x, y, z, color, { w = 0.95, h = 2.05, ry = 0, step = true } = {
   });
 }
 /** Saddle roof over w x d with its ridge along X, standing on y. */
-function roof(k, w, d, h, y, color, { over = 0.35, gable = CREAM, ridge = DARKSTONE, tex = 'brick' } = {}) {
+export function roof(k, w, d, h, y, color, { over = 0.35, gable = CREAM, ridge = DARKSTONE, tex = 'brick' } = {}) {
   const half = d / 2 + over, slope = Math.hypot(half, h), a = Math.atan2(h, half);
   k.prism([[-d / 2, 0], [d / 2, 0], [0, h * 0.94]], w * 0.985, 0, y, 0, gable, { ry: Math.PI / 2 });
   for (const s of [-1, 1]) k.box(w + over * 2, 0.12, slope, 0, y + h / 2 - 0.06, (s * half) / 2, color, { rx: s * a, tex });
@@ -178,6 +178,9 @@ const pole = () => kit().cyl(0.09, 0.13, 7.2, 0, 0, 0, '#a39d92', { n: 7 }).box(
 /** 12 m of wires between two poles along X. */
 const wires = () => { const k = kit(); for (const [z, y] of [[-0.75, 6.8], [0.75, 6.8], [-0.55, 6.2], [0.55, 6.2]]) for (let i = 0; i < 6; i++) { const [a, b] = [i / 6, (i + 1) / 6], s = (t) => y - 0.55 * 4 * t * (1 - t); k.box(12 / 6 / Math.cos(Math.atan2((s(b) - s(a)) * 1, 2)) , 0.022, 0.022, -6 + 12 * (a + b) / 2, (s(a) + s(b)) / 2, z, INK, { rz: Math.atan2(s(b) - s(a), 2) }); } return k; };
 
+/** The size that opens a gate, on a post beside it. */
+export const gateSign = (cm) => [`gate-sign-${cm}`, () => { const k = kit().cyl(0.05, 0.06, 1.5, 0, 0, 0, INK, { n: 6 }).cyl(0.52, 0.52, 0.08, 0, 1.85, -0.04, CREAM, { n: 16, rx: Math.PI / 2 }).cyl(0.45, 0.45, 0.1, 0, 1.85, -0.05, TOMATO, { n: 16, rx: Math.PI / 2 }); for (const ry of [0, Math.PI]) k.at(0, 0, 0, { ry }, () => k.text(String(cm), cm > 99 ? 0.24 : 0.32, 0, 1.79, 0.07, CREAM).text('CM', 0.13, 0, 1.55, 0.07, CREAM)); return k; }];
+
 const SETS = [
   ['flats', flats],
   ['station', station],
@@ -193,8 +196,7 @@ const SETS = [
   ['iron-fence', () => { const k = kit(); for (let i = 0; i < 9; i++) k.box(0.04, 1.3, 0.04, -0.89 + i * 0.222, 0.1, 0, '#4b6a5a'); return k.box(2, 0.06, 0.05, 0, 0.24, 0, '#4b6a5a').box(2, 0.06, 0.05, 0, 1.24, 0, '#4b6a5a').box(2, 0.14, 0.2, 0, 0, 0, STONE); }],
   ['gate-pillar', () => kit().box(0.6, 2.0, 0.6, 0, 0, 0, '#c9a58c', { tex: 'brick' }).box(0.76, 0.16, 0.76, 0, 2.0, 0, CREAM).ball(0.24, 0, 2.36, 0, CREAM, { rings: 5, n: 8 }).box(0.44, 0.3, 0.02, 0, 1.3, 0.31, '#4c7f8c')],
   ['park-arch', () => { const k = kit(); for (const x of [-2.6, 2.6]) k.box(0.5, 2.7, 0.5, x, 0, 0, '#c9a58c', { tex: 'brick' }).box(0.62, 0.12, 0.62, x, 2.7, 0, CREAM).ball(0.2, x, 2.98, 0, LEAF, { rings: 4, n: 7 }); for (let i = 0; i < 8; i++) { const a = Math.PI * (i + 0.5) / 8; k.box(1.15, 0.16, 0.14, -Math.cos(a) * 2.6, 2.75 + Math.sin(a) * 0.85, 0, TEAL, { rz: Math.atan2(Math.cos(a) * 0.85, Math.sin(a) * 2.6) }); } return k.box(3.2, 0.6, 0.12, 0, 2.85, 0, TEAL).text('DUCK POND PARK', 0.18, 0, 3.06, 0.07, CREAM).text('DUCK POND PARK', 0.18, 0, 3.06, -0.07, CREAM, { ry: Math.PI }); }],
-  // The size that opens a gate, on a post beside it
-  ...[48, 68, 81, 116, 150, 156].map((cm) => [`gate-sign-${cm}`, () => { const k = kit().cyl(0.05, 0.06, 1.5, 0, 0, 0, INK, { n: 6 }).cyl(0.52, 0.52, 0.08, 0, 1.85, -0.04, CREAM, { n: 16, rx: Math.PI / 2 }).cyl(0.45, 0.45, 0.1, 0, 1.85, -0.05, TOMATO, { n: 16, rx: Math.PI / 2 }); for (const ry of [0, Math.PI]) k.at(0, 0, 0, { ry }, () => k.text(String(cm), cm > 99 ? 0.24 : 0.32, 0, 1.79, 0.07, CREAM).text('CM', 0.13, 0, 1.55, 0.07, CREAM)); return k; }]),
+  ...[48, 68, 81, 116, 150, 156].map(gateSign),
   ['market-arch', () => { const k = kit(); for (const z of [-2.9, 2.9]) k.cyl(0.16, 0.2, 4.6, 0, 0, z, '#b0584a', { n: 8 }).cyl(0.3, 0.34, 0.4, 0, 0, z, STONE, { n: 8 }).ball(0.24, 0, 4.7, z, GOLD, { rings: 4, n: 8 }); k.box(0.16, 0.9, 6.2, 0, 3.7, 0, '#b0584a').box(0.2, 0.1, 6.4, 0, 4.6, 0, GOLD).box(0.2, 0.1, 6.4, 0, 3.65, 0, GOLD).text('MARKET ROW', 0.44, 0.09, 3.93, 0, CREAM, { ry: Math.PI / 2 }).text('MARKET ROW', 0.44, -0.09, 3.93, 0, CREAM, { ry: -Math.PI / 2 }); for (let i = 0; i < 7; i++) k.lathe([[0.1, 0], [0.17, 0.12], [0.17, 0.26], [0.1, 0.38]], 0, 3.2, -2.4 + i * 0.8, i % 2 ? '#fff2c0' : TOMATO, { n: 7 }); return k; }],
   ['pole', pole],
   ['wires', wires],

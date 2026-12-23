@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:draughts-piece",
+  "name": "Draughts Piece",
+  "category": "prop",
+  "sizeCm": 8,
+  "weightGrams": 25,
+  "points": 7,
+  "volumeFactor": 0.627,
+  "model": {
+    "gltf": "models/draughts-piece.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.08,
+      0.021,
+      0.08
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

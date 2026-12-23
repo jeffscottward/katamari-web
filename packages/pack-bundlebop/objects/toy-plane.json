@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toy-plane",
+  "name": "Toy Aeroplane",
+  "category": "prop",
+  "sizeCm": 42,
+  "weightGrams": 1311,
+  "points": 44,
+  "volumeFactor": 0.5,
+  "model": {
+    "gltf": "models/toy-plane.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.42,
+      0.229,
+      0.403
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

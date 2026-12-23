@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:toy-key",
+  "name": "Wind-up Key",
+  "category": "prop",
+  "sizeCm": 13,
+  "weightGrams": 79,
+  "points": 13,
+  "volumeFactor": 0.174,
+  "model": {
+    "gltf": "models/toy-key.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.095,
+      0.013,
+      0.13
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_metal",
+    "bump": "bump_metal",
+    "drop": "drop_metal",
+    "sfxCategory": "metal"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

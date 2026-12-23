@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:glue-stick",
+  "name": "Glue Stick",
+  "category": "prop",
+  "sizeCm": 20,
+  "weightGrams": 221,
+  "points": 18,
+  "volumeFactor": 0.633,
+  "model": {
+    "gltf": "models/glue-stick.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.106,
+      0.2,
+      0.1
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:tomato",
+  "name": "Garden Tomato",
+  "category": "prop",
+  "sizeCm": 11,
+  "weightGrams": 53,
+  "points": 10,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/tomato.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.11,
+      0.107,
+      0.108
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

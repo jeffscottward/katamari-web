@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:dice",
+  "name": "Lucky Dice",
+  "category": "prop",
+  "sizeCm": 7,
+  "weightGrams": 18,
+  "points": 7,
+  "volumeFactor": 0.85,
+  "model": {
+    "gltf": "models/dice.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.07,
+      0.07,
+      0.07
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}

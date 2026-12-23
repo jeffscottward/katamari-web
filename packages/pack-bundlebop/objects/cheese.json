@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bundlebop:cheese",
+  "name": "Cheese Wedge",
+  "category": "prop",
+  "sizeCm": 18,
+  "weightGrams": 172,
+  "points": 17,
+  "volumeFactor": 0.607,
+  "model": {
+    "gltf": "models/cheese.gltf",
+    "scale": 1,
+    "collider": "box",
+    "colliderExtents": [
+      0.18,
+      0.077,
+      0.107
+    ]
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "prop"
+  ],
+  "license": "CC0-1.0",
+  "author": "Bundlebop contributors"
+}
