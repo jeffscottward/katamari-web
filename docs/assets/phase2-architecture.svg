@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="glowCyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="glowAmber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <radialGradient id="ballGrad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="65%" stop-color="#16a34a"/>
+      <stop offset="100%" stop-color="#14532d"/>
+    </radialGradient>
+    <radialGradient id="radarGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0f2938"/>
+      <stop offset="100%" stop-color="#06121c"/>
+    </radialGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="680" fill="url(#bg)"/>
+  <!-- Subtle starfield dots -->
+  <g fill="#94a3b8" opacity="0.25">
+    <circle cx="90" cy="48" r="1.8"/><circle cx="240" cy="34" r="1.2"/><circle cx="480" cy="42" r="2"/>
+    <circle cx="740" cy="28" r="1.5"/><circle cx="990" cy="52" r="1.8"/><circle cx="1120" cy="30" r="1.4"/>
+    <circle cx="60" cy="640" r="1.5"/><circle cx="1140" cy="630" r="2"/>
+  </g>
+
+  <!-- Title Bar -->
+  <text x="48" y="54" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.5">KATAMARI WEB · PHASE 2 ARCHITECTURE</text>
+  <text x="48" y="80" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600">BEFORE (PHASE 1 SANDBOX)  →  AFTER (STORY, RIGS, EXPLORATION MAPS, POWER-UPS &amp; AUDIO)</text>
+  <rect x="995" y="34" width="157" height="32" rx="16" fill="#0f2938" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="1073" y="55" text-anchor="middle" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="13" font-weight="700">100% CC0 · v0.2.0</text>
+
+  <!-- TOP BAND: BEFORE vs AFTER FLOW -->
+  <!-- BEFORE Panel -->
+  <g filter="url(#shadow)">
+    <rect x="48" y="106" width="270" height="190" rx="16" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+    <text x="70" y="136" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12" font-weight="800" letter-spacing="1.2">BEFORE · PHASE 1</text>
+    <!-- Single sandbox icon -->
+    <rect x="76" y="156" width="214" height="86" rx="10" fill="#0f172a" stroke="#475569" stroke-dasharray="4 4"/>
+    <circle cx="145" cy="199" r="26" fill="url(#ballGrad)" stroke="#facc15" stroke-width="3"/>
+    <circle cx="136" cy="190" r="5" fill="#f43f5e"/>
+    <circle cx="157" cy="204" r="4" fill="#38bdf8"/>
+    <text x="186" y="192" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13" font-weight="700">1 Sandbox</text>
+    <text x="186" y="210" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">1 static pusher</text>
+    <text x="186" y="226" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">No menus/maps</text>
+    <text x="183" y="274" text-anchor="middle" fill="#64748b" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Core rolling + GLTF packs</text>
+  </g>
+
+  <!-- Big Transition Arrow -->
+  <line x1="330" y1="201" x2="386" y2="201" stroke="#38bdf8" stroke-width="4" marker-end="url(#arrowCyan)"/>
+
+  <!-- AFTER Flow Panel (Player Loop) -->
+  <g filter="url(#shadow)">
+    <rect x="398" y="106" width="754" height="190" rx="16" fill="#0f172a" stroke="#22d3ee" stroke-width="1.8"/>
+    <text x="422" y="136" fill="#22d3ee" font-family="system-ui, sans-serif" font-size="12" font-weight="800" letter-spacing="1.2">AFTER · PHASE 2 COMPLETE GAME LOOP</text>
+
+    <!-- Node 1: Splash -->
+    <rect x="422" y="156" width="122" height="114" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+    <polygon points="472,175 496,190 472,205" fill="#38bdf8"/>
+    <text x="483" y="229" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">SPLASH</text>
+    <text x="483" y="248" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">Story · Options</text>
+    <text x="483" y="261" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">Credits · v0.2</text>
+
+    <line x1="546" y1="213" x2="572" y2="213" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+
+    <!-- Node 2: Story & Briefing -->
+    <rect x="578" y="156" width="132" height="114" rx="12" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/>
+    <!-- Nova Star Architect pictogram -->
+    <polygon points="644,170 650,184 665,186 654,195 657,210 644,202 631,210 634,195 623,186 638,184" fill="#fbbf24"/>
+    <text x="644" y="229" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">STORY (3+1)</text>
+    <text x="644" y="248" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">Architect Nova</text>
+    <text x="644" y="261" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">4 Rigged Rollers</text>
+
+    <line x1="712" y1="213" x2="738" y2="213" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+
+    <!-- Node 3: Mission Play -->
+    <rect x="744" y="156" width="150" height="114" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="1.8"/>
+    <circle cx="819" cy="191" r="19" fill="url(#ballGrad)" stroke="#facc15" stroke-width="2.5"/>
+    <circle cx="841" cy="178" r="6" fill="#22d3ee"/>
+    <circle cx="796" cy="182" r="5" fill="#fbbf24"/>
+    <text x="819" y="229" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">MISSION PLAY</text>
+    <text x="819" y="248" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">Timer · Power-Ups</text>
+    <text x="819" y="261" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">Radar · 3D Pause</text>
+
+    <line x1="896" y1="213" x2="922" y2="213" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+
+    <!-- Node 4: Results -->
+    <rect x="928" y="156" width="132" height="114" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="994" y="203" text-anchor="middle" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="34" font-weight="900">S</text>
+    <text x="994" y="229" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">STAR RESULTS</text>
+    <text x="994" y="248" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">Grade · Top Items</text>
+    <text x="994" y="261" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">Eggs · Explored %</text>
+
+    <!-- Pause Loop Badge -->
+    <rect x="1072" y="166" width="66" height="94" rx="10" fill="#0b2533" stroke="#22d3ee" stroke-dasharray="3 3"/>
+    <rect x="1093" y="185" width="7" height="22" rx="2" fill="#22d3ee"/>
+    <rect x="1108" y="185" width="7" height="22" rx="2" fill="#22d3ee"/>
+    <text x="1105" y="229" text-anchor="middle" fill="#22d3ee" font-family="system-ui, sans-serif" font-size="11" font-weight="700">PAUSE</text>
+    <text x="1105" y="245" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">3D Map</text>
+  </g>
+
+  <!-- BOTTOM BAND: 4 VISUAL SUBSYSTEM SCENES -->
+  <!-- 1. Circular Minimap + Fog Grid -->
+  <g filter="url(#shadow)">
+    <rect x="48" y="320" width="266" height="316" rx="16" fill="#131c2e" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="70" y="350" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="13" font-weight="800">CIRCULAR RADAR</text>
+    <text x="70" y="368" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">Explored Fog + Pickability Blips</text>
+    <!-- Radar visual -->
+    <circle cx="181" cy="482" r="88" fill="url(#radarGrad)" stroke="#38bdf8" stroke-width="3"/>
+    <circle cx="181" cy="482" r="56" fill="none" stroke="#1e3a5f" stroke-width="1"/>
+    <circle cx="181" cy="482" r="28" fill="none" stroke="#1e3a5f" stroke-width="1"/>
+    <!-- Explored organic blob -->
+    <path d="M 142 448 Q 180 416 226 446 Q 246 490 212 528 Q 165 544 132 512 Q 120 475 142 448 Z" fill="#14532d" opacity="0.45" stroke="#34d399" stroke-width="1.2"/>
+    <!-- Blips -->
+    <circle cx="156" cy="462" r="4" fill="#4ade80"/><circle cx="195" cy="452" r="4" fill="#4ade80"/>
+    <circle cx="208" cy="495" r="4.5" fill="#f43f5e"/><circle cx="164" cy="512" r="4" fill="#4ade80"/>
+    <polygon points="212,468 218,474 212,480 206,474" fill="#22d3ee"/>
+    <polygon points="150,492 153,498 159,498 154,502 156,508 150,504 144,508 146,502 141,498 147,498" fill="#fbbf24"/>
+    <!-- Player arrow -->
+    <polygon points="181,468 190,492 181,486 172,492" fill="#f8fafc"/>
+    <circle cx="181" cy="394" r="11" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="181" y="398" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="11" font-weight="800">N</text>
+    <!-- Legend dots -->
+    <circle cx="78" cy="602" r="4" fill="#4ade80"/><text x="88" y="606" fill="#cbd5e1" font-family="system-ui" font-size="10">Pick</text>
+    <circle cx="122" cy="602" r="4" fill="#f43f5e"/><text x="132" y="606" fill="#cbd5e1" font-family="system-ui" font-size="10">Big</text>
+    <circle cx="164" cy="602" r="4" fill="#22d3ee"/><text x="174" y="606" fill="#cbd5e1" font-family="system-ui" font-size="10">Power</text>
+    <circle cx="220" cy="602" r="4" fill="#fbbf24"/><text x="230" y="606" fill="#cbd5e1" font-family="system-ui" font-size="10">Egg</text>
+  </g>
+
+  <!-- 2. Pause 3D Isometric Explored Automap -->
+  <g filter="url(#shadow)">
+    <rect x="332" y="320" width="266" height="316" rx="16" fill="#131c2e" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="354" y="350" fill="#22d3ee" font-family="system-ui, sans-serif" font-size="13" font-weight="800">3D PAUSE AUTOMAP</text>
+    <text x="354" y="368" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">Rotatable Isometric · Explored Only</text>
+    <!-- Isometric hologram grid tiles (explored subset only!) -->
+    <g transform="translate(465, 492)">
+      <!-- Explored floor diamond tiles -->
+      <polygon points="0,-58 68,-24 0,10 -68,-24" fill="#0e7490" fill-opacity="0.32" stroke="#22d3ee" stroke-width="1.4"/>
+      <polygon points="0,10 68,-24 102,-7 34,27" fill="#0e7490" fill-opacity="0.28" stroke="#22d3ee" stroke-width="1.2"/>
+      <polygon points="-68,-24 0,10 -34,27 -102,-7" fill="#0e7490" fill-opacity="0.22" stroke="#22d3ee" stroke-width="1.2"/>
+      <!-- Unexplored void dashed outline -->
+      <polygon points="0,10 34,27 0,44 -34,27" fill="none" stroke="#334155" stroke-dasharray="3 3"/>
+      <!-- 3D Extruded Platform Block -->
+      <polygon points="10,-48 48,-29 18,-14 -20,-33" fill="#34d399" fill-opacity="0.45" stroke="#6ee7b7" stroke-width="1.3"/>
+      <polygon points="-20,-33 18,-14 18,4 -20,-15" fill="#059669" fill-opacity="0.55" stroke="#34d399" stroke-width="1"/>
+      <polygon points="18,-14 48,-29 48,-11 18,4" fill="#047857" fill-opacity="0.65" stroke="#34d399" stroke-width="1"/>
+      <!-- 3D Ramp Wedge -->
+      <polygon points="-46,-18 -20,-33 -20,-15" fill="#fbbf24" fill-opacity="0.55" stroke="#fcd34d" stroke-width="1.2"/>
+      <!-- Player Hologram Beacon -->
+      <circle cx="-4" cy="-6" r="10" fill="#f8fafc" stroke="#22d3ee" stroke-width="2.5"/>
+      <line x1="-4" y1="-16" x2="-4" y2="-56" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <circle cx="-4" cy="-58" r="4" fill="#22d3ee"/>
+    </g>
+    <!-- Orbit arrows hint -->
+    <path d="M 382 578 A 95 26 0 0 0 548 578" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrowCyan)"/>
+    <text x="465" y="608" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">DRAG / ARROWS / R-STICK</text>
+  </g>
+
+  <!-- 3. Stiff-Rig Characters + Power-Ups + Eggs -->
+  <g filter="url(#shadow)">
+    <rect x="616" y="320" width="266" height="316" rx="16" fill="#131c2e" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="638" y="350" fill="#a78bfa" font-family="system-ui, sans-serif" font-size="13" font-weight="800">RIGS · POWER-UPS · EGGS</text>
+    <text x="638" y="368" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">Multi-Node GLTF 2.0 Hierarchy</text>
+
+    <!-- Stiff low-poly character joint diagram -->
+    <g transform="translate(700, 444)">
+      <!-- Antenna -->
+      <line x1="0" y1="-44" x2="0" y2="-58" stroke="#facc15" stroke-width="3"/>
+      <circle cx="0" cy="-61" r="5" fill="#f43f5e"/>
+      <!-- Head -->
+      <rect x="-24" y="-44" width="48" height="24" rx="5" fill="#10b981" stroke="#6ee7b7" stroke-width="1.5"/>
+      <rect x="-14" y="-37" width="28" height="10" rx="3" fill="#0f172a"/>
+      <circle cx="-6" cy="-32" r="2.5" fill="#f8fafc"/><circle cx="6" cy="-32" r="2.5" fill="#f8fafc"/>
+      <!-- Torso -->
+      <rect x="-14" y="-17" width="28" height="34" rx="4" fill="#059669" stroke="#34d399" stroke-width="1.5"/>
+      <!-- Arms (jointed) -->
+      <line x1="-14" y1="-10" x2="-34" y2="4" stroke="#6ee7b7" stroke-width="7" stroke-linecap="round"/>
+      <line x1="14" y1="-10" x2="34" y2="4" stroke="#6ee7b7" stroke-width="7" stroke-linecap="round"/>
+      <!-- Legs (jointed) -->
+      <line x1="-7" y1="17" x2="-15" y2="44" stroke="#facc15" stroke-width="7" stroke-linecap="round"/>
+      <line x1="7" y1="17" x2="15" y2="44" stroke="#facc15" stroke-width="7" stroke-linecap="round"/>
+      <!-- Joint pivot dots -->
+      <circle cx="0" cy="-18" r="3" fill="#f43f5e"/><circle cx="-14" cy="-10" r="3" fill="#f43f5e"/><circle cx="14" cy="-10" r="3" fill="#f43f5e"/>
+      <circle cx="-7" cy="17" r="3" fill="#f43f5e"/><circle cx="7" cy="17" r="3" fill="#f43f5e"/>
+    </g>
+
+    <!-- 3 Power-up pictograms on right -->
+    <g transform="translate(812, 412)">
+      <circle cx="0" cy="0" r="20" fill="#1e293b" stroke="#22d3ee" stroke-width="2"/>
+      <path d="M -8 -6 L -8 4 A 8 8 0 0 0 8 4 L 8 -6" fill="none" stroke="#22d3ee" stroke-width="3.5"/>
+      <text x="0" y="34" text-anchor="middle" fill="#cbd5e1" font-family="system-ui" font-size="10" font-weight="700">MAGNET</text>
+
+      <circle cx="0" cy="70" r="20" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+      <polygon points="2,57 -8,72 0,72 -2,83 8,68 0,68" fill="#fbbf24"/>
+      <text x="0" y="104" text-anchor="middle" fill="#cbd5e1" font-family="system-ui" font-size="10" font-weight="700">TURBO</text>
+
+      <circle cx="0" cy="140" r="20" fill="#1e293b" stroke="#f43f5e" stroke-width="2"/>
+      <polygon points="0,127 5,136 14,140 5,144 0,153 -5,144 -14,140 -5,136" fill="#f43f5e"/>
+      <text x="0" y="174" text-anchor="middle" fill="#cbd5e1" font-family="system-ui" font-size="10" font-weight="700">BLOOM</text>
+    </g>
+
+    <!-- Easter eggs pill row -->
+    <rect x="638" y="576" width="132" height="38" rx="10" fill="#1e1b4b" stroke="#fbbf24" stroke-width="1.2"/>
+    <text x="704" y="593" text-anchor="middle" fill="#fbbf24" font-family="system-ui" font-size="11" font-weight="800">5 EASTER EGGS</text>
+    <text x="704" y="607" text-anchor="middle" fill="#94a3b8" font-family="system-ui" font-size="9">Original CC0 Relics</text>
+  </g>
+
+  <!-- 4. Original Audio & Local Music Loader -->
+  <g filter="url(#shadow)">
+    <rect x="900" y="320" width="252" height="316" rx="16" fill="#131c2e" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="922" y="350" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="13" font-weight="800">AUDIO &amp; MUSIC</text>
+    <text x="922" y="368" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">Web Audio Synth + Local Files</text>
+
+    <!-- Equalizer bars visual -->
+    <g transform="translate(932, 466)">
+      <rect x="0" y="-32" width="14" height="32" rx="4" fill="#22d3ee"/>
+      <rect x="22" y="-58" width="14" height="58" rx="4" fill="#34d399"/>
+      <rect x="44" y="-44" width="14" height="44" rx="4" fill="#fbbf24"/>
+      <rect x="66" y="-74" width="14" height="74" rx="4" fill="#f43f5e"/>
+      <rect x="88" y="-52" width="14" height="52" rx="4" fill="#a78bfa"/>
+      <rect x="110" y="-64" width="14" height="64" rx="4" fill="#38bdf8"/>
+      <rect x="132" y="-38" width="14" height="38" rx="4" fill="#34d399"/>
+      <rect x="154" y="-48" width="14" height="48" rx="4" fill="#fbbf24"/>
+      <rect x="176" y="-26" width="14" height="26" rx="4" fill="#22d3ee"/>
+    </g>
+
+    <!-- 2 clean pills -->
+    <rect x="922" y="488" width="208" height="54" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
+    <text x="936" y="510" fill="#34d399" font-family="system-ui" font-size="12" font-weight="700">4 Original Synth Loops</text>
+    <text x="936" y="528" fill="#94a3b8" font-family="system-ui" font-size="10">+ Material SFX (12 events)</text>
+
+    <rect x="922" y="556" width="208" height="58" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+    <text x="936" y="578" fill="#38bdf8" font-family="system-ui" font-size="12" font-weight="700">Local File Loader</text>
+    <text x="936" y="596" fill="#94a3b8" font-family="system-ui" font-size="10">Blob URL · Never leaves device</text>
+  </g>
+</svg>
