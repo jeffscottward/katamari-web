@@ -10,7 +10,7 @@ jobs:
   verify:
     name: Build, Validate, Test & E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
 
     steps:
       - name: Checkout

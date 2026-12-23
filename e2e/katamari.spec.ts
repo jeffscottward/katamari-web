@@ -3,6 +3,9 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
+/** CI runners render WebGL on CPU (SwiftShader), so 4 clients in one browser run several times slower. */
+const CI_SLOW = process.env.CI ? 4 : 1;
+
 const SCREENSHOT_DIR =
   process.env.UPDATE_SCREENSHOTS === '1' || process.env.CI === 'true'
     ? path.resolve(process.cwd(), 'docs/screenshots')
@@ -519,6 +522,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
   test('Phase 3 Multiplayer: 4 clients join one room, see shared pickups, host leaves without freezing others, and P2P ICE failure falls back cleanly to Edge DO', async ({
     browser,
   }) => {
+    test.setTimeout(90_000 * CI_SLOW);
     const roomCode = `E2E${Math.floor(1000 + Math.random() * 8999)}`;
     const contexts = [];
     const pages: Page[] = [];
@@ -555,7 +559,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
         await p.waitForFunction(
           () => (window.__KATAMARI__?.getMultiplayerState().players.length ?? 0) === 4,
           undefined,
-          { timeout: 15_000 },
+          { timeout: 15_000 * CI_SLOW },
         );
       }
       await pages[0]!.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase3-multiplayer-lobby-desktop.png') });
@@ -566,8 +570,8 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
       await pages[0]!.getByTestId('btn-mp-start').click();
 
       for (const p of pages) {
-        await expect(p.getByTestId('hud-gameplay')).toBeVisible({ timeout: 15_000 });
-        await expect(p.getByTestId('hud-mp-standings')).toBeVisible({ timeout: 15_000 });
+        await expect(p.getByTestId('hud-gameplay')).toBeVisible({ timeout: 15_000 * CI_SLOW });
+        await expect(p.getByTestId('hud-mp-standings')).toBeVisible({ timeout: 15_000 * CI_SLOW });
       }
 
       // Client 1 rolls forward & collects items -> Clients 2..4 see claimedCount rise!
@@ -575,7 +579,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
       await pages[0]!.waitForFunction(
         () => (window.__KATAMARI__?.getSnapshot().collectedCount ?? 0) >= 2,
         undefined,
-        { timeout: 20_000 },
+        { timeout: 20_000 * CI_SLOW },
       );
       await pages[0]!.keyboard.up('KeyW');
 
@@ -583,7 +587,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
         await pages[i]!.waitForFunction(
           () => (window.__KATAMARI__?.getMultiplayerState().claimedCount ?? 0) >= 2,
           undefined,
-          { timeout: 10_000 },
+          { timeout: 10_000 * CI_SLOW },
         );
       }
       await pages[1]!.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase3-multiplayer-live-desktop.png') });
@@ -598,7 +602,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
           return Boolean(st && st.connected && st.hostId && st.hostId !== prevHost && st.players.length === 3);
         },
         oldHostId,
-        { timeout: 10_000 },
+        { timeout: 10_000 * CI_SLOW },
       );
 
       // Verify Client 2 is NOT frozen and continues rolling & growing after host left!
@@ -607,7 +611,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
       await pages[1]!.waitForFunction(
         (prevElapsed) => (window.__KATAMARI__?.getSnapshot().elapsedSec ?? 0) > prevElapsed + 0.5,
         beforeMove.elapsedSec,
-        { timeout: 10_000 },
+        { timeout: 10_000 * CI_SLOW },
       );
       await pages[1]!.keyboard.up('KeyW');
       const afterMove = await getSnap(pages[1]!);
@@ -641,6 +645,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     page,
     context,
   }) => {
+    test.setTimeout(90_000 * CI_SLOW);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await waitForAppReady(page);
@@ -656,7 +661,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
         return Boolean(s && s.elapsedSec >= 3.5 && s.collectedCount >= 3);
       },
       undefined,
-      { timeout: 25_000 },
+      { timeout: 25_000 * CI_SLOW },
     );
     await page.keyboard.up('KeyW');
 
@@ -665,7 +670,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await expect(page.getByTestId('screen-results')).toBeVisible();
     await page.getByTestId('input-results-nickname').fill('CosmicE2E');
     await page.getByTestId('btn-submit-score').click();
-    await expect(page.getByTestId('results-submit-status')).toContainText('Verified!', { timeout: 10_000 });
+    await expect(page.getByTestId('results-submit-status')).toContainText('Verified!', { timeout: 10_000 * CI_SLOW });
 
     // 2. Verify obviously forged scores are REJECTED by server-side anti-cheat (HTTP 422)
     const forgedRes = await page.evaluate(async () => {
@@ -692,20 +697,20 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     // 3. Open Global Leaderboard, verify CosmicE2E appears, save ghost offline
     await page.getByTestId('btn-results-leaderboard').click();
     await expect(page.getByTestId('modal-leaderboard')).toBeVisible();
-    await expect(page.getByTestId('lb-global-table')).toContainText('CosmicE2E', { timeout: 10_000 });
+    await expect(page.getByTestId('lb-global-table')).toContainText('CosmicE2E', { timeout: 10_000 * CI_SLOW });
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase3-leaderboard-desktop.png') });
 
     // Save global top ghost to IndexedDB
     const saveBtn = page.locator('[data-save-global-ghost]').first();
     if (await saveBtn.isVisible()) {
       await saveBtn.click();
-      await expect(saveBtn).toHaveText('Saved ✓', { timeout: 10_000 });
+      await expect(saveBtn).toHaveText('Saved ✓', { timeout: 10_000 * CI_SLOW });
     }
 
     // 4. Go 100% OFFLINE and replay the saved ghost alongside the live player!
     await context.setOffline(true);
     await page.getByTestId('btn-lb-tab-offline').click();
-    await expect(page.getByTestId('btn-race-offline-0')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('btn-race-offline-0')).toBeVisible({ timeout: 10_000 * CI_SLOW });
     await page.getByTestId('btn-race-offline-0').click();
     await expect(page.getByTestId('hud-gameplay')).toBeVisible();
 
@@ -733,7 +738,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await page.getByTestId('btn-mp-back').click();
     await page.getByTestId('btn-leaderboard').click();
     await expect(page.getByTestId('modal-leaderboard')).toBeVisible();
-    await expect(page.getByTestId('lb-global-table')).toContainText('CosmicE2E', { timeout: 10_000 });
+    await expect(page.getByTestId('lb-global-table')).toContainText('CosmicE2E', { timeout: 10_000 * CI_SLOW });
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase3-leaderboard-phone-375.png') });
   });
 });

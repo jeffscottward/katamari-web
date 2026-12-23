@@ -38,6 +38,11 @@ const MAX_SIGNAL_OR_JOIN_BYTES = 16 * 1024;
 /** Minimum gap between host start_match/rematch commands (bounds SQLite writes per room). */
 const MATCH_START_COOLDOWN_MS = 10_000;
 const SIGNAL_PEER_ID_RE = /^[A-Za-z0-9_-]{1,32}$/;
+/**
+ * Claims live in memory and are saved as ONE kv row at most every 5 s (plus on match end,
+ * restart and disconnect), so SQLite writes never scale with the number of claims.
+ */
+const CLAIMS_PERSIST_INTERVAL_MS = 5_000;
 
 export class RoomDurableObject {
   private readonly ctx: CfDurableObjectState;
@@ -45,6 +50,8 @@ export class RoomDurableObject {
   private initializedSchema = false;
   private readonly socketRateMap = new WeakMap<WebSocket, { sec: number; count: number }>();
   private lastMatchStartMs = 0;
+  private claimsDirty = false;
+  private lastClaimsPersistMs = 0;
 
   constructor(ctx: CfDurableObjectState, _env: KatamariWorkerEnv) {
     this.ctx = ctx;
@@ -56,10 +63,6 @@ export class RoomDurableObject {
       CREATE TABLE IF NOT EXISTS kv (
         k TEXT PRIMARY KEY,
         v TEXT NOT NULL
-      );
-      CREATE TABLE IF NOT EXISTS claimed_items (
-        instance_id TEXT PRIMARY KEY,
-        collector_id TEXT NOT NULL
       );
     `);
     this.initializedSchema = true;
@@ -73,14 +76,21 @@ export class RoomDurableObject {
       .exec<{ v: string }>(`SELECT v FROM kv WHERE k = 'meta'`)
       .toArray();
     const claimRows = this.ctx.storage.sql
-      .exec<{ instance_id: string; collector_id: string }>(
-        `SELECT instance_id, collector_id FROM claimed_items`,
-      )
+      .exec<{ v: string }>(`SELECT v FROM kv WHERE k = 'claims'`)
       .toArray();
 
     const claimed: Record<string, string> = {};
-    for (const row of claimRows) {
-      claimed[row.instance_id] = row.collector_id;
+    if (claimRows.length > 0) {
+      try {
+        const parsed = JSON.parse(claimRows[0]!.v) as unknown;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+            if (typeof v === 'string') claimed[k] = v;
+          }
+        }
+      } catch {
+        // corrupt row: start with no claims
+      }
     }
 
     let parsedMeta: PersistedRoomMeta | null = null;
@@ -153,18 +163,18 @@ export class RoomDurableObject {
     );
   }
 
-  private persistClaim(instanceId: string, collectorId: string): void {
+  /** Writes the in-memory claims as one kv row when dirty and the throttle allows (or forced). */
+  private flushClaims(room: AuthoritativeRoomState, force = false): void {
+    if (!this.claimsDirty) return;
+    const now = Date.now();
+    if (!force && now - this.lastClaimsPersistMs < CLAIMS_PERSIST_INTERVAL_MS) return;
     this.ensureSchema();
     this.ctx.storage.sql.exec(
-      `INSERT OR REPLACE INTO claimed_items (instance_id, collector_id) VALUES (?, ?)`,
-      instanceId,
-      collectorId,
+      `INSERT OR REPLACE INTO kv (k, v) VALUES ('claims', ?)`,
+      JSON.stringify(room.getClaimedRecord()),
     );
-  }
-
-  private clearClaimsStorage(): void {
-    this.ensureSchema();
-    this.ctx.storage.sql.exec(`DELETE FROM claimed_items`);
+    this.claimsDirty = false;
+    this.lastClaimsPersistMs = now;
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -277,6 +287,7 @@ export class RoomDurableObject {
     }
 
     const room = this.loadOrCreateRoom(att.roomCode || 'ROOM');
+    this.flushClaims(room);
 
     if (msg.type === 'ping') {
       this.safeSend(ws, {
@@ -409,7 +420,14 @@ export class RoomDurableObject {
 
     if ((msg.type === 'start_match' || msg.type === 'rematch') && att.peerId === room.hostId) {
       const nowMs = Date.now();
-      if (nowMs - this.lastMatchStartMs < MATCH_START_COOLDOWN_MS) return;
+      if (nowMs - this.lastMatchStartMs < MATCH_START_COOLDOWN_MS) {
+        this.safeSend(ws, {
+          type: 'error',
+          code: 'RATE_LIMITED',
+          message: 'Wait a few seconds before restarting the match.',
+        });
+        return;
+      }
       this.lastMatchStartMs = nowMs;
       const targetLevelId =
         msg.levelId && WORKER_CATALOG.levels.has(msg.levelId) ? msg.levelId : room.levelId;
@@ -420,7 +438,8 @@ export class RoomDurableObject {
           ? parsedDur
           : (lvl?.timeLimitSec ?? 180);
       room.startMatch(targetLevelId, duration, Date.now(), lvl?.startDiameterCm ?? 12);
-      this.clearClaimsStorage();
+      this.claimsDirty = true;
+      this.flushClaims(room, true);
       this.persistMeta(room);
 
       // Update attachments with refreshed spawn slots
@@ -494,6 +513,7 @@ export class RoomDurableObject {
         Date.now() >= room.matchStartedAt + (room.matchDurationSec - 2) * 1000;
       if (room.matchState === 'playing' && (att.peerId === room.hostId || clockExpired)) {
         const standings = room.endMatch();
+        this.flushClaims(room, true);
         this.persistMeta(room);
         this.broadcastRoom({
           type: 'match_ended',
@@ -602,9 +622,11 @@ export class RoomDurableObject {
     // Reclaim SQLite storage immediately when room empties (zero storage creep on Free Tier!)
     if (room.players.size === 0) {
       this.room = null;
+      this.claimsDirty = false;
       await this.ctx.storage.deleteAll();
       this.initializedSchema = false;
     } else {
+      this.flushClaims(room, true);
       this.persistMeta(room);
     }
   }
@@ -626,7 +648,7 @@ export class RoomDurableObject {
     if (existing) return 'rejected';
     const c = room.claimItem(peerId, instanceId);
     if (!c.accepted) return 'rejected';
-    this.persistClaim(instanceId, peerId);
+    this.claimsDirty = true;
     return 'accepted';
   }
 

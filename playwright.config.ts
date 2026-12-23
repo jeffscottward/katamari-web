@@ -9,6 +9,9 @@ const systemChrome =
       )
     : undefined);
 
+/** Point the suite at another deployment (local `wrangler dev` or the live site) and skip the local server. */
+const externalBaseUrl = process.env.E2E_BASE_URL;
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 90_000,
@@ -19,7 +22,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: externalBaseUrl ?? 'http://127.0.0.1:4173',
     headless: true,
     launchOptions: {
       executablePath: systemChrome,
@@ -35,10 +38,12 @@ export default defineConfig({
     },
     trace: 'retain-on-failure',
   },
-  webServer: {
-    command: 'node scripts/local-online-server.mjs',
-    url: 'http://127.0.0.1:4173/api/health',
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-  },
+  webServer: externalBaseUrl
+    ? undefined
+    : {
+        command: 'node scripts/local-online-server.mjs',
+        url: 'http://127.0.0.1:4173/api/health',
+        reuseExistingServer: !process.env.CI,
+        timeout: 30_000,
+      },
 });

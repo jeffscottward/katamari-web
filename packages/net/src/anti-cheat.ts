@@ -318,7 +318,8 @@ export function validateScoreSubmission(
   if (
     !Number.isInteger(easterEggsFoundCount) ||
     easterEggsFoundCount < 0 ||
-    easterEggsFoundCount > Math.min(levelBounds.maxEasterEggs, Math.max(0, collectedCount))
+    // Not capped by collectedCount: an egg stays "found" after a knock-off removes it from the ball.
+    easterEggsFoundCount > levelBounds.maxEasterEggs
   ) {
     reasons.push(`easterEggsFoundCount (${easterEggsFoundCount}) exceeds level bounds.`);
   }

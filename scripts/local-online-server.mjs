@@ -533,7 +533,14 @@ server.on('upgrade', (req, socket) => {
       }
       if ((msg.type === 'start_match' || msg.type === 'rematch') && peerId === entry.state.hostId) {
         const nowMs = Date.now();
-        if (nowMs - (entry.lastMatchStartMs ?? 0) < MATCH_START_COOLDOWN_MS) return;
+        if (nowMs - (entry.lastMatchStartMs ?? 0) < MATCH_START_COOLDOWN_MS) {
+          wsSendJson(socket, {
+            type: 'error',
+            code: 'RATE_LIMITED',
+            message: 'Wait a few seconds before restarting the match.',
+          });
+          return;
+        }
         entry.lastMatchStartMs = nowMs;
         const lvlId = CATALOG.levels.has(msg.levelId) ? msg.levelId : entry.state.levelId;
         const lvl = CATALOG.levels.get(lvlId);

@@ -272,6 +272,27 @@ describe('@katamari/net — Protocol, Anti-Cheat & Offline Ghosts', () => {
     }
   });
 
+  it('accepts a real run whose Easter egg was knocked off again (eggs found > items held)', () => {
+    const levelId = [...CATALOG.levels.values()].find((b) => b.maxEasterEggs > 0)!.levelId;
+    const b = CATALOG.levels.get(levelId)!;
+    const ghost = buildValidGhost(levelId, b.startDiameterCm, b.startDiameterCm, 36);
+    const res = validateScoreSubmission(
+      {
+        levelId,
+        nickname: 'EggDropper',
+        characterId: 'starter:cosmic-roller',
+        finalDiameterCm: b.startDiameterCm,
+        points: 0,
+        collectedCount: 0,
+        easterEggsFoundCount: 1,
+        elapsedSec: 36,
+        ghost,
+      },
+      CATALOG,
+    );
+    expect(res.ok, res.ok ? '' : res.reasons.join(' | ')).toBe(true);
+  });
+
   it('rejects ghosts whose timeline does not match elapsedSec (late first frame / truncated track)', () => {
     const ghost = buildValidGhost('story:sunbeam-study', 12, 22.5, 18);
     const shifted = { ...ghost, frames: ghost.frames.map((f) => [f[0] + 1, ...f.slice(1)] as typeof f) };
