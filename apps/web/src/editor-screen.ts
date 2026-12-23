@@ -13,7 +13,7 @@ import {
   simulateMaxDiameter,
   writeTgz,
 } from '@jeffscottward/katamari-mods';
-import type { RoomStyle } from '@jeffscottward/katamari-mods';
+import type { RoomStyle, StoredLevel } from '@jeffscottward/katamari-mods';
 import type { KatamariLevelDef, LevelSurfaceDef, RampDirection } from '@jeffscottward/katamari-schema';
 import { PACK_LIMITS, validateLevel } from '@jeffscottward/katamari-schema';
 import { h, keepFocus, saveFile } from './dom.js';
@@ -169,7 +169,8 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     const state = from.pop();
     if (state === undefined) return;
     to.push(JSON.stringify(level));
-    level = JSON.parse(state) as KatamariLevelDef;
+    // The ID stays: saving as a second level gives a new one, and undo must not go back to the first level.
+    level = { ...(JSON.parse(state) as KatamariLevelDef), id: level.id };
     selected = null;
     changed();
   };
@@ -184,6 +185,11 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     keepDraft();
     draw();
     render();
+  };
+
+  const openStored = (stored: StoredLevel) => {
+    const state = mods.storedState(stored);
+    use(structuredClone(stored.level), state.saved, state.base);
   };
 
   /** True when the open level is saved, untouched and empty, or the player agrees to drop it. */
@@ -776,7 +782,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
           h(
             'div',
             { class: 'mod-actions' },
-            button('Open', () => mayReplace() && use(structuredClone(l.level), true, l.updatedAt), `editor-open-${l.id}`),
+            button('Open', () => mayReplace() && openStored(l), `editor-open-${l.id}`),
             button('Copy', () => mayReplace() && use(copyOf(l.level, `${l.level.name} copy`), false)),
             button('Delete', () => void mods.deleteLevel(l.id).then(render, () => ctx.toast('Not deleted.', 'knockoff')), undefined, 'icon-btn-accent'),
           ),
@@ -857,8 +863,8 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
       }
       const own = id ? mods.levels.find((l) => l.id === id) : undefined;
       const other = id && !own ? game.registry.getLevel(id) : undefined;
-      if (own && (level.id !== own.id || (saved && base !== own.updatedAt))) {
-        if (mayReplace()) use(structuredClone(own.level), true, own.updatedAt);
+      if (own && (level.id !== own.id || (saved && base !== mods.storedState(own).base))) {
+        if (mayReplace()) openStored(own);
       } else if (other && !id?.startsWith(LOCAL_PREFIX) && mayReplace()) use(copyOf(other, `${other.name} copy`), false);
       opened = true;
       fit();

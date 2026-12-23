@@ -36,6 +36,9 @@ const KNOWN_KEYS = {
 const ATTRIBUTE = /^(POSITION|NORMAL|TANGENT|TEXCOORD_[0-3]|COLOR_0)$/;
 /** All vertex data and indexes of one model, as the graphics card stores it. */
 const ACCESSOR_BYTES = 24 * 1048576;
+/** Notes of the author (`extras`) in one model. */
+const EXTRAS_BYTES = 64 * 1024;
+const ALPHA_MODES: readonly unknown[] = ['OPAQUE', 'MASK', 'BLEND'];
 
 type Json = Record<string, unknown>;
 const COMPONENT_BYTES: Record<number, number> = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
@@ -122,6 +125,15 @@ function parseContainer(bytes: Uint8Array, isGlb: boolean): { doc: Json; bin: Ui
 
 /** Checks one model without loading it: self-contained, bounded, no loops, no reads outside its buffers. */
 export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
+  try {
+    return inspect(bytes, isGlb);
+  } catch {
+    // For example nested so deeply that even JSON functions give up.
+    return { problems: [{ rule: 'gltf-format', message: 'the file cannot be read' }], primitives: 0, vertices: 0, pixels: 0 };
+  }
+}
+
+function inspect(bytes: Uint8Array, isGlb: boolean): GltfReport {
   const report: GltfReport = { problems: [], primitives: 0, vertices: 0, pixels: 0 };
   const bad: Report = (rule, message) => {
     if (report.problems.length < 20) report.problems.push({ rule, message });
@@ -152,12 +164,16 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
   }
   // Not recursive, so a deeply nested file cannot overflow the stack.
   const open: unknown[] = [doc];
+  let extrasBytes = 0;
   while (open.length > 0) {
     const value = open.pop();
     if (Array.isArray(value)) for (const v of value) open.push(v);
     if (!isObj(value)) continue;
     for (const [key, v] of Object.entries(value)) {
-      if (key === 'extras') continue; // free notes of the author; the loader only copies them
+      if (key === 'extras') {
+        extrasBytes += JSON.stringify(v).length;
+        continue;
+      }
       if (key === 'extensions') {
         if (isObj(v)) Object.keys(v).forEach(allowed);
         else bad('gltf-format', '"extensions" must be an object');
@@ -165,6 +181,7 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
       open.push(v);
     }
   }
+  if (extrasBytes > EXTRAS_BYTES) bad('gltf-size', `more than ${EXTRAS_BYTES / 1024} KB of "extras"`);
 
   const buffers = list(doc, 'buffers', bad).map((buf, i) => {
     const data = buf.uri === undefined && i === 0 ? bin : decodeDataUri(buf.uri);
@@ -198,7 +215,8 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
   accessors.forEach((acc, i) => {
     const comp = COMPONENT_BYTES[acc.componentType as number];
     const size = TYPE_SIZE[acc.type as string];
-    if (!comp || !size || !isCount(acc.count) || acc.count === 0) {
+    // A name such as "constructor" finds a function here, not a size.
+    if (typeof comp !== 'number' || typeof size !== 'number' || !isCount(acc.count) || acc.count === 0) {
       bad('gltf-buffer', `accessor ${i} has a wrong type or count`);
       return;
     }
@@ -230,6 +248,7 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
     bad('gltf-size', `${Math.ceil(accessorBytes / 1048576)} MB of vertex data; the limit is ${ACCESSOR_BYTES / 1048576} MB`);
   }
 
+  const imagePixels: number[] = [];
   list(doc, 'images', bad).forEach((img, i) => {
     let data: Uint8Array | null = null;
     if (img.bufferView === undefined) data = decodeDataUri(img.uri);
@@ -249,24 +268,54 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
     if (!info) bad('image-format', `image ${i} is not a PNG, JPEG or WebP file`);
     else if (Math.max(info.width, info.height) > PACK_LIMITS.imageSide || info.width * info.height === 0) {
       bad('image-size', `image ${i} is ${info.width}x${info.height}; the limit is ${PACK_LIMITS.imageSide}x${PACK_LIMITS.imageSide}`);
-    } else report.pixels += info.width * info.height;
+    } else {
+      imagePixels[i] = info.width * info.height;
+      report.pixels += imagePixels[i];
+    }
   });
 
   const materialCount = list(doc, 'materials', bad).length;
   const textures = list(doc, 'textures', bad);
   const imageCount = list(doc, 'images', bad).length;
+  const samplerCount = list(doc, 'samplers', bad).length;
+  // The graphics card holds one copy of an image for each sampler it is used with.
+  const uploads = new Set<string>();
   textures.forEach((t, i) => {
-    if (!isCount(t.source) || t.source >= imageCount) bad('gltf-format', `texture ${i} uses a missing image`);
-  });
-  const checkTextureRefs = (value: unknown, at: string): void => {
-    if (!isObj(value)) return;
-    for (const [key, v] of Object.entries(value)) {
-      if (!isObj(v)) continue;
-      if (/texture$/i.test(key) && (!isCount(v.index) || v.index >= textures.length)) bad('gltf-format', `${at} uses a missing texture`);
-      checkTextureRefs(v, at);
+    if (!isCount(t.source) || t.source >= imageCount) {
+      bad('gltf-format', `texture ${i} uses a missing image`);
+      return;
     }
-  };
-  list(doc, 'materials', bad).forEach((m, i) => checkTextureRefs(m, `material ${i}`));
+    if (t.sampler !== undefined && (!isCount(t.sampler) || t.sampler >= samplerCount)) {
+      bad('gltf-format', `texture ${i} uses a missing sampler`);
+    }
+    const firstUse = ![...uploads].some((u) => u.startsWith(`${t.source}/`));
+    const upload = `${t.source}/${String(t.sampler)}`;
+    if (!uploads.has(upload) && !firstUse) report.pixels += imagePixels[t.source] ?? 0;
+    uploads.add(upload);
+  });
+  // Material values end up in shader code. So only numbers, switches and references may pass, never free text.
+  list(doc, 'materials', bad).forEach((material, i) => {
+    const todo: Json[] = [material];
+    const wrong = (key: string) => bad('gltf-format', `material ${i} has a wrong value for "${key.slice(0, 40)}"`);
+    while (todo.length > 0) {
+      for (const [key, v] of Object.entries(todo.pop()!)) {
+        if (key === 'extras') continue;
+        if (/texture$/i.test(key)) {
+          if (!isObj(v) || !isCount(v.index) || v.index >= textures.length) bad('gltf-format', `material ${i} uses a missing texture`);
+          else todo.push(v);
+        } else if (key === 'name') {
+          if (typeof v !== 'string') wrong(key);
+        } else if (key === 'alphaMode') {
+          if (!ALPHA_MODES.includes(v)) wrong(key);
+        } else if (key === 'texCoord') {
+          if (!isCount(v) || v > 3) wrong(key);
+        } else if (isObj(v)) todo.push(v);
+        else if (Array.isArray(v)) {
+          if (v.length > 4 || !v.every((n) => Number.isFinite(n))) wrong(key);
+        } else if (typeof v !== 'boolean' && !Number.isFinite(v)) wrong(key);
+      }
+    }
+  });
 
   const meshes = list(doc, 'meshes', bad).map((mesh, mi) => {
     let vertices = 0;

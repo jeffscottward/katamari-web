@@ -30,11 +30,36 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
+/** The control under a mouse button or finger. Drawing its screen again now would lose the click. */
+let held: Node | null = null;
+const waiting = new Map<HTMLElement, () => void>();
+const release = () => {
+  if (!held && waiting.size === 0) return;
+  // The click comes right after the release, so wait until it is over.
+  setTimeout(() => {
+    held = null;
+    const jobs = [...waiting];
+    waiting.clear();
+    for (const [root, redraw] of jobs) keepFocus(root, redraw);
+  }, 0);
+};
+// A tap sends the mouse events late, together with the click, so both kinds count.
+for (const type of ['pointerdown', 'mousedown']) {
+  window.addEventListener(type, (e) => (held = e.target as Node), true);
+}
+for (const type of ['pointerup', 'pointercancel', 'mouseup']) window.addEventListener(type, release, true);
+window.addEventListener('pointermove', (e) => e.buttons === 0 && release(), true);
+
 /**
  * Redraws part of a screen and puts the focus back on the same control, so keyboard and gamepad keep their place.
+ * Leaving a field by pressing a button waits with the redraw until the click is over.
  * When controls of the same kind came or went (one of several Delete buttons), it guesses nothing.
  */
 export function keepFocus(root: HTMLElement, redraw: () => void): void {
+  if (held && root.contains(held)) {
+    waiting.set(root, redraw);
+    return;
+  }
   const before = document.activeElement;
   if (!(before instanceof HTMLElement) || before === root || !root.contains(before)) return redraw();
   const key = (el: HTMLElement) => el.dataset.testid ?? `${el.tagName}|${el.getAttribute('aria-label') ?? el.textContent}`;

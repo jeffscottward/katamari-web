@@ -469,6 +469,12 @@ test('editor: a draft without objects survives a reload, and copies resize', asy
   await page.getByTestId('edit-story:sunbeam-study').click();
   await expect(page.getByTestId('editor-title')).toHaveText('Sunbeam Study copy *');
   await expect(page.getByTestId('editor-problems')).toContainText('Ready to play');
+  // Leaving a field by pressing another button does what the button says, at the first click.
+  await page.getByTestId('editor-panel-level').click();
+  await page.getByTestId('editor-name').fill('Renamed');
+  await page.getByTestId('editor-panel-files').click();
+  await expect(page.getByTestId('btn-editor-new')).toBeVisible();
+  await expect(page.getByTestId('editor-title')).toHaveText('Renamed *');
 });
 
 for (const size of SIZES) {

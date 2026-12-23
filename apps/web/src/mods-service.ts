@@ -100,8 +100,11 @@ export class ModsService {
   private readonly blobUrls = new Map<string, string[]>();
   private readonly listeners = new Set<() => void>();
   private store: ModStore | undefined;
-  /** Items whose last write failed. They live in this tab only, so reading the storage must not drop them. */
-  private readonly unsaved = new Set<string>();
+  /**
+   * Items whose last write failed, with the revision that is really stored. They live in this tab only, so reading
+   * the storage must not drop them.
+   */
+  private readonly unsaved = new Map<string, number | null>();
   private readonly tabId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   private busy: Promise<unknown> = Promise.resolve();
 
@@ -449,6 +452,12 @@ export class ModsService {
     else this.game.registry.unregister('level', id);
   }
 
+  /** Whether this level is stored as it is, and the revision to save on top of. */
+  storedState({ id, updatedAt }: StoredLevel): { saved: boolean; base: number | null } {
+    const pending = this.unsaved.get(id);
+    return pending === undefined ? { saved: true, base: updatedAt } : { saved: false, base: pending };
+  }
+
   /**
    * Saves a draft, also one that is not ready to play, and returns its new revision. `base` is the revision the
    * draft was opened from. Throws SaveConflictError without saving when the stored level is a different one.
@@ -460,7 +469,7 @@ export class ModsService {
       const now = (await store.list('levels')).find((l) => l.id === copy.id)?.updatedAt;
       if (now !== undefined && now !== base) throw new SaveConflictError();
       const stored: StoredLevel = { id: copy.id, level: copy, updatedAt: Math.max(Date.now(), (now ?? 0) + 1) };
-      this.unsaved.add(copy.id);
+      this.unsaved.set(copy.id, now ?? null);
       this.addLevel(stored);
       this.changed();
       await store.put('levels', stored);
@@ -525,7 +534,7 @@ export class ModsService {
       updatedAt: Date.now(),
     };
     return this.queue(async (store) => {
-      this.unsaved.add(id);
+      this.unsaved.set(id, null);
       this.addCharacter(stored);
       this.changed();
       await store.put('characters', stored);

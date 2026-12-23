@@ -502,6 +502,8 @@ export class KatamariSceneRenderer {
       this.disposeGroupResources(gltf.scene);
       return gltf.scene;
     }
+    // Notes from the file would be copied with every placed object.
+    gltf.scene.traverse((o) => (o.userData = {}));
     this.gltfTemplateCache.set(cacheKey, gltf.scene);
     return gltf.scene;
   }

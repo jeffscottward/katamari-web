@@ -138,6 +138,13 @@ describe('safety gate: what a pack may contain', () => {
     ['undeclared copies', 'gltf-extension', model((d) => (d.nodes[0].extensions = { EXT_mesh_gpu_instancing: { attributes: { TRANSLATION: 0 } } }))],
     ['an image with two sources', 'gltf-format', model((d) => (d.images = [{ bufferView: '0', uri: dataUri(png(4, 4)) }]))],
     ['a texture without an image', 'gltf-format', model((d) => (d.textures = [{}]))],
+    ['shader code in a texture channel', 'gltf-format', model((d) => { d.images = [{ uri: dataUri(png(4, 4)) }]; d.textures = [{ source: 0 }]; d.materials = [{ pbrMetallicRoughness: { baseColorTexture: { index: 0, extensions: { KHR_texture_transform: { texCoord: '0\nvoid evil(){}' } } } } }]; })],
+    ['a texture channel that does not exist', 'gltf-format', model((d) => { d.images = [{ uri: dataUri(png(4, 4)) }]; d.textures = [{ source: 0 }]; d.materials = [{ normalTexture: { index: 0, texCoord: 7 } }]; })],
+    ['text where a material needs a number', 'gltf-format', model((d) => (d.materials = [{ pbrMetallicRoughness: { metallicFactor: '1' } }]))],
+    ['a texture that is null', 'gltf-format', model((d) => (d.materials = [{ normalTexture: null }]))],
+    ['one image kept in memory many times', 'image-size', model((d) => { d.images = [{ uri: dataUri(png(PACK_LIMITS.imageSide, PACK_LIMITS.imageSide)) }]; d.samplers = Array(40).fill({}); d.textures = d.samplers.map((_: unknown, sampler: number) => ({ source: 0, sampler })); })],
+    ['megabytes of notes', 'gltf-size', model((d) => (d.nodes[0].extras = { note: 'x'.repeat(70_000) }))],
+    ['a type name that every object has', 'gltf-buffer', model((d) => (d.accessors[0].type = 'toString'))],
     ['shape keys', 'gltf-format', model((d) => (d.meshes[0].primitives[0].targets = [{ POSITION: 0 }]))],
     ['lights', 'gltf-extension', model((d) => (d.extensionsUsed = ['KHR_lights_punctual']))],
     ['Draco that is only mentioned', 'gltf-extension', model((d) => (d.extensionsUsed = ['KHR_draco_mesh_compression']))],
@@ -167,7 +174,7 @@ describe('safety gate: what a pack may contain', () => {
       d.images = [{ uri: dataUri(png(PACK_LIMITS.imageSide, PACK_LIMITS.imageSide)) }];
       d.samplers = [{}];
       d.textures = [{ source: 0, sampler: 0 }];
-      d.materials = [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 } }, extensions: { KHR_materials_ior: { ior: 1.4 } }, extras: { extensions: 'a note' } }];
+      d.materials = [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 } }, extensions: { KHR_materials_ior: { ior: 1.4 } }, extras: { extensions: 'a note', texture: { note: 'x' } } }];
       d.extensionsUsed = ['KHR_materials_ior'];
       part.material = 0;
     });
@@ -177,6 +184,11 @@ describe('safety gate: what a pack may contain', () => {
   it('survives a file that is nested very deeply', () => {
     const deep = new TextDecoder().decode(gltf()).replace(/^\{/, `{"nodes2":${'['.repeat(5000)}${']'.repeat(5000)},`);
     expect(inspectGltf(new TextEncoder().encode(deep), false).problems[0]?.rule).toBe('gltf-format');
+    const nested = `${'{"a":'.repeat(20_000)}1${'}'.repeat(20_000)}`;
+    for (const key of ['materials', 'extras']) {
+      const file = new TextDecoder().decode(gltf()).replace(/^\{/, `{"${key}":${key === 'extras' ? nested : `[${nested}]`},`);
+      expect(() => inspectGltf(new TextEncoder().encode(file), false)).not.toThrow();
+    }
   });
 
   it('reads a GLB with one JSON part and refuses any other layout', () => {
