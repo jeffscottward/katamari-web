@@ -1,14 +1,15 @@
 # Architecture
 
 How the code fits together, for people who want to change it. The design records of each phase have the reasons:
-[core](./architecture-phase1.md), [story](./architecture-phase2.md), [online](./architecture-phase3.md), [mods](./architecture-phase4.md).
+[core](./architecture-phase1.md), [story](./architecture-phase2.md), [online](./architecture-phase3.md), [mods](./architecture-phase4.md),
+[modules in one repository](./architecture-modules.md).
 
 ## Layers
 
 ```mermaid
 flowchart TD
-  packs[content packs: JSON + GLTF] --> schema
-  schema[schema: types, validators, safety gate] --> mods[mods: npm, .tgz, storage]
+  packs[packages/pack-* and packs/*: JSON + GLTF] --> schema
+  schema[schema: types, validators, safety gate] --> mods[mods: .tgz files, storage]
   schema --> engine
   schema --> net[net: rooms, scores, ghosts]
   controls[controls: keyboard, gamepad, touch] --> engine[engine: simulation, renderer, audio]
@@ -23,7 +24,7 @@ An arrow means "is used by". `schema` depends on nothing at run time. `mods` and
 ## Rules that hold everywhere
 
 1. **Content is data.** A new object, level, character, skin, texture set or track needs no engine change. No pack content is ever run as code.
-2. **One gate.** `validatePackFiles` in `schema` decides what a pack may contain. The `katamari-validate` command, the in-game installer and CI all call it.
+2. **One gate.** `validatePackFiles` in `schema` decides what a pack may contain. The build, `pnpm validate:packs`, the start of the game and the button for pack files all call it.
 3. **The simulation is alone.** `KatamariSimulation` runs at fixed 1/60 s steps without a screen. It takes a level, a registry and input, and does not know the
    character, the ball skin or the visual style.
 4. **One WebGL context.** Game, pause map, customizer stage and gallery pictures share one renderer.
@@ -43,23 +44,33 @@ An arrow means "is used by". `schema` depends on nothing at run time. `mods` and
 | controls | `packages/controls/src/controls.ts` |
 | rooms and transports | `packages/net/src/transport.ts`, `apps/web/worker/room-do.ts` |
 | score checks | `packages/net/src/anti-cheat.ts` |
-| installing packs | `packages/mods/src/install.ts` (decides), `apps/web/src/mods-service.ts` (stores and registers) |
+| rules for packs in this repository | `checkRepoPacks` in `packages/schema/src/node.ts` |
+| how `packs/*` get into the site | `apps/web/vite-repo-modules.ts` (build), `loadModules` in `apps/web/src/mods-service.ts` (start) |
+| pack files of a player | `packages/mods/src/install.ts` (decides), `apps/web/src/mods-service.ts` (stores and registers) |
 | gallery, editor, customizer | `apps/web/src/*-screen.ts`; each is loaded when first opened |
 | title, play, pause and results screens | `apps/web/index.html`, `apps/web/src/main.ts` |
 
-## Life of an installed pack
+## Life of a pack in `packs/`
 
-1. `preparePackInstall` downloads the npm tarball, compares its SHA-512 with npm's, unpacks only data files, runs the gate and checks levels against the known objects. It changes nothing.
+1. The build runs `checkRepoPacks`, stops when a pack breaks a rule, and writes each pack as `/assets/<id>-<hash>.tgz`.
+2. At every start `ModsService` downloads these files, runs the gate again and registers the content next to that of the core packs. Nothing is stored.
+3. When one does not load within 8 seconds, the game starts without it and the gallery says why.
+
+The four core packs in `packages/` are different only in one point: `main.ts` imports them, so they are there before the first picture is drawn.
+
+## Life of a pack file
+
+1. `preparePackInstall` unpacks only data files, runs the gate and checks levels against the known objects. It changes nothing.
 2. `ModsService` writes the files to IndexedDB and calls `game.addPack`. The registry takes the whole pack or nothing.
 3. At the next start the gate runs again on the stored files. A pack that fails is listed as switched off with the reason.
-4. A flag is set while mods load and cleared after 5 seconds or when the page closes. If it is still set at a start, the last one crashed, and mods stay off once.
+4. A flag is set while mods load and cleared after 5 seconds or when the page closes. If it is still set at a start, the last one crashed, and the player's packs stay off once.
 
 ## Tests
 
 | Command | Covers |
 |---|---|
-| `pnpm test` | schemas, every rule of the gate, installer with a stand-in npm, simulation, looks, network protocol, score checks |
-| `pnpm test:e2e` | the site in Chromium: controls, story, rooms with four clients, ghosts, installs, bad packs, editor, customizer, styles, four screen sizes |
-| `E2E_BASE_URL=https://katamari.jeffscott.world E2E_LIVE_NPM=1 pnpm test:e2e phase4` | the live site with the real npm registry |
+| `pnpm test` | schemas, every rule of the gate, pack files, the rules for `packs/`, simulation, looks, network protocol, score checks |
+| `pnpm test:e2e` | the site in Chromium: controls, story, rooms with four clients, ghosts, modules, bad packs, editor, customizer, styles, four screen sizes |
+| `E2E_BASE_URL=https://katamari.jeffscott.world pnpm test:e2e phase4` | the live site |
 
 `window.__KATAMARI__` is the handle the browser tests use.
