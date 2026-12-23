@@ -221,7 +221,7 @@ test('editor: build, undo, save, reload, play and return', async ({ page }) => {
   await page.getByTestId('editor-panel-level').click();
   await page.getByTestId('editor-name').fill('Duck Hill');
   await page.getByTestId('editor-name').blur();
-  await page.getByTestId('editor-goal').fill('20');
+  await page.getByTestId('editor-goal').fill('26');
   await page.getByTestId('editor-goal').blur();
   await expect(page.getByTestId('editor-problems')).toContainText('Ready to play. 41 objects');
   await page.getByTestId('btn-editor-save').click();

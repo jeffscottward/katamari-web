@@ -41,7 +41,7 @@ Own levels have no online rooms and no global leaderboard, because the server ca
 | `bounds` | inside of the room; the ball cannot leave it |
 | `surfaces` | boxes given by centre and size. The ball rolls on `platform`, `ramp` and `rug`; a `ramp` rises in `rampDirection`. A `wall` whose centre is inside the bounds stops the ball. `decor` is only visible |
 | `surfaces[].materialTag` | what the realistic style shows here, for example `grass`, `walnut`, `stone-path` |
-| `placements` | `objectId`, position (y is the ground under the object), `rotationY` in radians, `scaleMultiplier` |
+| `placements` | `objectId`, position (the object always rests on the surface under it, so y is ignored), `rotationY` in radians, `scaleMultiplier` |
 | `playerSpawn`, `multiplayerSpawns` | start points |
 | `story` | chapter number, briefing and closing lines |
 | `musicTrackId` | track for levels without a story block |

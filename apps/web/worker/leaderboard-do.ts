@@ -3,6 +3,11 @@ import { validateScoreSubmission } from '@jeffscottward/katamari-net';
 import { WORKER_CATALOG } from './catalog.js';
 
 const MAX_SCORE_BODY_BYTES = 140 * 1024;
+/**
+ * Stored after the level ID. Raise it when start sizes or pickup rules change: runs under other rules are
+ * not comparable, so they get a new board. Older rows stay in the table.
+ */
+const RULESET = '@r2';
 const MAX_GHOSTS_PER_LEVEL = 50;
 const MAX_SCORES_PER_LEVEL = 500;
 const BURST_WINDOW_MS = 15_000;
@@ -177,7 +182,7 @@ export class LeaderboardDurableObject {
            WHERE level_id = ?
            ORDER BY final_diameter_cm DESC, points DESC, elapsed_sec ASC
            LIMIT ?`,
-          levelId,
+          levelId + RULESET,
           limit,
         )
         .toArray();
@@ -185,7 +190,7 @@ export class LeaderboardDurableObject {
       const scores = rows.map((r, idx) => ({
         rank: idx + 1,
         id: r.id,
-        levelId: r.level_id,
+        levelId,
         nickname: r.nickname,
         characterId: r.character_id,
         finalDiameterCm: r.final_diameter_cm,
@@ -248,6 +253,7 @@ export class LeaderboardDurableObject {
       }
 
       const rec = validation.record;
+      const board = rec.levelId + RULESET;
       const id = `sc_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 8)}`;
       const createdAt = new Date().toISOString();
       const hasGhost = rec.ghost ? 1 : 0;
@@ -258,7 +264,7 @@ export class LeaderboardDurableObject {
           collected_count, easter_eggs_found, elapsed_sec, grade, mode, has_ghost, created_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         id,
-        rec.levelId,
+        board,
         rec.nickname,
         rec.characterId,
         rec.finalDiameterCm,
@@ -278,7 +284,7 @@ export class LeaderboardDurableObject {
         this.ctx.storage.sql.exec(
           `INSERT INTO ghosts (score_id, level_id, payload_json, created_at) VALUES (?, ?, ?, ?)`,
           id,
-          rec.levelId,
+          board,
           JSON.stringify(ghostToStore),
           createdAt,
         );
@@ -293,16 +299,16 @@ export class LeaderboardDurableObject {
                ORDER BY final_diameter_cm DESC, points DESC, elapsed_sec ASC
                LIMIT ?
              )`,
-          rec.levelId,
-          rec.levelId,
+          board,
+          board,
           MAX_GHOSTS_PER_LEVEL,
         );
         this.ctx.storage.sql.exec(
           `UPDATE scores SET has_ghost = 0
            WHERE level_id = ? AND has_ghost = 1
              AND id NOT IN (SELECT score_id FROM ghosts WHERE level_id = ?)`,
-          rec.levelId,
-          rec.levelId,
+          board,
+          board,
         );
         const kept = this.ctx.storage.sql
           .exec<{ score_id: string }>(`SELECT score_id FROM ghosts WHERE score_id = ?`, id)
@@ -320,8 +326,8 @@ export class LeaderboardDurableObject {
              ORDER BY final_diameter_cm DESC, points DESC, elapsed_sec ASC
              LIMIT ?
            )`,
-        rec.levelId,
-        rec.levelId,
+        board,
+        board,
         MAX_SCORES_PER_LEVEL,
       );
 
@@ -334,7 +340,7 @@ export class LeaderboardDurableObject {
                OR (final_diameter_cm = ? AND points > ?)
                OR (final_diameter_cm = ? AND points = ? AND elapsed_sec < ?)
              )`,
-          rec.levelId,
+          board,
           rec.finalDiameterCm,
           rec.finalDiameterCm,
           rec.points,

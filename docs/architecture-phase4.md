@@ -177,7 +177,7 @@ is refused with names when another pack or a saved level needs the pack; saved c
 A top-down 2D canvas for mouse and one finger. Tools: object, platform, ramp, rug, wall, start point, select, erase. Selected things
 can be moved, rotated (surfaces in 90 degree steps), resized, duplicated and deleted. Settings: name, description, room
 size, start size, goal, time, colors, music. Undo keeps 50 steps. Scatter adds random objects. Problems are shown in words on each change,
-including "goal cannot be reached", found by rolling up reachable objects from small to large with the 0.78 pickup ratio.
+including "goal cannot be reached", found by rolling up reachable objects from small to large with the default pickup ratio.
 Actions: Test play (returns to the editor), Save, Open, Copy, Delete, Export JSON, Export pack (`.tgz`), Import JSON. A copy keeps the license and names the
 original author; opening another level asks first when changes are not saved. Heights come from the surface under the
 point, with the same function the simulation uses. The simulation now treats a wall inside the room as solid; walls on the room's edge change nothing.

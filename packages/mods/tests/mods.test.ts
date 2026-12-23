@@ -225,7 +225,7 @@ describe('level drafts', () => {
     const size = Number(id.split('-')[1]);
     return Number.isFinite(size) ? ({ def: object(id, size), primitives: 1, vertices: 3 } as unknown as ObjectCost) : undefined;
   };
-  const withObjects = (ids: string[], target = 15) => {
+  const withObjects = (ids: string[], target = 25) => {
     const l = createBlankLevel('Mine');
     return { ...l, targetDiameterCm: target, placements: ids.map((objectId, i) => ({ objectId, position: [i * 0.2, 0, 0] as [number, number, number] })) };
   };
@@ -238,7 +238,7 @@ describe('level drafts', () => {
   });
   it('knows that a small ball cannot pick up a big object', () => {
     const big = withObjects(['x:o-100', 'x:o-100'], 50);
-    expect(simulateMaxDiameter(big, lookup)).toBeCloseTo(12);
+    expect(simulateMaxDiameter(big, lookup)).toBeCloseTo(24);
     expect(draftProblems(big, lookup).at(-1)?.message).toContain('cannot be reached');
   });
   it('keeps everything inside when the room shrinks', () => {

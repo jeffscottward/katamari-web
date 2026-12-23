@@ -142,16 +142,19 @@ describe('Katamari Web Phase 2 — Story Packs, Power-Ups, Exploration, Easter E
     const endDist = Math.hypot(coin.position.x - sim.position.x, coin.position.z - sim.position.z);
     expect(coin.state === 'stuck' || endDist < startDist - 0.5).toBe(true);
 
-    // Size-surge raises effective pickup threshold up to 1.0x diameter
+    // Size-surge lets the ball take an object 1.2 times its own width, which it cannot take without it.
+    const big = sim.items.find((it) => it.objectId === 'starter:donut' && it.state === 'world')!;
+    big.sizeCm = sim.diameterCm * 1.2;
+    big.radiusM = big.sizeCm / 200;
+    big.position = { ...sim.position };
+    sim.stepFixed(EMPTY_CONTROL_FRAME);
+    expect(big.state).toBe('world');
     const bloom = sim.items.find((it) => it.def.powerUp?.kind === 'size-surge')!;
     bloom.position = { ...sim.position };
     sim.stepFixed(EMPTY_CONTROL_FRAME);
-    sim.drainEvents();
-    const bigBook = sim.items.find((it) => it.objectId === 'starter:donut' && it.state === 'world')!;
-    // Donut is 11.5cm vs ~12.1cm ball (ratio 0.95 > default 0.78, allowed during size-surge!)
-    bigBook.position = { ...sim.position };
+    big.position = { ...sim.position };
     sim.stepFixed(EMPTY_CONTROL_FRAME);
-    expect(bigBook.state).toBe('stuck');
+    expect(big.state).toBe('stuck');
 
     // Turbo power-up in Chapter 2 boosts speed without self-knockoff
     const sim2 = new KatamariSimulation(STORY_LEVELS[1]!, reg);

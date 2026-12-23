@@ -2122,6 +2122,10 @@ body,
   outline: 1px solid rgba(11, 17, 32, 0.75);
 }
 
+.hud-gameplay .mp-hud-row {
+  background: none;
+}
+
 .hud-gameplay .icon-btn {
   min-height: 32px;
 }

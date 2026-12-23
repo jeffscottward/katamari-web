@@ -37,7 +37,7 @@ Phase 1 (`game-katamari-1-core`) establishes the modular foundation for all four
   - `q_new = quatFromAxisAngle(axis, angle) * q_old`
 
 ### 3.2 Size-Gated Pickup, Composite Shape & Growth
-- Collectible condition: `obj.sizeCm <= katamari.diameterCm * (obj.pickupRatioOverride ?? 0.78)`.
+- Collectible condition: `obj.sizeCm <= katamari.diameterCm * (obj.pickupRatioOverride ?? 1)`.
 - On pickup:
   - Compute local attachment offset `localPos = inv(q_katamari) * (objPos - katamariPos)` clamped to the katamari's current outer shell radius (`~0.86 * radius`) so objects embed firmly without floating.
   - Volume growth: `V_new = V_old + volumeFactor * (4/3 * π * (obj.sizeCm / 2)^3)` → `diameterCm = 2 * cbrt(3 * V_new / (4 * π))`.

@@ -13,8 +13,6 @@ import type { LevelClampBounds } from './protocol.js';
 
 export { diameterFromVolumeCm3, sphereVolumeCm3 };
 
-/** Mega Bloom (size-surge) can raise the pickup ratio up to 1.0 (see getEffectivePickupRatio). */
-
 /**
  * Generous physical rate limits used to reject obviously forged runs while never
  * rejecting real play (magnet vacuuming included):

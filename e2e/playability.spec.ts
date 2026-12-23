@@ -44,6 +44,12 @@ test('phone: one tap starts sound, pickups are audible, and no HUD panel covers 
   await expect.poll(peak, audible).toBeGreaterThan(0.02);
   await page.keyboard.up('KeyW');
 
+  // Show the multiplayer standings and a power-up too: they are hidden in a normal single-player start.
+  await page.evaluate(() => {
+    document.querySelector('#hud-mp-standings')!.classList.add('visible');
+    document.querySelector('.mp-hud-list')!.innerHTML = '<div class="mp-hud-row is-self">1. Player 24.0 cm</div>';
+    document.querySelector('#hud-powerups')!.innerHTML = '<span class="powerup-pill turbo">Turbo 8 s</span>';
+  });
   // No element of the gameplay HUD paints a dark area behind its text.
   const panels = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('#hud-gameplay *')]
