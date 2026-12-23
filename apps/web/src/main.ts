@@ -610,7 +610,10 @@ async function bootstrap(): Promise<void> {
       .map((lvl) => {
         const chapterLabel = lvl.story ? `Chapter ${lvl.story.chapter}` : 'Free Roll';
         const rawGrade = progress.bestGradeByLevel[lvl.id];
-        const bestGrade = rawGrade && rawGrade in GRADE_RANK ? rawGrade : undefined;
+        const bestGrade =
+          typeof rawGrade === 'string' && Object.hasOwn(GRADE_RANK, rawGrade)
+            ? (rawGrade as MissionGrade)
+            : undefined;
         const gradeHtml = bestGrade
           ? `<span class="mission-grade-badge">Best: ${escapeHtml(bestGrade === 'TRY_AGAIN' ? 'Try' : bestGrade)}</span>`
           : '';
