@@ -83,16 +83,16 @@ A closed gate is not a dead end: the lane holds enough to open the park, and so 
 | Zone | Opens at | Closed by | Drive test arrives with | after |
 |---|---|---|---|---|
 | Stitch Lane | start | | 30 cm | 0 s |
-| Duck Pond Park | 48 cm | flower planters | 62 cm | 13 s |
+| Duck Pond Park | 48 cm | flower planters | 57 cm | 9 s |
 | Tailor's Court (side trip) | 68 cm | traffic cones | | |
-| Market Row | 81 cm | shop boards | 125 cm | 37 s |
-| Goods Yard and square | 116 cm | ticket gates | 164 cm | 52 s |
-| Button Station | 116 cm | ramps from the square | 168 cm | 55 s |
-| School Terrace | 150 cm | school gates, north and south | 219 cm | 65 s |
+| Market Row | 81 cm | shop boards | 101 cm | 33 s |
+| Goods Yard and square | 116 cm | ticket gates | 142 cm | 47 s |
+| Button Station | 116 cm | ramps from the square | 147 cm | 50 s |
+| School Terrace | 150 cm | school gates, north and south | 198 cm | 61 s |
 | Depot Road (short cut) | 156 cm | road barriers | | |
 
-The drive test never misses the line, so a person needs longer; the goal is reached on its second lap, after 89 s.
-Gate sizes are fixed. When the drive test arrives too small, the stage needs more items before that gate.
+The drive test never misses the line, so a person needs longer; the goal is reached on its second lap, after 107 s.
+A round sign beside each gate shows the size that opens it. Gate sizes are fixed. When the drive test arrives too small, the stage needs more items before that gate.
 
 | Zone | Set pieces | Item patterns |
 |---|---|---|
@@ -105,7 +105,7 @@ Gate sizes are fixed. When the drive test arrives too small, the stage needs mor
 | School Terrace | School front, running track, goal | Class in rows, desks and chairs in a grid, hurdles |
 | Depot Road | Crossing, parked cars | Line of cones, tyres and balls |
 
-The stage has 1,288 items of 126 kinds. 94% belong to one of 130 patterns.
+The stage has 1,295 items of 126 kinds. 94% belong to one of 130 patterns.
 
 ## Stages 2 and 3 (plans only)
 

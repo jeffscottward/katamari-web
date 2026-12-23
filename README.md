@@ -30,7 +30,7 @@ Content packs. A new folder in `packs/` is in the game without any other change.
 
 | Folder | What it is |
 |---|---|
-| [`packages/pack-bundlebop`](./packages/pack-bundlebop) | the first three chapters (city, park, kids room), the Mending Crew, the quilt ball, 45 objects, three music tracks |
+| [`packages/pack-bundlebop`](./packages/pack-bundlebop) | the first three chapters (city, park, kids room), the Mending Crew, the quilt ball, 143 objects, 26 people, 41 scenery models, three music tracks |
 | [`packages/pack-starter`](./packages/pack-starter) | 30 objects, one character, five balls |
 | [`packages/pack-story`](./packages/pack-story) | chapters four to six, 18 objects, three characters |
 | [`packages/level-living-room`](./packages/level-living-room) | the free-roll level |
