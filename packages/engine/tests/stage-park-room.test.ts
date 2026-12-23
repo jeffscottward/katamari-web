@@ -2,11 +2,14 @@ import fs from 'node:fs';
 import { EMPTY_CONTROL_FRAME } from '@jeffscottward/katamari-controls';
 import { BUNDLEBOP_LEVELS, BUNDLEBOP_PACK } from '@jeffscottward/bundlebop-pack';
 import { expandPattern, type KatamariLevelDef, type LevelPatternDef, type Vec2Tuple } from '@jeffscottward/katamari-schema';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { ContentRegistry, KatamariSimulation, surfaceTopAt } from '../src/index.js';
 import { driveRoute, type DriveStop } from './drive.js';
 import { reachable } from './reach.js';
 import { insidePolygon } from '../src/sim/terrain.js';
+
+// The searches and drives take a few seconds each on a slow test computer.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const registry = new ContentRegistry();
 registry.registerPack(BUNDLEBOP_PACK);

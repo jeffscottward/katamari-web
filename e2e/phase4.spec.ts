@@ -226,6 +226,13 @@ test('editor: build, undo, save, reload, play and return', async ({ page }) => {
   await page.getByTestId('editor-goal').fill('26');
   await page.getByTestId('editor-goal').blur();
   await expect(page.getByTestId('editor-problems')).toContainText('Ready to play. 41 objects');
+  // With little growth the goal is out of reach.
+  await page.getByTestId('editor-growth').fill('0.05');
+  await page.getByTestId('editor-growth').blur();
+  await expect(page.getByTestId('editor-problems')).not.toContainText('Ready to play');
+  await page.getByTestId('editor-growth').fill('1');
+  await page.getByTestId('editor-growth').blur();
+  await expect(page.getByTestId('editor-problems')).toContainText('Ready to play. 41 objects');
   await page.getByTestId('btn-editor-save').click();
   await expect(page.getByTestId('editor-title')).toHaveText('Duck Hill');
 

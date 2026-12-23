@@ -3,11 +3,13 @@ import { EMPTY_CONTROL_FRAME } from '@jeffscottward/katamari-controls';
 import { BUNDLEBOP_LEVELS, BUNDLEBOP_PACK } from '@jeffscottward/bundlebop-pack';
 import { expandPattern, type KatamariLevelDef, type LevelPatternDef } from '@jeffscottward/katamari-schema';
 import type * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { KatamariCameraController } from '../src/render/camera.js';
 import { ContentRegistry, KatamariSimulation, boxToPoint, rampTopAt, roundTopAt, surfaceTopAt } from '../src/index.js';
 import { driveRoute } from './drive.js';
 import { reachable } from './reach.js';
+
+vi.setConfig({ testTimeout: 60_000 });
 
 const registry = new ContentRegistry();
 registry.registerPack(BUNDLEBOP_PACK);

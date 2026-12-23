@@ -120,10 +120,10 @@ The map is 68 x 56 m. The stage starts at 30 cm; the goal is 250 cm in 330 s. Th
 | Gingham Lawn | start | | 30 cm | 0 s |
 | Allotments | 50 cm | cool boxes | 58 cm | 15 s |
 | Boating Lake | 78 cm | beehives | 97 cm | 36 s |
-| Fun Fair | 112 cm | turnstiles | 121 cm | 62 s |
-| Hayloft Farm | 140 cm | hay bales | 154 cm | 78 s |
-| Rose Garden | 156 cm | road barriers | 177 cm | 92 s |
-| Bandstand Hill | 156 cm | ramp from the garden | 186 cm | 98 s |
+| Fun Fair | 112 cm | turnstiles | 125 cm | 62 s |
+| Hayloft Farm | 140 cm | hay bales | 157 cm | 83 s |
+| Rose Garden | 156 cm | road barriers | 180 cm | 97 s |
+| Bandstand Hill | 156 cm | ramp from the garden | 194 cm | 103 s |
 
 | Zone | Set pieces | Item patterns |
 |---|---|---|
@@ -137,7 +137,7 @@ The map is 68 x 56 m. The stage starts at 30 cm; the goal is 250 cm in 330 s. Th
 
 Two more gates are short cuts for later laps: from the lawn to the fair at 124 cm, and from the allotments to the hill at 172 cm.
 
-The stage has 1,460 items; 94% belong to one of 153 patterns. Eleven people live only here, for example a beekeeper, a boat captain, a showman and a clown.
+The stage has 1,457 items; 94% belong to one of 152 patterns. Eleven people live only here, for example a beekeeper, a boat captain, a showman and a clown.
 
 ## Stage 3: Pillowfort Room
 
@@ -151,7 +151,7 @@ A child's room of 40 x 36 m, seen from the floor. The stage starts at 20 cm, bec
 | Block City | 30 cm | dominoes | 33 cm | 24 s |
 | Under the Bed | 38 cm | slippers | 49 cm | 39 s |
 | Crayon Crossing | 48 cm | pencil pots | 71 cm | 51 s |
-| Homework Desk | 60 cm | books | 83 cm | 66 s |
+| Homework Desk | 60 cm | books | 82 cm | 66 s |
 | Shelf Street | 76 cm | dinosaurs | 100 cm | 90 s |
 | Pillow Fort | 96 cm | cushions | 121 cm | 103 s |
 
@@ -165,7 +165,7 @@ A child's room of 40 x 36 m, seen from the floor. The stage starts at 20 cm, bec
 | Shelf Street, +0.55 m | Bookcase with three shops | Toys, bears and books on the shelf, drums along the fence |
 | Pillow Fort, +2.1 m | Hill of cushions below a roof of blankets | Rings of cushions and bears, a feast at the top |
 
-The stage has 1,422 items; 94% belong to one of 122 patterns. Two more gates are short cuts: from the rug to the crossing at 72 cm, and from the rug to the shelf at 76 cm. The people of this stage are toys: a tin drummer, a dancer, a moon explorer, a knight, a pirate, a paper queen, a wizard and a ranger.
+The stage has 1,416 items; 94% belong to one of 121 patterns. Two more gates are short cuts: from the rug to the crossing at 72 cm, and from the rug to the shelf at 76 cm. The people of this stage are toys: a tin drummer, a dancer, a moon explorer, a knight, a pirate, a paper queen, a wizard and a ranger.
 
 ## Risks and mitigations
 

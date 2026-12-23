@@ -1,6 +1,8 @@
 import type { KatamariLevelDef } from '@jeffscottward/katamari-schema';
 import { KatamariSimulation, boxToPoint, surfaceTopAt, type ContentRegistry } from '../src/index.js';
 
+const grounds = new WeakMap<KatamariLevelDef['surfaces'], Map<number, Float32Array>>();
+
 /** Ground that a ball of one size can reach from the start, on a grid. Items that it cannot pick up are in its way. */
 export function reachable(level: KatamariLevelDef, registry: ContentRegistry, diameterCm: number): (x: number, z: number) => boolean {
   const STEP = Math.min(0.1, diameterCm / 400);
@@ -24,7 +26,14 @@ export function reachable(level: KatamariLevelDef, registry: ContentRegistry, di
       if (Math.min(c, cols - 1 - c) * STEP < r || Math.min(q, rows - 1 - q) * STEP < r) blocked[q * cols + c] = 1;
     }
   }
-  for (let q = 0; q < rows; q += 1) for (let c = 0; c < cols; c += 1) height[q * cols + c] = surfaceTopAt(still, minX + c * STEP, minZ + q * STEP).y;
+  // The ground is the same for every ball size, and measuring it takes most of the time.
+  const known = grounds.get(level.surfaces)?.get(STEP);
+  if (known) height.set(known);
+  else {
+    for (let q = 0; q < rows; q += 1) for (let c = 0; c < cols; c += 1) height[q * cols + c] = surfaceTopAt(still, minX + c * STEP, minZ + q * STEP).y;
+    if (!grounds.has(level.surfaces)) grounds.set(level.surfaces, new Map());
+    grounds.get(level.surfaces)!.set(STEP, height);
+  }
   for (const s of still) {
     // The ball passes below a wall that hangs.
     if (s.kind !== 'wall' || s.position[1] - s.size[1] / 2 > height[Math.round((s.position[2] - minZ) / STEP) * cols + Math.round((s.position[0] - minX) / STEP)]! + diameterCm / 100) continue;

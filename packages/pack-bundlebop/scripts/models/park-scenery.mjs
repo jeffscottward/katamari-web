@@ -14,7 +14,7 @@ function barn() {
   // A roof with a knee, with its ridge along Z
   for (const f of [1, -1]) k.prism([[-w / 2, 0], [w / 2, 0], [w * 0.36, 1.7], [0, 2.7], [-w * 0.36, 1.7]], 0.1, 0, 3.6, f * (d / 2 - 0.05), red, { tex: 'planks' });
   for (const s of [-1, 1]) {
-    k.box(0.14, 2.0, d + 0.9, s * w * 0.505, 3.5, 0, '#6f6a72', { rz: s * 0.56, tex: 'planks' }).box(0.14, 3.12, d + 0.9, s * w * 0.365, 5.32, 0, '#6f6a72', { rz: s * 1.23, tex: 'planks' });
+    k.box(0.14, 2.18, d + 0.9, s * w * 0.505, 3.5, 0, '#6f6a72', { rz: s * 0.56, tex: 'planks' }).box(0.14, 3.12, d + 0.9, s * w * 0.365, 5.32, 0, '#6f6a72', { rz: s * 1.23, tex: 'planks' });
     k.at(0, 0, 0, { ry: s > 0 ? 0 : Math.PI }, () => {
       k.box(3.3, 2.9, 0.1, 0, 0, d / 2, CREAM, { skip: 'k' });
       for (const x of [-0.78, 0.78]) { k.box(1.44, 2.66, 0.06, x, 0.06, d / 2 + 0.06, '#a8452f', { skip: 'k', tex: 'planks' }); k.box(0.12, 2.95, 0.05, x, 0.02, d / 2 + 0.11, CREAM, { rz: Math.sign(x) * 0.46 }); }
@@ -100,6 +100,7 @@ function fairStall(sign, stripe, wall) {
   for (const x of [-1.52, 1.52]) k.box(0.1, 1.75, 0.1, x, 0.95, 0.74, CREAM).box(0.08, 1.7, 1.5, x * 1.01, 0.95, 0, wall);
   for (let i = 0; i < 9; i++) k.box(0.4, 0.07, 2.2, -1.6 + i * 0.4, 2.72, 0.16, i % 2 ? CREAM : stripe, { rx: 0.17 }).prism([[-0.2, 0.2], [0, 0], [0.2, 0.2]], 0.04, -1.6 + i * 0.4, 2.36, 1.25, i % 2 ? CREAM : stripe);
   const letters = Math.min(0.32, 2.9 / ((sign.length * 6 - 1) / 5));
+  for (const x of [-1.2, 1.2]) k.box(0.08, 0.5, 0.08, x, 2.7, 0.46, CREAM);
   k.box(3.1, 0.52, 0.1, 0, 3.05, 0.5, GOLD).text(sign, letters, 0, 3.31 - letters / 2, 0.56, INK);
   for (let i = 0; i < 5; i++) k.ball(0.2, -1.1 + i * 0.55, 1.62, -0.56, [PINK, GOLD, TEAL, TOMATO, PLUM][i], { rings: 4, n: 7 }).ball(0.13, -1.1 + i * 0.55, 1.94, -0.54, [PINK, GOLD, TEAL, TOMATO, PLUM][i], { rings: 4, n: 6 });
   return k;

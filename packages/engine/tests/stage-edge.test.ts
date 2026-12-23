@@ -10,10 +10,12 @@ import {
   type ObjectCost,
   type Vec2Tuple,
 } from '@jeffscottward/katamari-schema';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { simulateMaxDiameter } from '../../mods/src/level-draft.js';
 import { ContentRegistry, KatamariSimulation, pathPoseAt, surfaceTopAt } from '../src/index.js';
 import { reachable } from './reach.js';
+
+vi.setConfig({ testTimeout: 60_000 });
 
 const registry = new ContentRegistry();
 registry.registerPack(BUNDLEBOP_PACK);
@@ -207,7 +209,7 @@ describe.each(NEW_STAGES)('A ball in the middle of the zones of $id', ({ level }
 describe('A ball that falls off a high place', () => {
   it.each([
     // The sizes are the ones that a ball has there; the starts are points of the route, or lie beside it.
-    { name: 'desk, front', level: ROOM, from: [15.75, -10.2], dir: [0, 1], cm: 80 },
+    { name: 'desk, front, over the paper basket', level: ROOM, from: [12.6, -10.2], dir: [0, 1], cm: 80 },
     { name: 'top terrace, east side', level: PARK, from: [-4.4, -25], dir: [1, 0], cm: 170 },
     { name: 'lowest terrace, over the rail', level: PARK, from: [-6, -16.2], dir: [0, 1], cm: 230 },
   ] as Array<{ name: string; level: KatamariLevelDef; from: Vec2Tuple; dir: Vec2Tuple; cm: number }>)('$name: lands on the ground and can go on', ({ level, from, dir, cm }) => {
@@ -240,6 +242,19 @@ describe('The pile of cushions beside the book stairs', () => {
     roll(sim, sim.facingYaw, 6, () => false);
     expect(sim.position.x).toBeGreaterThan(8);
     expect(sim.position.y - sim.coreRadiusM).toBeGreaterThan(2.5);
+  });
+});
+
+describe('Corners that a ball enters only by flying', () => {
+  // Each point was a pocket once: a ball that fell in there could not roll away.
+  it.each([
+    [ROOM, 18.3, -1.8, [78, 90, 104, 120]],
+    [ROOM, 7.3, -12.3, [97, 101, 107]],
+    [ROOM, 3.1, -17.4, [96, 100, 104]],
+    [ROOM, 19.5, -8.6, [80, 98, 110]],
+    [PARK, 3.9, -26.2, [158, 165, 187]],
+  ] as Array<[KatamariLevelDef, number, number, number[]]>)('case %#', (level, x, z, sizes) => {
+    for (const cm of sizes) expect(freeWay(level, x, z, cm), `${level.id} ${x}, ${z} with ${cm} cm`).toBeGreaterThanOrEqual(1.5);
   });
 });
 

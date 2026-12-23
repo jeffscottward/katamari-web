@@ -113,7 +113,7 @@ fence('plank-fence', -12, 12, -0.3, 12, 0.95); fence('plank-fence', 4.3, 12, 18,
 const high = { stretch: 1.6 };
 fence('hedge', -12, -14, -12, -5.9, 1.6, high); fence('hedge', 18, -14, 18, -8, 1.6, high); fence('hedge', 18, -8, 18, 12, 1); fence('hedge', 18, -28, 18, -21.2, 1); fence('hedge', 18, -16.8, 18, -14, 1); fence('hedge', -1, -14, 18, -14, 1.6, high);
 // The size signs stand at least 1 m beside the way, or the camera of a large ball looks at their back.
-sign(50, -25.2, 8.6, 0); sign(50, -18.8, 7.4, PI); sign(78, -12.7, -7.1, -PI / 2); sign(78, -11.4, -0.9, PI / 2); sign(112, -1.6, 11.3, PI); sign(140, 29.7, 12.7, 0); sign(140, 22.4, 11.3, PI); sign(156, 18.7, -15.6, PI / 2); sign(172, -22.4, -9.2, 0); sign(124, -12.8, 23.4, -PI / 2); sign(124, -11.3, 23, PI / 2);
+sign(50, -25.2, 8.6, 0); sign(50, -18.8, 7.4, PI); sign(78, -12.7, -7.1, -PI / 2); sign(78, -11.4, -0.9, PI / 2); sign(112, -1.6, 11.3, PI); sign(140, 29.7, 12.7, 0); sign(140, 22.4, 11.3, PI); sign(156, 18.7, -15.6, PI / 2); sign(172, -22.4, -9.2, 0); sign(124, -12.8, 23.4, -PI / 2);
 
 // Lawn
 put('picnic-arch', -32.6, 24.4, PI / 2); for (const z of [21.8, 27]) solid(-32.6, z, 0.4, 0.4, 3);
@@ -147,7 +147,7 @@ fence('rail-fence', 26.3, 5.5, 33.9, 5.5, 0.95); fence('rail-fence', 26.3, -2, 2
 tree('tree-round', 19.4, 10.2); tree('tree-tall', 19.4, -11); tree('tree-pink', 33, -26.8);
 // Rose garden
 put('fountain', 12, -21); solid(12, -21, 3.4, 3.4, 3); put('rose-pergola', 5, -16.2, PI / 2); for (const z of [-18.1, -14.3]) solid(5, z, 1.1, 0.24, 3);
-[['tree-pink', 2, -25.6], ['tree-pink', 5.1, -21.4], ['tree-pink', 0.4, -21]].forEach(([m, x, z]) => tree(m, x, z));
+[['tree-pink', 1, -26.4], ['tree-pink', 5.4, -21], ['tree-pink', -0.4, -20.2]].forEach(([m, x, z]) => tree(m, x, z));
 // The orchard below the top terrace is open to the south, so that a ball that falls down there gets out
 fence('hedge', -0.9, -19, 1.2, -19, 1); fence('hedge', 5.2, -19, 6, -19, 1); fence('hedge', 6, -28, 6, -19, 1);
 // Hill: a way that winds up over three terraces
@@ -277,11 +277,11 @@ scene('bandstand-hill', 'band', [['tuba-player', -21.6, -25.9, PI / 2, ADULT], [
 ring('bandstand-hill', 'band-urns', 'urn', [-21, -25.4], 2.45, 7, { startDeg: 85, sweepDeg: 215 }); row('bandstand-hill', 'summit-pinwheels', 'pinwheel', [-24.6, -23.2], [-20, -23.2], 8, { scale: 1.6 });
 scene('bandstand-hill', 'summit-picnic', [['picnic-table', -4.4, -21.6, 0.3], ['picnic-table', -6.6, -26.4, 1.2], ['picnic-dad', -5.9, -22.4, 1, ADULT], ['scout', -3, -22.6, -1, ADULT], ['scout', -3.2, -24.4, -1.2, ADULT], ['cool-box', -5, -24, 0.4, 1.2], ['kite-runner', -7, -24.4, 0, 1, loop(-3, 1, 0.9)]]);
 row('bandstand-hill', 'foot-lamps', 'town-lamp', [5.8, -18.6], [3.2, -14.6], 2); scene('bandstand-hill', 'hill-walks', [['jogger', -4, -15.4, 0, ADULT, { points: [[0, 0, 0], [-15, 0, 0]], speedMps: 1.5, style: 'walk' }], ['post-lady', -29.6, -19.2, 0, ADULT, { points: [[0, 0, 0], [14, 0, 0]], speedMps: 0.8, style: 'walk' }]]);
-ring('bandstand-hill', 'blossom-mushrooms', 'mushroom', [2, -25.6], 1.1, 10, { scale: 2 }); row('bandstand-hill', 'orchard-crates', 'lunch-crate', [-0.4, -23.6], [2.6, -23.6], 5, { scale: 1.4 }); row('bandstand-hill', 'orchard-wheelbarrows', 'wheelbarrow', [4.6, -27], [4.6, -25], 2);
+ring('bandstand-hill', 'blossom-mushrooms', 'mushroom', [1, -26.4], 1.1, 10, { scale: 2 }); row('bandstand-hill', 'orchard-crates', 'lunch-crate', [-0.4, -23.6], [2.6, -23.6], 5, { scale: 1.4 });
 
 // Things for the largest balls
-scene('gingham-lawn', 'lawn-trees', [['town-tree', -30.4, 27.2], ['town-tree', -20, 10.8], ['town-tree', -27.6, 9.8]]); scene('boating-lake', 'lake-trees', [['town-tree', -10.6, -7.6], ['town-tree', 16.8, 7.4], ['town-tree', -9, 10.8]]);
-scene('fun-fair', 'car-park', [['small-car', 32.7, 24.6, 0], ['blue-car', 32.7, 20.8, 0]]); scene('bandstand-hill', 'garden-trees', [['town-tree', 4.6, -23.2], ['town-tree', -0.2, -27]]); scene('bandstand-hill', 'hill-trees', [['town-tree', -32.4, -21.4], ['town-tree', -9.6, -27]]);
+scene('gingham-lawn', 'lawn-trees', [['town-tree', -30.4, 27.2], ['town-tree', -20, 10.8], ['town-tree', -27.6, 9.8]]); scene('boating-lake', 'lake-trees', [['town-tree', -10.9, -8.5], ['town-tree', 16.8, 7.4], ['town-tree', -9, 10.8]]);
+scene('fun-fair', 'car-park', [['small-car', 32.7, 24.6, 0], ['blue-car', 32.7, 20.8, 0]]); scene('bandstand-hill', 'garden-trees', [['town-tree', 4.7, -26.6]]); scene('bandstand-hill', 'hill-trees', [['town-tree', -32.4, -21.4], ['town-tree', -9.6, -27]]);
 
 /** Small filler between the patterns: [zone, objects, count, x0, z0, x1, z1]. These items have no pattern. */
 export const loose = [
