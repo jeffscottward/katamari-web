@@ -9,7 +9,7 @@ fs.mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch({
   channel: 'chrome',
-  args: ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
+  args: ['--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
 });
 const views = [
   { name: 'desktop', viewport: { width: 1440, height: 810 } },
@@ -24,7 +24,15 @@ for (const { name, ...options } of views) {
   await page.waitForFunction(() => Boolean(window.__KATAMARI__));
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}/${name}-menu.png` });
-  if (name === 'desktop') console.log('api:', await page.evaluate(() => Object.keys(window.__KATAMARI__).join(', ')));
+  if (name === 'desktop') {
+    // Frame times mean nothing on a software renderer, so the output names the one in use.
+    const renderer = await page.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      const info = gl?.getExtension('WEBGL_debug_renderer_info');
+      return gl && info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown';
+    });
+    console.log('renderer:', renderer);
+  }
   for (const id of ['buttonhook-city', 'picnic-park', 'pillowfort-room']) {
     await page.evaluate((levelId) => window.__KATAMARI__.startMission(levelId), `bundlebop:${id}`);
     await page.waitForTimeout(2500);
