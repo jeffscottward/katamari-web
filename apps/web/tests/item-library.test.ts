@@ -57,6 +57,38 @@ describe('item library', () => {
     expect(library.collect('i1', 'b:jam', CITY)).toBe(true);
   });
 
+  it('takes the level back only with the last item found there', () => {
+    const storage = memoryStorage();
+    const library = new ItemLibrary(storage);
+    library.collect('i1', 'b:jam', CITY);
+    library.startRun();
+    library.collect('i1', 'b:jam', PARK);
+    library.collect('i2', 'b:jam', PARK);
+    library.save();
+    library.revoke('i1');
+    expect(library.get('b:jam')).toEqual({ count: 2, stages: [CITY, PARK] });
+    library.revoke('i2');
+    library.save();
+    expect(saved(storage)).toEqual({ 'b:jam': { count: 1, stages: [CITY] } });
+    // A level that was known before this run stays.
+    library.startRun();
+    library.collect('i1', 'b:jam', CITY);
+    library.revoke('i1');
+    expect(library.get('b:jam')).toEqual({ count: 1, stages: [CITY] });
+  });
+
+  it('takes over relics from before there was a collection, once', () => {
+    const storage = memoryStorage();
+    for (let start = 0; start < 2; start += 1) {
+      const library = new ItemLibrary(storage);
+      library.addKnown(['s:egg']);
+      expect(library.get('s:egg')).toEqual({ count: 1, stages: [] });
+      expect(library.collect(`i${start}`, 's:other', CITY)).toBe(start === 0);
+      library.save();
+    }
+    expect(saved(storage)['s:egg']).toEqual({ count: 1, stages: [] });
+  });
+
   it('two open tabs keep the finds of both', () => {
     const storage = memoryStorage();
     const [a, b] = [new ItemLibrary(storage), new ItemLibrary(storage)];

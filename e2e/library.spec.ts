@@ -179,3 +179,54 @@ test('keyboard and gamepad move by row and column, and B goes back', async ({ pa
   await expect(page.getByTestId('screen-splash')).toBeVisible();
   await expect(page.getByTestId('btn-library')).toBeFocused();
 });
+
+test('the collection stays open while packs still load, and takes no picture after it is closed', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    const counter = { reads: 0 };
+    Object.assign(window, { __READS__: counter });
+    const { readPixels } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.readPixels = function (this: WebGL2RenderingContext, ...args: Parameters<typeof readPixels>) {
+      counter.reads += 1;
+      return readPixels.apply(this, args);
+    } as typeof readPixels;
+  });
+  const reads = () => page.evaluate(() => (window as unknown as { __READS__: { reads: number } }).__READS__.reads);
+  await page.route('**/assets/carnival-*.tgz', async (route) => {
+    await new Promise((done) => setTimeout(done, 3000));
+    await route.continue();
+  });
+  await page.goto('/');
+  await page.getByTestId('btn-library').click();
+  await expect(page.getByTestId('library-progress')).toBeVisible({ timeout: 10_000 * CI_SLOW });
+  const early = Number((await progress(page))!.split(' ')[2]);
+  await page.waitForFunction(() => Boolean(window.__KATAMARI__?.getScreen), undefined, { timeout: 20_000 * CI_SLOW });
+  await expect(page.getByTestId('modal-library')).toBeVisible();
+  expect(Number((await progress(page))!.split(' ')[2])).toBeGreaterThan(early);
+  // The focus is still on an item, so arrow keys and gamepad go on from there.
+  await expect(page.locator('.library-card:focus')).toHaveCount(1);
+  expect(await reads()).toBeGreaterThan(0);
+
+  await page.evaluate(() => window.__KATAMARI__!.startMission('story:sunbeam-study'));
+  await expect(page.getByTestId('modal-library')).toBeHidden();
+  await page.waitForTimeout(300);
+  const before = await reads();
+  await page.waitForTimeout(700);
+  expect(await reads()).toBe(before);
+});
+
+test('an online match goes on behind the collection, and its end shows the results', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page);
+  await page.evaluate(() => window.__KATAMARI__!.joinRoomDirect({ nickname: 'Solo', levelId: 'story:sunbeam-study', transportMode: 'edge-do' }));
+  await page.evaluate(() => window.__KATAMARI__!.startRoomMatchDirect());
+  await page.waitForFunction(() => window.__KATAMARI__!.getScreen() === 'playing', undefined, { timeout: 15_000 * CI_SLOW });
+  await page.keyboard.press('KeyP');
+  await page.getByTestId('btn-pause-library').click();
+  await expect(page.getByTestId('modal-library')).toBeVisible();
+  const since = await page.evaluate(() => window.__KATAMARI__!.getSnapshot().elapsedSec);
+  await page.waitForFunction((t) => window.__KATAMARI__!.getSnapshot().elapsedSec > t + 0.5, since);
+  await page.evaluate(() => window.__KATAMARI__!.finishMissionNow(true));
+  await expect(page.getByTestId('screen-results')).toBeVisible();
+  await expect(page.getByTestId('modal-library')).toBeHidden();
+});

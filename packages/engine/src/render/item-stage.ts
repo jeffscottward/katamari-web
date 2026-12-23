@@ -40,7 +40,10 @@ export class ItemStage {
     this.scene.add(new THREE.HemisphereLight('#ffffff', '#8a94a8', 1.9));
     const key = new THREE.DirectionalLight('#fff7ed', 2.2);
     key.position.set(2, 3, 3);
-    this.scene.add(key, this.turntable);
+    // From the player's side, so metal is not dark: there is no room to reflect.
+    const front = new THREE.DirectionalLight('#ffffff', 0.9);
+    front.position.set(-1.2, 1.6, 4);
+    this.scene.add(key, front, this.turntable);
     // A soft light disc behind the item: readable over any level without a panel.
     const disc = new THREE.CircleGeometry(1.25, 40);
     const colors = new Float32Array(disc.getAttribute('position').count * 4).fill(1);

@@ -483,14 +483,30 @@ export class KatamariSceneRenderer {
     const key = `obj::${view?.objectId}`;
     const template = this.gltfTemplateCache.get(key);
     this.itemStage.show(view, template);
+    if (view) this.styleCardItem(view.objectId, registry);
     const source = view && !template ? registry.resolveObjectGltf(view.objectId) : undefined;
     if (!source) return;
     this.loadGltfTemplate(key, source).then(
       (loaded) => {
-        if (!this.disposed) this.itemStage.ready(view!.objectId, loaded);
+        if (this.disposed) return;
+        this.itemStage.ready(view!.objectId, loaded);
+        this.styleCardItem(view!.objectId, registry);
       },
       (err: unknown) => console.warn(`Model of "${view!.objectId}" did not load`, err),
     );
+  }
+
+  /** Items of other levels get the photo look when they are first shown. */
+  private styleCardItem(objectId: string, registry: ContentRegistry): void {
+    const def = registry.getObject(objectId);
+    const model = this.itemStage.getModel(objectId);
+    if (def && model && !def.powerUp) {
+      this.styler.styleObject(model, def.sounds.sfxCategory, def.sizeCm / 100 / (def.model.scale ?? 1));
+    }
+  }
+
+  isItemAlone(): boolean {
+    return this.itemStage.alone;
   }
 
   spinItem(deltaRad: number): void {

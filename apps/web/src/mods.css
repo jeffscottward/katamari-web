@@ -341,7 +341,7 @@
 }
 .modal-library {
   background: none;
-  padding: 14px;
+  padding: 14px max(14px, env(safe-area-inset-right)) 14px max(14px, env(safe-area-inset-left));
 }
 .modal-library.active {
   display: grid;
@@ -561,7 +561,7 @@
     padding: 0;
   }
   .modal-library.active {
-    padding: 6px;
+    padding: 6px max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left));
     gap: 6px;
   }
   .library-panel {

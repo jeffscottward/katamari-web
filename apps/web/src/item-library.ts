@@ -13,8 +13,11 @@ export interface LibraryEntry {
 
 interface Change {
   objectId: string;
-  stage: Stage;
+  /** Null when the level is not known. */
+  stage: Stage | null;
   by: 1 | -1;
+  /** Takes the level out again, together with the only item found there. */
+  forgetStage?: boolean;
 }
 
 type Entries = Map<string, LibraryEntry>;
@@ -45,7 +48,7 @@ export function parseLibrary(raw: string | null): Entries {
   return entries;
 }
 
-function apply(entries: Entries, { objectId, stage, by }: Change): void {
+function apply(entries: Entries, { objectId, stage, by, forgetStage }: Change): void {
   const old = entries.get(objectId);
   const count = (old?.count ?? 0) + by;
   if (count < 1) {
@@ -53,7 +56,11 @@ function apply(entries: Entries, { objectId, stage, by }: Change): void {
     return;
   }
   const stages = old?.stages ?? [];
-  const isKnown = stages.some((s) => s.id === stage.id) || stages.length >= MAX_STAGES;
+  if (forgetStage) {
+    entries.set(objectId, { count, stages: stages.filter((s) => s.id !== stage?.id) });
+    return;
+  }
+  const isKnown = !stage || stages.some((s) => s.id === stage.id) || stages.length >= MAX_STAGES;
   entries.set(objectId, { count, stages: isKnown ? stages : [...stages, stage] });
 }
 
@@ -63,6 +70,8 @@ export class ItemLibrary {
   private unsaved: Change[] = [];
   /** Items of this run by instance: one that was knocked off and rolled up again counts once. */
   private readonly run = new Map<string, Change>();
+  /** Kinds that this run found in its level for the first time. */
+  private readonly newHere = new Set<string>();
   private failed = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -90,16 +99,18 @@ export class ItemLibrary {
 
   startRun(): void {
     this.run.clear();
+    this.newHere.clear();
   }
 
   /** Counts an item once per run. Returns true for the first one of its kind ever. */
   collect(instanceId: string, objectId: string, stage: Stage): boolean {
     if (this.run.has(instanceId)) return false;
-    const isNew = !this.entries.has(objectId);
+    const known = this.entries.get(objectId);
+    if (!known?.stages.some((s) => s.id === stage.id)) this.newHere.add(objectId);
     const change: Change = { objectId, stage, by: 1 };
     this.run.set(instanceId, change);
     this.add(change);
-    return isNew;
+    return !known;
   }
 
   /** Takes an item back that another player got first in an online room. */
@@ -107,7 +118,13 @@ export class ItemLibrary {
     const change = this.run.get(instanceId);
     if (!change) return;
     this.run.delete(instanceId);
-    this.add({ ...change, by: -1 });
+    const isLast = ![...this.run.values()].some((c) => c.objectId === change.objectId);
+    this.add({ ...change, by: -1, forgetStage: isLast && this.newHere.delete(change.objectId) });
+  }
+
+  /** Adds items that the game knew before there was a collection. Those that are already in it stay as they are. */
+  addKnown(objectIds: readonly string[]): void {
+    for (const objectId of objectIds) if (!this.entries.has(objectId)) this.add({ objectId, stage: null, by: 1 });
   }
 
   private add(change: Change): void {

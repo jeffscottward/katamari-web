@@ -18,7 +18,9 @@ export function createThumbs(game: KatamariGame, root: HTMLElement) {
       const key = `${kind}|${id}`;
       let picture = pictures.get(key);
       if (!picture) {
-        const job = queue.then(() => (sameItem(kind, id).length > 0 ? game.renderThumbnail(kind, id) : ''));
+        // A picture costs milliseconds, so none is made when the player has gone back to the game meanwhile.
+        const isWanted = () => root.getClientRects().length > 0 && sameItem(kind, id).length > 0;
+        const job = queue.then(() => (isWanted() ? game.renderThumbnail(kind, id) : ''));
         picture = job.catch(() => '');
         // One picture per frame: each reads pixels back from the GPU.
         queue = picture.then(() => new Promise(requestAnimationFrame));

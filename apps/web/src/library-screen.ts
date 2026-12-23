@@ -1,6 +1,6 @@
 import type { KatamariGame } from '@jeffscottward/katamari-engine';
 import type { KatamariObjectDef } from '@jeffscottward/katamari-schema';
-import { h } from './dom.js';
+import { h, keepFocus } from './dom.js';
 import type { ItemLibrary, Stage } from './item-library.js';
 import type { ModsService } from './mods-service.js';
 import { createThumbs } from './thumbs.js';
@@ -85,7 +85,7 @@ export function createLibraryScreen(root: HTMLElement, { game, mods, library, cl
     place();
   };
 
-  const describe = (def: KatamariObjectDef, stages: Stage[], count: number): Node[] => {
+  const describe = (def: KatamariObjectDef, stages: Stage[], count: number): Array<Node | string> => {
     // A level that was renamed shows its new name; one that is gone keeps the old one.
     const names = stages.map((s) => game.registry.getLevel(s.id)?.name ?? s.name);
     if (count === 0) {
@@ -94,7 +94,7 @@ export function createLibraryScreen(root: HTMLElement, { game, mods, library, cl
     return [
       h('h3', {}, def.name),
       h('p', {}, `${def.sizeCm} cm · collected ${count === 1 ? 'once' : `${count} times`}`),
-      h('p', {}, `Found in ${names.join(', ')}`),
+      names.length > 0 ? h('p', {}, `Found in ${names.join(', ')}`) : '',
     ];
   };
 
@@ -162,7 +162,7 @@ export function createLibraryScreen(root: HTMLElement, { game, mods, library, cl
 
   mods.onChange(() => {
     clearThumbs();
-    if (open) draw();
+    if (open) keepFocus(root, draw);
   });
 
   return {

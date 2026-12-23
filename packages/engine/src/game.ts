@@ -144,7 +144,8 @@ export class KatamariGame {
       // Always poll gamepad menu/pause/orbit actions on every RAF tick
       const uiActions = this.controls.pollUiActions(dtSec);
       this.onUiActions?.(uiActions, dtSec);
-      this.spinItem(uiActions.orbitX * 2.6 * dtSec);
+      const itemAlone = this.sceneRenderer.isItemAlone();
+      if (itemAlone) this.spinItem(uiActions.orbitX * 2.6 * dtSec);
 
       if (!this.isLoadingMission) {
         if (this.mode === 'playing') {
@@ -182,7 +183,8 @@ export class KatamariGame {
             const liveSnap = this.simulation.getSnapshot();
             this.onStateChange?.(liveSnap, events);
           }
-          if (Math.abs(uiActions.orbitX) > 0.01 || Math.abs(uiActions.orbitY) > 0.01 || uiActions.zoomDelta !== 0) {
+          const wantsOrbit = Math.abs(uiActions.orbitX) > 0.01 || Math.abs(uiActions.orbitY) > 0.01 || uiActions.zoomDelta !== 0;
+          if (wantsOrbit && !itemAlone) {
             this.sceneRenderer.automapScene.orbit(
               uiActions.orbitX * 2.1 * dtSec,
               uiActions.orbitY * 1.4 * dtSec,

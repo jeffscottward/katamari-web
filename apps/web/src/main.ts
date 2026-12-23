@@ -318,6 +318,7 @@ async function bootstrap(): Promise<void> {
   const prefs = loadPrefs();
   const progress = loadStoryProgress();
   const library = new ItemLibrary(deviceStorage());
+  library.addKnown(progress.discoveredEasterEggs.filter((id) => typeof id === 'string'));
 
   let currentScreen: ScreenId = 'splash';
   let activeModal: ModalId = 'none';
@@ -945,7 +946,7 @@ async function bootstrap(): Promise<void> {
   const setScreen = (next: ScreenId) => {
     navigation += 1;
     // An online match can end or start while the collection is open.
-    if (activeModal === 'library') setModal('none');
+    if (activeModal === 'library' && next !== currentScreen) setModal('none');
     if (next === 'splash' || next === 'select' || next === 'multiplayer' || isModScreen(next)) setTestPlay(null);
     if (isModScreen(currentScreen) && currentScreen !== next) openModScreens.get(currentScreen)?.close();
     if (currentScreen === 'playing' && next !== 'playing') {
@@ -1983,10 +1984,8 @@ async function bootstrap(): Promise<void> {
     mpRoomCodeInput.value = inviteCode;
     setScreen('multiplayer');
     mpStatusNoteEl.textContent = `Invite code ${inviteCode} ready — click Join Room!`;
-  } else if (currentScreen === 'splash') {
-    // The menu already works while mods load; do not pull the player out of what they started.
-    setScreen('splash');
   }
+  // Without an invite nothing happens here: the menu already works while mods load, and the player may be in it.
 
   window.__KATAMARI__ = {
     version: appVersion,

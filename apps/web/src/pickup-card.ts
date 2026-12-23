@@ -20,7 +20,9 @@ export class PickupCard {
     private readonly els: CardElements,
   ) {
     // The model must follow its box when the phone turns or the window changes.
-    new ResizeObserver(() => this.placeModel()).observe(document.documentElement);
+    new ResizeObserver(() => {
+      if (this.queue.current) this.placeModel();
+    }).observe(document.documentElement);
   }
 
   push(info: PickupInfo): void {
