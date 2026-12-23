@@ -1,0 +1,37 @@
+{
+  "name": "@jeffscottward/katamari-mods",
+  "version": "0.4.0",
+  "type": "module",
+  "description": "Install, store and export Katamari Web content packs from npm or .tgz files, in the browser or in Node",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@jeffscottward/katamari-schema": "workspace:*"
+  },
+  "license": "MIT",
+  "author": "Jeff Scott Ward",
+  "homepage": "https://katamari.jeffscott.world",
+  "keywords": [
+    "katamari-web",
+    "game",
+    "threejs",
+    "mods"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

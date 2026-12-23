@@ -1,12 +1,17 @@
-import type { KatamariLevelDef, KatamariObjectDef, MissionGrade } from '@katamari/schema';
+import type { KatamariLevelDef, KatamariObjectDef, MissionGrade } from '@jeffscottward/katamari-schema';
+import {
+  DEFAULT_PICKUP_RATIO,
+  DEFAULT_VOLUME_FACTOR,
+  diameterFromVolumeCm3,
+  sphereVolumeCm3,
+} from '@jeffscottward/katamari-schema';
 import type { KatamariGhostReplay } from './ghost.js';
 import { MAX_GHOST_PAYLOAD_BYTES } from './ghost.js';
 import { sanitizeNickname } from './protocol.js';
 import type { LevelClampBounds } from './protocol.js';
 
-const DEFAULT_VOLUME_FACTOR = 0.72;
-/** Mirrors DEFAULT_PICKUP_RATIO in KatamariSimulation. */
-const DEFAULT_PICKUP_RATIO = 0.78;
+export { diameterFromVolumeCm3, sphereVolumeCm3 };
+
 /** Mega Bloom (size-surge) can raise the pickup ratio up to 1.0 (see getEffectivePickupRatio). */
 const SURGE_MAX_PICKUP_RATIO = 1.0;
 
@@ -26,16 +31,6 @@ export const PATH_SLACK_M = 3;
 export const MAX_FIRST_FRAME_SEC = 0.6;
 export const MAX_FRAME_GAP_SEC = 2;
 export const ELAPSED_TOLERANCE_SEC = 2.5;
-
-export function sphereVolumeCm3(diameterCm: number): number {
-  const r = diameterCm * 0.5;
-  return (4 / 3) * Math.PI * r * r * r;
-}
-
-export function diameterFromVolumeCm3(volumeCm3: number): number {
-  const safeVol = Math.max(volumeCm3, 1);
-  return 2 * Math.cbrt((3 * safeVol) / (4 * Math.PI));
-}
 
 /**
  * Canonical mission grade calculation shared between KatamariSimulation and the Worker anti-cheat.

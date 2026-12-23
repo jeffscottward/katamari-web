@@ -13,7 +13,7 @@ import { validatePackDirectory } from '../src/node.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../../..');
 
-describe('@katamari/schema validators', () => {
+describe('@jeffscottward/katamari-schema validators', () => {
   it('validates a well-formed object definition', () => {
     const res = validateObject({
       schemaVersion: '1.0.0',
@@ -127,18 +127,18 @@ describe('@katamari/schema validators', () => {
     ).toBe(true);
   });
 
-  it('validates on-disk @katamari/pack-starter and @katamari/level-living-room directories including GLTF 2.0 files', () => {
-    const starterReport = validatePackDirectory(path.join(REPO_ROOT, 'packages/pack-starter'));
+  it('validates on-disk @jeffscottward/katamari-pack-starter and @jeffscottward/katamari-level-living-room directories including GLTF 2.0 files', () => {
+    const starterReport = validatePackDirectory(path.join(REPO_ROOT, 'packages/pack-starter'), { builtIn: true });
     expect(starterReport.valid).toBe(true);
     expect(starterReport.counts.objects).toBeGreaterThanOrEqual(28);
     expect(starterReport.counts.characters).toBe(1);
-    expect(starterReport.counts.ballSkins).toBe(1);
+    expect(starterReport.counts.ballSkins).toBe(5);
 
-    const levelReport = validatePackDirectory(path.join(REPO_ROOT, 'packages/level-living-room'));
+    const levelReport = validatePackDirectory(path.join(REPO_ROOT, 'packages/level-living-room'), { builtIn: true });
     expect(levelReport.valid).toBe(true);
     expect(levelReport.counts.levels).toBe(1);
 
-    const storyReport = validatePackDirectory(path.join(REPO_ROOT, 'packages/pack-story'));
+    const storyReport = validatePackDirectory(path.join(REPO_ROOT, 'packages/pack-story'), { builtIn: true });
     expect(storyReport.valid).toBe(true);
     expect(storyReport.counts.objects).toBe(18);
     expect(storyReport.counts.characters).toBe(3);

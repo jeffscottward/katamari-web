@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Zero-dependency local & CI HTTP + RFC 6455 WebSocket server for Katamari Web Phase 3 E2E.
- * Mirrors apps/web/worker/ APIs using the exact shared @katamari/net room state & anti-cheat validator.
+ * Mirrors apps/web/worker/ APIs using the exact shared @jeffscottward/katamari-net room state & anti-cheat validator.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -208,13 +208,27 @@ function checkRateLimit(ip) {
   return true;
 }
 
+/** The headers Cloudflare adds to every page (the `/*` block of `_headers`), so tests run under the same rules. */
+const PAGE_HEADERS = (() => {
+  const file = path.join(DIST_DIR, '_headers');
+  const block = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split(/\n\s*\n/)[0] : '';
+  return Object.fromEntries(
+    block
+      .split('\n')
+      .slice(1)
+      .map((line) => /^\s+([\w-]+):\s*(.+)$/.exec(line))
+      .filter(Boolean)
+      .map(([, name, value]) => [name.toLowerCase(), value]),
+  );
+})();
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? `${HOST}:${PORT}`}`);
 
   if (req.method === 'GET' && url.pathname === '/api/health') {
     return sendJson(res, 200, {
       ok: true,
-      version: '0.3.0',
+      version: '0.4.0',
       catalogHash: CATALOG.catalogHash,
       runtime: 'local-node-ci',
     });
@@ -323,7 +337,7 @@ const server = http.createServer(async (req, res) => {
       ? candidate
       : path.join(DIST_DIR, 'index.html');
   const ext = path.extname(filePath);
-  res.writeHead(200, { 'content-type': MIME[ext] ?? 'application/octet-stream' });
+  res.writeHead(200, { ...PAGE_HEADERS, 'content-type': MIME[ext] ?? 'application/octet-stream' });
   fs.createReadStream(filePath).pipe(res);
 });
 

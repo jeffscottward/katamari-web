@@ -1,6 +1,6 @@
 {
-  "name": "@katamari/controls",
-  "version": "0.1.0",
+  "name": "@jeffscottward/katamari-controls",
+  "version": "0.4.0",
   "type": "module",
   "description": "Unified Katamari twin-stick tank control mapper for Gamepad API, Keyboard, and Mobile Dual Touch",
   "main": "./dist/index.js",
@@ -12,10 +12,23 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "license": "MIT",
+  "author": "Jeff Scott Ward",
+  "homepage": "https://katamari.jeffscott.world",
+  "keywords": [
+    "katamari-web",
+    "game",
+    "threejs",
+    "gamepad"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

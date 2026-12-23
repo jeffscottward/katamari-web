@@ -1,6 +1,6 @@
 {
-  "name": "@katamari/schema",
-  "version": "0.1.0",
+  "name": "@jeffscottward/katamari-schema",
+  "version": "0.4.0",
   "type": "module",
   "description": "Versioned JSON Schemas, TypeScript types, and validator CLI for Katamari Web modular packs",
   "main": "./dist/index.js",
@@ -21,13 +21,27 @@
   },
   "files": [
     "dist",
+    "LICENSE",
     "schemas"
   ],
   "scripts": {
+    "generate:validators": "node scripts/generate-validators.mjs",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "dependencies": {
+  "license": "MIT",
+  "author": "Jeff Scott Ward",
+  "homepage": "https://katamari.jeffscott.world",
+  "keywords": [
+    "katamari-web",
+    "game",
+    "threejs",
+    "schema"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
     "ajv": "^8.17.1"
   }
 }

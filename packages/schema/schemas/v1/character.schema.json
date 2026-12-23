@@ -5,25 +5,138 @@
   "description": "Machine-readable definition of a playable pusher character (stiff aesthetic by default).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "id", "name", "rigStyle", "heightCm", "model", "license", "author"],
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "rigStyle",
+    "heightCm",
+    "model",
+    "license",
+    "author"
+  ],
   "properties": {
-    "schemaVersion": { "const": "1.0.0" },
-    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9:_-]{1,63}$" },
-    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
-    "rigStyle": { "type": "string", "enum": ["stiff", "articulated"] },
-    "heightCm": { "type": "number", "exclusiveMinimum": 0 },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9:_-]{1,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "rigStyle": {
+      "type": "string",
+      "enum": [
+        "stiff",
+        "articulated"
+      ]
+    },
+    "heightCm": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
     "model": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["gltf"],
+      "required": [
+        "gltf"
+      ],
       "properties": {
-        "gltf": { "type": "string", "pattern": "\\.(gltf|glb)$" },
-        "scale": { "type": "number", "exclusiveMinimum": 0 }
+        "gltf": {
+          "type": "string",
+          "pattern": "\\.(gltf|glb)$"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
       }
     },
-    "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
-    "bio": { "type": "string", "minLength": 1, "maxLength": 240 },
-    "license": { "type": "string", "minLength": 1 },
-    "author": { "type": "string", "minLength": 1 }
+    "accentColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "bio": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "customization": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional look changes applied to the named rig nodes of the model.",
+      "properties": {
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "torso": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "head": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "arms": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "legs": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        },
+        "headScale": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.6
+        },
+        "bodyScale": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.6
+        },
+        "limbScale": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 1.6
+        },
+        "accessory": {
+          "type": "string",
+          "enum": [
+            "none",
+            "party-hat",
+            "crown",
+            "top-hat",
+            "antenna",
+            "flower",
+            "headphones"
+          ]
+        },
+        "accessoryColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
+    },
+    "basedOn": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9:_-]{1,63}$",
+      "description": "ID of the character this one was customized from. Built-in IDs are used for online scores."
+    }
   }
 }

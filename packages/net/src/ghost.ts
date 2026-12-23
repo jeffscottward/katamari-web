@@ -1,4 +1,4 @@
-import type { MissionGrade, SchemaVersion } from '@katamari/schema';
+import type { MissionGrade, SchemaVersion } from '@jeffscottward/katamari-schema';
 
 /**
  * Compact 7-field ghost frame tuple sampled at 5 Hz:

@@ -13,7 +13,7 @@ fs.mkdirSync(TMP_VIDEO_DIR, { recursive: true });
 const PORT = 4179;
 const server = spawn(
   'pnpm',
-  ['--filter', '@katamari/web', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
+  ['--filter', '@jeffscottward/katamari-web', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
   { stdio: 'ignore' },
 );
 

@@ -141,10 +141,34 @@ export interface KatamariLevelDef {
   placements: LevelPlacementDef[];
   objectives?: LevelObjectiveDef[];
   story?: LevelStoryDef;
+  /** Track to play when the level has no story block. */
+  musicTrackId?: string;
+  /** npm package names of the packs whose objects this level uses. */
   packDependencies: string[];
   tags: string[];
   license: string;
   author: string;
+}
+
+export const CHARACTER_ACCESSORIES = [
+  'none',
+  'party-hat',
+  'crown',
+  'top-hat',
+  'antenna',
+  'flower',
+  'headphones',
+] as const;
+export type CharacterAccessory = (typeof CHARACTER_ACCESSORIES)[number];
+export type CharacterRegion = 'torso' | 'head' | 'arms' | 'legs';
+
+export interface CharacterCustomization {
+  colors?: Partial<Record<CharacterRegion, string>>;
+  headScale?: number;
+  bodyScale?: number;
+  limbScale?: number;
+  accessory?: CharacterAccessory;
+  accessoryColor?: string;
 }
 
 export interface KatamariCharacterDef {
@@ -159,6 +183,8 @@ export interface KatamariCharacterDef {
   };
   accentColor?: string;
   bio?: string;
+  customization?: CharacterCustomization;
+  basedOn?: string;
   license: string;
   author: string;
 }
@@ -177,7 +203,58 @@ export interface KatamariBallSkinDef {
   author: string;
 }
 
-export type PackType = 'objects' | 'levels' | 'characters' | 'ball-skins' | 'mixed';
+export interface TextureMaterialDef {
+  /** Color image path inside the pack. */
+  map: string;
+  normalMap?: string;
+  /** Size in metres of one tile on level surfaces. */
+  repeatM: number;
+  roughness: number;
+  metalness: number;
+  /** 0 shows the image color, 1 multiplies it by the model's own color. */
+  tint: number;
+}
+
+export interface KatamariTexturePackDef {
+  schemaVersion: SchemaVersion;
+  id: string;
+  name: string;
+  description?: string;
+  materials: Record<string, TextureMaterialDef>;
+  surfaces: Partial<Record<SurfaceKind, string>>;
+  materialTags?: Record<string, string>;
+  objects: Partial<Record<SfxCategory, string>>;
+  sources?: Array<{ name: string; url: string; license: string }>;
+  license: string;
+  author: string;
+}
+
+export type SynthWave = 'sine' | 'triangle' | 'square' | 'sawtooth';
+
+export interface KatamariMusicDef {
+  schemaVersion: SchemaVersion;
+  id: string;
+  title: string;
+  artist: string;
+  bpm: number;
+  stepDiv: number;
+  leadWave: SynthWave;
+  bassWave: SynthWave;
+  lead: number[];
+  bass: number[];
+  chords: number[][];
+  license: string;
+  author: string;
+}
+
+export type PackType =
+  | 'objects'
+  | 'levels'
+  | 'characters'
+  | 'ball-skins'
+  | 'texture-packs'
+  | 'music'
+  | 'mixed';
 
 export interface KatamariPackManifest {
   schemaVersion: SchemaVersion;
@@ -191,6 +268,8 @@ export interface KatamariPackManifest {
     levels?: string[];
     characters?: string[];
     ballSkins?: string[];
+    texturePacks?: string[];
+    music?: string[];
   };
   license: string;
   author: string;

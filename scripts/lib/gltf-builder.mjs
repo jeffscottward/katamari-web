@@ -246,7 +246,7 @@ export class MeshBuilder {
    * Scales & centers the mesh so its max bounding dimension equals `targetSizeM`
    * and its bottom rests cleanly at y = 0 (or centered at y = 0 if centerY = true).
    */
-  toGltf(name, targetSizeM, centerY = true, generator = '@katamari/gltf-builder') {
+  toGltf(name, targetSizeM, centerY = true, generator = '@jeffscottward/katamari-gltf-builder') {
     let minX = Infinity;
     let minY = Infinity;
     let minZ = Infinity;
@@ -420,7 +420,7 @@ function finalizeGltf(ctx, name, nodes, rootNodeIndices, generator) {
  *        ├─ LeftLeg (pivot at left hip, extends downward)
  *        └─ RightLeg (pivot at right hip, extends downward)
  */
-export function buildRiggedCharacterGltf(name, targetHeightM, spec, generator = '@katamari/gltf-builder') {
+export function buildRiggedCharacterGltf(name, targetHeightM, spec, generator = '@jeffscottward/katamari-gltf-builder') {
   // Normalized design space has total height ~1.25 units, feet at y = 0, hip at y = 0.30
   const scale = targetHeightM / 1.25;
   const ctx = createGltfPackContext();

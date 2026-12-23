@@ -1,7 +1,6 @@
 {
-  "name": "@katamari/net",
-  "version": "0.3.0",
-  "private": true,
+  "name": "@jeffscottward/katamari-net",
+  "version": "0.4.0",
   "type": "module",
   "description": "Multiplayer room protocol, WebRTC browser-as-server & Cloudflare Edge DO transports, anti-cheat score validation, and offline ghost replays",
   "main": "./dist/index.js",
@@ -17,11 +16,27 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@katamari/schema": "workspace:*"
+    "@jeffscottward/katamari-schema": "workspace:*"
   },
   "devDependencies": {
-    "@katamari/level-living-room": "workspace:*",
-    "@katamari/pack-starter": "workspace:*",
-    "@katamari/pack-story": "workspace:*"
-  }
+    "@jeffscottward/katamari-level-living-room": "workspace:*",
+    "@jeffscottward/katamari-pack-starter": "workspace:*",
+    "@jeffscottward/katamari-pack-story": "workspace:*"
+  },
+  "license": "MIT",
+  "author": "Jeff Scott Ward",
+  "homepage": "https://katamari.jeffscott.world",
+  "keywords": [
+    "katamari-web",
+    "game",
+    "threejs",
+    "multiplayer"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ]
 }

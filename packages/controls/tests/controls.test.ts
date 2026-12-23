@@ -13,7 +13,7 @@ function makeGamepad(
   return { connected: true, axes, buttons };
 }
 
-describe('@katamari/controls', () => {
+describe('@jeffscottward/katamari-controls', () => {
   it('applies radial dead-zone rescaling and suppresses stick drift', () => {
     expect(applyRadialDeadzone(0.08, -0.09)).toEqual({ x: 0, y: 0 });
     const full = applyRadialDeadzone(0, 1);

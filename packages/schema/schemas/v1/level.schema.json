@@ -25,26 +25,57 @@
     "author"
   ],
   "properties": {
-    "schemaVersion": { "const": "1.0.0" },
-    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9:_-]{1,63}$" },
-    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
-    "description": { "type": "string", "minLength": 1, "maxLength": 500 },
-    "startDiameterCm": { "type": "number", "exclusiveMinimum": 0 },
-    "targetDiameterCm": { "type": "number", "exclusiveMinimum": 0 },
-    "timeLimitSec": { "type": "integer", "minimum": 30 },
-    "rngSeed": { "type": "integer" },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9:_-]{1,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "startDiameterCm": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "targetDiameterCm": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "timeLimitSec": {
+      "type": "integer",
+      "minimum": 30
+    },
+    "rngSeed": {
+      "type": "integer"
+    },
     "playerSpawn": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["position", "yaw"],
+      "required": [
+        "position",
+        "yaw"
+      ],
       "properties": {
         "position": {
           "type": "array",
-          "items": { "type": "number" },
+          "items": {
+            "type": "number"
+          },
           "minItems": 3,
           "maxItems": 3
         },
-        "yaw": { "type": "number" }
+        "yaw": {
+          "type": "number"
+        }
       }
     },
     "multiplayerSpawns": {
@@ -52,43 +83,90 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["position", "yaw"],
+        "required": [
+          "position",
+          "yaw"
+        ],
         "properties": {
           "position": {
             "type": "array",
-            "items": { "type": "number" },
+            "items": {
+              "type": "number"
+            },
             "minItems": 3,
             "maxItems": 3
           },
-          "yaw": { "type": "number" }
+          "yaw": {
+            "type": "number"
+          }
         }
       }
     },
     "bounds": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["minX", "maxX", "minZ", "maxZ", "wallHeight"],
+      "required": [
+        "minX",
+        "maxX",
+        "minZ",
+        "maxZ",
+        "wallHeight"
+      ],
       "properties": {
-        "minX": { "type": "number" },
-        "maxX": { "type": "number" },
-        "minZ": { "type": "number" },
-        "maxZ": { "type": "number" },
-        "wallHeight": { "type": "number", "exclusiveMinimum": 0 }
+        "minX": {
+          "type": "number"
+        },
+        "maxX": {
+          "type": "number"
+        },
+        "minZ": {
+          "type": "number"
+        },
+        "maxZ": {
+          "type": "number"
+        },
+        "wallHeight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
       }
     },
-    "skyColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "skyColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
     "lighting": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ambientColor", "ambientIntensity", "sunColor", "sunIntensity", "sunPosition"],
+      "required": [
+        "ambientColor",
+        "ambientIntensity",
+        "sunColor",
+        "sunIntensity",
+        "sunPosition"
+      ],
       "properties": {
-        "ambientColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
-        "ambientIntensity": { "type": "number", "minimum": 0 },
-        "sunColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
-        "sunIntensity": { "type": "number", "minimum": 0 },
+        "ambientColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "ambientIntensity": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sunColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "sunIntensity": {
+          "type": "number",
+          "minimum": 0
+        },
         "sunPosition": {
           "type": "array",
-          "items": { "type": "number" },
+          "items": {
+            "type": "number"
+          },
           "minItems": 3,
           "maxItems": 3
         }
@@ -100,29 +178,65 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "kind", "position", "size", "color"],
+        "required": [
+          "id",
+          "kind",
+          "position",
+          "size",
+          "color"
+        ],
         "properties": {
-          "id": { "type": "string", "minLength": 1 },
-          "kind": { "type": "string", "enum": ["floor", "rug", "platform", "ramp", "wall", "decor"] },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "floor",
+              "rug",
+              "platform",
+              "ramp",
+              "wall",
+              "decor"
+            ]
+          },
           "position": {
             "type": "array",
-            "items": { "type": "number" },
+            "items": {
+              "type": "number"
+            },
             "minItems": 3,
             "maxItems": 3
           },
           "size": {
             "type": "array",
-            "items": { "type": "number", "exclusiveMinimum": 0 },
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
             "minItems": 3,
             "maxItems": 3
           },
-          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
           "rampDirection": {
             "type": "string",
-            "enum": ["+x", "-x", "+z", "-z"]
+            "enum": [
+              "+x",
+              "-x",
+              "+z",
+              "-z"
+            ]
           },
-          "climbable": { "type": "boolean" },
-          "materialTag": { "type": "string" }
+          "climbable": {
+            "type": "boolean"
+          },
+          "materialTag": {
+            "type": "string"
+          }
         }
       }
     },
@@ -132,18 +246,33 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["objectId", "position"],
+        "required": [
+          "objectId",
+          "position"
+        ],
         "properties": {
-          "instanceId": { "type": "string" },
-          "objectId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9:_-]{1,63}$" },
+          "instanceId": {
+            "type": "string"
+          },
+          "objectId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9:_-]{1,63}$"
+          },
           "position": {
             "type": "array",
-            "items": { "type": "number" },
+            "items": {
+              "type": "number"
+            },
             "minItems": 3,
             "maxItems": 3
           },
-          "rotationY": { "type": "number" },
-          "scaleMultiplier": { "type": "number", "exclusiveMinimum": 0 }
+          "rotationY": {
+            "type": "number"
+          },
+          "scaleMultiplier": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
         }
       }
     },
@@ -152,44 +281,110 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["kind", "targetValue", "label"],
+        "required": [
+          "kind",
+          "targetValue",
+          "label"
+        ],
         "properties": {
-          "kind": { "type": "string", "enum": ["diameterCm", "count", "points", "tagCount"] },
-          "targetValue": { "type": "number", "exclusiveMinimum": 0 },
-          "tag": { "type": "string" },
-          "label": { "type": "string", "minLength": 1 }
+          "kind": {
+            "type": "string",
+            "enum": [
+              "diameterCm",
+              "count",
+              "points",
+              "tagCount"
+            ]
+          },
+          "targetValue": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "tag": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
     "story": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["chapter", "order", "musicTrackId", "briefing", "successLine", "retryLine"],
+      "required": [
+        "chapter",
+        "order",
+        "musicTrackId",
+        "briefing",
+        "successLine",
+        "retryLine"
+      ],
       "properties": {
-        "chapter": { "type": "integer", "minimum": 1 },
-        "order": { "type": "integer", "minimum": 1 },
-        "musicTrackId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "chapter": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "musicTrackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
         "briefing": {
           "type": "array",
           "minItems": 1,
           "maxItems": 6,
-          "items": { "type": "string", "minLength": 1, "maxLength": 240 }
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
         },
-        "successLine": { "type": "string", "minLength": 1, "maxLength": 240 },
-        "retryLine": { "type": "string", "minLength": 1, "maxLength": 240 }
+        "successLine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "retryLine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
       }
     },
     "packDependencies": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1 },
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
       "uniqueItems": true
     },
     "tags": {
       "type": "array",
-      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" },
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+      },
       "uniqueItems": true
     },
-    "license": { "type": "string", "minLength": 1 },
-    "author": { "type": "string", "minLength": 1 }
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "musicTrackId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { LIVING_ROOM_LEVEL } from '@katamari/level-living-room';
-import { STARTER_CHARACTERS, STARTER_OBJECTS } from '@katamari/pack-starter/meta';
-import { STORY_CHARACTERS, STORY_LEVELS, STORY_OBJECTS } from '@katamari/pack-story/meta';
+import { LIVING_ROOM_LEVEL } from '@jeffscottward/katamari-level-living-room';
+import { STARTER_CHARACTERS, STARTER_OBJECTS } from '@jeffscottward/katamari-pack-starter/meta';
+import { STORY_CHARACTERS, STORY_LEVELS, STORY_OBJECTS } from '@jeffscottward/katamari-pack-story/meta';
 import {
   AuthoritativeRoomState,
   GhostOfflineStore,
@@ -59,7 +59,7 @@ function buildValidGhost(levelId: string, startDiameterCm: number, finalDiameter
   });
 }
 
-describe('@katamari/net — Protocol, Anti-Cheat & Offline Ghosts', () => {
+describe('@jeffscottward/katamari-net — Protocol, Anti-Cheat & Offline Ghosts', () => {
   it('sanitizes nicknames strictly and enforces zero-PII email rejection', () => {
     expect(sanitizeNickname('  Nova_Roller 99  ')).toEqual({ ok: true, value: 'Nova_Roller 99' });
     expect(sanitizeNickname('<script>x</script>').ok).toBe(true);

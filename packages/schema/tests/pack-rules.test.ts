@@ -1,0 +1,152 @@
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import type { KatamariLevelDef } from '../src/index.js';
+import { PACK_LIMITS, checkLevel, isSafePackPath, readImageInfo, validateMusic, validatePackFiles, validateTexturePack } from '../src/index.js';
+import type { Files, LooseGltf } from '../../mods/tests/fixtures.js';
+import { gltf, level, object, packFiles } from '../../mods/tests/fixtures.js';
+
+const SCHEMA_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/** A PNG header is enough: the gate reads the size and never decodes the picture. */
+export function png(width: number, height: number): Uint8Array {
+  const b = new Uint8Array(24);
+  const v = new DataView(b.buffer);
+  v.setUint32(0, 0x89504e47);
+  v.setUint32(4, 0x0d0a1a0a);
+  b.set(new TextEncoder().encode('IHDR'), 12);
+  v.setUint32(16, width);
+  v.setUint32(20, height);
+  return b;
+}
+const dataUri = (b: Uint8Array) => `data:image/png;base64,${Buffer.from(b).toString('base64')}`;
+
+type Change = (files: Files, set: (p: string, v: unknown) => void) => void;
+const rules = (change: Change) => {
+  const res = validatePackFiles(packFiles({ change }));
+  return res.ok ? [] : res.issues.map((i) => i.rule);
+};
+const model =
+  (change: (doc: LooseGltf) => void): Change =>
+  (_f, set) =>
+    set('models/a.gltf', gltf(change));
+
+const withTextures = (count: number, side: number): Change => (_f, set) => {
+  const materials: Record<string, unknown> = {};
+  for (let i = 0; i < count; i += 1) {
+    set(`tex/${i}.png`, png(side, side));
+    materials[`m${i}`] = { map: `tex/${i}.png`, repeatM: 1, roughness: 1, metalness: 0, tint: 1 };
+  }
+  set('styles/s.json', { schemaVersion: '1.0.0', id: 'demo:s', name: 'S', materials, surfaces: { floor: 'm0' }, objects: {}, license: 'CC0-1.0', author: 't' });
+  set('pack.json', { schemaVersion: '1.0.0', id: 'demo', name: 'D', version: '1.0.0', packType: 'texture-packs', entries: { texturePacks: ['styles/s.json'] }, license: 'CC0-1.0', author: 't', creditsFile: 'CREDITS.md' });
+};
+
+describe('safety gate: what a pack may contain', () => {
+  it('accepts a normal pack and the largest allowed values', () => {
+    expect(rules(() => {})).toEqual([]);
+    expect(rules(withTextures(2, PACK_LIMITS.imageSide))).toEqual([]);
+    expect(rules(model((d) => (d.nodes = [{ mesh: 0 }, ...Array.from({ length: PACK_LIMITS.modelNodes - 1 }, () => ({}))])))).toEqual([]);
+    expect(rules(model((d) => (d.meshes[0].primitives = Array(PACK_LIMITS.modelPrimitives).fill(d.meshes[0].primitives[0]))))).toEqual([]);
+  });
+
+  const cases: Array<[string, string, Change]> = [
+    ['a missing pack.json', 'missing-file', (f) => f.delete('pack.json')],
+    ['broken JSON', 'json', (f) => f.set('objects/a.json', new TextEncoder().encode('{oops'))],
+    ['a schema error', 'schema', (_f, set) => set('objects/a.json', object('demo:a', -1))],
+    ['a listed file that is not there', 'missing-file', (f) => f.delete('levels/l.json')],
+    ['a missing model', 'missing-file', (f) => f.delete('models/a.gltf')],
+    ['missing credits', 'missing-file', (f) => f.delete('CREDITS.md')],
+    ['a foreign ID', 'id-prefix', (_f, set) => set('objects/a.json', object('starter:coin'))],
+    ['one ID used twice', 'duplicate-id', (_f, set) => set('levels/l.json', level('demo:a', ['demo:a']))],
+    ['a model path that leaves the pack', 'path', (_f, set) => set('objects/a.json', object('demo:a', 5, { model: { gltf: '../../secret.gltf' } }))],
+    ['a model that is a web address', 'path', (_f, set) => set('objects/a.json', object('demo:a', 5, { model: { gltf: 'https://evil.example/a.gltf' } }))],
+    ['too much JSON', 'file-size', (f) => f.set('objects/a.json', new Uint8Array(PACK_LIMITS.jsonBytes + 1).fill(32))],
+    ['a model over 3 MB', 'file-size', (f) => f.set('models/a.gltf', new Uint8Array(PACK_LIMITS.modelBytes + 1))],
+    ['too many files', 'pack-size', (f) => { for (let i = 0; i <= PACK_LIMITS.files; i += 1) f.set(`x/${i}.json`, new Uint8Array()); }],
+    ['an image over the size limit', 'image-size', withTextures(1, PACK_LIMITS.imageSide + 1)],
+    ['images that need too much memory', 'image-size', withTextures(31, PACK_LIMITS.imageSide)],
+    ['a buffer that is a web address', 'gltf-external', model((d) => (d.buffers[0].uri = 'https://evil.example/a.bin'))],
+    ['an image that is a web address', 'gltf-external', model((d) => (d.images = [{ uri: 'https://evil.example/pixel.png' }]))],
+    ['an SVG image', 'image-format', model((d) => (d.images = [{ uri: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' }]))],
+    ['a huge embedded image', 'image-size', model((d) => (d.images = [{ uri: dataUri(png(20000, 20000)) }]))],
+    ['an extension that needs a decoder', 'gltf-extension', model((d) => (d.extensionsRequired = ['KHR_draco_mesh_compression']))],
+    ['GLTF 1.0', 'gltf-format', model((d) => (d.asset.version = '1.0'))],
+    ['no mesh', 'gltf-format', model((d) => { d.meshes = []; d.nodes = [{}]; })],
+    ['an accessor that reads past its buffer', 'gltf-buffer', model((d) => (d.accessors[0].count = 4))],
+    ['a view that is outside its buffer', 'gltf-buffer', model((d) => (d.bufferViews[0].byteOffset = 8))],
+    ['a negative offset', 'gltf-buffer', model((d) => (d.accessors[0].byteOffset = -4))],
+    ['nodes in a loop', 'gltf-nodes', model((d) => (d.nodes = [{ mesh: 0, children: [1] }, { children: [2] }, { children: [1] }]))],
+    ['a node that is its own child', 'gltf-nodes', model((d) => (d.nodes = [{ mesh: 0, children: [0] }]))],
+    ['too many nodes', 'gltf-size', model((d) => (d.nodes = Array.from({ length: PACK_LIMITS.modelNodes + 1 }, () => ({}))))],
+    ['too many primitives', 'gltf-size', model((d) => (d.meshes[0].primitives = Array(PACK_LIMITS.modelPrimitives + 1).fill(d.meshes[0].primitives[0])))],
+    ['too many vertices without data', 'gltf-size', model((d) => (d.accessors[0] = { componentType: 5126, count: PACK_LIMITS.modelVertices + 1, type: 'VEC3' }))],
+  ];
+  it.each(cases)('refuses %s', (_name, rule, change) => {
+    expect(rules(change)).toContain(rule);
+  });
+
+  it('names the file and gives a reason in words', () => {
+    const res = validatePackFiles(packFiles({ change: (f) => f.delete('models/a.gltf') }));
+    expect(res).toEqual({
+      ok: false,
+      issues: [{ file: 'models/a.gltf', rule: 'missing-file', message: 'the model used by objects/a.json is not in the pack' }],
+    });
+  });
+
+  it('reserves the IDs of the game', () => {
+    const files = packFiles({ id: 'starter' });
+    expect(validatePackFiles(files)).toMatchObject({ ok: false, issues: [{ rule: 'reserved-id' }] });
+    expect(validatePackFiles(files, { builtIn: true }).ok).toBe(true);
+  });
+
+  it('accepts only plain relative paths', () => {
+    for (const p of ['a.json', 'models/a-b_c.1.gltf', 'a b.json']) expect(isSafePackPath(p)).toBe(true);
+    for (const p of ['', '/a', '../a', 'a/../b', 'a//b', './a', 'a\\b', 'http://x/a', 'data:x', 'a?b', 'a#b', '%2e%2e/a']) {
+      expect(isSafePackPath(p), p).toBe(false);
+    }
+  });
+});
+
+describe('level rules', () => {
+  const lookup = () => ({ def: object('demo:a') as never, primitives: 20, vertices: 100 });
+  const check = (extra: object, count = 1) =>
+    checkLevel(level('demo:l', Array(count).fill('demo:a'), extra) as KatamariLevelDef, lookup).map((i) => i.rule);
+  it('limits number, room, time and total drawing work', () => {
+    expect(check({}, 1000)).toEqual([]);
+    expect(check({}, 1001)).toEqual(['level-size']); // 1001 objects x 20 parts
+    expect(check({}, PACK_LIMITS.levelPlacements + 1)).toEqual(['level-size']);
+    expect(check({ timeLimitSec: 3601 })).toEqual(['level-size']);
+    expect(check({ bounds: { minX: -101, maxX: 100, minZ: -5, maxZ: 5, wallHeight: 3 } })).toEqual(['level-size']);
+  });
+  it('keeps start point and objects inside the room', () => {
+    expect(check({ playerSpawn: { position: [6, 0, 0], yaw: 0 } })).toEqual(['level-layout']);
+    expect(check({ placements: [{ objectId: 'demo:a', position: [0, 1e9, 0] }] })).toEqual(['level-layout']);
+    expect(check({ placements: [{ objectId: 'demo:a', instanceId: 'x', position: [0, 0, 0] }, { objectId: 'demo:a', instanceId: 'x', position: [1, 0, 0] }] })).toEqual(['level-layout']);
+  });
+});
+
+describe('new formats', () => {
+  it('a texture pack may only use materials it defines', () => {
+    const tex = { schemaVersion: '1.0.0', id: 'demo:t', name: 'T', materials: { a: { map: 'a.png', repeatM: 1, roughness: 1, metalness: 0, tint: 0 } }, surfaces: { floor: 'a' }, objects: { wood: 'b' }, license: 'x', author: 'y' };
+    expect(validateTexturePack(tex).errors[0]?.path).toBe('/objects/wood');
+    expect(validateTexturePack({ ...tex, objects: { wood: 'a' } }).valid).toBe(true);
+  });
+  it('music is bounded note data', () => {
+    const song = { schemaVersion: '1.0.0', id: 'demo:m', title: 'M', artist: 'A', bpm: 120, stepDiv: 2, leadWave: 'sine', bassWave: 'sine', lead: [60], bass: [0], chords: [[60]], license: 'x', author: 'y' };
+    expect(validateMusic(song).valid).toBe(true);
+    for (const bad of [{ bpm: 1000 }, { lead: [200] }, { lead: Array(257).fill(60) }, { leadWave: 'custom' }, { url: 'https://x' }]) {
+      expect(validateMusic({ ...song, ...bad }).valid).toBe(false);
+    }
+  });
+  it('reads image sizes from headers only', () => {
+    expect(readImageInfo(png(3, 4))).toEqual({ mime: 'image/png', width: 3, height: 4 });
+    expect(readImageInfo(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, 0, 5, 0, 6, 0, 0]))).toEqual({ mime: 'image/jpeg', width: 6, height: 5 });
+    expect(readImageInfo(new Uint8Array([0xff, 0xd8, 0xff]))).toBeNull();
+    expect(readImageInfo(new TextEncoder().encode('<svg></svg>'))).toBeNull();
+  });
+});
+
+it('the generated validators match the schemas and need no eval', () => {
+  execFileSync(process.execPath, ['scripts/generate-validators.mjs', '--check'], { cwd: SCHEMA_ROOT });
+});

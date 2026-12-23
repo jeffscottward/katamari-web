@@ -17,43 +17,103 @@
     "creditsFile"
   ],
   "properties": {
-    "schemaVersion": { "const": "1.0.0" },
-    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$" },
-    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
-    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+    },
     "packType": {
       "type": "string",
-      "enum": ["objects", "levels", "characters", "ball-skins", "mixed"]
+      "enum": [
+        "objects",
+        "levels",
+        "characters",
+        "ball-skins",
+        "texture-packs",
+        "music",
+        "mixed"
+      ]
     },
-    "description": { "type": "string", "maxLength": 500 },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
     "entries": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "objects": {
           "type": "array",
-          "items": { "type": "string", "pattern": "\\.json$" },
+          "items": {
+            "type": "string",
+            "pattern": "\\.json$"
+          },
           "uniqueItems": true
         },
         "levels": {
           "type": "array",
-          "items": { "type": "string", "pattern": "\\.json$" },
+          "items": {
+            "type": "string",
+            "pattern": "\\.json$"
+          },
           "uniqueItems": true
         },
         "characters": {
           "type": "array",
-          "items": { "type": "string", "pattern": "\\.json$" },
+          "items": {
+            "type": "string",
+            "pattern": "\\.json$"
+          },
           "uniqueItems": true
         },
         "ballSkins": {
           "type": "array",
-          "items": { "type": "string", "pattern": "\\.json$" },
+          "items": {
+            "type": "string",
+            "pattern": "\\.json$"
+          },
+          "uniqueItems": true
+        },
+        "texturePacks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\.json$"
+          },
+          "uniqueItems": true
+        },
+        "music": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\.json$"
+          },
           "uniqueItems": true
         }
       }
     },
-    "license": { "type": "string", "minLength": 1 },
-    "author": { "type": "string", "minLength": 1 },
-    "creditsFile": { "type": "string", "minLength": 1 }
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "creditsFile": {
+      "type": "string",
+      "minLength": 1
+    }
   }
 }

@@ -38,25 +38,31 @@ importers:
 
   apps/web:
     dependencies:
-      '@katamari/controls':
+      '@jeffscottward/katamari-controls':
         specifier: workspace:*
         version: link:../../packages/controls
-      '@katamari/engine':
+      '@jeffscottward/katamari-engine':
         specifier: workspace:*
         version: link:../../packages/engine
-      '@katamari/level-living-room':
+      '@jeffscottward/katamari-level-living-room':
         specifier: workspace:*
         version: link:../../packages/level-living-room
-      '@katamari/net':
+      '@jeffscottward/katamari-mods':
+        specifier: workspace:*
+        version: link:../../packages/mods
+      '@jeffscottward/katamari-net':
         specifier: workspace:*
         version: link:../../packages/net
-      '@katamari/pack-starter':
+      '@jeffscottward/katamari-pack-realistic':
+        specifier: workspace:*
+        version: link:../../packages/pack-realistic
+      '@jeffscottward/katamari-pack-starter':
         specifier: workspace:*
         version: link:../../packages/pack-starter
-      '@katamari/pack-story':
+      '@jeffscottward/katamari-pack-story':
         specifier: workspace:*
         version: link:../../packages/pack-story
-      '@katamari/schema':
+      '@jeffscottward/katamari-schema':
         specifier: workspace:*
         version: link:../../packages/schema
     devDependencies:
@@ -68,23 +74,23 @@ importers:
 
   packages/engine:
     dependencies:
-      '@katamari/controls':
+      '@jeffscottward/katamari-controls':
         specifier: workspace:*
         version: link:../controls
-      '@katamari/schema':
+      '@jeffscottward/katamari-schema':
         specifier: workspace:*
         version: link:../schema
       three:
         specifier: ^0.175.0
         version: 0.175.0
     devDependencies:
-      '@katamari/level-living-room':
+      '@jeffscottward/katamari-level-living-room':
         specifier: workspace:*
         version: link:../level-living-room
-      '@katamari/pack-starter':
+      '@jeffscottward/katamari-pack-starter':
         specifier: workspace:*
         version: link:../pack-starter
-      '@katamari/pack-story':
+      '@jeffscottward/katamari-pack-story':
         specifier: workspace:*
         version: link:../pack-story
       '@types/three':
@@ -93,40 +99,50 @@ importers:
 
   packages/level-living-room:
     dependencies:
-      '@katamari/schema':
+      '@jeffscottward/katamari-schema':
+        specifier: workspace:*
+        version: link:../schema
+
+  packages/mods:
+    dependencies:
+      '@jeffscottward/katamari-schema':
         specifier: workspace:*
         version: link:../schema
 
   packages/net:
     dependencies:
-      '@katamari/schema':
+      '@jeffscottward/katamari-schema':
         specifier: workspace:*
         version: link:../schema
     devDependencies:
-      '@katamari/level-living-room':
+      '@jeffscottward/katamari-level-living-room':
         specifier: workspace:*
         version: link:../level-living-room
-      '@katamari/pack-starter':
+      '@jeffscottward/katamari-pack-starter':
         specifier: workspace:*
         version: link:../pack-starter
-      '@katamari/pack-story':
+      '@jeffscottward/katamari-pack-story':
         specifier: workspace:*
         version: link:../pack-story
 
+  packages/pack-carnival: {}
+
+  packages/pack-realistic: {}
+
   packages/pack-starter:
     dependencies:
-      '@katamari/schema':
+      '@jeffscottward/katamari-schema':
         specifier: workspace:*
         version: link:../schema
 
   packages/pack-story:
     dependencies:
-      '@katamari/schema':
+      '@jeffscottward/katamari-schema':
         specifier: workspace:*
         version: link:../schema
 
   packages/schema:
-    dependencies:
+    devDependencies:
       ajv:
         specifier: ^8.17.1
         version: 8.20.0
