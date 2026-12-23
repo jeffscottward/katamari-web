@@ -50,6 +50,10 @@ test('phone: one tap starts sound, pickups are audible, and no HUD panel covers 
     document.querySelector('#hud-mp-standings')!.classList.add('visible');
     document.querySelector('.mp-hud-list')!.innerHTML = '<div class="mp-hud-row is-self">1. Player 24.0 cm</div>';
     document.querySelector('#hud-powerups')!.innerHTML = '<span class="powerup-pill turbo">Turbo 8 s</span>';
+    const pop = document.createElement('div');
+    pop.className = 'vfx-pop vfx-pop-easter-egg';
+    pop.textContent = '+100 Book';
+    document.querySelector('#vfx-pop-layer')!.append(pop);
     const paints = (el: Element) => {
       const style = getComputedStyle(el);
       const alpha = Number(/rgba\(.*, ([\d.]+)\)/.exec(style.backgroundColor)?.[1] ?? 1);
@@ -62,7 +66,7 @@ test('phone: one tap starts sound, pickups are audible, and no HUD panel covers 
     const labels = [...document.querySelectorAll('#hud-gameplay *')].filter((el) =>
       el.matches('.powerup-pill, .mp-hud-row, .goal-pill, .icon-btn, .hud-toast'),
     );
-    return [...large, ...labels].filter(paints).map((el) => el.id || el.className);
+    return [...large, ...labels, ...document.querySelectorAll('.vfx-pop')].filter(paints).map((el) => el.id || el.className);
   });
   expect(panels).toEqual([]);
   expect(problems).toEqual([]);

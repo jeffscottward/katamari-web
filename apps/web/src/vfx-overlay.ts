@@ -1,3 +1,6 @@
+const MAX_LABELS = 3;
+const LINE_HEIGHT_PX = 26;
+
 /**
  * Kinetic arcade VFX overlay: floating pickup/milestone/easter-egg text pops,
  * screen-edge speed lines during Dash/Turbo, and confetti celebration bursts.
@@ -6,6 +9,7 @@ export class VfxOverlay {
   private readonly popLayer: HTMLElement;
   private readonly speedLinesEl: HTMLElement;
   private readonly confettiLayer: HTMLElement;
+  private nextLine = 0;
 
   constructor(popLayer: HTMLElement, speedLinesEl: HTMLElement, confettiLayer: HTMLElement) {
     this.popLayer = popLayer;
@@ -17,17 +21,15 @@ export class VfxOverlay {
     text: string,
     variant: 'pickup' | 'powerup' | 'easter-egg' | 'milestone' | 'knockoff' = 'pickup',
   ): void {
-    // Cap concurrent popups so rapid pickup combos never bloat the DOM
-    while (this.popLayer.childElementCount >= 6) {
+    // Rapid pickups must not hide the ball: only the newest labels stay, each on its own line
+    while (this.popLayer.childElementCount >= MAX_LABELS) {
       this.popLayer.firstElementChild?.remove();
     }
     const el = document.createElement('div');
     el.className = `vfx-pop vfx-pop-${variant}`;
     el.textContent = text;
-    const jitterX = (Math.random() - 0.5) * 90;
-    const jitterY = (Math.random() - 0.5) * 28;
-    el.style.setProperty('--vfx-x', `${jitterX.toFixed(1)}px`);
-    el.style.setProperty('--vfx-y', `${jitterY.toFixed(1)}px`);
+    el.style.setProperty('--vfx-y', `${this.nextLine * LINE_HEIGHT_PX}px`);
+    this.nextLine = (this.nextLine + 1) % MAX_LABELS;
     this.popLayer.appendChild(el);
     window.setTimeout(() => {
       el.remove();
