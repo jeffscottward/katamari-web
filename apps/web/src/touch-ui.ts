@@ -1,4 +1,4 @@
-import type { KatamariControls, Stick2D } from '@katamari/controls';
+import type { KatamariControls, Stick2D } from '@jeffscottward/katamari-controls';
 
 interface TouchStickBinding {
   el: HTMLElement;

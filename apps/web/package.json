@@ -1,6 +1,6 @@
 {
-  "name": "@katamari/web",
-  "version": "0.3.0",
+  "name": "@jeffscottward/katamari-web",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Katamari Web playable browser app (desktop, tablet, mobile) for katamari.jeffscott.world",
@@ -12,13 +12,15 @@
     "deploy:cf": "npx wrangler deploy"
   },
   "dependencies": {
-    "@katamari/controls": "workspace:*",
-    "@katamari/engine": "workspace:*",
-    "@katamari/level-living-room": "workspace:*",
-    "@katamari/net": "workspace:*",
-    "@katamari/pack-starter": "workspace:*",
-    "@katamari/pack-story": "workspace:*",
-    "@katamari/schema": "workspace:*"
+    "@jeffscottward/katamari-controls": "workspace:*",
+    "@jeffscottward/katamari-engine": "workspace:*",
+    "@jeffscottward/katamari-level-living-room": "workspace:*",
+    "@jeffscottward/katamari-mods": "workspace:*",
+    "@jeffscottward/katamari-net": "workspace:*",
+    "@jeffscottward/katamari-pack-realistic": "workspace:*",
+    "@jeffscottward/katamari-pack-starter": "workspace:*",
+    "@jeffscottward/katamari-pack-story": "workspace:*",
+    "@jeffscottward/katamari-schema": "workspace:*"
   },
   "devDependencies": {
     "vite": "^6.3.1"

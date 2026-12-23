@@ -1,7 +1,7 @@
-import { LIVING_ROOM_LEVEL } from '@katamari/level-living-room';
-import { buildLevelScoreCatalog } from '@katamari/net';
-import { STARTER_CHARACTERS, STARTER_OBJECTS } from '@katamari/pack-starter/meta';
-import { STORY_CHARACTERS, STORY_LEVELS, STORY_OBJECTS } from '@katamari/pack-story/meta';
+import { LIVING_ROOM_LEVEL } from '@jeffscottward/katamari-level-living-room';
+import { buildLevelScoreCatalog } from '@jeffscottward/katamari-net';
+import { STARTER_CHARACTERS, STARTER_OBJECTS } from '@jeffscottward/katamari-pack-starter/meta';
+import { STORY_CHARACTERS, STORY_LEVELS, STORY_OBJECTS } from '@jeffscottward/katamari-pack-story/meta';
 
 /**
  * Lightweight Worker level catalog imported strictly from metadata-only pack exports

@@ -1,0 +1,40 @@
+export function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+type Child = Node | string | null | undefined | false;
+type Props = Record<string, string | number | boolean | ((ev: Event) => void) | undefined>;
+
+/**
+ * Builds an element. Text always becomes text nodes, never HTML, so names from content packs are safe.
+ * `on...` props are event listeners, `value`, `checked` and `disabled` are set as properties, the rest as attributes.
+ */
+export function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  props: Props = {},
+  ...children: Child[]
+): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  el.append(...children.filter((c): c is Node | string => Boolean(c)));
+  for (const [key, value] of Object.entries(props)) {
+    if (value === undefined || value === false) continue;
+    if (typeof value === 'function') el.addEventListener(key.slice(2).toLowerCase(), value);
+    else if (key === 'value' || key === 'checked' || key === 'disabled') Object.assign(el, { [key]: value });
+    else el.setAttribute(key, String(value));
+  }
+  return el;
+}
+
+export function saveFile(name: string, data: Uint8Array | string, type: string): void {
+  const url = URL.createObjectURL(new Blob([data as BlobPart], { type }));
+  const a = h('a', { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

@@ -1,6 +1,7 @@
 import './style.css';
-import type { UiActionFrame } from '@katamari/controls';
-import { KatamariGame } from '@katamari/engine';
+import './mods.css';
+import type { UiActionFrame } from '@jeffscottward/katamari-controls';
+import { KatamariGame, LOW_POLY } from '@jeffscottward/katamari-engine';
 import type {
   AutomapViewState,
   ExplorationStats,
@@ -8,22 +9,37 @@ import type {
   MissionGrade,
   MissionResultSummary,
   SimulationEvent,
-} from '@katamari/engine';
-import { LIVING_ROOM_LEVEL, LIVING_ROOM_PACK } from '@katamari/level-living-room';
-import { STARTER_PACK } from '@katamari/pack-starter';
-import { STORY_LEVELS, STORY_PACK } from '@katamari/pack-story';
-import type { KatamariGhostReplay, RoomStandingEntry, RoomTransportMode } from '@katamari/net';
-import { normalizeRoomCode } from '@katamari/net';
-import type { KatamariLevelDef } from '@katamari/schema';
+} from '@jeffscottward/katamari-engine';
+import { LIVING_ROOM_LEVEL, LIVING_ROOM_PACK } from '@jeffscottward/katamari-level-living-room';
+import { STARTER_PACK } from '@jeffscottward/katamari-pack-starter';
+import { STORY_LEVELS, STORY_PACK } from '@jeffscottward/katamari-pack-story';
+import type { KatamariGhostReplay, RoomStandingEntry, RoomTransportMode } from '@jeffscottward/katamari-net';
+import { normalizeRoomCode } from '@jeffscottward/katamari-net';
+import type { KatamariLevelDef } from '@jeffscottward/katamari-schema';
+import { escapeHtml } from './dom.js';
 import { CircularMinimap } from './minimap.js';
+import type { BuiltInPack } from './mods-service.js';
+import { ModsService } from './mods-service.js';
 import type { MultiplayerViewState } from './online-controller.js';
 import { OnlineController, loadSavedNickname, saveNickname } from './online-controller.js';
+import { DEFAULT_CHARACTER_ID, loadPrefs, savePrefs } from './prefs.js';
+import { REALISTIC_PACK } from './realistic-pack.js';
+import type { AppScreen, ScreenContext } from './screen-context.js';
 import { bindDualTouchControls } from './touch-ui.js';
 import { VfxOverlay } from './vfx-overlay.js';
 
 declare const __APP_VERSION__: string;
 
-export type ScreenId = 'splash' | 'select' | 'multiplayer' | 'playing' | 'paused' | 'results';
+/** Screens that are loaded when they are first opened. */
+type ModScreenId = 'gallery' | 'editor' | 'customize';
+export type ScreenId =
+  | 'splash'
+  | 'select'
+  | 'multiplayer'
+  | 'playing'
+  | 'paused'
+  | 'results'
+  | ModScreenId;
 type ModalId = 'none' | 'options' | 'credits' | 'leaderboard';
 
 interface StoryProgressStore {
@@ -72,6 +88,20 @@ interface KatamariWindowHandle {
   }) => Promise<MultiplayerViewState>;
   startRoomMatchDirect: () => void;
   leaveRoomDirect: () => void;
+  // Phase 4 mods hooks
+  openScreen: (screen: ModScreenId, id?: string) => Promise<void>;
+  setVisualStyle: (styleId: string) => Promise<void>;
+  getModsState: () => {
+    packs: string[];
+    broken: string[];
+    levels: string[];
+    characters: string[];
+    persistent: boolean;
+    safeMode: boolean;
+    characterId: string;
+    skinId: string;
+    style: string;
+  };
 }
 
 declare global {
@@ -101,15 +131,6 @@ function formatClock(sec: number): string {
   const mins = Math.floor(clamped / 60);
   const rem = clamped % 60;
   return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
-}
-
-function escapeHtml(raw: string): string {
-  return raw
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }
 
 function safeColorHex(raw: unknown): string {
@@ -253,11 +274,14 @@ async function bootstrap(): Promise<void> {
   const trackSelectEl = mustEl<HTMLSelectElement>('opt-track-select');
   const musicPlayBtn = mustEl<HTMLButtonElement>('btn-music-play');
   const localMusicInput = mustEl<HTMLInputElement>('input-local-music');
+  const optStyleSelect = mustEl<HTMLSelectElement>('opt-visual-style');
+  const pauseEditorBtn = mustEl<HTMLButtonElement>('btn-pause-editor');
+  const resultsEditorBtn = mustEl<HTMLButtonElement>('btn-results-editor');
   const optMinimapRotateBtn = mustEl<HTMLButtonElement>('opt-minimap-rotate');
   const optTouchToggleBtn = mustEl<HTMLButtonElement>('opt-touch-toggle');
   const creditsContentEl = mustEl<HTMLDivElement>('credits-content');
 
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.3.0';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.4.0';
   versionBadgeEl.textContent = `v${appVersion}`;
 
   const minimap = new CircularMinimap(minimapCanvas);
@@ -267,14 +291,19 @@ async function bootstrap(): Promise<void> {
     mustEl('vfx-confetti-layer'),
   );
 
-  // Ordered roster: 3 Story Chapters + Sunny Living Room Free Roll
-  const allMissions: KatamariLevelDef[] = [...STORY_LEVELS, LIVING_ROOM_LEVEL];
+  // The levels the server knows: 3 story chapters + Sunny Living Room. Only these have online rooms and scores.
+  const builtInMissions: readonly KatamariLevelDef[] = [...STORY_LEVELS, LIVING_ROOM_LEVEL];
+  const isOnlineLevel = (levelId: string) => builtInMissions.some((m) => m.id === levelId);
+  const prefs = loadPrefs();
   const progress = loadStoryProgress();
 
   let currentScreen: ScreenId = 'splash';
   let activeModal: ModalId = 'none';
   let selectedLevelId: string = STORY_LEVELS[0]?.id ?? LIVING_ROOM_LEVEL.id;
-  let selectedCharacterId = 'starter:cosmic-roller';
+  let selectedCharacterId = prefs.characterId;
+  /** Level that was started from the editor, or null. */
+  let testPlayLevelId: string | null = null;
+  const openModScreens = new Map<ModScreenId, AppScreen>();
   let minimapRotateWithCamera = true;
   let userTouchOverlayPref: boolean | null = null;
   let toastTimer: number | null = null;
@@ -286,7 +315,7 @@ async function bootstrap(): Promise<void> {
   mpNicknameInput.value = currentNickname;
   resultsNickInput.value = currentNickname;
 
-  mpLevelSelect.innerHTML = allMissions
+  mpLevelSelect.innerHTML = builtInMissions
     .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${m.targetDiameterCm} cm)</option>`)
     .join('');
   mpLevelSelect.value = selectedLevelId;
@@ -576,6 +605,7 @@ async function bootstrap(): Promise<void> {
     else if (currentScreen === 'multiplayer') root = screenMultiplayer;
     else if (currentScreen === 'paused') root = screenPause;
     else if (currentScreen === 'results') root = screenResults;
+    else if (isModScreen(currentScreen)) root = modScreenEls[currentScreen];
     if (!root) return [];
     return Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled]), select, input[type="range"]')).filter(
       (el) => el.offsetParent !== null,
@@ -609,7 +639,7 @@ async function bootstrap(): Promise<void> {
         setModal('none');
       } else if (currentScreen === 'paused') {
         togglePause();
-      } else if (currentScreen === 'select' || currentScreen === 'multiplayer' || currentScreen === 'results') {
+      } else if (currentScreen === 'select' || currentScreen === 'multiplayer' || currentScreen === 'results' || isModScreen(currentScreen)) {
         setScreen('splash');
       }
       return;
@@ -654,16 +684,135 @@ async function bootstrap(): Promise<void> {
     }
   };
 
+  const builtInPacks: readonly BuiltInPack[] = [
+    { npmName: '@jeffscottward/katamari-pack-starter', bundle: STARTER_PACK },
+    { npmName: '@jeffscottward/katamari-level-living-room', bundle: LIVING_ROOM_PACK },
+    { npmName: '@jeffscottward/katamari-pack-story', bundle: STORY_PACK },
+    { npmName: '@jeffscottward/katamari-pack-realistic', bundle: REALISTIC_PACK },
+  ];
   const game = new KatamariGame({
     container: viewport,
-    packs: [STARTER_PACK, LIVING_ROOM_PACK, STORY_PACK],
+    packs: builtInPacks.map((p) => p.bundle),
     levelId: selectedLevelId,
-    characterId: selectedCharacterId,
+    // A saved character may come from a pack that is not loaded yet; it is chosen after the mods are ready.
+    characterId: DEFAULT_CHARACTER_ID,
     initialMode: 'attract',
     onStateChange: updateHud,
     onUiActions: handleUiActions,
     onAudioNotice: (msg) => showToast(msg, 'knockoff'),
   });
+
+  const mods = new ModsService(game, builtInPacks);
+
+  /** The server only knows built-in characters. A customized one plays the same, so its original is reported. */
+  const onlineCharacterId = (id: string): string => {
+    const builtIn = (c: string | undefined): c is string => {
+      const owner = c === undefined ? undefined : game.registry.getOwner('character', c);
+      return builtInPacks.some((p) => p.bundle.manifest.id === owner);
+    };
+    if (builtIn(id)) return id;
+    const base = game.registry.getCharacter(id)?.basedOn;
+    return builtIn(base) ? base : DEFAULT_CHARACTER_ID;
+  };
+
+  /** Mission list: built-in levels, then the player's own, then those of installed packs. */
+  const allMissions = (): Array<{ level: KatamariLevelDef; tag: string }> => [
+    ...builtInMissions.map((level) => ({ level, tag: level.story ? `Chapter ${level.story.chapter}` : 'Free Roll' })),
+    ...mods.levels
+      .filter((l) => game.registry.getLevel(l.id) !== undefined)
+      .map((l) => ({ level: l.level, tag: 'Your level' })),
+    ...mods.packLevels().map(({ level, packName }) => ({ level, tag: packName })),
+  ];
+
+  const chooseCharacter = async (id: string) => {
+    const known = game.registry.getCharacter(id) ? id : DEFAULT_CHARACTER_ID;
+    selectedCharacterId = known;
+    prefs.characterId = known;
+    savePrefs(prefs);
+    await game.setCharacter(known);
+  };
+  const chooseSkin = async (id: string) => {
+    await game.setBallSkin(id);
+    prefs.skinId = game.sceneRenderer.getActiveBallSkinId();
+    savePrefs(prefs);
+  };
+  const chooseStyle = async (id: string) => {
+    const failed = await game.setVisualStyle(id);
+    prefs.style = game.sceneRenderer.getVisualStyle();
+    savePrefs(prefs);
+    if (failed.length > 0) showToast(`Some textures did not load: ${failed.slice(0, 3).join(', ')}`, 'knockoff');
+    refreshStyleSelect();
+  };
+  const refreshStyleSelect = () => {
+    optStyleSelect.replaceChildren(
+      new Option('Low-poly', LOW_POLY),
+      ...game.registry.getAllTexturePacks().map((t) => new Option(t.name, t.id)),
+    );
+    optStyleSelect.value = prefs.style;
+  };
+  mods.onChange(() => {
+    // The chosen character, ball or style may have been in a pack that was removed.
+    if (!game.registry.getCharacter(prefs.characterId)) void chooseCharacter(DEFAULT_CHARACTER_ID);
+    if (!game.registry.getBallSkin(prefs.skinId)) void chooseSkin(prefs.skinId);
+    if (prefs.style !== LOW_POLY && !game.registry.getTexturePack(prefs.style)) void chooseStyle(LOW_POLY);
+    if (!allMissions().some((m) => m.level.id === selectedLevelId)) selectedLevelId = builtInMissions[0]!.id;
+    refreshStyleSelect();
+  });
+
+  const modScreenEls: Record<ModScreenId, HTMLElement> = {
+    gallery: mustEl('screen-gallery'),
+    editor: mustEl('screen-editor'),
+    customize: mustEl('screen-customize'),
+  };
+  const isModScreen = (id: ScreenId): id is ModScreenId => id in modScreenEls;
+  const playFromMenu = async (levelId: string) => {
+    game.sound.unlock();
+    await startMission(levelId, selectedCharacterId);
+  };
+  const screenContext: ScreenContext = {
+    game,
+    mods,
+    prefs,
+    toast: showToast,
+    back: () => {
+      game.sound.playUi('back');
+      setScreen('splash');
+    },
+    playLevel: playFromMenu,
+    testPlay: async (levelId) => {
+      await playFromMenu(levelId);
+      if (currentScreen === 'playing') setTestPlay(levelId);
+    },
+    openEditor: (id) => void openModScreen('editor', id),
+    openCustomizer: (id) => void openModScreen('customize', id),
+    chooseCharacter,
+    chooseSkin,
+    chooseStyle,
+  };
+  const openModScreen = async (id: ModScreenId, item?: string) => {
+    let screen = openModScreens.get(id);
+    if (!screen) {
+      try {
+        screen =
+          id === 'gallery'
+            ? (await import('./gallery-screen.js')).createGalleryScreen(modScreenEls.gallery, screenContext)
+            : id === 'editor'
+              ? (await import('./editor-screen.js')).createEditorScreen(modScreenEls.editor, screenContext)
+              : (await import('./customizer-screen.js')).createCustomizerScreen(modScreenEls.customize, screenContext);
+      } catch {
+        showToast('This screen did not load. Check your connection and try again.', 'knockoff');
+        return;
+      }
+      openModScreens.set(id, screen);
+    }
+    setScreen(id);
+    screen.open(item);
+  };
+  const setTestPlay = (levelId: string | null) => {
+    testPlayLevelId = levelId;
+    pauseEditorBtn.hidden = levelId === null;
+    resultsEditorBtn.hidden = levelId === null;
+  };
 
   const setModal = (modal: ModalId) => {
     activeModal = modal;
@@ -679,6 +828,7 @@ async function bootstrap(): Promise<void> {
   };
 
   const setScreen = (next: ScreenId) => {
+    if (isModScreen(currentScreen) && currentScreen !== next) openModScreens.get(currentScreen)?.close();
     currentScreen = next;
     appEl.dataset.screen = next;
     screenSplash.classList.toggle('active', next === 'splash');
@@ -687,8 +837,12 @@ async function bootstrap(): Promise<void> {
     hudGameplay.classList.toggle('active', next === 'playing');
     screenPause.classList.toggle('active', next === 'paused');
     screenResults.classList.toggle('active', next === 'results');
+    for (const [id, el] of Object.entries(modScreenEls)) el.classList.toggle('active', id === next);
 
-    if (next === 'splash' || next === 'select' || next === 'multiplayer') {
+    if (isModScreen(next)) {
+      vfx.clear();
+      if (next !== 'customize') game.setMode('attract');
+    } else if (next === 'splash' || next === 'select' || next === 'multiplayer') {
       vfx.clear();
       mpStandingsEl.classList.remove('visible');
       ghostPillEl.classList.remove('visible');
@@ -736,6 +890,7 @@ async function bootstrap(): Promise<void> {
       online.leaveRoom();
     }
     lastMpStandings = null;
+    setTestPlay(null);
     selectedLevelId = levelId;
     selectedCharacterId = characterId;
     setModal('none');
@@ -842,7 +997,8 @@ async function bootstrap(): Promise<void> {
   };
 
   const renderLeaderboardModal = async () => {
-    lbLevelTabsEl.innerHTML = allMissions
+    if (!isOnlineLevel(lbSelectedLevelId)) lbSelectedLevelId = builtInMissions[0]!.id;
+    lbLevelTabsEl.innerHTML = builtInMissions
       .map(
         (m) =>
           `<button type="button" class="icon-btn ${m.id === lbSelectedLevelId ? 'icon-btn-cyan' : ''}" data-lb-level="${escapeHtml(m.id)}" data-testid="lb-level-${escapeHtml(m.id)}">${escapeHtml(m.name)}</button>`,
@@ -989,11 +1145,14 @@ async function bootstrap(): Promise<void> {
   handleResultsDisplay = (summary: MissionResultSummary) => {
     lastFinishedSummary = summary;
     const finalSnap = game.getSnapshot();
-    void online.finalizeRecording(summary, finalSnap, currentNickname, selectedCharacterId);
+    void online.finalizeRecording(summary, finalSnap, currentNickname, onlineCharacterId(selectedCharacterId));
     resultsNickInput.value = currentNickname;
-    resultsSubmitStatusEl.textContent = 'Run auto-saved locally as an offline ghost. Submit to post globally!';
+    const ranked = isOnlineLevel(summary.levelId);
+    resultsSubmitStatusEl.textContent = ranked
+      ? 'Run auto-saved locally as an offline ghost. Submit to post globally!'
+      : 'Run saved on this device. Only the built-in levels have a global leaderboard.';
     resultsSubmitStatusEl.className = 'results-submit-status';
-    submitScoreBtn.disabled = false;
+    submitScoreBtn.disabled = !ranked;
 
     if (lastMpStandings && lastMpStandings.length > 0) {
       resultsMpPodiumEl.classList.add('visible');
@@ -1064,8 +1223,8 @@ async function bootstrap(): Promise<void> {
             .join('')
         : '<li>None found this run — check ramps &amp; corners!</li>';
 
-    const curIdx = allMissions.findIndex((m) => m.id === summary.levelId);
-    const nextMission = curIdx >= 0 && curIdx + 1 < allMissions.length ? allMissions[curIdx + 1] : null;
+    const curIdx = builtInMissions.findIndex((m) => m.id === summary.levelId);
+    const nextMission = curIdx >= 0 ? builtInMissions[curIdx + 1] : undefined;
     nextMissionBtn.style.display = nextMission ? 'inline-flex' : 'none';
     nextMissionBtn.dataset.nextLevelId = nextMission?.id ?? '';
 
@@ -1077,9 +1236,9 @@ async function bootstrap(): Promise<void> {
 
   // Render Story / Mission & Character Select panel
   const renderSelectScreen = () => {
-    missionListEl.innerHTML = allMissions
-      .map((lvl) => {
-        const chapterLabel = lvl.story ? `Chapter ${lvl.story.chapter}` : 'Free Roll';
+    const missions = allMissions();
+    missionListEl.innerHTML = missions
+      .map(({ level: lvl, tag: chapterLabel }) => {
         const rawGrade = progress.bestGradeByLevel[lvl.id];
         const bestGrade =
           typeof rawGrade === 'string' && Object.hasOwn(GRADE_RANK, rawGrade)
@@ -1111,10 +1270,9 @@ async function bootstrap(): Promise<void> {
       });
     }
 
-    const activeLvl = allMissions.find((m) => m.id === selectedLevelId) ?? allMissions[0]!;
-    briefingTitleEl.textContent = activeLvl.story
-      ? `Chapter ${activeLvl.story.chapter}: ${activeLvl.name}`
-      : `Free Roll: ${activeLvl.name}`;
+    const { level: activeLvl, tag: activeTag } =
+      missions.find((m) => m.level.id === selectedLevelId) ?? missions[0]!;
+    briefingTitleEl.textContent = `${activeTag}: ${activeLvl.name}`;
     const lines = activeLvl.story?.briefing ?? [activeLvl.description];
     briefingLinesEl.innerHTML = lines.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
     briefingMetaEl.textContent = `Goal: ${activeLvl.targetDiameterCm} cm · Time Limit: ${formatClock(activeLvl.timeLimitSec)} · Found Relics: ${progress.discoveredEasterEggs.length}/5`;
@@ -1140,9 +1298,8 @@ async function bootstrap(): Promise<void> {
       btn.addEventListener('click', () => {
         const id = btn.dataset.charId;
         if (!id) return;
-        selectedCharacterId = id;
         game.sound.playUi('click');
-        void game.setCharacter(id);
+        void chooseCharacter(id);
         renderSelectScreen();
       });
     }
@@ -1152,11 +1309,12 @@ async function bootstrap(): Promise<void> {
   const renderCredits = () => {
     const packs = game.registry.getPacks();
     const chars = game.registry.getAllCharacters();
-    const tracks = game.music.getPlaylist().filter((t) => t.source === 'procedural');
+    const tracks = game.music.getPlaylist().filter((t) => t.source !== 'local');
     creditsContentEl.innerHTML = `
       <div>
         <h4>IP &amp; Originality Guarantee</h4>
-        <p>100% original low-poly GLTF 2.0 models, hierarchical rigs, story cast (Grand Architect Nova &amp; Rollers), levels, procedural SFX, and Web Audio music tracks under <strong>CC0-1.0 Universal</strong>. Zero copyrighted third-party assets.</p>
+        <p>Original low-poly GLTF 2.0 models, hierarchical rigs, story cast (Grand Architect Nova &amp; Rollers), levels, procedural SFX, and Web Audio music tracks under <strong>CC0-1.0 Universal</strong>. The photos of the realistic style are CC0 textures from <strong>ambientCG.com</strong>. No assets of other games.</p>
+        <p>Packs you install name their own license and author in the gallery.</p>
       </div>
       <div>
         <h4>Installed Modular Content Packs (${packs.length})</h4>
@@ -1241,6 +1399,30 @@ async function bootstrap(): Promise<void> {
     renderCredits();
     setModal('credits');
   });
+
+  mustEl('btn-gallery').addEventListener('click', () => {
+    game.sound.playUi('click');
+    void openModScreen('gallery');
+  });
+  mustEl('btn-editor').addEventListener('click', () => {
+    game.sound.playUi('click');
+    void openModScreen('editor');
+  });
+  for (const id of ['btn-customize', 'btn-select-customize']) {
+    mustEl(id).addEventListener('click', () => {
+      game.sound.playUi('click');
+      void openModScreen('customize');
+    });
+  }
+  for (const btn of [pauseEditorBtn, resultsEditorBtn]) {
+    btn.addEventListener('click', () => {
+      const levelId = testPlayLevelId;
+      game.sound.playUi('back');
+      setTestPlay(null);
+      void openModScreen('editor', levelId ?? undefined);
+    });
+  }
+  optStyleSelect.addEventListener('change', () => void chooseStyle(optStyleSelect.value));
 
   // Select buttons
   mustEl('btn-select-back').addEventListener('click', () => {
@@ -1360,7 +1542,8 @@ async function bootstrap(): Promise<void> {
   });
   mustEl('btn-replay-mission').addEventListener('click', () => {
     game.sound.playUi('confirm');
-    void startMission(selectedLevelId, selectedCharacterId);
+    const editorLevelId = testPlayLevelId;
+    void startMission(selectedLevelId, selectedCharacterId).then(() => setTestPlay(editorLevelId));
   });
   mustEl('btn-results-select').addEventListener('click', () => {
     game.sound.playUi('click');
@@ -1402,8 +1585,8 @@ async function bootstrap(): Promise<void> {
       const st = await online.joinRoom({
         roomCode,
         nickname: currentNickname,
-        characterId: selectedCharacterId,
-        levelId: mpLevelSelect.value || selectedLevelId,
+        characterId: onlineCharacterId(selectedCharacterId),
+        levelId: mpLevelSelect.value || builtInMissions[0]!.id,
         transportMode: mode,
       });
       mpRoomCodeInput.value = st.roomCode;
@@ -1498,7 +1681,7 @@ async function bootstrap(): Promise<void> {
     const res = await online.submitGlobalScore({
       levelId: lastFinishedSummary.levelId,
       nickname: currentNickname,
-      characterId: selectedCharacterId,
+      characterId: onlineCharacterId(selectedCharacterId),
       finalDiameterCm: lastFinishedSummary.finalDiameterCm,
       points: lastFinishedSummary.points,
       collectedCount: lastFinishedSummary.collectedCount,
@@ -1590,7 +1773,7 @@ async function bootstrap(): Promise<void> {
         setModal('none');
       } else if (currentScreen === 'playing' || currentScreen === 'paused') {
         togglePause();
-      } else if (currentScreen === 'select') {
+      } else if (currentScreen === 'select' || isModScreen(currentScreen)) {
         game.sound.playUi('back');
         setScreen('splash');
       }
@@ -1629,6 +1812,17 @@ async function bootstrap(): Promise<void> {
   });
 
   await game.start();
+  await mods.init();
+  refreshStyleSelect();
+  if (!mods.safeMode) {
+    await chooseCharacter(prefs.characterId);
+    if (prefs.skinId !== game.sceneRenderer.getActiveBallSkinId()) await chooseSkin(prefs.skinId);
+    // Not awaited: the game starts in low-poly and changes when the photos have loaded.
+    if (prefs.style !== LOW_POLY) void chooseStyle(prefs.style);
+  } else {
+    selectedCharacterId = DEFAULT_CHARACTER_ID;
+    showToast('The last start did not finish, so your mods are off this time. See Gallery, Installed.', 'knockoff');
+  }
   refreshAudioUi();
   renderSelectScreen();
 
@@ -1652,10 +1846,7 @@ async function bootstrap(): Promise<void> {
     getAudioLog: () => game.sound.getAudioLog(),
     getResultsSummary: () => game.getResultsSummary(),
     startMission,
-    selectCharacter: async (charId: string) => {
-      selectedCharacterId = charId;
-      await game.setCharacter(charId);
-    },
+    selectCharacter: chooseCharacter,
     togglePause,
     orbitAutomap: (dAz: number, dEl: number, dZoom = 0) => game.orbitAutomap(dAz, dEl, dZoom),
     finishMissionNow: (force = false) => game.finishMissionNow(force),
@@ -1689,8 +1880,8 @@ async function bootstrap(): Promise<void> {
       online.joinRoom({
         roomCode: opts.roomCode,
         nickname: opts.nickname,
-        characterId: selectedCharacterId,
-        levelId: opts.levelId ?? selectedLevelId,
+        characterId: onlineCharacterId(selectedCharacterId),
+        levelId: opts.levelId ?? (isOnlineLevel(selectedLevelId) ? selectedLevelId : builtInMissions[0]!.id),
         transportMode: opts.transportMode ?? 'auto',
         p2pSignaling: opts.p2pSignaling,
         simulateP2pFailure: opts.simulateP2pFailure,
@@ -1701,6 +1892,19 @@ async function bootstrap(): Promise<void> {
       online.startRoomMatch(st.levelId, lvl?.timeLimitSec ?? 180);
     },
     leaveRoomDirect: () => online.leaveRoom(),
+    openScreen: openModScreen,
+    setVisualStyle: chooseStyle,
+    getModsState: () => ({
+      packs: mods.installed.map((p) => `${p.stored.name}@${p.stored.version}`),
+      broken: mods.broken.map((b) => b.name),
+      levels: mods.levels.map((l) => l.id),
+      characters: mods.characters.map((c) => c.id),
+      persistent: mods.persistent,
+      safeMode: mods.safeMode,
+      characterId: selectedCharacterId,
+      skinId: game.sceneRenderer.getActiveBallSkinId(),
+      style: game.sceneRenderer.getVisualStyle(),
+    }),
   };
 }
 

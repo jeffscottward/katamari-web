@@ -1,4 +1,4 @@
-import { normalizeRoomCode } from '@katamari/net';
+import { normalizeRoomCode } from '@jeffscottward/katamari-net';
 import { WORKER_CATALOG } from './catalog.js';
 import { LeaderboardDurableObject } from './leaderboard-do.js';
 import { RoomDurableObject } from './room-do.js';
@@ -48,7 +48,7 @@ export default {
       return new Response(
         JSON.stringify({
           ok: true,
-          version: '0.3.0',
+          version: '0.4.0',
           catalogHash: WORKER_CATALOG.catalogHash,
           levels: Array.from(WORKER_CATALOG.levels.keys()),
           features: ['edge-do', 'webrtc-p2p', 'leaderboard', 'ghosts'],

@@ -89,6 +89,17 @@
             >
               Global Scores &amp; Ghosts
             </button>
+            <div class="splash-menu-row splash-menu-create">
+              <button id="btn-gallery" class="menu-btn menu-btn-compact" type="button" data-testid="btn-gallery">
+                Gallery
+              </button>
+              <button id="btn-editor" class="menu-btn menu-btn-compact" type="button" data-testid="btn-editor">
+                Level Editor
+              </button>
+              <button id="btn-customize" class="menu-btn menu-btn-compact" type="button" data-testid="btn-customize">
+                Customize
+              </button>
+            </div>
             <div class="splash-menu-row">
               <button id="btn-options" class="menu-btn menu-btn-compact" type="button" data-testid="btn-options">
                 Options &amp; Music
@@ -154,6 +165,9 @@
               </div>
 
               <h3 class="section-label">2. Choose Rigged Roller</h3>
+              <button id="btn-select-customize" class="icon-btn" type="button" data-testid="btn-select-customize">
+                Customize character and ball
+              </button>
               <div id="character-list" class="character-list" data-testid="character-list"></div>
 
               <div class="select-actions">
@@ -170,6 +184,11 @@
           </div>
         </div>
       </section>
+
+      <!-- Screens for player-made and installed content; their contents are built in TypeScript -->
+      <section id="screen-gallery" class="screen-overlay screen-mods" aria-label="Gallery" data-testid="screen-gallery"></section>
+      <section id="screen-editor" class="screen-overlay screen-mods" aria-label="Level editor" data-testid="screen-editor"></section>
+      <section id="screen-customize" class="screen-overlay screen-mods screen-customize" aria-label="Customizer" data-testid="screen-customize"></section>
 
       <!-- ================================================================
            SCREEN 3: GAMEPLAY HUD + CIRCULAR MINIMAP + TOUCH CONTROLS
@@ -418,6 +437,9 @@
           <button id="btn-pause-options" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-options">
             Options &amp; Music
           </button>
+          <button id="btn-pause-editor" class="menu-btn menu-btn-compact menu-btn-cyan" type="button" hidden data-testid="btn-pause-editor">
+            Back to editor
+          </button>
           <button id="btn-pause-select" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-select">
             Missions
           </button>
@@ -516,6 +538,9 @@
             <button id="btn-replay-mission" class="menu-btn" type="button" data-testid="btn-replay-mission">
               Replay
             </button>
+            <button id="btn-results-editor" class="menu-btn menu-btn-cyan" type="button" hidden data-testid="btn-results-editor">
+              Back to editor
+            </button>
             <button id="btn-results-select" class="menu-btn" type="button" data-testid="btn-results-select">
               Mission Select
             </button>
@@ -589,6 +614,10 @@
           </div>
 
           <div class="options-group">
+            <label class="option-row">
+              <span>Visual style</span>
+              <select id="opt-visual-style" class="opt-select" data-testid="opt-visual-style"></select>
+            </label>
             <label class="option-row">
               <span>Circular Minimap Rotation</span>
               <button id="opt-minimap-rotate" class="icon-btn" type="button" data-testid="opt-minimap-rotate">
@@ -812,7 +841,7 @@
       </section>
 
       <!-- Bottom-Corner Version Label (always visible, clear of sticks & minimap) -->
-      <div id="version-badge" class="version-badge" data-testid="version-badge">v0.3.0</div>
+      <div id="version-badge" class="version-badge" data-testid="version-badge">v0.4.0</div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

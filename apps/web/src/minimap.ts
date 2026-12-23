@@ -1,5 +1,5 @@
-import type { ExplorationGrid, KatamariSnapshot, WorldItemState } from '@katamari/engine';
-import { projectWorldToRadar } from '@katamari/engine';
+import type { ExplorationGrid, KatamariSnapshot, WorldItemState } from '@jeffscottward/katamari-engine';
+import { projectWorldToRadar } from '@jeffscottward/katamari-engine';
 
 export interface MinimapBlipPoint {
   x: number;

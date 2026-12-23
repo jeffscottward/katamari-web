@@ -142,9 +142,9 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await page.goto('/');
     await waitForAppReady(page);
 
-    // 1. Splash Screen + version badge v0.3.0
+    // 1. Splash Screen + version badge v0.4.0
     await expect(page.getByTestId('screen-splash')).toBeVisible();
-    await expect(page.getByTestId('version-badge')).toHaveText(/^v0\.3\.\d+/);
+    await expect(page.getByTestId('version-badge')).toHaveText(/^v0\.4\.\d+/);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase2-splash-desktop.png') });
 
     // Check Options, Local Music Loader, and Credits modals from Splash

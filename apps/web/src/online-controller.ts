@@ -9,7 +9,7 @@ import type {
   RoomTransportMode,
   ScoreSubmissionInput,
   TransportStats,
-} from '@katamari/net';
+} from '@jeffscottward/katamari-net';
 import {
   GhostOfflineStore,
   GhostPlayer,
@@ -19,8 +19,8 @@ import {
   generateRoomCode,
   normalizeRoomCode,
   sanitizeNickname,
-} from '@katamari/net';
-import type { GhostVisualState, KatamariSnapshot, MissionResultSummary, RemotePlayerVisualState } from '@katamari/engine';
+} from '@jeffscottward/katamari-net';
+import type { GhostVisualState, KatamariSnapshot, MissionResultSummary, RemotePlayerVisualState } from '@jeffscottward/katamari-engine';
 
 const NICKNAME_KEY = 'katamari:nickname:v1';
 

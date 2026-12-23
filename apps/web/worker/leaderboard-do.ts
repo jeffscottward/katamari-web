@@ -1,5 +1,5 @@
-import type { ScoreSubmissionInput } from '@katamari/net';
-import { validateScoreSubmission } from '@katamari/net';
+import type { ScoreSubmissionInput } from '@jeffscottward/katamari-net';
+import { validateScoreSubmission } from '@jeffscottward/katamari-net';
 import { WORKER_CATALOG } from './catalog.js';
 
 const MAX_SCORE_BODY_BYTES = 140 * 1024;

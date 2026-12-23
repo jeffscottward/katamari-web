@@ -3,14 +3,14 @@ import type {
   PersistedRoomMeta,
   RoomPlayerSummary,
   RoomToClientMessage,
-} from '@katamari/net';
+} from '@jeffscottward/katamari-net';
 import {
   AuthoritativeRoomState,
   MAX_WS_FRAME_BYTES,
   PROTOCOL_VERSION,
   defaultPose,
   sanitizeNickname,
-} from '@katamari/net';
+} from '@jeffscottward/katamari-net';
 import { WORKER_CATALOG } from './catalog.js';
 
 interface RoomSocketAttachment {

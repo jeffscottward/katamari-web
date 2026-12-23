@@ -2036,7 +2036,22 @@ body,
     padding: 14px 18px;
   }
 
-  .splash-emblem {
+  .splash-emblem,
+  .splash-hint,
+  .splash-subtitle {
     display: none;
+  }
+
+  .splash-card {
+    width: min(620px, 100%);
+  }
+
+  .splash-menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .splash-menu-row {
+    grid-column: 1 / -1;
   }
 }
