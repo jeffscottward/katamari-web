@@ -2,7 +2,6 @@ import type { ContentPackBundle, GltfAssetSource, KatamariGame } from '@jeffscot
 import type {
   InstallEnv,
   InstalledPack,
-  InstallSource,
   ModStore,
   StoredCharacter,
   StoredLevel,
@@ -12,10 +11,10 @@ import {
   PackError,
   checkPackLevels,
   draftProblems,
-  fetchPack,
   findDependents,
   openModStore,
   preparePackInstall,
+  readTgz,
   recheckStoredPack,
 } from '@jeffscottward/katamari-mods';
 import type {
@@ -26,7 +25,13 @@ import type {
   ObjectCost,
   ValidPack,
 } from '@jeffscottward/katamari-schema';
-import { inspectGltf, objectLookup, validateCharacter, validateLevel } from '@jeffscottward/katamari-schema';
+import {
+  inspectGltf,
+  objectLookup,
+  validateCharacter,
+  validateLevel,
+  validatePackFiles,
+} from '@jeffscottward/katamari-schema';
 
 /** Registry owner of the levels and characters the player made. */
 const LOCAL = 'local';
@@ -35,15 +40,27 @@ const LOADING_FLAG = 'katamari:mods-loading:';
 /** Held by one tab at a time while it changes stored content. */
 const STORE_LOCK = 'katamari-mods';
 
+/** How long the start waits for the packs of the game that are separate files. */
+const MODULE_TIMEOUT_MS = 8_000;
+
+/** A pack that is part of the game. `folder` is its place in the repository. */
 export interface BuiltInPack {
-  npmName: string;
+  folder: string;
+  packageName: string;
   bundle: ContentPackBundle;
+}
+
+/** A folder of packs/ in the repository. The build lists them (vite-repo-modules.ts). `id` is also the folder name. */
+export interface RepoModule {
+  id: string;
+  packageName: string;
+  title: string;
+  url: string;
 }
 
 export interface BrokenPack {
   name: string;
   version: string;
-  source: 'npm' | 'file';
   error: PackError;
 }
 
@@ -74,7 +91,6 @@ function modelBytes(source: GltfAssetSource): Uint8Array {
   return source instanceof Uint8Array ? source : new TextEncoder().encode(JSON.stringify(source));
 }
 
-/** Everything the player adds to the game: installed packs, own levels and own characters. */
 /** Another tab saved this level after it was opened here. */
 export class SaveConflictError extends Error {
   constructor() {
@@ -82,7 +98,11 @@ export class SaveConflictError extends Error {
   }
 }
 
+/** The packs of the game, and what the player adds: pack files, own levels and own characters. */
 export class ModsService {
+  /** Core packs first, then the module packs that loaded. */
+  readonly builtIns: BuiltInPack[];
+  readonly failedModules: Array<{ module: RepoModule; error: PackError }> = [];
   readonly installed: InstalledPack[] = [];
   readonly broken: BrokenPack[] = [];
   readonly levels: StoredLevel[] = [];
@@ -91,11 +111,10 @@ export class ModsService {
   safeMode = false;
   /** In safe mode: saved characters that were left out, so the player can delete a bad one. */
   readonly leftOutCharacters: StoredCharacter[] = [];
-  /** npm names the game refuses. Filled when the gallery opens and before each install. */
-  blocked: ReadonlySet<string> = new Set();
 
   private readonly game: KatamariGame;
-  private readonly builtIns: readonly BuiltInPack[];
+  private readonly coreCount: number;
+  private readonly modules: readonly RepoModule[];
   private readonly builtInObjects = new Map<string, ObjectCost>();
   private readonly blobUrls = new Map<string, string[]>();
   private readonly listeners = new Set<() => void>();
@@ -108,16 +127,26 @@ export class ModsService {
   private readonly tabId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   private busy: Promise<unknown> = Promise.resolve();
 
-  constructor(game: KatamariGame, builtIns: readonly BuiltInPack[]) {
+  /** The game has loaded the `core` packs already. `init` loads the `modules`. */
+  constructor(game: KatamariGame, core: readonly BuiltInPack[], modules: readonly RepoModule[]) {
     this.game = game;
-    this.builtIns = builtIns;
-    for (const { bundle } of builtIns) {
-      for (const def of bundle.objects ?? []) {
-        const model = bundle.gltfAssets?.[def.model.gltf];
-        const cost = model ? inspectGltf(modelBytes(model), false) : { primitives: 0, vertices: 0 };
-        this.builtInObjects.set(def.id, { def, primitives: cost.primitives, vertices: cost.vertices });
-      }
+    this.builtIns = [...core];
+    this.coreCount = core.length;
+    this.modules = modules;
+    for (const { bundle } of core) this.learnObjects(bundle);
+  }
+
+  private learnObjects(bundle: ContentPackBundle): void {
+    for (const def of bundle.objects ?? []) {
+      const model = bundle.gltfAssets?.[def.model.gltf];
+      const cost = model ? inspectGltf(modelBytes(model), def.model.gltf.endsWith('.glb')) : { primitives: 0, vertices: 0 };
+      this.builtInObjects.set(def.id, { def, primitives: cost.primitives, vertices: cost.vertices });
     }
+  }
+
+  /** True when content the player may have chosen is only missing for now. */
+  get incomplete(): boolean {
+    return this.safeMode || this.failedModules.length > 0;
   }
 
   /** False when the browser blocks storage. Mods then last until the page is closed. */
@@ -133,18 +162,26 @@ export class ModsService {
     for (const l of this.listeners) l();
   }
 
-  isBuiltIn(npmName: string): boolean {
-    return this.builtIns.some((b) => b.npmName === npmName);
+  isCore(pack: BuiltInPack): boolean {
+    return this.builtIns.indexOf(pack) < this.coreCount;
+  }
+
+  /** Package name and pack ID of all packs of the game, also of those that did not load. A new file cannot use them. */
+  private builtInIds(): Map<string, string> {
+    return new Map([
+      ...this.modules.map((m) => [m.packageName, m.id] as const),
+      ...this.builtIns.map((b) => [b.packageName, b.bundle.manifest.id] as const),
+    ]);
   }
 
   readonly lookup = (objectId: string): ObjectCost | undefined =>
     this.builtInObjects.get(objectId) ?? objectLookup(this.installed.map((p) => p.pack))(objectId);
 
-  /** npm name of the pack an object or a music track comes from. */
+  /** Package name of the pack an object or a music track comes from. */
   readonly ownerOf = (id: string, kind: 'object' | 'music' = 'object'): string | undefined => {
     const packId = this.game.registry.getOwner(kind, id);
     return (
-      this.builtIns.find((b) => b.bundle.manifest.id === packId)?.npmName ??
+      this.builtIns.find((b) => b.bundle.manifest.id === packId)?.packageName ??
       this.installed.find((p) => p.pack.manifest.id === packId)?.stored.name
     );
   };
@@ -158,9 +195,11 @@ export class ModsService {
     return draftProblems(level, this.lookup).length === 0;
   }
 
-  /** Levels from installed packs. */
+  /** Levels of the module packs, then of the packs the player added. */
   packLevels(): Array<{ level: KatamariLevelDef; packName: string }> {
-    return this.installed.flatMap((p) => p.pack.levels.map((level) => ({ level, packName: p.pack.manifest.name })));
+    return [...this.builtIns.slice(this.coreCount).map((b) => b.bundle), ...this.installed.map((p) => p.pack)].flatMap(
+      ({ manifest, levels }) => (levels ?? []).map((level) => ({ level, packName: manifest.name })),
+    );
   }
 
   /** Loads everything. Actions the player starts meanwhile wait for it. */
@@ -176,15 +215,18 @@ export class ModsService {
     this.holdTabLock();
     this.safeMode = await this.lastStartCrashed();
 
+    // First, because the player's levels and packs may use objects of these.
+    await this.loadModules();
+
     const [packs, levels, characters] = await Promise.all([
-      store.list('packs').catch(() => []),
+      this.storedPacks(store).catch(() => []),
       store.list('levels').catch(() => []),
       store.list('characters').catch(() => []),
     ]);
     if (this.safeMode) {
       // Packs and characters bring models, so they stay out. They are listed, so the bad one can be removed.
       const error = new PackError('Left out because the last start did not finish.');
-      this.broken.push(...packs.map(({ name, version, source }) => ({ name, version, source, error })));
+      this.broken.push(...packs.map(({ name, version }) => ({ name, version, error })));
       this.leftOutCharacters.push(...characters);
       for (const stored of levels) if (stored?.level && typeof stored.id === 'string') this.addLevel(stored);
       this.changed();
@@ -199,8 +241,6 @@ export class ModsService {
         if (document.visibilityState === 'hidden') this.setFlag(false);
       });
     }
-    if (packs.length > 0) await this.refreshBlocked();
-
     this.adoptPacks(packs);
     for (const stored of levels) {
       // A draft with problems stays in the list, so the player can open and repair it.
@@ -210,19 +250,66 @@ export class ModsService {
     this.changed();
   }
 
+  /** Packs the player added. Copies that version 0.4 stored from npm are deleted when the pack is part of the game now. */
+  private async storedPacks(store: ModStore): Promise<StoredPack[]> {
+    const packs: Array<StoredPack & { source?: string }> = await store.list('packs');
+    const isOldCopy = (p: (typeof packs)[number]) =>
+      p.source === 'npm' && this.builtIns.some((b) => b.packageName === p.name);
+    for (const { name } of packs.filter(isOldCopy)) void store.delete('packs', name).catch(() => undefined);
+    return packs.filter((p) => !isOldCopy(p));
+  }
+
+  /** Loads the packs of the repository that are separate files. The game also works without one of them. */
+  private async loadModules(): Promise<void> {
+    const fail = (module: RepoModule, err: unknown) => {
+      const error = err instanceof PackError ? err : new PackError('It could not be downloaded.');
+      this.failedModules.push({ module, error });
+    };
+    const results = await Promise.all(
+      this.modules.map(async (module) => {
+        try {
+          const res = await fetch(module.url, { signal: AbortSignal.timeout(MODULE_TIMEOUT_MS) });
+          if (!res.ok) throw new PackError(`The download failed with error ${res.status}.`);
+          const checked = validatePackFiles(await readTgz(new Uint8Array(await res.arrayBuffer())));
+          if (!checked.ok) throw new PackError('It did not pass the safety checks.', checked.issues);
+          return [{ module, pack: checked.pack }];
+        } catch (err) {
+          fail(module, err);
+          return [];
+        }
+      }),
+    );
+    const loaded = results.flat();
+    const objects = objectLookup(loaded.map((m) => m.pack));
+    for (const { module, pack } of loaded) {
+      const { bundle } = toBundle(pack);
+      try {
+        checkPackLevels(pack, (id) => this.builtInObjects.get(id) ?? objects(id));
+        this.game.addPack(bundle);
+        this.learnObjects(bundle);
+        this.builtIns.push({ folder: `packs/${module.id}`, packageName: module.packageName, bundle });
+      } catch (err) {
+        fail(module, err instanceof PackError ? err : new PackError(String(err)));
+      }
+    }
+  }
+
   /** Checks stored packs again and registers them. Those that fail go to `broken` with the reason. */
   private adoptPacks(packs: readonly StoredPack[]): void {
-    const refuse = ({ name, version, source }: StoredPack, err: unknown) => {
-      this.broken.push({ name, version, source, error: err instanceof PackError ? err : new PackError(String(err)) });
+    const refuse = ({ name, version }: StoredPack, err: unknown) => {
+      this.broken.push({ name, version, error: err instanceof PackError ? err : new PackError(String(err)) });
     };
     const checked: InstalledPack[] = [];
     for (const stored of packs) {
       try {
-        if (this.blocked.has(stored.name)) throw new PackError('This pack is blocked in this game.');
+        if (this.builtIns.some((b) => b.packageName === stored.name)) {
+          throw new PackError('This pack is part of the game now, so your copy is not used.');
+        }
         const pack = recheckStoredPack(stored);
         const { id } = pack.manifest;
         const twin = [...this.installed, ...checked].find((p) => p.pack.manifest.id === id && p.stored.name !== stored.name);
-        if (twin) throw new PackError(`Its pack ID "${id}" is already used by ${twin.stored.name}.`);
+        const owner = twin?.stored.name ?? this.builtIns.find((b) => b.bundle.manifest.id === id)?.packageName;
+        if (owner) throw new PackError(`Its pack ID "${id}" is already used by ${owner}.`);
         checked.push({ stored, pack });
       } catch (err) {
         refuse(stored, err);
@@ -250,7 +337,7 @@ export class ModsService {
   private async sync(store: ModStore): Promise<boolean> {
     if (!store.persistent || this.safeMode) return false;
     const [packs, levels, characters] = await Promise.all([
-      store.list('packs'),
+      this.storedPacks(store),
       store.list('levels'),
       store.list('characters'),
     ]);
@@ -311,16 +398,6 @@ export class ModsService {
     }
   }
 
-  async refreshBlocked(): Promise<void> {
-    try {
-      const res = await fetch('/blocked-packs.json', { cache: 'no-cache', signal: AbortSignal.timeout(4000) });
-      const body = (await res.json()) as { packs?: unknown };
-      if (Array.isArray(body.packs)) this.blocked = new Set(body.packs.filter((x): x is string => typeof x === 'string'));
-    } catch {
-      // Offline or slow: keep the last known list.
-    }
-  }
-
   /** The gate checks the file format. This loads each new model once, so nothing is stored that cannot be shown. */
   private async checkModelsLoad(pack: ValidPack): Promise<void> {
     const issues: GateIssue[] = [];
@@ -368,27 +445,23 @@ export class ModsService {
 
   private installEnv(): InstallEnv {
     return {
-      fetch: (url) =>
-        fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(60_000) }),
-      builtIns: new Set(this.builtIns.map((b) => b.npmName)),
+      builtIns: this.builtInIds(),
       lookupBuiltIn: (id) => this.builtInObjects.get(id),
       installed: this.installed,
       savedLevels: this.levels.map((l) => l.level),
-      blocked: this.blocked,
     };
   }
 
-  async install(source: InstallSource): Promise<InstalledPack> {
-    // The slow part comes first and holds no lock: block list, download, checks, loading each model.
+  /** Adds a pack file (.tgz) of the player. */
+  async install(tgz: Uint8Array): Promise<InstalledPack> {
+    // The slow part comes first and holds no lock: checks, loading each model.
     await this.queue(async () => undefined);
-    if (this.safeMode) throw new PackError('Your mods are off. Turn them on under Installed, then try again.');
-    await this.refreshBlocked();
-    const ready = 'spec' in source ? await fetchPack(source.spec, this.installEnv()) : source;
-    await this.checkModelsLoad((await preparePackInstall(ready, this.installEnv())).pack);
+    if (this.safeMode) throw new PackError('Your packs are off. Turn them on under My packs, then try again.');
+    await this.checkModelsLoad((await preparePackInstall(tgz, this.installEnv())).pack);
 
     return this.queue(async (store) => {
       // Checked again, because other packs or levels may have changed meanwhile.
-      const item = await preparePackInstall(ready, this.installEnv());
+      const item = await preparePackInstall(tgz, this.installEnv());
       const old = this.installed.find((p) => p.stored.name === item.stored.name);
       if (old && old.pack.manifest.id !== item.pack.manifest.id) {
         throw new PackError('The new version changed its pack ID. Remove the old version first.');
@@ -409,16 +482,16 @@ export class ModsService {
     });
   }
 
-  remove(npmName: string): Promise<void> {
+  remove(packageName: string): Promise<void> {
     return this.queue(async (store) => {
-      const item = this.installed.find((p) => p.stored.name === npmName);
+      const item = this.installed.find((p) => p.stored.name === packageName);
       if (item) {
         const users = findDependents(item, this.installed, this.levels.map((l) => l.level));
         if (users.length > 0) throw new PackError(`Still used by ${users.join(', ')}. Remove that first.`);
       }
-      await store.delete('packs', npmName);
+      await store.delete('packs', packageName);
       if (item) this.dropPack(item);
-      const wasBroken = this.broken.findIndex((b) => b.name === npmName);
+      const wasBroken = this.broken.findIndex((b) => b.name === packageName);
       if (wasBroken >= 0) this.broken.splice(wasBroken, 1);
       this.changed();
     });

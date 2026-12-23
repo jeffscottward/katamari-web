@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://katamari.jeffscott.world/schemas/v1/pack.schema.json",
   "title": "Katamari Content Pack Manifest",
-  "description": "Root manifest for an npm-installable Katamari content pack.",
+  "description": "Root manifest of a Katamari content pack.",
   "type": "object",
   "additionalProperties": false,
   "required": [

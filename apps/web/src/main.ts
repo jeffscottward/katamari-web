@@ -16,6 +16,7 @@ import { STORY_LEVELS, STORY_PACK } from '@jeffscottward/katamari-pack-story';
 import type { KatamariGhostReplay, RoomStandingEntry, RoomTransportMode } from '@jeffscottward/katamari-net';
 import { normalizeRoomCode } from '@jeffscottward/katamari-net';
 import type { KatamariLevelDef } from '@jeffscottward/katamari-schema';
+import { REPO_MODULES } from 'virtual:repo-modules';
 import { escapeHtml } from './dom.js';
 import { CircularMinimap } from './minimap.js';
 import type { BuiltInPack } from './mods-service.js';
@@ -94,6 +95,8 @@ interface KatamariWindowHandle {
   openScreen: (screen: ModScreenId, id?: string) => Promise<void>;
   setVisualStyle: (styleId: string) => Promise<void>;
   getModsState: () => {
+    modules: string[];
+    failedModules: string[];
     packs: string[];
     broken: string[];
     levels: string[];
@@ -688,15 +691,15 @@ async function bootstrap(): Promise<void> {
     }
   };
 
-  const builtInPacks: readonly BuiltInPack[] = [
-    { npmName: '@jeffscottward/katamari-pack-starter', bundle: STARTER_PACK },
-    { npmName: '@jeffscottward/katamari-level-living-room', bundle: LIVING_ROOM_PACK },
-    { npmName: '@jeffscottward/katamari-pack-story', bundle: STORY_PACK },
-    { npmName: '@jeffscottward/katamari-pack-realistic', bundle: REALISTIC_PACK },
+  const corePacks: readonly BuiltInPack[] = [
+    { folder: 'packages/pack-starter', packageName: '@jeffscottward/katamari-pack-starter', bundle: STARTER_PACK },
+    { folder: 'packages/level-living-room', packageName: '@jeffscottward/katamari-level-living-room', bundle: LIVING_ROOM_PACK },
+    { folder: 'packages/pack-story', packageName: '@jeffscottward/katamari-pack-story', bundle: STORY_PACK },
+    { folder: 'packages/pack-realistic', packageName: '@jeffscottward/katamari-pack-realistic', bundle: REALISTIC_PACK },
   ];
   const game = new KatamariGame({
     container: viewport,
-    packs: builtInPacks.map((p) => p.bundle),
+    packs: corePacks.map((p) => p.bundle),
     levelId: selectedLevelId,
     // A saved character may come from a pack that is not loaded yet; it is chosen after the mods are ready.
     characterId: DEFAULT_CHARACTER_ID,
@@ -706,20 +709,20 @@ async function bootstrap(): Promise<void> {
     onAudioNotice: (msg) => showToast(msg, 'knockoff'),
   });
 
-  const mods = new ModsService(game, builtInPacks);
+  const mods = new ModsService(game, corePacks, REPO_MODULES);
 
-  /** The server only knows built-in characters. A customized one plays the same, so its original is reported. */
+  /** The server only knows characters of the core packs. A customized one plays the same, so its original is reported. */
   const onlineCharacterId = (id: string): string => {
     const builtIn = (c: string | undefined): c is string => {
       const owner = c === undefined ? undefined : game.registry.getOwner('character', c);
-      return builtInPacks.some((p) => p.bundle.manifest.id === owner);
+      return corePacks.some((p) => p.bundle.manifest.id === owner);
     };
     if (builtIn(id)) return id;
     const base = game.registry.getCharacter(id)?.basedOn;
     return builtIn(base) ? base : DEFAULT_CHARACTER_ID;
   };
 
-  /** Mission list: built-in levels, then the player's own, then those of installed packs. */
+  /** Mission list: core levels, then the player's own, then those of module packs and added packs. */
   const allMissions = (): Array<{ level: KatamariLevelDef; tag: string }> => [
     ...builtInMissions.map((level) => ({ level, tag: level.story ? `Chapter ${level.story.chapter}` : 'Free Roll' })),
     ...mods.playableLevels().map((level) => ({ level, tag: 'Your level' })),
@@ -770,8 +773,8 @@ async function bootstrap(): Promise<void> {
   };
   mods.onChange(() => {
     // The chosen character, ball or style may have been in a pack that was removed.
-    // In safe mode the mods are only left out for now, so the choices stay as they are.
-    if (!mods.safeMode) {
+    // When packs are only left out for now, the choices stay saved.
+    if (!mods.incomplete) {
       if (!game.registry.getCharacter(prefs.characterId)) void chooseCharacter(DEFAULT_CHARACTER_ID);
       if (!game.registry.getBallSkin(prefs.skinId)) void chooseSkin(prefs.skinId);
       if (prefs.style !== LOW_POLY && !game.registry.getTexturePack(prefs.style)) void chooseStyle(LOW_POLY);
@@ -1189,7 +1192,7 @@ async function bootstrap(): Promise<void> {
     const ranked = isOnlineLevel(summary.levelId);
     resultsSubmitStatusEl.textContent = ranked
       ? 'Run auto-saved locally as an offline ghost. Submit to post globally!'
-      : 'Run saved on this device. Only the built-in levels have a global leaderboard.';
+      : 'Run saved on this device. Only the story chapters and the living room have a global leaderboard.';
     resultsSubmitStatusEl.className = 'results-submit-status';
     submitScoreBtn.disabled = !ranked;
 
@@ -1852,17 +1855,22 @@ async function bootstrap(): Promise<void> {
   await game.start();
   await mods.init();
   refreshStyleSelect();
-  if (!mods.safeMode) {
+  if (!mods.incomplete) {
     await chooseCharacter(prefs.characterId);
     if (prefs.skinId !== game.sceneRenderer.getActiveBallSkinId()) await chooseSkin(prefs.skinId);
     // Not awaited: the game starts in low-poly and changes when the photos have loaded.
     if (prefs.style !== LOW_POLY) void chooseStyle(prefs.style);
   } else {
-    // Built-in choices still work; the others come back when the mods do.
+    // Choices from packs that are there still work; the others come back when their pack does.
     await chooseCharacter(prefs.characterId, false);
     if (game.registry.getBallSkin(prefs.skinId)) await chooseSkin(prefs.skinId, false);
     if (game.registry.getTexturePack(prefs.style)) void chooseStyle(prefs.style);
-    showToast('The last start did not finish, so your mods are off this time. See Gallery, Installed.', 'knockoff');
+    showToast(
+      mods.safeMode
+        ? 'The last start did not finish, so your packs are off this time. See Gallery, My packs.'
+        : 'A part of the game did not load. See Gallery, Modules.',
+      'knockoff',
+    );
   }
   // Five seconds of drawn frames without a crash: the mods are fine.
   let stableMs = 0;
@@ -1952,6 +1960,8 @@ async function bootstrap(): Promise<void> {
     openScreen: openModScreen,
     setVisualStyle: chooseStyle,
     getModsState: () => ({
+      modules: mods.builtIns.map((b) => b.bundle.manifest.id),
+      failedModules: mods.failedModules.map((f) => f.module.id),
       packs: mods.installed.map((p) => `${p.stored.name}@${p.stored.version}`),
       broken: mods.broken.map((b) => b.name),
       levels: mods.levels.map((l) => l.id),

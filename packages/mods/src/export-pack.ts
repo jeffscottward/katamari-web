@@ -1,6 +1,5 @@
 import type { KatamariCharacterDef, KatamariLevelDef, KatamariPackManifest } from '@jeffscottward/katamari-schema';
 import { RESERVED_PACK_IDS } from '@jeffscottward/katamari-schema';
-import { PACK_KEYWORD } from './npm-source.js';
 
 /** "My Cool Level!" -> "my-cool-level". Always a valid pack ID that is not reserved. */
 export function toPackId(name: string): string {
@@ -68,7 +67,7 @@ function packFiles(
         name: `katamari-pack-${id}`,
         version,
         description,
-        keywords: [PACK_KEYWORD],
+        private: true,
         license,
         author: info.author,
       }),
@@ -78,14 +77,14 @@ function packFiles(
     [
       'README.md',
       text(
-        `# ${info.title}\n\nA content pack for [Katamari Web](https://katamari.jeffscott.world).\n\nPublish it with \`npm publish <this file>.tgz --access public\`. Then players find it in the game under Gallery.\n`,
+        `# ${info.title}\n\nA content pack for [Katamari Web](https://katamari.jeffscott.world).\n\nTo play it, open the .tgz file in the game: Gallery, My packs. To put it into the game for everyone, unpack it into\n\`packages/pack-${id}\` and open a pull request. The steps are in\n[CONTRIBUTING.md](https://github.com/jeffscottward/katamari-web/blob/main/CONTRIBUTING.md).\n`,
       ),
     ],
     ...content,
   ]);
 }
 
-/** A player's level as a pack. `ownerOf` gives the npm name of the pack an object comes from. */
+/** A player's level as a pack. `ownerOf` gives the package name of the pack an object comes from. */
 export function levelPackFiles(
   level: KatamariLevelDef,
   info: ExportInfo,

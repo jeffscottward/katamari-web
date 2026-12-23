@@ -71,7 +71,7 @@ const LABELS: Record<ContentKind, string> = {
 const CUSTOM_PACK = 'custom';
 
 /**
- * Pure data-driven registry for modular Katamari npm packs.
+ * Pure data-driven registry for modular Katamari packs.
  * Adding a new object via JSON + GLTF requires zero engine code changes.
  */
 export class ContentRegistry {

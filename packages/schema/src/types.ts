@@ -143,7 +143,7 @@ export interface KatamariLevelDef {
   story?: LevelStoryDef;
   /** Track to play when the level has no story block. */
   musicTrackId?: string;
-  /** npm package names of the packs whose objects this level uses. */
+  /** Package names of the packs whose objects this level uses. */
   packDependencies: string[];
   tags: string[];
   license: string;

@@ -11,7 +11,7 @@ export interface PackDirectoryValidationReport {
   dir: string;
   valid: boolean;
   /** Name in package.json, which is what levels list as a dependency. */
-  npmName?: string;
+  packageName?: string;
   pack?: KatamariPackManifest;
   counts: {
     objects: number;
@@ -78,10 +78,10 @@ export function validatePackDirectory(
     return { dir, valid: false, counts, errors: res.issues.map((i) => ({ path: i.file, message: i.message })) };
   }
   for (const key of Object.keys(counts) as Array<keyof typeof counts>) counts[key] = res.pack[key].length;
-  return { dir, valid: true, npmName: readNpmName(dir), pack: res.pack.manifest, counts, errors: [], checked: res.pack };
+  return { dir, valid: true, packageName: readPackageName(dir), pack: res.pack.manifest, counts, errors: [], checked: res.pack };
 }
 
-function readNpmName(dir: string): string {
+function readPackageName(dir: string): string {
   try {
     const { name } = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')) as { name?: unknown };
     return typeof name === 'string' ? name : '';
@@ -91,7 +91,7 @@ function readNpmName(dir: string): string {
 }
 
 export interface NamedPack {
-  npmName: string;
+  packageName: string;
   pack: ValidPack;
 }
 
@@ -102,21 +102,83 @@ export interface NamedPack {
 export function validateLevelsTogether(packs: readonly NamedPack[], extra: readonly NamedPack[] = []): ValidationIssue[] {
   const all = [...extra, ...packs];
   const lookup = objectLookup(all.map((p) => p.pack));
-  const names = new Set(all.map((p) => p.npmName));
-  const owners = new Map(all.flatMap((p) => p.pack.objects.map((o) => [o.id, p.npmName] as const)));
+  const names = new Set(all.map((p) => p.packageName));
+  const owners = new Map(all.flatMap((p) => p.pack.objects.map((o) => [o.id, p.packageName] as const)));
   return packs.flatMap((p) =>
     p.pack.levels.flatMap((level) => {
       const issues = checkLevel(level, lookup).map((i) => ({ path: i.file, message: i.message }));
       const used = new Set(level.placements.map((x) => owners.get(x.objectId)));
       for (const name of used) {
-        if (name && name !== p.npmName && !level.packDependencies.includes(name)) {
+        if (name && name !== p.packageName && !level.packDependencies.includes(name)) {
           issues.push({ path: level.id, message: `uses objects of "${name}"; add it to packDependencies` });
         }
       }
       for (const name of level.packDependencies) {
-        if (!names.has(name)) issues.push({ path: level.id, message: `lists "${name}"; give its folder with --with` });
+        if (!names.has(name)) issues.push({ path: level.id, message: `lists "${name}", which is not one of the checked packs (add its folder with --with)` });
       }
       return issues;
     }),
   );
+}
+
+/** Licenses that let the game and everybody else use and change a contributed pack. */
+const REPO_LICENSES = /^(CC0-1\.0|CC-BY-4\.0|MIT)$/;
+
+export interface RepoPacks {
+  /** Pack folders in packages/. They are compiled into the site. */
+  core: PackDirectoryValidationReport[];
+  /** Folders in packs/. The build puts each into the game as one file; nothing else has to be edited. */
+  modules: Array<NamedPack & { folder: string; dir: string }>;
+  issues: ValidationIssue[];
+}
+
+function modulePackIssues(dir: string, folder: string, report: ReturnType<typeof validatePackDirectory>): string[] {
+  const issues = report.errors.map((e) => `${e.path}: ${e.message}`);
+  if (report.pack && report.pack.id !== folder) issues.push(`the folder must have the name of the pack ID "${report.pack.id}"`);
+  if (report.valid && !report.packageName) issues.push('package.json: file not found, or it has no name');
+  for (const file of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (file.isDirectory() || file.name.startsWith('.')) continue;
+    const rel = path.relative(dir, path.join(file.parentPath, file.name)).replaceAll('\\', '/');
+    if (!file.isFile() || !PACK_FILE.test(rel) || SKIP_DIRS.has(rel.split('/')[0]!)) {
+      issues.push(`${rel}: only data files are allowed, no code and no links`);
+    }
+  }
+  const pack = report.checked;
+  const content = pack ? [pack.manifest, ...pack.objects, ...pack.levels, ...pack.characters, ...pack.ballSkins, ...pack.texturePacks, ...pack.music] : [];
+  for (const { license } of content) {
+    if (!REPO_LICENSES.test(license)) issues.push(`the license "${license}" is not one of CC0-1.0, CC-BY-4.0 and MIT`);
+  }
+  return [...new Set(issues)];
+}
+
+/** Every check a pack must pass to be in this repository. The build, `--repo` and the pull request check call this. */
+export function checkRepoPacks(repoDir: string): RepoPacks {
+  const folders = (parent: string) =>
+    fs
+      .readdirSync(path.join(repoDir, parent), { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => ({ folder: e.name, dir: path.join(path.resolve(repoDir), parent, e.name) }))
+      .sort((a, b) => (a.folder < b.folder ? -1 : 1));
+  const issues: ValidationIssue[] = [];
+  const core = folders('packages')
+    .filter(({ dir }) => fs.existsSync(path.join(dir, 'pack.json')))
+    .map(({ folder, dir }) => {
+      const report = validatePackDirectory(dir, { builtIn: true });
+      issues.push(...report.errors.map((e) => ({ path: `packages/${folder}`, message: `${e.path}: ${e.message}` })));
+      return report;
+    });
+  const named = (r: ReturnType<typeof validatePackDirectory>): NamedPack[] =>
+    r.checked ? [{ packageName: r.packageName ?? '', pack: r.checked }] : [];
+  const corePacks = core.flatMap(named);
+  const names = new Set(corePacks.map((p) => p.packageName));
+  const modules = folders('packs').flatMap(({ folder, dir }) => {
+    const report = validatePackDirectory(dir);
+    const found = modulePackIssues(dir, folder, report);
+    if (report.packageName && names.has(report.packageName)) found.push(`package.json: the name "${report.packageName}" is taken`);
+    names.add(report.packageName ?? '');
+    issues.push(...found.map((message) => ({ path: `packs/${folder}`, message })));
+    return named(report).map((p) => ({ ...p, folder, dir }));
+  });
+  issues.push(...validateLevelsTogether([...corePacks, ...modules]));
+  return { core, modules, issues };
 }

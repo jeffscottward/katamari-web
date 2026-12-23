@@ -1,10 +1,7 @@
 import type { KatamariLevelDef, ObjectCost, ValidPack } from '@jeffscottward/katamari-schema';
 import { PACK_LIMITS, checkLevel, objectLookup, validatePackFiles } from '@jeffscottward/katamari-schema';
 import { PackError } from './errors.js';
-import type { FetchLike, NpmDownload } from './npm-source.js';
-import { downloadPack } from './npm-source.js';
-import type { PackSpec } from './pack-spec.js';
-import { parsePackSpec } from './pack-spec.js';
+import { readPackageJson } from './package-json.js';
 import type { StoredPack } from './store.js';
 import { readTgz } from './tar.js';
 
@@ -14,20 +11,14 @@ export interface InstalledPack {
 }
 
 export interface InstallEnv {
-  fetch: FetchLike;
-  /** npm names of the packs that ship with the game. They always count as installed. */
-  builtIns: ReadonlySet<string>;
+  /** Package name and pack ID of every pack that is part of the game. */
+  builtIns: ReadonlyMap<string, string>;
   lookupBuiltIn: (objectId: string) => ObjectCost | undefined;
   installed: readonly InstalledPack[];
   /** Levels the player made. An update may not take away objects they use. */
   savedLevels: readonly KatamariLevelDef[];
-  /** npm names the game refuses. */
-  blocked: ReadonlySet<string>;
   now?: () => number;
 }
-
-/** An npm name, a download from `fetchPack`, or a file. */
-export type InstallSource = { spec: string } | { npm: NpmDownload } | { tgz: Uint8Array };
 
 const usesPack = (level: KatamariLevelDef, packId: string) =>
   level.placements.some((p) => p.objectId.startsWith(`${packId}:`));
@@ -60,61 +51,14 @@ export function checkPackLevels(pack: ValidPack, lookup: (id: string) => ObjectC
   if (issues.length > 0) throw new PackError('A level in this pack cannot be played.', issues);
 }
 
-function readPackageName(bytes: Uint8Array | undefined): PackSpec | null {
-  if (!bytes) return null;
-  try {
-    const pkg = JSON.parse(new TextDecoder().decode(bytes)) as { name?: unknown; version?: unknown } | null;
-    return typeof pkg?.name === 'string' ? parsePackSpec(`${pkg.name}@${String(pkg.version)}`) : null;
-  } catch {
-    return null;
-  }
-}
-
-function refuseName(name: string, env: Pick<InstallEnv, 'builtIns' | 'blocked'>): void {
+/** Reads a .tgz pack and checks it completely. It changes nothing: the caller stores and registers the result. */
+export async function preparePackInstall(tgz: Uint8Array, env: InstallEnv): Promise<InstalledPack> {
+  const files = await readTgz(tgz);
+  const spec = readPackageJson(files.get('package.json'));
+  if (!spec) throw new PackError('The file has no package.json with a valid name and version.');
+  const { name, version } = spec;
   if (env.builtIns.has(name)) throw new PackError(`"${name}" is already part of the game.`);
-  if (env.blocked.has(name)) throw new PackError(`"${name}" is blocked in this game.`);
-}
-
-/** Only downloads, so a caller can do the slow part before it takes a lock. */
-export async function fetchPack(
-  name: string,
-  env: Pick<InstallEnv, 'fetch' | 'builtIns' | 'blocked'>,
-): Promise<{ npm: NpmDownload }> {
-  const spec = parsePackSpec(name);
-  if (!spec) throw new PackError('This is not an npm package name. Example: @scope/katamari-pack-name');
-  refuseName(spec.name, env);
-  return { npm: await downloadPack(env.fetch, spec) };
-}
-
-/**
- * Downloads or reads a pack and checks it completely. It changes nothing: the caller stores and
- * registers the result, or shows the PackError.
- */
-export async function preparePackInstall(source: InstallSource, env: InstallEnv): Promise<InstalledPack> {
-  let name: string;
-  let version: string;
-  let integrity = '';
-  let tgz: Uint8Array;
-  const from = 'tgz' in source ? 'file' : 'npm';
-
-  let files: Map<string, Uint8Array>;
-  if (!('tgz' in source)) {
-    ({ name, version, integrity, tgz } = 'npm' in source ? source.npm : (await fetchPack(source.spec, env)).npm);
-    refuseName(name, env);
-    files = await readTgz(tgz);
-  } else {
-    tgz = source.tgz;
-    files = await readTgz(tgz);
-    const spec = readPackageName(files.get('package.json'));
-    if (!spec) throw new PackError('The file has no package.json with a valid name and version.');
-    ({ name, version } = spec);
-    refuseName(name, env);
-  }
-
   const old = env.installed.find((p) => p.stored.name === name);
-  if (old && old.stored.source !== from) {
-    throw new PackError(`"${name}" is already installed from ${old.stored.source === 'npm' ? 'npm' : 'a file'}. Remove it first.`);
-  }
 
   if (!files.has('pack.json')) {
     throw new PackError(`"${name}" is not a Katamari pack.`, [
@@ -126,13 +70,16 @@ export async function preparePackInstall(source: InstallSource, env: InstallEnv)
   const { pack } = res;
 
   const others = env.installed.filter((p) => p !== old);
-  const twin = others.find((p) => p.pack.manifest.id === pack.manifest.id);
+  const { id } = pack.manifest;
+  const twin =
+    [...env.builtIns].find(([, builtInId]) => builtInId === id)?.[0] ??
+    others.find((p) => p.pack.manifest.id === id)?.stored.name;
   if (twin) {
     throw new PackError(`"${name}" was refused.`, [
       {
         file: 'pack.json',
         rule: 'pack-id',
-        message: `the pack ID "${pack.manifest.id}" is already used by ${twin.stored.name}`,
+        message: `the pack ID "${id}" is already used by ${twin}`,
       },
     ]);
   }
@@ -141,7 +88,7 @@ export async function preparePackInstall(source: InstallSource, env: InstallEnv)
   const needs = [...new Set(pack.levels.flatMap((l) => l.packDependencies))].filter(
     (dep) => !have.has(dep) && !env.builtIns.has(dep),
   );
-  if (needs.length > 0) throw new PackError(`"${name}" needs ${needs.join(', ')}. Install that first.`, [], needs);
+  if (needs.length > 0) throw new PackError(`"${name}" needs ${needs.join(', ')}. Open the file of that pack first.`);
 
   const installedObjects = objectLookup([...others.map((p) => p.pack), pack]);
   const lookup = (id: string) => installedObjects(id) ?? env.lookupBuiltIn(id);
@@ -167,8 +114,6 @@ export async function preparePackInstall(source: InstallSource, env: InstallEnv)
   const stored: StoredPack = {
     name,
     version,
-    source: from,
-    integrity,
     installedAt: (env.now ?? Date.now)(),
     bytes: 0,
     files: {},

@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { NamedPack } from './node.js';
-import { validateLevelsTogether, validatePackDirectory } from './node.js';
+import { checkRepoPacks, validateLevelsTogether, validatePackDirectory } from './node.js';
+import type { KatamariPackManifest } from './types.js';
 import {
   validateBallSkin,
   validateCharacter,
@@ -15,11 +16,12 @@ import {
 
 function usage(): void {
   console.log(`Usage: katamari-validate <pack-dir-or-json-file>... [--with <pack-dir>]... [--built-in]
+       katamari-validate --repo <repository-dir>
 
-Checks packs with the same rules the game uses when a player installs them.
---with <pack-dir>  a pack whose objects your levels use, for example
-                   node_modules/@jeffscottward/katamari-pack-starter (repeat for more)
---built-in         skip the ID prefix rule (only for the packs that ship with the game)`);
+Checks packs with the same rules the game uses when a player opens a pack file.
+--repo <repository-dir>  all packs in packages/ and packs/, with the extra rules for contributed packs
+--with <pack-dir>        a pack whose objects your levels use, for example packages/pack-starter (repeat for more)
+--built-in               skip the ID prefix rule (only for the core packs)`);
 }
 
 function validateSingleFile(filePath: string): boolean {
@@ -75,8 +77,26 @@ function validateSingleFile(filePath: string): boolean {
   return true;
 }
 
+function describe({ id, version }: KatamariPackManifest, counts: Record<string, number>): string {
+  const content = Object.entries(counts).filter(([, n]) => n > 0).map(([kind, n]) => `${n} ${kind}`);
+  return `✅ Pack "${id}" v${version} (${content.join(', ')})`;
+}
+
+function checkRepo(dir: string): never {
+  const { core, modules, issues } = checkRepoPacks(dir);
+  for (const { pack, counts } of core) if (pack) console.log(describe(pack, counts));
+  for (const { pack } of modules) {
+    const { objects, levels, characters, ballSkins, texturePacks, music } = pack;
+    const lists = { objects, levels, characters, ballSkins, texturePacks, music };
+    console.log(describe(pack.manifest, Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, v.length]))));
+  }
+  for (const { path: where, message } of issues) console.error(`❌ ${where}: ${message}`);
+  process.exit(issues.length > 0 ? 1 : 0);
+}
+
 function main(): void {
   const argv = process.argv.slice(2);
+  if (argv[0] === '--repo') checkRepo(argv[1] ?? '.');
   const builtIn = argv.includes('--built-in');
   const args: string[] = [];
   const extra: NamedPack[] = [];
@@ -94,7 +114,7 @@ function main(): void {
         console.error(`❌ --with ${dir}: not a valid pack folder`);
         process.exit(1);
       }
-      extra.push({ npmName: report.npmName ?? '', pack: report.checked });
+      extra.push({ packageName: report.packageName ?? '', pack: report.checked });
     } else if (arg !== '--built-in') args.push(arg);
   }
   if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
@@ -114,13 +134,8 @@ function main(): void {
     if (stat.isDirectory()) {
       const report = validatePackDirectory(abs, { builtIn });
       if (report.valid && report.pack && report.checked) {
-        checked.push({ npmName: report.npmName ?? '', pack: report.checked });
-        console.log(
-          `✅ Pack "${report.pack.id}" v${report.pack.version} (${Object.entries(report.counts)
-            .filter(([, n]) => n > 0)
-            .map(([kind, n]) => `${n} ${kind}`)
-            .join(', ')})`,
-        );
+        checked.push({ packageName: report.packageName ?? '', pack: report.checked });
+        console.log(describe(report.pack, report.counts));
       } else {
         console.error(`❌ Pack validation failed for ${target}:`);
         for (const err of report.errors) {

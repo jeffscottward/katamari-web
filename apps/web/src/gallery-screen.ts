@@ -1,50 +1,29 @@
 import type { ThumbnailKind } from '@jeffscottward/katamari-engine';
 import { LOW_POLY } from '@jeffscottward/katamari-engine';
-import type { InstallSource, NpmSearchHit } from '@jeffscottward/katamari-mods';
-import { PackError, isNewerVersion, searchPacks } from '@jeffscottward/katamari-mods';
-import type { KatamariLevelDef } from '@jeffscottward/katamari-schema';
+import { PackError } from '@jeffscottward/katamari-mods';
+import type { KatamariLevelDef, KatamariTexturePackDef } from '@jeffscottward/katamari-schema';
 import { h, keepFocus } from './dom.js';
 import { drawLevelMap, fitLevel } from './level-map.js';
+import type { BuiltInPack } from './mods-service.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
 
-type Tab = 'browse' | 'characters' | 'balls' | 'objects' | 'levels' | 'textures' | 'music' | 'installed';
+type Tab = 'modules' | 'characters' | 'balls' | 'objects' | 'levels' | 'textures' | 'music' | 'installed';
 const TABS: ReadonlyArray<readonly [Tab, string]> = [
-  ['browse', 'Browse npm'],
+  ['modules', 'Modules'],
   ['characters', 'Characters'],
   ['balls', 'Balls'],
   ['objects', 'Objects'],
   ['levels', 'Levels'],
   ['textures', 'Textures'],
   ['music', 'Music'],
-  ['installed', 'Installed'],
+  ['installed', 'My packs'],
 ];
 
-const SCOPE = '@jeffscottward/katamari-';
-/** Shown even when npm search is slow to list a new package or is not reachable. */
-const FIRST_PARTY: ReadonlyArray<NpmSearchHit & { title: string }> = [
-  ['pack-carnival', 'Moonlit Carnival', 'A night level, 14 objects, Ringmaster Rolo, 2 balls and a music track.'],
-  ['pack-realistic', 'Realistic mode', 'CC0 photo textures for every surface and object.'],
-  ['pack-story', 'Story chapters', 'The three story chapters, 18 objects and 3 characters.'],
-  ['pack-starter', 'Starter pack', '30 household objects, Cosmic Roller and 5 balls.'],
-  ['level-living-room', 'Sunny Living Room', 'The free-roll level.'],
-].map(([name, title, description]) => ({
-  name: SCOPE + name!,
-  title: title!,
-  description: description!,
-  version: '',
-  publisher: 'jeffscottward',
-}));
+const REPO = 'https://github.com/jeffscottward/katamari-web';
 
 export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppScreen {
   const { game, mods, prefs } = ctx;
-  let tab: Tab = 'browse';
-  let openCount = 0;
-  let hits: ReadonlyArray<NpmSearchHit & { title?: string }> = FIRST_PARTY;
-  let npmNote = '';
-  let searchText = '';
-  /** What stands in the two fields, so that drawing the tab again does not empty them. */
-  let typedSearch = '';
-  let typedName = '';
+  let tab: Tab = 'modules';
   let working = '';
   const thumbs = new Map<string, Promise<string>>();
   let thumbQueue: Promise<unknown> = Promise.resolve();
@@ -82,22 +61,19 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
     const list = h('ul', { 'data-testid': 'gallery-issues' });
     for (const i of err.issues.slice(0, 8)) list.append(h('li', {}, h('code', {}, i.file), ` ${i.message}`));
     if (err.issues.length > 8) list.append(h('li', {}, `and ${err.issues.length - 8} more`));
-    const needs = err.needs.map((name) =>
-      h('button', { type: 'button', class: 'icon-btn icon-btn-cyan', onclick: () => void install({ spec: name }, name) }, `Install ${name}`),
-    );
-    say(err.message, 'error', [err.issues.length > 0 ? list : null, ...needs]);
+    say(err.message, 'error', [err.issues.length > 0 ? list : null]);
   };
 
-  const install = async (source: InstallSource, label: string) => {
+  const install = async (tgz: Uint8Array, label: string) => {
     if (working) return;
     working = label;
-    say(`Installing ${label}...`);
+    say(`Checking ${label}...`);
     render();
     try {
-      const { pack, stored } = await mods.install(source);
+      const { pack, stored } = await mods.install(tgz);
       const level = pack.levels[0];
       say(
-        `${pack.manifest.name} ${stored.version} is installed.${mods.persistent ? '' : ' This browser blocks storage, so it lasts until you close the page.'}`,
+        `${pack.manifest.name} ${stored.version} is added.${mods.persistent ? '' : ' This browser blocks storage, so it lasts until you close the page.'}`,
         'ok',
         [
           level
@@ -121,29 +97,6 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
       sayError(err);
     }
     render();
-  };
-
-  const runSearch = async () => {
-    const mine = ++openCount;
-    npmNote = 'Searching npm...';
-    render();
-    try {
-      const found = await searchPacks((url) => fetch(url, { credentials: 'omit' }), searchText);
-      if (mine !== openCount) return;
-      const text = searchText.toLowerCase();
-      const own = FIRST_PARTY.filter((p) => `${p.name} ${p.title} ${p.description}`.toLowerCase().includes(text));
-      const versions = new Map(found.map((f) => [f.name, f.version]));
-      const names = new Set(own.map((p) => p.name));
-      hits = [
-        ...own.map((p) => ({ ...p, version: versions.get(p.name) ?? '' })),
-        ...found.filter((f) => !names.has(f.name)),
-      ];
-      npmNote = hits.length === 0 ? 'No packs match this search.' : '';
-    } catch (err) {
-      if (mine !== openCount) return;
-      npmNote = `${err instanceof Error ? err.message : 'npm search failed.'} Installed packs and .tgz files still work.`;
-    }
-    if (tab === 'browse') render();
   };
 
   const sameItem = (kind: string, id: string) =>
@@ -187,6 +140,8 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
     testid?: string;
     disabled?: boolean;
   }
+  const link = (label: string, url: string, main = false) =>
+    h('a', { class: `icon-btn${main ? ' icon-btn-cyan' : ''}`, href: url, target: '_blank', rel: 'noopener' }, label);
   const card = (o: {
     id: string;
     title: string;
@@ -194,6 +149,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
     picture?: HTMLElement;
     badge?: string;
     actions?: Action[];
+    link?: HTMLElement;
     active?: boolean;
   }) =>
     h(
@@ -205,11 +161,11 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
         { class: 'mod-card-copy' },
         h('h3', {}, o.title, o.badge ? h('span', { class: 'mod-badge' }, o.badge) : null),
         ...o.lines.filter(Boolean).map((l) => h('p', {}, l)),
-        o.actions && o.actions.length > 0
+        o.link || (o.actions && o.actions.length > 0)
           ? h(
               'div',
               { class: 'mod-actions' },
-              ...o.actions.map((a) =>
+              ...(o.actions ?? []).map((a) =>
                 h(
                   'button',
                   {
@@ -222,103 +178,13 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
                   a.label,
                 ),
               ),
+              o.link,
             )
           : null,
       ),
     );
   const grid = (cards: HTMLElement[], empty: string) =>
     cards.length > 0 ? h('div', { class: 'mod-grid' }, ...cards) : h('p', { class: 'mod-empty' }, empty);
-
-  const renderBrowse = (): Node[] => {
-    const search = h('input', {
-      type: 'search',
-      class: 'mod-input',
-      placeholder: 'Search packs',
-      'aria-label': 'Search packs on npm',
-      value: typedSearch,
-      'data-testid': 'gallery-search',
-      oninput: () => (typedSearch = search.value),
-    });
-    const searchForm = h(
-      'form',
-      {
-        class: 'mod-form',
-        onsubmit: (e) => {
-          e.preventDefault();
-          searchText = search.value.trim();
-          void runSearch();
-        },
-      },
-      search,
-      h('button', { type: 'submit', class: 'icon-btn' }, 'Search'),
-    );
-    const name = h('input', {
-      type: 'text',
-      class: 'mod-input',
-      placeholder: 'npm name, for example @scope/pack',
-      'aria-label': 'npm package name',
-      autocapitalize: 'off',
-      autocomplete: 'off',
-      spellcheck: 'false',
-      value: typedName,
-      'data-testid': 'gallery-npm-name',
-      oninput: () => (typedName = name.value),
-    });
-    const nameForm = h(
-      'form',
-      {
-        class: 'mod-form',
-        onsubmit: (e) => {
-          e.preventDefault();
-          if (name.value.trim()) void install({ spec: name.value }, name.value.trim());
-        },
-      },
-      name,
-      h('button', { type: 'submit', class: 'icon-btn icon-btn-cyan', 'data-testid': 'btn-install-name', disabled: Boolean(working) }, 'Install'),
-    );
-    const file = h('input', {
-      type: 'file',
-      accept: '.tgz,application/gzip',
-      class: 'mod-file',
-      'data-testid': 'gallery-file',
-      onchange: () => {
-        const f = file.files?.[0];
-        if (f) void f.arrayBuffer().then((b) => install({ tgz: new Uint8Array(b) }, f.name));
-      },
-    });
-    const cards = hits.filter((hit) => !mods.blocked.has(hit.name)).map((hit) => {
-      const installed = mods.installed.find((p) => p.stored.name === hit.name);
-      const builtIn = mods.isBuiltIn(hit.name);
-      const update = installed?.stored.source === 'npm' && isNewerVersion(hit.version, installed.stored.version);
-      const own = hit.publisher === 'jeffscottward' && hit.name.startsWith(SCOPE);
-      const actions: Action[] = builtIn
-        ? []
-        : installed && !update
-          ? [{ label: 'Remove', run: () => void remove(hit.name), testid: `remove-${hit.name}` }]
-          : [
-              {
-                label: working === hit.name ? 'Installing...' : update ? `Update to ${hit.version}` : 'Install',
-                main: true,
-                run: () => void install({ spec: hit.name }, hit.name),
-                testid: `install-${hit.name}`,
-                disabled: Boolean(working),
-              },
-            ];
-      return card({
-        id: hit.name,
-        title: hit.title ?? hit.name,
-        badge: builtIn ? 'Built in' : own ? 'By the game' : 'Community, unreviewed',
-        lines: [installed ? `Installed: ${installed.stored.version}` : '', hit.description, `${hit.name}${hit.version ? ` ${hit.version}` : ''}${hit.publisher ? `, by ${hit.publisher}` : ''}`],
-        actions,
-      });
-    });
-    return [
-      h('div', { class: 'mod-forms' }, searchForm, nameForm, h('label', { class: 'icon-btn mod-file-label' }, 'Install a .tgz file', file)),
-      npmNote ? h('p', { class: 'mod-note', 'data-testid': 'gallery-npm-note' }, npmNote) : h('span'),
-      grid(cards, ''),
-      h('p', { class: 'mod-note' }, 'Packs hold only data. The game checks every file and never runs code from a pack.'),
-    ];
-  };
 
   const levelPicture = (level: KatamariLevelDef) => {
     const canvas = h('canvas', { class: 'mod-thumb', width: 192, height: 192 });
@@ -327,8 +193,89 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
     return canvas;
   };
 
+  const swatches = (style: KatamariTexturePackDef) => {
+    const strip = h('div', { class: 'mod-swatches' });
+    for (const m of Object.values(style.materials).slice(0, 4)) {
+      const url = game.registry.resolveTextureUrl(style.id, m.map);
+      if (url) strip.append(h('img', { src: url, alt: '', loading: 'lazy' }));
+    }
+    return strip;
+  };
+
+  type PackContent = Pick<BuiltInPack['bundle'], 'objects' | 'levels' | 'characters' | 'ballSkins' | 'texturePacks' | 'music'>;
+  const countContent = (pack: PackContent) =>
+    (
+      [
+        ['level', pack.levels],
+        ['object', pack.objects],
+        ['character', pack.characters],
+        ['ball', pack.ballSkins],
+        ['texture set', pack.texturePacks],
+        ['track', pack.music],
+      ] as const
+    )
+      .flatMap(([label, list]) => (list?.length ? [`${list.length} ${label}${list.length > 1 ? 's' : ''}`] : []))
+      .join(', ');
+  const packPicture = ({ levels, characters, objects, texturePacks }: PackContent) => {
+    if (characters?.[0]) return thumb('character', characters[0].id);
+    if (levels?.[0]) return levelPicture(levels[0]);
+    if (objects?.[0]) return thumb('object', objects[0].id);
+    return texturePacks?.[0] ? swatches(texturePacks[0]) : undefined;
+  };
+  const playActions = (levels: readonly KatamariLevelDef[] = []): Action[] =>
+    levels.slice(0, 3).map((l) => ({ label: `Play ${l.name}`, main: true, run: () => void ctx.playLevel(l.id) }));
+
+  const renderModules = (): Node[] => [
+    h('p', { class: 'mod-note' }, 'Every pack of the game is a folder in one open repository. Add yours with a pull request.'),
+    h(
+      'div',
+      { class: 'mod-forms' },
+      link('Add your own pack', `${REPO}/blob/main/CONTRIBUTING.md`, true),
+      link('Code on GitHub', REPO),
+    ),
+    grid(
+      [
+        ...mods.failedModules.map(({ module, error }) =>
+          card({
+            id: module.packageName,
+            title: module.title,
+            badge: 'Not loaded',
+            lines: [error.message, ...error.issues.slice(0, 3).map((i) => `${i.file}: ${i.message}`), 'Reload the page to try again.'],
+            link: link('Files', `${REPO}/tree/main/packs/${module.id}`),
+          }),
+        ),
+        ...mods.builtIns.map(({ folder, packageName, bundle }) =>
+          card({
+            id: packageName,
+            title: bundle.manifest.name,
+            picture: packPicture(bundle),
+            lines: [bundle.manifest.description ?? '', countContent(bundle), `${bundle.manifest.license}, by ${bundle.manifest.author}`],
+            actions: playActions(bundle.levels),
+            link: link('Files', `${REPO}/tree/main/${folder}`),
+          }),
+        ),
+      ],
+      '',
+    ),
+  ];
+
+  const fileButton = () => {
+    const file = h('input', {
+      type: 'file',
+      accept: '.tgz,application/gzip',
+      class: 'mod-file',
+      'data-testid': 'gallery-file',
+      disabled: Boolean(working),
+      onchange: () => {
+        const f = file.files?.[0];
+        if (f) void f.arrayBuffer().then((b) => install(new Uint8Array(b), f.name));
+      },
+    });
+    return h('label', { class: 'icon-btn icon-btn-cyan mod-file-label' }, 'Open a pack file (.tgz)', file);
+  };
+
   const renderers: Record<Tab, () => Node[]> = {
-    browse: renderBrowse,
+    modules: renderModules,
     characters: () => [
       h('div', { class: 'mod-forms' }, h('button', { type: 'button', class: 'icon-btn icon-btn-cyan', 'data-testid': 'btn-open-customizer', onclick: () => ctx.openCustomizer() }, 'Customize a character')),
       grid(
@@ -421,22 +368,17 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
               badge: prefs.style === LOW_POLY ? 'In use' : undefined,
               actions: [{ label: 'Use', main: true, testid: `use-${LOW_POLY}`, run: use(LOW_POLY) }],
             }),
-            ...game.registry.getAllTexturePacks().map((t) => {
-              const strip = h('div', { class: 'mod-swatches' });
-              for (const m of Object.values(t.materials).slice(0, 4)) {
-                const url = game.registry.resolveTextureUrl(t.id, m.map);
-                if (url) strip.append(h('img', { src: url, alt: '', loading: 'lazy' }));
-              }
-              return card({
+            ...game.registry.getAllTexturePacks().map((t) =>
+              card({
                 id: t.id,
                 title: t.name,
-                picture: strip,
+                picture: swatches(t),
                 lines: [t.description ?? '', `${Object.keys(t.materials).length} materials, ${t.license}`],
                 active: prefs.style === t.id,
                 badge: prefs.style === t.id ? 'In use' : undefined,
                 actions: [{ label: 'Use', main: true, testid: `use-${t.id}`, run: use(t.id) }],
-              });
-            }),
+              }),
+            ),
           ],
           '',
         ),
@@ -471,6 +413,8 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
       ),
     ],
     installed: () => [
+      h('div', { class: 'mod-forms' }, fileButton()),
+      h('p', { class: 'mod-note' }, 'Packs from a friend or from the level editor. They stay on this device. The game checks every file and never runs code from a pack.'),
       mods.safeMode
         ? h(
             'div',
@@ -496,45 +440,28 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
               title: b.name,
               badge: 'Switched off',
               lines: [b.error.message, ...b.error.issues.slice(0, 3).map((i) => `${i.file}: ${i.message}`)],
-              actions: [
-                ...(b.source === 'npm' ? [{ label: 'Update', main: true, run: () => void install({ spec: b.name }, b.name) }] : []),
-                { label: 'Remove', run: () => void remove(b.name) },
-              ],
+              actions: [{ label: 'Remove', run: () => void remove(b.name) }],
             }),
           ),
           ...mods.installed.map(({ stored, pack }) => {
             const { manifest } = pack;
-            const counts = (
-              [
-                ['levels', pack.levels],
-                ['objects', pack.objects],
-                ['characters', pack.characters],
-                ['balls', pack.ballSkins],
-                ['texture packs', pack.texturePacks],
-                ['tracks', pack.music],
-              ] as const
-            )
-              .filter(([, list]) => list.length > 0)
-              .map(([label, list]) => `${list.length} ${label}`)
-              .join(', ');
             return card({
               id: stored.name,
               title: manifest.name,
               badge: stored.version,
               lines: [
                 manifest.description ?? '',
-                counts,
-                `${stored.name}, ${manifest.license}, by ${manifest.author}${stored.name.startsWith(SCOPE) && stored.source === 'npm' ? '' : ' (community, unreviewed)'}, ${(stored.bytes / 1048576).toFixed(1)} MB${stored.source === 'file' ? ', from a file' : ''}`,
+                countContent(pack),
+                `${stored.name}, ${manifest.license}, by ${manifest.author}, ${(stored.bytes / 1048576).toFixed(1)} MB`,
               ],
               actions: [
-                ...pack.levels.slice(0, 3).map((l) => ({ label: `Play ${l.name}`, main: true, run: () => void ctx.playLevel(l.id) })),
-                ...(stored.source === 'npm' ? [{ label: 'Update', run: () => void install({ spec: stored.name }, stored.name), disabled: Boolean(working) }] : []),
+                ...playActions(pack.levels),
                 { label: 'Remove', testid: `remove-${stored.name}`, run: () => void remove(stored.name) },
               ],
             });
           }),
         ],
-        'No packs installed yet. Open Browse npm to find some.',
+        'You have not added a pack yet.',
       ),
     ],
   };
@@ -581,13 +508,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
       if (id && TABS.some(([t]) => t === id)) tab = id as Tab;
       say('');
       render();
-      void mods.refreshBlocked().then(() => {
-        if (tab === 'browse') render();
-      });
-      void runSearch();
     },
-    close: () => {
-      openCount += 1;
-    },
+    close: () => undefined,
   };
 }

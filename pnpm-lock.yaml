@@ -125,8 +125,6 @@ importers:
         specifier: workspace:*
         version: link:../pack-story
 
-  packages/pack-carnival: {}
-
   packages/pack-realistic: {}
 
   packages/pack-starter:

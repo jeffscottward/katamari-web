@@ -1,10 +1,12 @@
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { KatamariLevelDef } from '../src/index.js';
 import { PACK_LIMITS, checkLevel, inspectGltf, isSafePackPath, readImageInfo, validateMusic, validatePackFiles, validateTexturePack } from '../src/index.js';
-import { validateLevelsTogether } from '../src/node.js';
+import { checkRepoPacks, validateLevelsTogether } from '../src/node.js';
 import type { Files, LooseGltf } from '../../mods/tests/fixtures.js';
 import { gltf, level, object, packFiles } from '../../mods/tests/fixtures.js';
 
@@ -255,10 +257,10 @@ describe('level rules', () => {
 });
 
 describe('levels that use other packs', () => {
-  const named = (npmName: string, files: Files) => {
+  const named = (packageName: string, files: Files) => {
     const res = validatePackFiles(files);
     if (!res.ok) throw new Error(JSON.stringify(res.issues));
-    return { npmName, pack: res.pack };
+    return { packageName, pack: res.pack };
   };
   const toys = named('toys', packFiles({ id: 'toys' }));
   const demo = (packDependencies: string[], uses = 'toys:a') => {
@@ -270,7 +272,58 @@ describe('levels that use other packs', () => {
     expect(validateLevelsTogether([demo(['toys'])], [toys])).toEqual([]);
     expect(validateLevelsTogether([demo([], 'demo:a')])).toEqual([]);
     expect(validateLevelsTogether([demo([])], [toys]).map((i) => i.message)).toEqual(['uses objects of "toys"; add it to packDependencies']);
-    expect(validateLevelsTogether([demo(['toys', 'gone'])], [toys]).map((i) => i.message)).toEqual(['lists "gone"; give its folder with --with']);
+    expect(validateLevelsTogether([demo(['toys', 'gone'])], [toys]).map((i) => i.message)).toEqual(['lists "gone", which is not one of the checked packs (add its folder with --with)']);
+  });
+});
+
+describe('packs of the repository', () => {
+  const dirs: string[] = [];
+  afterEach(() => dirs.splice(0).forEach((d) => fs.rmSync(d, { recursive: true })));
+  /** A repository with the core pack "toys" and one module pack; `change` edits the files of the module pack. */
+  const repo = (change: (files: Files, set: (p: string, v: unknown) => void) => void = () => {}, folder = 'demo') => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'katamari-repo-'));
+    dirs.push(root);
+    const write = (dir: string, files: Files) => {
+      for (const [rel, bytes] of files) {
+        fs.mkdirSync(path.dirname(path.join(root, dir, rel)), { recursive: true });
+        fs.writeFileSync(path.join(root, dir, rel), bytes);
+      }
+    };
+    write('packages/toys', packFiles({ id: 'toys', name: 'toys' }));
+    write('packages/engine', new Map([['package.json', new Uint8Array()]]));
+    write(`packs/${folder}`, packFiles({ change }));
+    return checkRepoPacks(root);
+  };
+  const messages = (...args: Parameters<typeof repo>) => repo(...args).issues.map((i) => `${i.path}: ${i.message}`).join('\n');
+
+  it('finds a new folder without a list to edit', () => {
+    const { core, modules, issues } = repo();
+    expect(issues).toEqual([]);
+    expect(core.map((c) => c.pack?.id)).toEqual(['toys']);
+    expect(modules.map((m) => [m.folder, m.packageName])).toEqual([['demo', 'katamari-pack-demo']]);
+  });
+
+  it.each<[string, (files: Files, set: (p: string, v: unknown) => void) => void]>([
+    ['packs/demo: build.mjs: only data files', (f) => f.set('build.mjs', new Uint8Array())],
+    ['packs/demo: src/a.json: only data files', (_f, set) => set('src/a.json', {})],
+    ['packs/demo: package.json: file not found', (f) => f.delete('package.json')],
+    ['packs/demo: package.json: the name "toys" is taken', (_f, set) => set('package.json', { name: 'toys', version: '1.0.0' })],
+    ['packs/demo: the license "CC-BY-NC-4.0" is not one of', (_f, set) => set('objects/a.json', object('demo:a', 5, { license: 'CC-BY-NC-4.0' }))],
+    ['demo:l: uses objects of "toys"; add it', (_f, set) => set('levels/l.json', level('demo:l', ['toys:a', 'demo:a']))],
+    ['packs/demo: pack.json: ', (f) => f.delete('pack.json')],
+  ])('names the pack and the reason: %s', (message, change) => {
+    expect(messages(change)).toContain(message);
+  });
+
+  it('wants the pack ID as folder name, so an ID cannot be there twice', () => {
+    expect(messages(undefined, 'other')).toContain('packs/other: the folder must have the name of the pack ID "demo"');
+  });
+
+  it('accepts the packs that are here', () => {
+    const { core, modules, issues } = checkRepoPacks(path.resolve(SCHEMA_ROOT, '../..'));
+    expect(issues).toEqual([]);
+    expect(core).toHaveLength(4);
+    expect(modules.map((m) => m.folder)).toContain('carnival');
   });
 });
 

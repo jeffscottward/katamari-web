@@ -456,3 +456,9 @@
 .screen-mods input[type='range'] {
   accent-color: var(--accent-cyan);
 }
+
+a.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

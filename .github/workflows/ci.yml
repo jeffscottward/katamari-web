@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     name: Build, Validate, Test & E2E
@@ -30,11 +33,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check all content packs
+        run: pnpm validate:packs
+
       - name: Build all packages & web app
         run: pnpm build
-
-      - name: Validate content packs against JSON Schema
-        run: pnpm validate:packs
 
       - name: Typecheck
         run: pnpm typecheck
