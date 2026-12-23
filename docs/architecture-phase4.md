@@ -154,6 +154,7 @@ fails then is listed as broken with Update (npm) and Remove.
 Other protection: `/blocked-packs.json` on our site lists refused npm names and is checked at search, install and start. Community packs
 carry an "unreviewed" label. All pack text is written with `textContent` or `escapeHtml`. The page has a strict
 Content-Security-Policy without `'unsafe-eval'`; for that, the Ajv validators are generated as plain code at build time.
+The only script from another address is Cloudflare Web Analytics, which Cloudflare adds to the live page.
 A "loading mods" flag is set before saved mods are applied. It is cleared after 5 seconds of rendered frames on any screen, or when the page is
 hidden or closed. Each tab has its own flag and holds a lock while it lives. A flag without a living tab means that start crashed: the game starts with mods off and says so.
 

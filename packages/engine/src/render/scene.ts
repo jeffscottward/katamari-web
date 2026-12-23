@@ -9,6 +9,7 @@ import type {
 import type { ContentRegistry, GltfAssetSource } from '../content/registry.js';
 import type { ExplorationGrid } from '../sim/exploration.js';
 import type { KatamariSnapshot, SimulationEvent, WorldItemState } from '../sim/simulation.js';
+import { chooseEdges, readRendererName } from './antialias.js';
 import type { AutomapViewState } from './automap-scene.js';
 import { PauseAutomapScene } from './automap-scene.js';
 import { KatamariCameraController } from './camera.js';
@@ -161,12 +162,13 @@ export class KatamariSceneRenderer {
     const width = Math.max(container.clientWidth, 320);
     const height = Math.max(container.clientHeight, 240);
 
+    const edges = chooseEdges(readRendererName(), window.devicePixelRatio);
     this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: edges.antialias,
       powerPreference: 'high-performance',
       preserveDrawingBuffer: false,
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.setPixelRatio(edges.pixelRatio);
     this.renderer.setSize(width, height);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;

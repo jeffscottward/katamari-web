@@ -15,6 +15,7 @@ import {
   customizableRegions,
   surfaceTopAt,
 } from '../src/index.js';
+import { chooseEdges } from '../src/render/antialias.js';
 
 const pack = (id: string, objectId: string, sizeCm = 5) => ({
   manifest: { ...STARTER_PACK.manifest, id, entries: {} },
@@ -175,4 +176,21 @@ it('pack music joins the playlist and leaves with its pack', () => {
   player.setPackTracks([]);
   expect(player.getCurrentTrack().source).toBe('procedural');
   expect(player.getPlaylist().some((t) => t.id === 'x:song')).toBe(false);
+});
+
+describe('edge smoothing', () => {
+  it('uses multisampling except on the driver path that then loses floors', () => {
+    const linuxGl = 'ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 3080 Ti/PCIe/SSE2, OpenGL ES 3.2)';
+    expect(chooseEdges(linuxGl, 1)).toEqual({ antialias: false, pixelRatio: 1.5 });
+    expect(chooseEdges(linuxGl, 2)).toEqual({ antialias: false, pixelRatio: 2 });
+    for (const other of [
+      'ANGLE (NVIDIA, Vulkan 1.4 (NVIDIA GeForce RTX 3080 Ti), NVIDIA)',
+      'ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti Direct3D11 vs_5_0 ps_5_0, D3D11)',
+      'ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)',
+      'Mali-G78',
+      '',
+    ]) {
+      expect(chooseEdges(other, 3), other).toEqual({ antialias: true, pixelRatio: 1.5 });
+    }
+  });
 });
