@@ -21,7 +21,7 @@ import * as pillowfortRoom from './stages/pillowfort-room.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATOR = 'bundlebop generator';
 const BASE = { license: 'CC0-1.0', author: 'Bundlebop contributors' };
-const MINT = '#a8dcc0', OAT = '#f0dfbf', DUSK = '#7f9fd1', TOMATO = '#e8553d', GOLD = '#f4b32e';
+const OAT = '#f0dfbf', DUSK = '#7f9fd1', TOMATO = '#e8553d', GOLD = '#f4b32e';
 const TEAL = '#1f9e96', PLUM = '#7a4b8f', CREAM = '#fff4dc', INK = '#2b2a3d', PINK = '#f58fb0', WOOD = '#b9824f', LEAF = '#5fae57';
 
 const entries = { objects: [], levels: [], characters: [], ballSkins: [], music: [] };

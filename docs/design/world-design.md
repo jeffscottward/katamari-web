@@ -7,7 +7,7 @@
 The levels of Bundlebop 0.6 were flat colored boxes with objects at random positions, and people were cones with a ball for a head.
 This design replaces that with places. Stage 1 becomes a town with a lane, a park with a pond, a market, a station and a school. Objects stand in rows, rings and scenes that lead from one place to the next. People get a face, hair, clothes, hands and shoes, and they walk, look around and run away.
 
-This change builds the tools and stage 1 (Buttonhook City). Stages 2 and 3 are planned here and get built later with the same tools.
+Version 0.8 built the tools and stage 1 (Buttonhook City). Version 0.9 built stages 2 (Picnic Park) and 3 (Pillowfort Room) with the same tools.
 
 ## Problem
 
@@ -60,9 +60,9 @@ We studied eight gameplay videos of the games that founded this genre: house, to
 | At least 10 kinds of people with at least 12 colored parts each and five moving limbs | Test of the model files, and pictures |
 | 60 frames per second (median) at 1440 x 810 and 375 x 812 | `scripts/capture-levels.mjs` on the test computer (NVIDIA RTX 3080 Ti, Chrome) |
 
-Intention, not tested here: stages 2 and 3 should need data and models only. A turning carousel for stage 2 is one thing the format cannot do yet.
+Stages 2 and 3 pass the same checks in `stage-park-room.test.ts`. They needed data, models and two small rules: the level field `growth`, and a wall that hangs lets the ball pass below it. The horses of the carousel are items on a round path, so the format did not need a turning surface.
 
-Not in scope: building stages 2 and 3, the pickup card, new music, changes to the crew that pushes the ball. No real phone is measured; a 375 pixel window tests the layout, not the speed of a phone.
+Not in scope: the pickup card, new music, changes to the crew that pushes the ball. No real phone is measured; a 375 pixel window tests the layout, not the speed of a phone.
 
 ## Alternatives considered
 
@@ -107,15 +107,65 @@ A round sign beside each gate shows the size that opens it. Gate sizes are fixed
 
 The stage has 1,295 items of 126 kinds. 94% belong to one of 130 patterns.
 
-## Stages 2 and 3 (plans only)
+## Stage 2: Picnic Park
 
 ![Plan of stage 2](./img/picnic-park-plan.svg)
 
-Picnic Park starts on a lawn, goes through vegetable beds and around a lake with an island, and ends on a hill with three terraces.
+![Stages 2 and 3 before and after](./img/stage2-3-before-after.jpg)
+
+The map is 68 x 56 m. The stage starts at 30 cm; the goal is 250 cm in 330 s. The first plan had six zones; the rose garden came in between the farm and the hill, so that the way up starts at a quiet place.
+
+| Zone | Opens at | Closed by | Drive test arrives with | after |
+|---|---|---|---|---|
+| Gingham Lawn | start | | 30 cm | 0 s |
+| Allotments | 50 cm | cool boxes | 60 cm | 16 s |
+| Boating Lake | 78 cm | beehives | 99 cm | 36 s |
+| Fun Fair | 112 cm | turnstiles | 124 cm | 63 s |
+| Hayloft Farm | 140 cm | hay bales | 157 cm | 80 s |
+| Rose Garden | 156 cm | road barriers | 177 cm | 93 s |
+| Bandstand Hill | 156 cm | ramp from the garden | 187 cm | 100 s |
+
+| Zone | Set pieces | Item patterns |
+|---|---|---|
+| Gingham Lawn | Entrance arch, three checked cloths, croquet, sports day | Four lines that grow from ladybirds to melons along the path, daisies on both edges |
+| Allotments | Ten earth beds, greenhouse, shed, bee yard | One crop in each bed, scarecrows at the ends, sunflowers at the hill gate |
+| Boating Lake | Island with a willow, bridge, boathouse, park railway | Tulips, frogs and water lilies in rings, lanterns on the bridge, a treasure chest on the island |
+| Fun Fair | Carousel with horses that go around, bumper cars, helter-skelter, big wheel, tents, stalls | Balloons in rows and around the carousel, queues, sweets along the way |
+| Hayloft Farm | Barn, silo, windmill, farmhouse, paddock | Pumpkin field in a grid, sheep, cows and ponies in rows, pigs in a ring |
+| Rose Garden | Fountain, four rose beds, rose arch, cherry trees | Roses in rings, clipped trees in rows |
+| Bandstand Hill | Three terraces with balustrades, a way that winds up, a concert | Chairs in a grid in front of the band, tulips and roses along the walls |
+
+Two more gates are short cuts for later laps: from the lawn to the fair at 124 cm, and from the allotments to the hill at 172 cm.
+
+The stage has 1,433 items; 94% belong to one of 149 patterns. Ten people live only here, for example a beekeeper, a boat captain, a showman and a clown.
+
+## Stage 3: Pillowfort Room
 
 ![Plan of stage 3](./img/pillowfort-room-plan.svg)
 
-Pillowfort Room is a child's room at floor height: a toy railway on the rug, a city of blocks, the space under the bed, book stairs to the desk and a fort of cushions.
+A child's room of 40 x 36 m, seen from the floor. The stage starts at 20 cm, because earlier levels with a smaller ball were hard to see; the goal is 150 cm in 300 s. The plan started at 12 cm, so all gates moved up. Crayon Crossing is new: it joins the bed, the desk, the shelf and the fort.
+
+| Zone | Opens at | Closed by | Drive test arrives with | after |
+|---|---|---|---|---|
+| Rug Railway | start | | 20 cm | 0 s |
+| Block City | 30 cm | dominoes | 33 cm | 24 s |
+| Under the Bed | 38 cm | slippers | 49 cm | 39 s |
+| Crayon Crossing | 48 cm | pencil pots | 71 cm | 51 s |
+| Homework Desk | 60 cm | books | 83 cm | 66 s |
+| Shelf Street | 76 cm | dinosaurs | 101 cm | 87 s |
+| Pillow Fort | 96 cm | cushions | 122 cm | 101 s |
+
+| Zone | Set pieces | Item patterns |
+|---|---|---|
+| Rug Railway | Round rug, oval track with two trains, station, tunnel | Marbles, sweets and rubbers in a line around the track, chess pieces in two ranks |
+| Block City | Castle, eight houses of blocks, play mat with roads | Toy cars along the road, a class of peg dolls in the court |
+| Under the Bed | The bed with a sleeping child, 3 m above the floor | Socks in pairs along the wall, dust bunnies around a party of monsters |
+| Crayon Crossing | Two drawings, a sleeping cat | Crayons along the paper, teddies in a story circle |
+| Homework Desk, +2.6 m | Stairs of books, ruler, lamp, chair | Pencil pots around the mat, books in a row |
+| Shelf Street, +0.55 m | Bookcase with three shops | Toys, bears and books on the shelf, drums along the fence |
+| Pillow Fort, +2.1 m | Hill of cushions below a roof of blankets | Rings of cushions and bears, a feast at the top |
+
+The stage has 1,407 items; 94% belong to one of 121 patterns. The people of this stage are toys: a tin drummer, a dancer, a moon explorer, a knight, a pirate, a paper queen, a wizard and a ranger.
 
 ## Risks and mitigations
 
@@ -128,8 +178,8 @@ Pillowfort Room is a child's room at floor height: a toy railway on the rug, a c
 | A copy of a stage in the level editor | The editor keeps scenery and ground, and locks the room size |
 | Going back to version 0.6 | Levels that players saved with new fields would be refused by 0.6. Copies of stage 1 are the only such levels |
 | Ten people and vans of 0.7 now add less to the ball | A level that a player built from them needs a lower goal when that goal is now out of reach. The editor says so and keeps the level. With the old weight, stage 1 would reach its goal in 80 s and the ball would outgrow the town |
-| Download size | 1.02 MB instead of 0.55 MB, compressed. Models load with the game, so there is no wait before a stage |
-| Old records | Best size and grade of stage 1 stay, although the goal is now 240 cm instead of 170 cm |
+| Download size | 1.70 MB, compressed, for all three stages; 1.02 MB in version 0.8, 0.55 MB before. Models load with the game, so there is no wait before a stage |
+| Old records | Best size and grade of all three stages stay, although the goals are now 240, 250 and 150 cm instead of 170 cm |
 
 ## Detailed Implementation Plan
 
@@ -150,8 +200,9 @@ Pillowfort Room is a child's room at floor height: a toy railway on the rug, a c
 | `apps/web/src/editor-screen.ts`, `packages/mods/src/level-draft.ts` | Copies of stages |
 | `packages/pack-bundlebop/scripts/lib/model-kit.mjs` | New: model builder |
 | `packages/pack-bundlebop/scripts/models/*.mjs` | New: people, town objects, scenery |
-| `packages/pack-bundlebop/scripts/stages/buttonhook-city.mjs` | New: the stage source |
-| `packages/engine/tests/stage-city.test.ts`, `drive.ts` | New tests |
+| `packages/pack-bundlebop/scripts/lib/stage-kit.mjs` | Helpers that every stage source uses |
+| `packages/pack-bundlebop/scripts/stages/*.mjs` | New: one source for each stage |
+| `packages/engine/tests/stage-city.test.ts`, `stage-park-room.test.ts`, `drive.ts`, `reach.ts` | New tests |
 
 ### Level format
 
@@ -165,6 +216,7 @@ All fields are optional. `docs/make-levels.md` explains each with an example.
 | `ground[]` | `texture`, `color`, outline `points`, height `y`, `layer`, `border` (kerb) |
 | `lines[]` | `points`, `widthM`, `color`, `dashM`, `closed` |
 | `placements[].patternId` | Name of the pattern |
+| `growth` | Share of the volume of each object that the ball keeps, from 0.05 to 1. Stage 2 uses 0.42 and stage 3 uses 0.24, so that the ball does not outgrow the gates |
 | `surfaces[].hidden` | Collision only. When a scenery model is missing, the hidden surfaces are drawn as boxes, so a level is never invisible |
 | `surfaces[].model` | Drawn as this scenery model, also while it moves |
 | `surfaces[].texture` | Ground pattern of a visible surface |
@@ -208,5 +260,6 @@ Surface kinds `hill` and `pond` are ellipses inside their box. With `d` from 0 i
 | 3. Stage 1 with tests | The drive test reaches the goal |
 | 4. Maps, editor, pack checks, documents | All tests pass |
 | 5. Review, CI, deploy | Live, checked with pictures and frame times |
+| 6. Stages 2 and 3 with tests | Their drive tests reach the goal, nothing blocks the first lap |
 
 To go back: revert the merge commit and run `npx wrangler rollback` in `apps/web`.

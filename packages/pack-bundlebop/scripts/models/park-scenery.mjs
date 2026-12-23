@@ -2,7 +2,7 @@
 import { kit } from '../lib/model-kit.mjs';
 import { door, gateSign, roof, windowPane } from './scenery.mjs';
 
-const INK = '#3a3a48', CREAM = '#f3ead6', STONE = '#c9c2b4', DARKSTONE = '#a39c90', GLASS = '#8fb4c4', GLASSLIGHT = '#c5dde4', WOOD = '#b08254', DARKWOOD = '#7f5a3c', RAIL = '#8f98a8', LEAF = '#7fae5c', LEAF2 = '#6a9a4e', TOMATO = '#d8604a', GOLD = '#e8b04a', TEAL = '#4c9c94', PINK = '#e8a5b4', PLUM = '#86658f', BLUE = '#6f93c4';
+const INK = '#3a3a48', CREAM = '#f3ead6', STONE = '#c9c2b4', DARKSTONE = '#a39c90', GLASSLIGHT = '#c5dde4', WOOD = '#b08254', DARKWOOD = '#7f5a3c', RAIL = '#8f98a8', LEAF = '#7fae5c', LEAF2 = '#6a9a4e', TOMATO = '#d8604a', GOLD = '#e8b04a', TEAL = '#4c9c94', PINK = '#e8a5b4', PLUM = '#86658f', BLUE = '#6f93c4';
 const HALF = Math.PI / 2, TAU = Math.PI * 2;
 const around = (n, fn, start = 0) => { for (let i = 0; i < n; i++) fn(start + (i / n) * TAU, i); };
 /** Straight bar between two points in the X-Y plane. */

@@ -1,6 +1,6 @@
 {
   "name": "katamari-web",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "description": "Modular Three.js rolling-ball game. Every pack of content is a module in this repository.",

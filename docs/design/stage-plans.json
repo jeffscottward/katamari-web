@@ -148,129 +148,120 @@
  },
  {
   "id": "picnic-park",
-  "title": "Stage 2: Picnic Park (plan for card 12)",
-  "bounds": [
-   -34,
-   -28,
-   34,
-   28
-  ],
-  "zones": [
-   {
-    "name": "Gingham Lawn",
-    "from": 30,
-    "rect": [
-     -34,
-     8,
-     -12,
-     28
-    ],
-    "color": "#a9d88a"
-   },
-   {
-    "name": "Allotments",
-    "from": 50,
-    "rect": [
-     -34,
-     -14,
-     -12,
-     8
-    ],
-    "color": "#c7b277"
-   },
-   {
-    "name": "Boating Lake",
-    "from": 75,
-    "rect": [
-     -12,
-     -10,
-     18,
-     12
-    ],
-    "color": "#8dc5dd"
-   },
-   {
-    "name": "Fairground",
-    "from": 110,
-    "rect": [
-     -12,
-     12,
-     34,
-     28
-    ],
-    "color": "#eba7b7"
-   },
-   {
-    "name": "Bandstand Hill",
-    "from": 140,
-    "rect": [
-     -34,
-     -28,
-     6,
-     -14
-    ],
-    "color": "#86c07f"
-   },
-   {
-    "name": "Farm Gate",
-    "from": 170,
-    "rect": [
-     18,
-     -28,
-     34,
-     12
-    ],
-    "color": "#d7b48a"
-   }
-  ],
+  "title": "Stage 2: Picnic Park (as built)",
+  "zones": {
+   "Gingham Lawn": "#a9d88a",
+   "Allotments": "#c7b277",
+   "Boating Lake": "#8dc5dd",
+   "Fun Fair": "#eba7b7",
+   "Hayloft Farm": "#d7b48a",
+   "Rose Garden": "#d9a0b8",
+   "Bandstand Hill": "#86c07f"
+  },
   "features": [
    {
     "t": "water",
     "x": 3,
-    "z": 1,
-    "w": 26,
-    "d": 18,
-    "label": "Lake -0.6 m, island"
+    "z": -0.5,
+    "w": 20,
+    "d": 13.4,
+    "label": "Lake -0.6 m"
    },
    {
     "t": "hill",
-    "x": -16,
-    "z": -21,
-    "w": 26,
-    "d": 13,
-    "label": "Three terraces, +3 m"
+    "x": 3,
+    "z": -0.2,
+    "w": 7.4,
+    "d": 6.4,
+    "label": "Island, bridge"
    },
    {
     "t": "box",
-    "x": -23,
-    "z": -3,
-    "w": 16,
-    "d": 14,
-    "label": "Vegetable beds in rows"
+    "x": -22.7,
+    "z": -1,
+    "w": 17,
+    "d": 11,
+    "label": "Ten vegetable beds"
+   },
+   {
+    "t": "box",
+    "x": -17,
+    "z": -16.1,
+    "w": 32,
+    "d": 4,
+    "label": "Terrace +1 m"
+   },
+   {
+    "t": "box",
+    "x": -20,
+    "z": -20.4,
+    "w": 29,
+    "d": 4.2,
+    "label": "Terrace +2 m"
+   },
+   {
+    "t": "box",
+    "x": -13.5,
+    "z": -25.3,
+    "w": 25,
+    "d": 5.2,
+    "label": "Terrace +3 m, bandstand"
+   },
+   {
+    "t": "box",
+    "x": 0.2,
+    "z": 21,
+    "w": 7.4,
+    "d": 4.4,
+    "label": "Bumper cars"
    },
    {
     "t": "box",
     "x": 14,
-    "z": 21,
-    "w": 10,
-    "d": 8,
-    "label": "Carousel and stalls"
+    "z": 22,
+    "w": 7.2,
+    "d": 7.2,
+    "label": "Carousel"
    },
    {
     "t": "box",
-    "x": 27,
-    "z": -12,
-    "w": 9,
-    "d": 10,
+    "x": 29,
+    "z": 26.1,
+    "w": 9.6,
+    "d": 2.7,
+    "label": "Big wheel"
+   },
+   {
+    "t": "box",
+    "x": 12,
+    "z": -21,
+    "w": 4,
+    "d": 4,
+    "label": "Fountain"
+   },
+   {
+    "t": "box",
+    "x": 28.6,
+    "z": -22.6,
+    "w": 8,
+    "d": 6.4,
     "label": "Barn"
    },
    {
+    "t": "box",
+    "x": 30.1,
+    "z": -0.3,
+    "w": 7.6,
+    "d": 11.6,
+    "label": "Paddock"
+   },
+   {
     "t": "rail",
-    "x": 15,
-    "z": -24,
-    "w": 26,
-    "d": 4,
-    "label": "Miniature railway"
+    "x": 3.5,
+    "z": -12.65,
+    "w": 30,
+    "d": 1.6,
+    "label": "Park railway, carries the ball"
    }
   ],
   "gates": [
@@ -282,308 +273,172 @@
    {
     "x": -12,
     "z": -4,
-    "cm": 75
+    "cm": 78
    },
    {
     "x": 2,
-    "z": 12.6,
-    "cm": 110
+    "z": 12,
+    "cm": 112
    },
    {
     "x": 26,
     "z": 12,
     "cm": 140
+   },
+   {
+    "x": 18,
+    "z": -19,
+    "cm": 156
+   },
+   {
+    "x": -19,
+    "z": -10,
+    "cm": 172
+   },
+   {
+    "x": -12,
+    "z": 20,
+    "cm": 124
    }
   ],
-  "route": [
-   [
-    -30,
-    24
-   ],
-   [
-    -15,
-    20
-   ],
-   [
-    -22,
-    12
-   ],
-   [
-    -22,
-    2
-   ],
-   [
-    -28,
-    -6
-   ],
-   [
-    -18,
-    -10
-   ],
-   [
-    -11,
-    -5
-   ],
-   [
-    -10,
-    6
-   ],
-   [
-    0,
-    11
-   ],
-   [
-    4,
-    15
-   ],
-   [
-    14,
-    15
-   ],
-   [
-    26,
-    20
-   ],
-   [
-    26,
-    8
-   ],
-   [
-    24,
-    -6
-   ],
-   [
-    14,
-    -14
-   ],
-   [
-    4,
-    -18
-   ],
-   [
-    -12,
-    -15
-   ],
-   [
-    -16,
-    -21
-   ]
-  ]
+  "level": "packages/pack-bundlebop/levels/picnic-park.json"
  },
  {
   "id": "pillowfort-room",
-  "title": "Stage 3: Pillowfort Room (plan for card 12)",
-  "bounds": [
-   -20,
-   -18,
-   20,
-   18
-  ],
-  "zones": [
-   {
-    "name": "Rug Railway",
-    "from": 12,
-    "rect": [
-     -8,
-     2,
-     12,
-     18
-    ],
-    "color": "#9fb4d8"
-   },
-   {
-    "name": "Block City",
-    "from": 20,
-    "rect": [
-     -20,
-     4,
-     -8,
-     18
-    ],
-    "color": "#e6c26a"
-   },
-   {
-    "name": "Under the Bed",
-    "from": 30,
-    "rect": [
-     -20,
-     -18,
-     -6,
-     4
-    ],
-    "color": "#a89ac0"
-   },
-   {
-    "name": "Homework Desk +2.6 m",
-    "from": 45,
-    "rect": [
-     8,
-     -18,
-     20,
-     -4
-    ],
-    "color": "#c49a6c"
-   },
-   {
-    "name": "Shelf Street",
-    "from": 60,
-    "rect": [
-     12,
-     -4,
-     20,
-     18
-    ],
-    "color": "#7fc1b4"
-   },
-   {
-    "name": "Pillow Fort",
-    "from": 80,
-    "rect": [
-     -6,
-     -18,
-     8,
-     2
-    ],
-    "color": "#efb3c4"
-   }
-  ],
+  "title": "Stage 3: Pillowfort Room (as built)",
+  "zones": {
+   "Rug Railway": "#9fb4d8",
+   "Block City": "#e6c26a",
+   "Under the Bed": "#a89ac0",
+   "Crayon Crossing": "#e9dfc6",
+   "Homework Desk": "#c49a6c",
+   "Shelf Street": "#7fc1b4",
+   "Pillow Fort": "#efb3c4"
+  },
   "features": [
    {
     "t": "rail",
-    "x": 2,
-    "z": 10,
-    "w": 14,
-    "d": 11,
+    "x": 2.5,
+    "z": 11.2,
+    "w": 12.8,
+    "d": 8.6,
     "label": "Oval toy railway"
    },
    {
-    "t": "box",
-    "x": -14,
-    "z": 11,
-    "w": 9,
-    "d": 10,
-    "label": "Streets made of blocks"
+    "t": "hill",
+    "x": 2.5,
+    "z": 10.4,
+    "w": 7,
+    "d": 4.4,
+    "label": "Rug hill +0.9 m"
    },
    {
     "t": "box",
-    "x": -13,
-    "z": -8,
+    "x": -13.6,
+    "z": 11.2,
+    "w": 5.6,
+    "d": 5,
+    "label": "Castle +0.3 m"
+   },
+   {
+    "t": "box",
+    "x": -13.4,
+    "z": -7.8,
     "w": 12,
-    "d": 18,
-    "label": "Bed (roof +3 m)"
+    "d": 19.4,
+    "label": "Bed, open below 3 m"
    },
    {
     "t": "box",
-    "x": 14,
-    "z": -11,
-    "w": 10,
+    "x": 15.6,
+    "z": -13.6,
+    "w": 8.2,
     "d": 9,
-    "label": "Desk, book stairs"
+    "label": "Desk +2.6 m"
+   },
+   {
+    "t": "box",
+    "x": 9.8,
+    "z": -7.3,
+    "w": 3,
+    "d": 5.4,
+    "label": "Books"
+   },
+   {
+    "t": "box",
+    "x": 17.4,
+    "z": -6.4,
+    "w": 2,
+    "d": 5.4,
+    "label": "Ruler"
+   },
+   {
+    "t": "box",
+    "x": 18.5,
+    "z": 7.7,
+    "w": 3,
+    "d": 17.2,
+    "label": "Low shelf +0.55 m"
    },
    {
     "t": "hill",
-    "x": 1,
-    "z": -9,
-    "w": 11,
-    "d": 10,
-    "label": "Fort made of cushions"
+    "x": 0.7,
+    "z": -11.2,
+    "w": 13,
+    "d": 11.6,
+    "label": "Cushion hill +2.1 m"
+   },
+   {
+    "t": "box",
+    "x": 9,
+    "z": 2.9,
+    "w": 3.6,
+    "d": 2.2,
+    "label": "Cat"
    }
   ],
   "gates": [
    {
-    "x": -8,
+    "x": -7,
     "z": 11,
-    "cm": 20
-   },
-   {
-    "x": -13,
-    "z": 4,
     "cm": 30
    },
    {
-    "x": 9,
-    "z": -3,
-    "cm": 45
+    "x": -13,
+    "z": 4.4,
+    "cm": 38
+   },
+   {
+    "x": -6.5,
+    "z": -1,
+    "cm": 48
+   },
+   {
+    "x": 9.8,
+    "z": -2.6,
+    "cm": 60
+   },
+   {
+    "x": 3,
+    "z": 4.4,
+    "cm": 72
    },
    {
     "x": 12,
-    "z": 2,
-    "cm": 60
+    "z": 1,
+    "cm": 76
+   },
+   {
+    "x": 12,
+    "z": 15,
+    "cm": 76
+   },
+   {
+    "x": 1,
+    "z": -2.6,
+    "cm": 96
    }
   ],
-  "route": [
-   [
-    0,
-    16
-   ],
-   [
-    8,
-    14
-   ],
-   [
-    8,
-    6
-   ],
-   [
-    -4,
-    6
-   ],
-   [
-    -7,
-    11
-   ],
-   [
-    -15,
-    15
-   ],
-   [
-    -15,
-    7
-   ],
-   [
-    -13,
-    2
-   ],
-   [
-    -13,
-    -12
-   ],
-   [
-    -6,
-    -5
-   ],
-   [
-    4,
-    0
-   ],
-   [
-    10,
-    -3
-   ],
-   [
-    13,
-    -9
-   ],
-   [
-    17,
-    -6
-   ],
-   [
-    16,
-    8
-   ],
-   [
-    13,
-    15
-   ],
-   [
-    11,
-    1
-   ],
-   [
-    1,
-    -9
-   ]
-  ]
+  "level": "packages/pack-bundlebop/levels/pillowfort-room.json"
  }
 ]
