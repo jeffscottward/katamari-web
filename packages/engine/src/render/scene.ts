@@ -782,12 +782,6 @@ export class KatamariSceneRenderer {
     placeOnSurface(meshObj, item, surfaces, item.rotationY, drop);
 
     this.worldItemMeshes.set(item.instanceId, meshObj);
-    if (!item.def.powerUp) {
-      this.itemLooks.set(item.instanceId, {
-        category: item.def.sounds.sfxCategory,
-        sizeM: item.def.sizeCm / 100 / (item.def.model.scale ?? 1),
-      });
-    }
     this.itemsGroup.add(meshObj);
     return meshObj;
   }

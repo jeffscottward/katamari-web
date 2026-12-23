@@ -345,7 +345,7 @@ level({
   mix: [...small, ['crayon', 6], ['toy-block', 12], ...medium, ['yarn', 5], ['stool', 2], ['sheep', 3], ['cow', 1], ['baker', 1], ['radio', 3]],
 });
 
-write('pack.json', { schemaVersion: '1.0.0', id: 'bundlebop', name: 'Bundlebop', version: '0.7.0', packType: 'mixed', description: `The Mending Crew, the Quilt Bundle, ${entries.objects.length} low-poly objects, three levels and three tunes.`, entries, ...BASE, creditsFile: 'CREDITS.md' });
+write('pack.json', { schemaVersion: '1.0.0', id: 'bundlebop', name: 'Bundlebop', version: '0.8.0', packType: 'mixed', description: `The Mending Crew, the Quilt Bundle, ${entries.objects.length} low-poly objects, three levels and three tunes.`, entries, ...BASE, creditsFile: 'CREDITS.md' });
 
 // === src/index.ts and the bundled models ===
 const TYPES = { objects: 'KatamariObjectDef', levels: 'KatamariLevelDef', characters: 'KatamariCharacterDef', ballSkins: 'KatamariBallSkinDef', music: 'KatamariMusicDef' };
