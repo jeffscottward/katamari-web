@@ -19,6 +19,7 @@ import { PACK_LIMITS, validateLevel } from '@jeffscottward/katamari-schema';
 import { h, keepFocus, saveFile } from './dom.js';
 import type { MapSelection, MapView } from './level-map.js';
 import { drawLevelMap, fitLevel } from './level-map.js';
+import { SaveConflictError } from './mods-service.js';
 import { savePrefs } from './prefs.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
 
@@ -51,12 +52,13 @@ const UNDO_STEPS = 50;
 const DRAFT_KEY = 'katamari:editor-draft';
 
 /** Reads a stored draft. Unlike a finished level it may have no objects yet. */
-function readDraft(raw: string | null): KatamariLevelDef | null {
+function readDraft(raw: string | null): { level: KatamariLevelDef; base: number | null } | null {
   try {
-    const level = JSON.parse(raw ?? 'null') as KatamariLevelDef | null;
-    if (!level) return null;
+    const draft = JSON.parse(raw ?? 'null') as { level: KatamariLevelDef; base: number | null } | null;
+    if (!draft) return null;
+    const { level, base } = draft;
     const probe = { ...level, placements: level.placements.length > 0 ? level.placements : [{ objectId: 'any', position: [0, 0, 0] }] };
-    return validateLevel(probe).valid ? level : null;
+    return validateLevel(probe).valid ? { level, base } : null;
   } catch {
     return null;
   }
@@ -68,6 +70,9 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
   const { game, mods, prefs } = ctx;
   let level: KatamariLevelDef = createBlankLevel();
   let saved = true;
+  /** Revision of the stored level this one was opened from. Null when it was never saved. */
+  let base: number | null = null;
+  let saving: Promise<void> = Promise.resolve();
   let tool: Tool = 'select';
   let panel: Panel = 'objects';
   let objectId = 'starter:apple';
@@ -125,7 +130,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
   // ---- document -----------------------------------------------------------
   const keepDraft = () => {
     try {
-      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(level));
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ level, base }));
     } catch {
       // Too large or blocked: Save still works.
     }
@@ -168,9 +173,10 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     selected = null;
     changed();
   };
-  const use = (next: KatamariLevelDef, isSaved: boolean) => {
+  const use = (next: KatamariLevelDef, isSaved: boolean, revision: number | null = null) => {
     level = next;
     saved = isSaved;
+    base = revision;
     selected = null;
     undo.length = 0;
     redo.length = 0;
@@ -442,10 +448,17 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     mods.registerDraft(structuredClone(level));
     await ctx.testPlay(level.id);
   };
-  const save = async () => {
+  const saveNow = async () => {
+    const sent = level;
+    const text = JSON.stringify(level);
     try {
-      await mods.saveLevel(level);
-      saved = true;
+      const revision = await mods.saveLevel(level, base);
+      // The player may have gone on, or opened another level, while this was written.
+      if (level.id === sent.id) {
+        base = revision;
+        saved = JSON.stringify(level) === text;
+        keepDraft();
+      }
       const open = findProblems().length;
       ctx.toast(
         !mods.persistent
@@ -456,10 +469,22 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
         'goal',
       );
     } catch (err) {
+      if (err instanceof SaveConflictError && level.id === sent.id) {
+        if (window.confirm(`${err.message} Save yours as a second level?`)) {
+          level.id = newLocalId('level');
+          level.name = `${level.name} (2)`;
+          base = null;
+          return saveNow();
+        }
+        ctx.toast(`${err.message} Yours is not saved.`, 'knockoff');
+        return;
+      }
       ctx.toast(`${err instanceof Error ? err.message : 'Not saved.'} Use Export JSON to keep your level.`, 'knockoff');
     }
     render();
   };
+  /** One save after the other, so the second starts from the revision of the first. */
+  const save = () => (saving = saving.then(saveNow));
   const slug = () => level.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'level';
   const exportPack = async () => {
     const files = levelPackFiles(level, { title: level.name, author: prefs.author || 'player', description: level.description }, mods.ownerOf);
@@ -751,7 +776,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
           h(
             'div',
             { class: 'mod-actions' },
-            button('Open', () => mayReplace() && use(structuredClone(l.level), true), `editor-open-${l.id}`),
+            button('Open', () => mayReplace() && use(structuredClone(l.level), true, l.updatedAt), `editor-open-${l.id}`),
             button('Copy', () => mayReplace() && use(copyOf(l.level, `${l.level.name} copy`), false)),
             button('Delete', () => void mods.deleteLevel(l.id).then(render, () => ctx.toast('Not deleted.', 'knockoff')), undefined, 'icon-btn-accent'),
           ),
@@ -825,12 +850,15 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
       if (!opened) {
         // Bring back what was open when the page was closed.
         const draft = readDraft(window.localStorage.getItem(DRAFT_KEY));
-        if (draft) use(draft, mods.levels.some((l) => JSON.stringify(l.level) === JSON.stringify(draft)));
+        if (draft) {
+          const stored = mods.levels.some((l) => l.id === draft.level.id && JSON.stringify(l.level) === JSON.stringify(draft.level));
+          use(draft.level, stored, draft.base);
+        }
       }
       const own = id ? mods.levels.find((l) => l.id === id) : undefined;
       const other = id && !own ? game.registry.getLevel(id) : undefined;
-      if (own && level.id !== own.id) {
-        if (mayReplace()) use(structuredClone(own.level), true);
+      if (own && (level.id !== own.id || (saved && base !== own.updatedAt))) {
+        if (mayReplace()) use(structuredClone(own.level), true, own.updatedAt);
       } else if (other && !id?.startsWith(LOCAL_PREFIX) && mayReplace()) use(copyOf(other, `${other.name} copy`), false);
       opened = true;
       fit();

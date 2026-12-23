@@ -17,6 +17,7 @@ import {
   findDependents,
   isNewerVersion,
   levelPackFiles,
+  mayShare,
   parsePackSpec,
   preparePackInstall,
   readTgz,
@@ -276,7 +277,9 @@ describe('export', () => {
     expect(read('pack.json').license).toBe('CC-BY-NC-4.0');
     expect(read('levels/level.json').author).toBe('Bob, after a level by Alice');
     expect(new TextDecoder().decode(files.get('CREDITS.md'))).toContain('Alice');
-    expect(() => levelPackFiles({ ...alice, license: 'CC-BY-ND-4.0' }, { title: 'x', author: 'Bob' }, () => undefined)).toThrow(/does not allow/);
+    expect(() => levelPackFiles({ ...alice, license: 'CC-BY-ND-4.0' }, { title: 'x', author: 'Bob' }, () => undefined)).toThrow(/does not clearly allow/);
+    for (const license of ['all-rights-reserved', 'CC_BY_ND', 'personal use only', 'SEE LICENSE IN LICENSE.md', '']) expect(mayShare(license), license).toBe(false);
+    for (const license of ['CC0-1.0', 'CC-BY-4.0', 'CC-BY-NC-SA-3.0', 'MIT']) expect(mayShare(license), license).toBe(true);
   });
 
   it('turns names into free pack IDs', () => {

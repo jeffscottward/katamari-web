@@ -724,7 +724,8 @@ async function bootstrap(): Promise<void> {
     ...mods.packLevels().map(({ level, packName }) => ({ level, tag: packName })),
   ];
 
-  const chooseCharacter = async (id: string) => {
+  /** `remember: false` shows something without changing what the player has chosen. */
+  const chooseCharacter = async (id: string, remember = true) => {
     // Set first, so a mission that starts meanwhile already uses it.
     selectedCharacterId = game.registry.getCharacter(id) ? id : DEFAULT_CHARACTER_ID;
     const wanted = selectedCharacterId;
@@ -732,19 +733,28 @@ async function bootstrap(): Promise<void> {
     if (selectedCharacterId !== wanted) return;
     // The renderer falls back to a built-in character when a model does not load.
     selectedCharacterId = game.sceneRenderer.getActiveCharacterId() ?? DEFAULT_CHARACTER_ID;
+    if (!remember) return;
     prefs.characterId = selectedCharacterId;
     savePrefs(prefs);
   };
-  const chooseSkin = async (id: string) => {
+  const chooseSkin = async (id: string, remember = true) => {
     await game.setBallSkin(id);
+    if (!remember) return;
     prefs.skinId = game.sceneRenderer.getActiveBallSkinId();
     savePrefs(prefs);
   };
+  let styleCalls = 0;
   const chooseStyle = async (id: string) => {
+    const call = ++styleCalls;
     const failed = await game.setVisualStyle(id);
-    prefs.style = game.sceneRenderer.getVisualStyle();
-    savePrefs(prefs);
-    if (id !== LOW_POLY && prefs.style === LOW_POLY) {
+    if (call !== styleCalls) return; // the player has chosen again meanwhile
+    const shown = game.sceneRenderer.getVisualStyle();
+    if (shown === id) {
+      prefs.style = id;
+      savePrefs(prefs);
+    }
+    if (id !== LOW_POLY && shown === LOW_POLY) {
+      // The choice stays saved: the next start may be online again.
       showToast('The textures did not load. Check your connection and try again.', 'knockoff');
     } else if (failed.length > 0) showToast(`Some textures did not load: ${failed.slice(0, 3).join(', ')}`, 'knockoff');
     refreshStyleSelect();
@@ -754,14 +764,17 @@ async function bootstrap(): Promise<void> {
       new Option('Low-poly', LOW_POLY),
       ...game.registry.getAllTexturePacks().map((t) => new Option(t.name, t.id)),
     );
-    optStyleSelect.value = prefs.style;
+    optStyleSelect.value = game.sceneRenderer.getVisualStyle();
   };
   mods.onChange(() => {
     // The chosen character, ball or style may have been in a pack that was removed.
-    if (!game.registry.getCharacter(prefs.characterId)) void chooseCharacter(DEFAULT_CHARACTER_ID);
-    if (!game.registry.getBallSkin(prefs.skinId)) void chooseSkin(prefs.skinId);
-    if (prefs.style !== LOW_POLY && !game.registry.getTexturePack(prefs.style)) void chooseStyle(LOW_POLY);
-    if (!allMissions().some((m) => m.level.id === selectedLevelId)) selectedLevelId = builtInMissions[0]!.id;
+    // In safe mode the mods are only left out for now, so the choices stay as they are.
+    if (!mods.safeMode) {
+      if (!game.registry.getCharacter(prefs.characterId)) void chooseCharacter(DEFAULT_CHARACTER_ID);
+      if (!game.registry.getBallSkin(prefs.skinId)) void chooseSkin(prefs.skinId);
+      if (prefs.style !== LOW_POLY && !game.registry.getTexturePack(prefs.style)) void chooseStyle(LOW_POLY);
+    }
+    if (selectedLevelId !== testPlayLevelId && !allMissions().some((m) => m.level.id === selectedLevelId)) selectedLevelId = builtInMissions[0]!.id;
     refreshStyleSelect();
   });
 
@@ -1843,7 +1856,10 @@ async function bootstrap(): Promise<void> {
     // Not awaited: the game starts in low-poly and changes when the photos have loaded.
     if (prefs.style !== LOW_POLY) void chooseStyle(prefs.style);
   } else {
-    selectedCharacterId = DEFAULT_CHARACTER_ID;
+    // Built-in choices still work; the others come back when the mods do.
+    await chooseCharacter(prefs.characterId, false);
+    if (game.registry.getBallSkin(prefs.skinId)) await chooseSkin(prefs.skinId, false);
+    if (game.registry.getTexturePack(prefs.style)) void chooseStyle(prefs.style);
     showToast('The last start did not finish, so your mods are off this time. See Gallery, Installed.', 'knockoff');
   }
   // Five seconds of drawn frames without a crash: the mods are fine.

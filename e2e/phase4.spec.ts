@@ -347,11 +347,18 @@ test('after a crash mods stay off once and the bad pack can be removed', async (
   expect(await mods(second)).toMatchObject({ safeMode: false, packs: ['katamari-pack-demo@1.0.0'] });
   await second.close();
 
+  // The chosen ball comes from this pack or the game; safe mode must not forget choices.
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => localStorage.getItem(k)?.includes('"skinId"'))!;
+    const prefs = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...prefs, characterId: 'demo:left-out' }));
+  });
   // The flag of a tab that no longer exists.
   await page.evaluate(() => localStorage.setItem('katamari:mods-loading:gone', '1'));
   await page.reload();
   await ready(page);
   expect(await mods(page)).toMatchObject({ safeMode: true, packs: [], broken: ['katamari-pack-demo'] });
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).toContain('demo:left-out');
   await page.getByTestId('btn-gallery').click();
   await page.getByTestId('gallery-tab-installed').click();
   await page.getByTestId('card-katamari-pack-demo').getByText('Remove').click();
@@ -391,8 +398,28 @@ test('two tabs do not overwrite each other', async ({ page, context }) => {
   await page.getByTestId('editor-name').blur();
   await page.getByTestId('btn-editor-save').click();
   await expect(page.getByTestId('editor-title')).toHaveText('Newer');
+  // The accepted dialog says: changed in another tab, save yours as a second level.
+  await other.getByTestId('editor-panel-level').click();
+  await other.getByTestId('editor-name').fill('Older');
+  await other.getByTestId('editor-name').blur();
   await other.getByTestId('btn-editor-save').click();
-  await expect(other.getByTestId('hud-toast')).toContainText('changed in another tab');
+  await expect(other.getByTestId('editor-title')).toHaveText('Older (2)');
+  expect((await mods(other)).levels).toHaveLength(3);
+  // Two quick saves in one tab are not a conflict.
+  await other.getByTestId('btn-editor-save').dblclick();
+  await expect(other.getByTestId('editor-title')).toHaveText('Older (2)');
+  expect((await mods(other)).levels).toHaveLength(3);
+
+  // A download that hangs in tab one does not stop tab two from saving.
+  await page.route('https://registry.npmjs.org/some-pack/**', () => {});
+  await page.getByTestId('btn-editor-back').click();
+  await page.getByTestId('btn-gallery').click();
+  await page.getByTestId('gallery-npm-name').fill('some-pack');
+  await page.getByTestId('gallery-npm-name').press('Enter');
+  await other.getByTestId('editor-name').fill('Not blocked');
+  await other.getByTestId('editor-name').blur();
+  await other.getByTestId('btn-editor-save').click();
+  await expect(other.getByTestId('editor-title')).toHaveText('Not blocked');
 });
 
 test('a character whose model does not load falls back instead of stopping the game', async ({ page }) => {

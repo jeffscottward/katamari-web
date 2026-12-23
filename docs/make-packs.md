@@ -121,7 +121,7 @@ Centre objects on their middle.
 | one level | 1,500 objects, 400 surfaces, 200 m, 60 minutes |
 
 Buffers and images must be inside the model file. Links to other files or web addresses are refused, and so are Draco, Meshopt and KTX2 compression,
-lights and shape keys.
+lights, shape keys, animations, skins and cameras: export the model without them. A file has one scene.
 
 ## 4. Check
 
@@ -153,4 +153,4 @@ npm search can take a while to list a new package. Until then, players can type 
 For a new version raise `version` in both files. Do not remove objects that people may use in their levels: the game then keeps the old version for them.
 
 **Rights:** publish only what you made or may share, and name your sources in `CREDITS.md`. An exported copy of a level or character keeps the license and the
-name of the original author; when that license forbids changed copies, the export is off. Packs with content of other games are blocked.
+name of the original author. The export is off unless the license is a known open one (CC0, CC BY, CC BY-SA, CC BY-NC, MIT and similar). Packs with content of other games are blocked.

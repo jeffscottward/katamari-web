@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import type { NamedPack } from './node.js';
 import { validateLevelsTogether, validatePackDirectory } from './node.js';
-import type { ValidPack } from './pack-rules.js';
 import {
   validateBallSkin,
   validateCharacter,
@@ -79,18 +79,22 @@ function main(): void {
   const argv = process.argv.slice(2);
   const builtIn = argv.includes('--built-in');
   const args: string[] = [];
-  const extra: ValidPack[] = [];
-  const checked: ValidPack[] = [];
+  const extra: NamedPack[] = [];
+  const checked: NamedPack[] = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]!;
     if (arg === '--with') {
-      const dir = argv[++i] ?? '';
+      const dir = argv[++i];
+      if (!dir || dir.startsWith('--')) {
+        console.error('❌ --with needs the folder of a pack');
+        process.exit(1);
+      }
       const report = validatePackDirectory(dir, { builtIn: true });
       if (!report.checked) {
         console.error(`❌ --with ${dir}: not a valid pack folder`);
         process.exit(1);
       }
-      extra.push(report.checked);
+      extra.push({ npmName: report.npmName ?? '', pack: report.checked });
     } else if (arg !== '--built-in') args.push(arg);
   }
   if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
@@ -110,7 +114,7 @@ function main(): void {
     if (stat.isDirectory()) {
       const report = validatePackDirectory(abs, { builtIn });
       if (report.valid && report.pack && report.checked) {
-        checked.push(report.checked);
+        checked.push({ npmName: report.npmName ?? '', pack: report.checked });
         console.log(
           `✅ Pack "${report.pack.id}" v${report.pack.version} (${Object.entries(report.counts)
             .filter(([, n]) => n > 0)

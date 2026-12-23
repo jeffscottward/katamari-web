@@ -140,8 +140,8 @@ Install from npm:
 | Schema and IDs | every entry valid; IDs unique; prefix rule (5.3) |
 | GLTF format | version 2.0, at least one mesh, valid JSON or GLB container |
 | GLTF buffers and images | embedded only; images PNG, JPEG or WebP by header |
-| GLTF extensions required | `KHR_materials_unlit, _emissive_strength, _specular, _ior, _clearcoat, _sheen, _transmission, _volume`, `KHR_texture_transform, KHR_mesh_quantization`; Draco and lights are refused also when only mentioned |
-| GLTF size | at most 512 nodes, 256 primitives, 100,000 vertices to draw (the longer of positions and indexes); no node cycles; accessors aligned and inside their buffers; no shape keys; a GLB has one JSON part |
+| GLTF extensions required | `KHR_materials_unlit, _emissive_strength, _specular, _ior, _clearcoat, _sheen, _transmission, _volume`, `KHR_texture_transform, KHR_mesh_quantization`; any other extension is refused, also when it is not declared |
+| GLTF size | at most 512 nodes, 256 primitives, 100,000 vertices to draw (the longer of positions and indexes); no node cycles; accessors aligned and inside their buffers; no shape keys, skins, animations, cameras or lights; only known keys and extensions, declared or not; 24 MB of vertex data; a GLB has one JSON part |
 | Images | at most 1024x1024; at most 32 megapixels decoded per pack |
 | Levels | at most 1,500 placements, 400 surfaces, 200 m per side, 60 min; every object known; at most 20,000 primitives and 3 million vertices in total |
 | Installed | at most 30 packs, 100 MB |

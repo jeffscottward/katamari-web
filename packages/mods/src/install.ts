@@ -1,7 +1,7 @@
 import type { KatamariLevelDef, ObjectCost, ValidPack } from '@jeffscottward/katamari-schema';
 import { PACK_LIMITS, checkLevel, objectLookup, validatePackFiles } from '@jeffscottward/katamari-schema';
 import { PackError } from './errors.js';
-import type { FetchLike } from './npm-source.js';
+import type { FetchLike, NpmDownload } from './npm-source.js';
 import { downloadPack } from './npm-source.js';
 import type { PackSpec } from './pack-spec.js';
 import { parsePackSpec } from './pack-spec.js';
@@ -26,7 +26,8 @@ export interface InstallEnv {
   now?: () => number;
 }
 
-export type InstallSource = { spec: string } | { tgz: Uint8Array };
+/** An npm name, a download from `fetchPack`, or a file. */
+export type InstallSource = { spec: string } | { npm: NpmDownload } | { tgz: Uint8Array };
 
 const usesPack = (level: KatamariLevelDef, packId: string) =>
   level.placements.some((p) => p.objectId.startsWith(`${packId}:`));
@@ -69,6 +70,22 @@ function readPackageName(bytes: Uint8Array | undefined): PackSpec | null {
   }
 }
 
+function refuseName(name: string, env: Pick<InstallEnv, 'builtIns' | 'blocked'>): void {
+  if (env.builtIns.has(name)) throw new PackError(`"${name}" is already part of the game.`);
+  if (env.blocked.has(name)) throw new PackError(`"${name}" is blocked in this game.`);
+}
+
+/** Only downloads, so a caller can do the slow part before it takes a lock. */
+export async function fetchPack(
+  name: string,
+  env: Pick<InstallEnv, 'fetch' | 'builtIns' | 'blocked'>,
+): Promise<{ npm: NpmDownload }> {
+  const spec = parsePackSpec(name);
+  if (!spec) throw new PackError('This is not an npm package name. Example: @scope/katamari-pack-name');
+  refuseName(spec.name, env);
+  return { npm: await downloadPack(env.fetch, spec) };
+}
+
 /**
  * Downloads or reads a pack and checks it completely. It changes nothing: the caller stores and
  * registers the result, or shows the PackError.
@@ -78,19 +95,12 @@ export async function preparePackInstall(source: InstallSource, env: InstallEnv)
   let version: string;
   let integrity = '';
   let tgz: Uint8Array;
-  const from = 'spec' in source ? 'npm' : 'file';
-
-  const refuseName = (n: string) => {
-    if (env.builtIns.has(n)) throw new PackError(`"${n}" is already part of the game.`);
-    if (env.blocked.has(n)) throw new PackError(`"${n}" is blocked in this game.`);
-  };
+  const from = 'tgz' in source ? 'file' : 'npm';
 
   let files: Map<string, Uint8Array>;
-  if ('spec' in source) {
-    const spec = parsePackSpec(source.spec);
-    if (!spec) throw new PackError('This is not an npm package name. Example: @scope/katamari-pack-name');
-    refuseName(spec.name);
-    ({ name, version, integrity, tgz } = await downloadPack(env.fetch, spec));
+  if (!('tgz' in source)) {
+    ({ name, version, integrity, tgz } = 'npm' in source ? source.npm : (await fetchPack(source.spec, env)).npm);
+    refuseName(name, env);
     files = await readTgz(tgz);
   } else {
     tgz = source.tgz;
@@ -98,7 +108,7 @@ export async function preparePackInstall(source: InstallSource, env: InstallEnv)
     const spec = readPackageName(files.get('package.json'));
     if (!spec) throw new PackError('The file has no package.json with a valid name and version.');
     ({ name, version } = spec);
-    refuseName(name);
+    refuseName(name, env);
   }
 
   const old = env.installed.find((p) => p.stored.name === name);

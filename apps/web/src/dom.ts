@@ -30,15 +30,20 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
-/** Redraws part of a screen and puts the focus back on the same control, so keyboard and gamepad keep their place. */
+/**
+ * Redraws part of a screen and puts the focus back on the same control, so keyboard and gamepad keep their place.
+ * When controls of the same kind came or went (one of several Delete buttons), it guesses nothing.
+ */
 export function keepFocus(root: HTMLElement, redraw: () => void): void {
   const before = document.activeElement;
-  const key = (el: Element) => (el as HTMLElement).dataset.testid ?? `${el.tagName}|${el.textContent ?? ''}`;
-  const wanted = before instanceof HTMLElement && before !== root && root.contains(before) ? key(before) : null;
+  if (!(before instanceof HTMLElement) || before === root || !root.contains(before)) return redraw();
+  const key = (el: HTMLElement) => el.dataset.testid ?? `${el.tagName}|${el.getAttribute('aria-label') ?? el.textContent}`;
+  const wanted = key(before);
+  const alike = () => [...root.querySelectorAll<HTMLElement>('button, input, select')].filter((el) => key(el) === wanted);
+  const old = alike();
   redraw();
-  if (wanted === null || (before as HTMLElement).isConnected) return;
-  const match = [...root.querySelectorAll<HTMLElement>('button, input, select')].find((el) => key(el) === wanted);
-  match?.focus({ preventScroll: true });
+  const now = alike();
+  if (!before.isConnected && now.length === old.length) now[old.indexOf(before)]?.focus({ preventScroll: true });
 }
 
 export function saveFile(name: string, data: Uint8Array | string, type: string): void {

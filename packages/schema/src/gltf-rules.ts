@@ -1,10 +1,10 @@
 import { readImageInfo } from './image-rules.js';
 import { PACK_LIMITS } from './limits.js';
 
-/** Extensions a pack model may not even mention: the first needs a decoder, the second adds lights to the level. */
-const REFUSED_GLTF_EXTENSIONS = ['KHR_draco_mesh_compression', 'KHR_lights_punctual'];
-
-/** GLTF extensions a pack model may require. Each one is supported by the loader without extra decoders. */
+/**
+ * GLTF extensions a pack model may use. The loader reads an extension also when the file does not declare it, so
+ * every other name is refused wherever it stands: some need decoders, others add lights or thousands of copies.
+ */
 export const ALLOWED_GLTF_EXTENSIONS: ReadonlySet<string> = new Set([
   'KHR_materials_unlit',
   'KHR_materials_emissive_strength',
@@ -25,6 +25,17 @@ export interface GltfReport {
   vertices: number;
   pixels: number;
 }
+
+/** What a file, a node and a drawn part may contain. The loader reads more, but nobody would count or limit it. */
+const KNOWN_KEYS = {
+  file: 'asset scene scenes nodes meshes materials textures images samplers accessors bufferViews buffers extensionsUsed extensionsRequired extensions extras',
+  node: 'name mesh children matrix translation rotation scale extensions extras',
+  mesh: 'name primitives extensions extras',
+  primitive: 'attributes indices material mode extensions extras',
+};
+const ATTRIBUTE = /^(POSITION|NORMAL|TANGENT|TEXCOORD_[0-3]|COLOR_0)$/;
+/** All vertex data and indexes of one model, as the graphics card stores it. */
+const ACCESSOR_BYTES = 24 * 1048576;
 
 type Json = Record<string, unknown>;
 const COMPONENT_BYTES: Record<number, number> = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
@@ -123,16 +134,35 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
   const { doc, bin } = parsed;
   if (!isObj(doc.asset) || doc.asset.version !== '2.0') bad('gltf-format', 'asset.version must be "2.0"');
 
+  const known = (kind: keyof typeof KNOWN_KEYS, owner: Json) => {
+    for (const key of Object.keys(owner)) {
+      if (!KNOWN_KEYS[kind].split(' ').includes(key)) {
+        bad('gltf-format', `"${key.slice(0, 40)}" is not supported in a ${kind}; export the model without it`);
+      }
+    }
+  };
+  known('file', doc);
+  const allowed = (name: string) => {
+    if (!ALLOWED_GLTF_EXTENSIONS.has(name)) bad('gltf-extension', `extension "${name.slice(0, 60)}" is not supported`);
+  };
   for (const key of ['extensionsUsed', 'extensionsRequired']) {
     const names = doc[key] ?? [];
-    if (!Array.isArray(names) || !names.every((n) => typeof n === 'string')) {
-      bad('gltf-format', `"${key}" must be a list of names`);
-      continue;
-    }
-    for (const name of names as string[]) {
-      if (REFUSED_GLTF_EXTENSIONS.includes(name) || (key === 'extensionsRequired' && !ALLOWED_GLTF_EXTENSIONS.has(name))) {
-        bad('gltf-extension', `extension "${name}" is not supported`);
+    if (Array.isArray(names) && names.every((n) => typeof n === 'string')) names.forEach(allowed);
+    else bad('gltf-format', `"${key}" must be a list of names`);
+  }
+  // Not recursive, so a deeply nested file cannot overflow the stack.
+  const open: unknown[] = [doc];
+  while (open.length > 0) {
+    const value = open.pop();
+    if (Array.isArray(value)) for (const v of value) open.push(v);
+    if (!isObj(value)) continue;
+    for (const [key, v] of Object.entries(value)) {
+      if (key === 'extras') continue; // free notes of the author; the loader only copies them
+      if (key === 'extensions') {
+        if (isObj(v)) Object.keys(v).forEach(allowed);
+        else bad('gltf-format', '"extensions" must be an object');
       }
+      open.push(v);
     }
   }
 
@@ -152,23 +182,28 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
     const data = isCount(bv.buffer) ? buffers[bv.buffer] : null;
     const offset = bv.byteOffset ?? 0;
     if (!data || !isCount(offset) || !isCount(bv.byteLength) || offset + bv.byteLength > data.length) {
-      if (data !== null) bad('gltf-buffer', `bufferView ${i} is outside its buffer`);
+      bad('gltf-buffer', `bufferView ${i} is outside its buffer`);
       return null;
     }
-    return { data, offset, length: bv.byteLength, stride: isCount(bv.byteStride) ? bv.byteStride : 0 };
+    const stride = bv.byteStride ?? 0;
+    if (!isCount(stride) || stride > 252) {
+      bad('gltf-buffer', `bufferView ${i} has a wrong byteStride`);
+      return null;
+    }
+    return { data, offset, length: bv.byteLength, stride };
   });
 
   const accessors = list(doc, 'accessors', bad);
+  let accessorBytes = 0;
   accessors.forEach((acc, i) => {
     const comp = COMPONENT_BYTES[acc.componentType as number];
     const size = TYPE_SIZE[acc.type as string];
-    if (!comp || !size || !isCount(acc.count)) {
+    if (!comp || !size || !isCount(acc.count) || acc.count === 0) {
       bad('gltf-buffer', `accessor ${i} has a wrong type or count`);
       return;
     }
-    if (acc.count > PACK_LIMITS.modelVertices * 6) bad('gltf-size', `accessor ${i} has too many elements`);
     if (acc.sparse !== undefined) bad('gltf-buffer', `accessor ${i} is sparse; sparse accessors are not supported`);
-    if (acc.bufferView === undefined) return;
+    // Without a bufferView the loader would make up zeros, so a tiny file could fill the memory.
     const view = isCount(acc.bufferView) ? views[acc.bufferView] : null;
     if (!view) {
       bad('gltf-buffer', `accessor ${i} points to a missing bufferView`);
@@ -176,17 +211,36 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
     }
     const offset = acc.byteOffset ?? 0;
     const item = comp * size;
-    const need = acc.count === 0 ? 0 : (acc.count - 1) * (view.stride || item) + item;
-    if (!isCount(offset) || offset + need > view.length) {
-      bad('gltf-buffer', `accessor ${i} reads outside its bufferView`);
-    } else if ((view.offset + offset) % comp !== 0 || view.stride % comp !== 0) {
+    const mixed = view.stride !== 0 && view.stride !== item;
+    accessorBytes += acc.count * (mixed ? view.stride : item);
+    if (!isCount(offset)) bad('gltf-buffer', `accessor ${i} has a wrong byteOffset`);
+    else if ((view.offset + offset) % comp !== 0 || view.stride % comp !== 0) {
       bad('gltf-buffer', `accessor ${i} is not aligned to its number type`);
+    } else {
+      // For mixed data the loader reads whole rows, also the last one.
+      const end = mixed
+        ? (Math.floor(offset / view.stride) + acc.count) * view.stride
+        : offset + acc.count * item;
+      if (end > view.length || (mixed && (offset % view.stride) + item > view.stride)) {
+        bad('gltf-buffer', `accessor ${i} reads outside its bufferView`);
+      }
     }
   });
+  if (accessorBytes > ACCESSOR_BYTES) {
+    bad('gltf-size', `${Math.ceil(accessorBytes / 1048576)} MB of vertex data; the limit is ${ACCESSOR_BYTES / 1048576} MB`);
+  }
 
   list(doc, 'images', bad).forEach((img, i) => {
-    const view = isCount(img.bufferView) ? views[img.bufferView] : null;
-    const data = view ? view.data.subarray(view.offset, view.offset + view.length) : decodeDataUri(img.uri);
+    let data: Uint8Array | null = null;
+    if (img.bufferView === undefined) data = decodeDataUri(img.uri);
+    else {
+      const view = isCount(img.bufferView) ? views[img.bufferView] : null;
+      if (img.uri !== undefined || !view) {
+        bad('gltf-format', `image ${i} must have either one bufferView or one data: URI`);
+        return;
+      }
+      data = view.data.subarray(view.offset, view.offset + view.length);
+    }
     if (!data) {
       bad('gltf-external', `image ${i} must be embedded, not a link`);
       return;
@@ -202,7 +256,7 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
   const textures = list(doc, 'textures', bad);
   const imageCount = list(doc, 'images', bad).length;
   textures.forEach((t, i) => {
-    if (t.source !== undefined && (!isCount(t.source) || t.source >= imageCount)) bad('gltf-format', `texture ${i} uses a missing image`);
+    if (!isCount(t.source) || t.source >= imageCount) bad('gltf-format', `texture ${i} uses a missing image`);
   });
   const checkTextureRefs = (value: unknown, at: string): void => {
     if (!isObj(value)) return;
@@ -216,20 +270,27 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
 
   const meshes = list(doc, 'meshes', bad).map((mesh, mi) => {
     let vertices = 0;
+    known('mesh', mesh);
     const prims = list(mesh, 'primitives', bad);
     for (const prim of prims) {
-      const refs = isObj(prim.attributes) ? Object.values(prim.attributes) : [];
+      known('primitive', prim);
+      const attributes = isObj(prim.attributes) ? prim.attributes : {};
+      const refs = Object.values(attributes);
       if (prim.indices !== undefined) refs.push(prim.indices);
       if (refs.some((r) => !isCount(r) || r >= accessors.length)) bad('gltf-format', `mesh ${mi} uses missing data`);
       if (prim.material !== undefined && (!isCount(prim.material) || prim.material >= materialCount)) {
         bad('gltf-format', `mesh ${mi} uses a missing material`);
       }
-      if (prim.targets !== undefined) bad('gltf-format', `mesh ${mi} has shape keys (morph targets); they are not supported`);
-      const position = isObj(prim.attributes) ? prim.attributes.POSITION : undefined;
+      if (prim.mode !== undefined && (!isCount(prim.mode) || prim.mode > 6)) bad('gltf-format', `mesh ${mi} has a wrong mode`);
       const count = (i: unknown) => (isCount(i) && isCount(accessors[i]?.count) ? (accessors[i].count as number) : 0);
-      if (count(position) === 0) bad('gltf-format', `mesh ${mi} has a primitive without positions`);
+      const points = count(attributes.POSITION);
+      if (points === 0) bad('gltf-format', `mesh ${mi} has a primitive without positions`);
+      for (const [name, ref] of Object.entries(attributes)) {
+        if (!ATTRIBUTE.test(name)) bad('gltf-format', `mesh ${mi} has the vertex data "${name.slice(0, 40)}", which is not supported`);
+        else if (count(ref) !== points) bad('gltf-format', `mesh ${mi} has vertex data of different lengths`);
+      }
       // An index list can draw the same few points millions of times, so the longer of the two counts.
-      vertices += Math.max(count(position), count(prim.indices));
+      vertices += Math.max(points, count(prim.indices));
     }
     return { primitives: prims.length, vertices };
   });
@@ -243,6 +304,7 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
   // GLTF nodes form trees: one parent at most, no loops.
   const parents = new Array<number>(nodes.length).fill(-1);
   nodes.forEach((node, i) => {
+    known('node', node);
     for (const child of indexes(node, 'children', nodes.length, bad)) {
       if (parents[child] !== -1) bad('gltf-nodes', `node ${child} has two parents`);
       else parents[child] = i;
@@ -266,7 +328,10 @@ export function inspectGltf(bytes: Uint8Array, isGlb: boolean): GltfReport {
       }
     }
   });
-  const scene = list(doc, 'scenes', bad)[isCount(doc.scene) ? doc.scene : 0];
+  // The loader builds every scene of the file, so there may be only one.
+  const scenes = list(doc, 'scenes', bad);
+  const scene = scenes[0];
+  if (scenes.length > 1 || (doc.scene ?? 0) !== 0) bad('gltf-format', 'the file must have exactly one scene');
   if (!scene) bad('gltf-format', 'the file has no scene');
   else if (indexes(scene, 'nodes', nodes.length, bad).length === 0) bad('gltf-nodes', 'the scene is empty');
   if (report.primitives > PACK_LIMITS.modelPrimitives) {

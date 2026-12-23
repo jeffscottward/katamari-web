@@ -10,6 +10,8 @@ import type { KatamariPackManifest, ValidationIssue } from './types.js';
 export interface PackDirectoryValidationReport {
   dir: string;
   valid: boolean;
+  /** Name in package.json, which is what levels list as a dependency. */
+  npmName?: string;
   pack?: KatamariPackManifest;
   counts: {
     objects: number;
@@ -76,13 +78,45 @@ export function validatePackDirectory(
     return { dir, valid: false, counts, errors: res.issues.map((i) => ({ path: i.file, message: i.message })) };
   }
   for (const key of Object.keys(counts) as Array<keyof typeof counts>) counts[key] = res.pack[key].length;
-  return { dir, valid: true, pack: res.pack.manifest, counts, errors: [], checked: res.pack };
+  return { dir, valid: true, npmName: readNpmName(dir), pack: res.pack.manifest, counts, errors: [], checked: res.pack };
 }
 
-/** Checks the levels of packs against their own objects and those of the packs in `extra`. */
-export function validateLevelsTogether(packs: readonly ValidPack[], extra: readonly ValidPack[] = []): ValidationIssue[] {
-  const lookup = objectLookup([...extra, ...packs]);
+function readNpmName(dir: string): string {
+  try {
+    const { name } = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')) as { name?: unknown };
+    return typeof name === 'string' ? name : '';
+  } catch {
+    return '';
+  }
+}
+
+export interface NamedPack {
+  npmName: string;
+  pack: ValidPack;
+}
+
+/**
+ * Checks the levels of packs against their own objects and those of the packs in `extra`, and that each level lists
+ * exactly the packs a player must have.
+ */
+export function validateLevelsTogether(packs: readonly NamedPack[], extra: readonly NamedPack[] = []): ValidationIssue[] {
+  const all = [...extra, ...packs];
+  const lookup = objectLookup(all.map((p) => p.pack));
+  const names = new Set(all.map((p) => p.npmName));
+  const owners = new Map(all.flatMap((p) => p.pack.objects.map((o) => [o.id, p.npmName] as const)));
   return packs.flatMap((p) =>
-    p.levels.flatMap((l) => checkLevel(l, lookup).map((i) => ({ path: i.file, message: i.message }))),
+    p.pack.levels.flatMap((level) => {
+      const issues = checkLevel(level, lookup).map((i) => ({ path: i.file, message: i.message }));
+      const used = new Set(level.placements.map((x) => owners.get(x.objectId)));
+      for (const name of used) {
+        if (name && name !== p.npmName && !level.packDependencies.includes(name)) {
+          issues.push({ path: level.id, message: `uses objects of "${name}"; add it to packDependencies` });
+        }
+      }
+      for (const name of level.packDependencies) {
+        if (!names.has(name)) issues.push({ path: level.id, message: `lists "${name}"; give its folder with --with` });
+      }
+      return issues;
+    }),
   );
 }

@@ -27,6 +27,8 @@ export function readImageInfo(b: Uint8Array): ImageInfo | null {
         at += 1;
         continue;
       }
+      // Markers without a length may not stand here. Skipping them wrongly would land on made-up data.
+      if (marker <= 0x01 || (marker >= 0xd0 && marker <= 0xda)) return null;
       const isFrame = marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker);
       if (isFrame) return { mime: 'image/jpeg', width: v.getUint16(at + 7), height: v.getUint16(at + 5) };
       const size = v.getUint16(at + 2);

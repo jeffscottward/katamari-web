@@ -418,7 +418,7 @@ export class KatamariSceneRenderer {
       // Scale by the plain model, so that a bigger head or longer legs show as bigger.
       const template = this.gltfTemplateCache.get(`char::${character.def.id}`);
       const height = template ? new THREE.Box3().setFromObject(template).getSize(new THREE.Vector3()).y : 0.26;
-      character.model.scale.multiplyScalar(1.45 / Math.max(height, 0.01));
+      character.model.scale.multiplyScalar(1.45 / Math.max(height * (character.def.model.scale ?? 1), 0.01));
       character.model.position.set(-0.55, 0, 0);
       stage.push(character.model);
     }

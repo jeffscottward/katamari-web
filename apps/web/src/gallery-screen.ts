@@ -42,6 +42,9 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
   let hits: ReadonlyArray<NpmSearchHit & { title?: string }> = FIRST_PARTY;
   let npmNote = '';
   let searchText = '';
+  /** What stands in the two fields, so that drawing the tab again does not empty them. */
+  let typedSearch = '';
+  let typedName = '';
   let working = '';
   const thumbs = new Map<string, Promise<string>>();
   let thumbQueue: Promise<unknown> = Promise.resolve();
@@ -232,8 +235,9 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
       class: 'mod-input',
       placeholder: 'Search packs',
       'aria-label': 'Search packs on npm',
-      value: searchText,
+      value: typedSearch,
       'data-testid': 'gallery-search',
+      oninput: () => (typedSearch = search.value),
     });
     const searchForm = h(
       'form',
@@ -256,7 +260,9 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
       autocapitalize: 'off',
       autocomplete: 'off',
       spellcheck: 'false',
+      value: typedName,
       'data-testid': 'gallery-npm-name',
+      oninput: () => (typedName = name.value),
     });
     const nameForm = h(
       'form',
@@ -575,7 +581,9 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
       if (id && TABS.some(([t]) => t === id)) tab = id as Tab;
       say('');
       render();
-      void mods.refreshBlocked().then(render);
+      void mods.refreshBlocked().then(() => {
+        if (tab === 'browse') render();
+      });
       void runSearch();
     },
     close: () => {

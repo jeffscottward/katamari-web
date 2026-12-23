@@ -94,14 +94,14 @@ export async function downloadPack(fetchFn: FetchLike, spec: PackSpec): Promise<
     throw new PackError(`The package is larger than ${PACK_LIMITS.unpackedBytes / 1048576} MB.`);
   }
 
-  let res: Response;
+  let tgz: Uint8Array;
   try {
-    res = await fetchFn(tarball);
-  } catch {
-    throw offline();
+    const res = await fetchFn(tarball);
+    if (!res.ok || !res.body) throw new PackError(`The package download failed with error ${res.status}.`);
+    tgz = await readCapped(res.body, PACK_LIMITS.downloadBytes, 'download');
+  } catch (err) {
+    throw err instanceof PackError ? err : offline();
   }
-  if (!res.ok || !res.body) throw new PackError(`The package download failed with error ${res.status}.`);
-  const tgz = await readCapped(res.body, PACK_LIMITS.downloadBytes, 'download');
   if ((await sha512Base64(tgz)) !== expected) {
     throw new PackError('The download does not match the checksum on npm, so it was not installed.', [
       { file: 'package', rule: 'integrity', message: 'SHA-512 does not match' },

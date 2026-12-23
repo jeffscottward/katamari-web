@@ -26,15 +26,16 @@ export interface ExportInfo {
 const json = (v: unknown) => new TextEncoder().encode(`${JSON.stringify(v, null, 2)}\n`);
 const text = (v: string) => new TextEncoder().encode(v);
 
-/** Licenses that do not allow a changed copy to be shared. */
-const CLOSED_LICENSE = /\bND\b|no.?deriv|all rights reserved|unlicensed|proprietary/i;
+/** Licenses known to allow a changed copy. Anything else, also a license we cannot read, stays closed. */
+const OPEN_LICENSE =
+  /^(CC0-1\.0|CC-BY(-NC)?(-SA)?-\d\.\d|MIT(-0)?|Apache-2\.0|0BSD|BSD-[23]-Clause|ISC|Zlib|Unlicense|OFL-1\.1)$/i;
 
 export function mayShare(license: string): boolean {
-  return !CLOSED_LICENSE.test(license);
+  return OPEN_LICENSE.test(license.trim());
 }
 
 function requireShareable(license: string): void {
-  if (!mayShare(license)) throw new Error(`The original has the license "${license}", which does not allow sharing changed copies.`);
+  if (!mayShare(license)) throw new Error(`The original has the license "${license}", which does not clearly allow sharing changed copies.`);
 }
 
 function packFiles(

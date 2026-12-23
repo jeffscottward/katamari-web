@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { KatamariLevelDef } from '../src/index.js';
 import { PACK_LIMITS, checkLevel, inspectGltf, isSafePackPath, readImageInfo, validateMusic, validatePackFiles, validateTexturePack } from '../src/index.js';
+import { validateLevelsTogether } from '../src/node.js';
 import type { Files, LooseGltf } from '../../mods/tests/fixtures.js';
 import { gltf, level, object, packFiles } from '../../mods/tests/fixtures.js';
 
@@ -53,6 +54,14 @@ const rules = (change: Change) => {
   const res = validatePackFiles(packFiles({ change }));
   return res.ok ? [] : res.issues.map((i) => i.rule);
 };
+/** Adds zeros as real data and returns the number of the new accessor. */
+const addData = (d: LooseGltf, count: number, type: string, componentType: number, itemBytes: number): number => {
+  const byteLength = count * itemBytes;
+  d.buffers.push({ byteLength, uri: `data:application/octet-stream;base64,${Buffer.alloc(byteLength).toString('base64')}` });
+  d.bufferViews.push({ buffer: d.buffers.length - 1, byteLength });
+  return d.accessors.push({ bufferView: d.bufferViews.length - 1, componentType, count, type }) - 1;
+};
+const firstPart = (d: LooseGltf) => d.meshes[0].primitives[0];
 const model =
   (change: (doc: LooseGltf) => void): Change =>
   (_f, set) =>
@@ -106,7 +115,7 @@ describe('safety gate: what a pack may contain', () => {
     ['a node that is its own child', 'gltf-nodes', model((d) => (d.nodes = [{ mesh: 0, children: [0] }]))],
     ['too many nodes', 'gltf-size', model((d) => (d.nodes = Array.from({ length: PACK_LIMITS.modelNodes + 1 }, () => ({}))))],
     ['too many primitives', 'gltf-size', model((d) => (d.meshes[0].primitives = Array(PACK_LIMITS.modelPrimitives + 1).fill(d.meshes[0].primitives[0])))],
-    ['too many vertices without data', 'gltf-size', model((d) => (d.accessors[0] = { componentType: 5126, count: PACK_LIMITS.modelVertices + 1, type: 'VEC3' }))],
+    ['too many vertices', 'gltf-size', model((d) => { firstPart(d).attributes = { POSITION: addData(d, PACK_LIMITS.modelVertices + 1, 'VEC3', 5126, 12) }; })],
   ];
   // Files that one reader counts differently from the other. Each of these once passed the gate.
   const tricks: Array<[string, string, Change]> = [
@@ -114,7 +123,21 @@ describe('safety gate: what a pack may contain', () => {
     ['nodes as an object', 'gltf-format', model((d) => (d.nodes = { 0: { mesh: 0 }, length: 1 }))],
     ['children as an object', 'gltf-nodes', model((d) => (d.nodes[0].children = { length: 1, 0: 0 }))],
     ['images as an object', 'gltf-format', model((d) => (d.images = { 0: { uri: 'https://evil.example/a.png' } }))],
-    ['a long index list over few points', 'gltf-size', model((d) => { d.accessors.push({ componentType: 5125, count: 200_000, type: 'SCALAR' }); d.meshes[0].primitives[0].indices = 1; })],
+    ['a long index list over few points', 'gltf-size', model((d) => { firstPart(d).indices = addData(d, PACK_LIMITS.modelVertices + 1, 'SCALAR', 5123, 2); })],
+    ['many views of the same data', 'gltf-size', model((d) => { const i = addData(d, 90_000, 'VEC3', 5126, 12); for (let n = 0; n < 30; n += 1) d.accessors.push({ ...d.accessors[i] }); })],
+    ['data without a bufferView', 'gltf-buffer', model((d) => { firstPart(d).attributes.NORMAL = d.accessors.push({ componentType: 5126, count: 3, type: 'VEC3' }) - 1; })],
+    ['vertex data of different lengths', 'gltf-format', model((d) => { firstPart(d).attributes.NORMAL = addData(d, 4, 'VEC3', 5126, 12); })],
+    ['unknown vertex data', 'gltf-format', model((d) => { firstPart(d).attributes._EXTRA = 0; })],
+    ['animations', 'gltf-format', model((d) => (d.animations = []))],
+    ['skins', 'gltf-format', model((d) => (d.nodes[0].skin = 0))],
+    ['cameras', 'gltf-format', model((d) => (d.nodes[0].camera = 0))],
+    ['a drawing mode that does not exist', 'gltf-format', model((d) => (firstPart(d).mode = 9))],
+    ['two scenes', 'gltf-format', model((d) => (d.scenes = [{ nodes: [0] }, { nodes: [0] }]))],
+    ['mixed data that ends too early', 'gltf-buffer', model((d) => { d.bufferViews[0].byteStride = 16; d.accessors[0].count = 2; d.bufferViews[0].byteLength = 28; })],
+    ['an undeclared light', 'gltf-extension', model((d) => (d.nodes[0].extensions = { KHR_lights_punctual: { light: 0 } }))],
+    ['undeclared copies', 'gltf-extension', model((d) => (d.nodes[0].extensions = { EXT_mesh_gpu_instancing: { attributes: { TRANSLATION: 0 } } }))],
+    ['an image with two sources', 'gltf-format', model((d) => (d.images = [{ bufferView: '0', uri: dataUri(png(4, 4)) }]))],
+    ['a texture without an image', 'gltf-format', model((d) => (d.textures = [{}]))],
     ['shape keys', 'gltf-format', model((d) => (d.meshes[0].primitives[0].targets = [{ POSITION: 0 }]))],
     ['lights', 'gltf-extension', model((d) => (d.extensionsUsed = ['KHR_lights_punctual']))],
     ['Draco that is only mentioned', 'gltf-extension', model((d) => (d.extensionsUsed = ['KHR_draco_mesh_compression']))],
@@ -128,6 +151,32 @@ describe('safety gate: what a pack may contain', () => {
   ];
   it.each([...cases, ...tricks])('refuses %s', (_name, rule, change) => {
     expect(rules(change)).toContain(rule);
+  });
+
+  it('accepts what modelling tools export: normals, UVs, mixed data, an image, a material extension', () => {
+    const change = model((d) => {
+      const part = firstPart(d);
+      part.attributes.NORMAL = addData(d, 3, 'VEC3', 5126, 12);
+      part.attributes.TEXCOORD_0 = addData(d, 3, 'VEC2', 5126, 8);
+      // Position and normal in rows of 24 bytes.
+      const row = addData(d, 6, 'VEC3', 5126, 12);
+      Object.assign(d.bufferViews[row], { byteStride: 24 });
+      d.accessors[row].count = 3;
+      const second = d.accessors.push({ ...d.accessors[row], byteOffset: 12 }) - 1;
+      d.meshes[0].primitives.push({ attributes: { POSITION: row, NORMAL: second }, mode: 4 });
+      d.images = [{ uri: dataUri(png(PACK_LIMITS.imageSide, PACK_LIMITS.imageSide)) }];
+      d.samplers = [{}];
+      d.textures = [{ source: 0, sampler: 0 }];
+      d.materials = [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 } }, extensions: { KHR_materials_ior: { ior: 1.4 } }, extras: { extensions: 'a note' } }];
+      d.extensionsUsed = ['KHR_materials_ior'];
+      part.material = 0;
+    });
+    expect(rules(change)).toEqual([]);
+  });
+
+  it('survives a file that is nested very deeply', () => {
+    const deep = new TextDecoder().decode(gltf()).replace(/^\{/, `{"nodes2":${'['.repeat(5000)}${']'.repeat(5000)},`);
+    expect(inspectGltf(new TextEncoder().encode(deep), false).problems[0]?.rule).toBe('gltf-format');
   });
 
   it('reads a GLB with one JSON part and refuses any other layout', () => {
@@ -182,6 +231,26 @@ describe('level rules', () => {
   });
 });
 
+describe('levels that use other packs', () => {
+  const named = (npmName: string, files: Files) => {
+    const res = validatePackFiles(files);
+    if (!res.ok) throw new Error(JSON.stringify(res.issues));
+    return { npmName, pack: res.pack };
+  };
+  const toys = named('toys', packFiles({ id: 'toys' }));
+  const demo = (packDependencies: string[], uses = 'toys:a') => {
+    const pack = named('demo', packFiles({}));
+    pack.pack.levels = [level('demo:l', [uses], { packDependencies }) as KatamariLevelDef];
+    return pack;
+  };
+  it('must list exactly the packs a player needs', () => {
+    expect(validateLevelsTogether([demo(['toys'])], [toys])).toEqual([]);
+    expect(validateLevelsTogether([demo([], 'demo:a')])).toEqual([]);
+    expect(validateLevelsTogether([demo([])], [toys]).map((i) => i.message)).toEqual(['uses objects of "toys"; add it to packDependencies']);
+    expect(validateLevelsTogether([demo(['toys', 'gone'])], [toys]).map((i) => i.message)).toEqual(['lists "gone"; give its folder with --with']);
+  });
+});
+
 describe('new formats', () => {
   it('a texture pack may only use materials it defines', () => {
     const tex = { schemaVersion: '1.0.0', id: 'demo:t', name: 'T', materials: { a: { map: 'a.png', repeatM: 1, roughness: 1, metalness: 0, tint: 0 } }, surfaces: { floor: 'a' }, objects: { wood: 'b' }, license: 'x', author: 'y' };
@@ -199,6 +268,8 @@ describe('new formats', () => {
     expect(readImageInfo(png(3, 4))).toEqual({ mime: 'image/png', width: 3, height: 4 });
     expect(readImageInfo(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, 0, 5, 0, 6, 0, 0]))).toEqual({ mime: 'image/jpeg', width: 6, height: 5 });
     expect(readImageInfo(new Uint8Array([0xff, 0xd8, 0xff]))).toBeNull();
+    // FF 01 has no length. A reader that skips one would find the small fake size behind it.
+    expect(readImageInfo(new Uint8Array([0xff, 0xd8, 0xff, 0x01, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, 0, 5, 0, 6, 0, 0]))).toBeNull();
     expect(readImageInfo(new TextEncoder().encode('<svg></svg>'))).toBeNull();
   });
 });
