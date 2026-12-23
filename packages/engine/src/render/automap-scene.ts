@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { KatamariLevelDef } from '@katamari/schema';
+import type { KatamariLevelDef } from '@jeffscottward/katamari-schema';
 import type { ExplorationGrid } from '../sim/exploration.js';
 import type { KatamariSnapshot, WorldItemState } from '../sim/simulation.js';
 

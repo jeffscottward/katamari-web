@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { LevelBoundsDef } from '@katamari/schema';
+import type { LevelBoundsDef } from '@jeffscottward/katamari-schema';
 import type { KatamariSnapshot } from '../sim/simulation.js';
 
 /**

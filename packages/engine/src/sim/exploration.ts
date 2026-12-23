@@ -1,4 +1,4 @@
-import type { LevelBoundsDef, SurfaceKind } from '@katamari/schema';
+import type { LevelBoundsDef, SurfaceKind } from '@jeffscottward/katamari-schema';
 
 export interface ExplorationCellMeta {
   topY: number;

@@ -6,4 +6,7 @@ export * from './render/camera.js';
 export * from './render/character-animator.js';
 export * from './render/automap-scene.js';
 export * from './render/scene.js';
+export * from './render/ball-skin.js';
+export * from './render/character-style.js';
+export * from './render/surface-style.js';
 export * from './game.js';

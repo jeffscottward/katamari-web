@@ -1,4 +1,4 @@
-import type { PowerUpKind, SfxCategory } from '@katamari/schema';
+import type { PowerUpKind, SfxCategory } from '@jeffscottward/katamari-schema';
 import type { SimulationEvent } from '../sim/simulation.js';
 
 export type UiSfxKind = 'click' | 'confirm' | 'pause' | 'back';

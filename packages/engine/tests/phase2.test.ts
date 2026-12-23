@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_CONTROL_FRAME } from '@katamari/controls';
-import type { ControlFrame } from '@katamari/controls';
-import { LIVING_ROOM_PACK } from '@katamari/level-living-room';
-import { STARTER_GLTF_ASSETS, STARTER_PACK } from '@katamari/pack-starter';
-import { STORY_LEVELS, STORY_PACK } from '@katamari/pack-story';
+import { EMPTY_CONTROL_FRAME } from '@jeffscottward/katamari-controls';
+import type { ControlFrame } from '@jeffscottward/katamari-controls';
+import { LIVING_ROOM_PACK } from '@jeffscottward/katamari-level-living-room';
+import { STARTER_GLTF_ASSETS, STARTER_PACK } from '@jeffscottward/katamari-pack-starter';
+import { STORY_LEVELS, STORY_PACK } from '@jeffscottward/katamari-pack-story';
 import * as THREE from 'three';
 import {
   CharacterAnimator,

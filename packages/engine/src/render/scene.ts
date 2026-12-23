@@ -1,13 +1,22 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { KatamariLevelDef, LevelSurfaceDef } from '@katamari/schema';
+import type {
+  CharacterCustomization,
+  KatamariLevelDef,
+  LevelSurfaceDef,
+  SfxCategory,
+} from '@jeffscottward/katamari-schema';
 import type { ContentRegistry, GltfAssetSource } from '../content/registry.js';
 import type { ExplorationGrid } from '../sim/exploration.js';
 import type { KatamariSnapshot, SimulationEvent, WorldItemState } from '../sim/simulation.js';
 import type { AutomapViewState } from './automap-scene.js';
 import { PauseAutomapScene } from './automap-scene.js';
 import { KatamariCameraController } from './camera.js';
+import { DEFAULT_BALL_SKIN_ID, buildBallSkin } from './ball-skin.js';
 import { CharacterAnimator } from './character-animator.js';
+import { applyCustomization, customizableRegions } from './character-style.js';
+import { Showroom } from './showroom.js';
+import { LOW_POLY, SurfaceStyler } from './surface-style.js';
 
 export interface RemotePlayerVisualState {
   peerId: string;
@@ -67,6 +76,16 @@ interface GhostVisualEntry {
   lastLabelText: string;
 }
 
+/** What stands on the customizer stage. */
+export interface ShowroomSubjects {
+  characterId: string;
+  /** Replaces the look stored in the character file while the player edits it. */
+  customization?: CharacterCustomization;
+  skinId: string;
+}
+
+export type ThumbnailKind = 'object' | 'character' | 'ballSkin';
+
 interface BurstEffect {
   mesh: THREE.Mesh;
   age: number;
@@ -99,6 +118,22 @@ export class KatamariSceneRenderer {
   private readonly remoteEntries = new Map<string, RemoteVisualEntry>();
   private ghostEntry: GhostVisualEntry | null = null;
   private readonly effects: BurstEffect[] = [];
+  private readonly styler: SurfaceStyler;
+  private readonly showroom: Showroom;
+  private readonly surfaceMeshes: Array<{ mesh: THREE.Object3D; surface: LevelSurfaceDef }> = [];
+  private readonly itemLooks = new Map<string, { category?: SfxCategory; sizeM: number }>();
+  private gridHelper: THREE.GridHelper | null = null;
+  private lights: { ambient: THREE.HemisphereLight; sun: THREE.DirectionalLight; level: KatamariLevelDef } | null = null;
+  private environment: THREE.WebGLRenderTarget | null = null;
+  private visualStyle: string = LOW_POLY;
+  private styleToken = 0;
+  private skinToken = 0;
+  private showroomToken = 0;
+  private activeSkinId = DEFAULT_BALL_SKIN_ID;
+  /** True when the ball look is built from code; its geometry is then ours to free. */
+  private ownsSkinResources = true;
+  private releasePusher: (() => void) | null = null;
+  private releaseShowroom: (() => void) | null = null;
 
   private readonly katamariGroup = new THREE.Group();
   private readonly katamariCoreGroup = new THREE.Group();
@@ -151,6 +186,8 @@ export class KatamariSceneRenderer {
     this.scene = new THREE.Scene();
     this.cameraController = new KatamariCameraController(width / height);
     this.automapScene = new PauseAutomapScene(width / height);
+    this.styler = new SurfaceStyler(this.renderer.capabilities.getMaxAnisotropy());
+    this.showroom = new Showroom(width / height);
 
     this.auraRingMat = new THREE.MeshBasicMaterial({
       color: 0x22d3ee,
@@ -174,56 +211,210 @@ export class KatamariSceneRenderer {
   }
 
   private buildCoreBallVisual(): void {
-    // Stylized low-poly two-tone faceted core so rolling rotation reads clearly
-    const coreGeo = new THREE.DodecahedronGeometry(1, 1);
-    const coreMat = new THREE.MeshStandardMaterial({
-      color: 0x22c55e,
-      roughness: 0.55,
-      metalness: 0.05,
-      flatShading: true,
-    });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    coreMesh.castShadow = true;
-    coreMesh.receiveShadow = true;
-    this.katamariCoreGroup.add(coreMesh);
-
-    // Decorative gold equatorial belt + crimson cap accents
-    const bandGeo = new THREE.TorusGeometry(0.95, 0.11, 6, 14);
-    const bandMat = new THREE.MeshStandardMaterial({
-      color: 0xfacc15,
-      roughness: 0.4,
-      metalness: 0.15,
-      flatShading: true,
-    });
-    const band1 = new THREE.Mesh(bandGeo, bandMat);
-    band1.castShadow = true;
-    this.katamariCoreGroup.add(band1);
-
-    const band2 = new THREE.Mesh(bandGeo, bandMat);
-    band2.rotation.x = Math.PI / 2;
-    band2.castShadow = true;
-    this.katamariCoreGroup.add(band2);
-
-    const dotGeo = new THREE.IcosahedronGeometry(0.24, 0);
-    const dotMat = new THREE.MeshStandardMaterial({
-      color: 0xf43f5e,
-      roughness: 0.45,
-      flatShading: true,
-    });
-    for (const [x, y, z] of [
-      [0, 0.92, 0],
-      [0, -0.92, 0],
-      [0.92, 0, 0],
-      [-0.92, 0, 0],
-      [0, 0, 0.92],
-      [0, 0, -0.92],
-    ]) {
-      const dot = new THREE.Mesh(dotGeo, dotMat);
-      dot.position.set(x!, y!, z!);
-      this.katamariCoreGroup.add(dot);
-    }
-
+    this.katamariCoreGroup.add(
+      buildBallSkin(
+        {
+          schemaVersion: '1.0.0',
+          id: DEFAULT_BALL_SKIN_ID,
+          name: 'Classic Faceted Core',
+          shape: 'dodecahedron',
+          primaryColor: '#22c55e',
+          accentColor: '#facc15',
+          license: 'CC0-1.0',
+          author: 'katamari-web contributors',
+        },
+        null,
+      ),
+    );
     this.katamariGroup.add(this.katamariCoreGroup);
+  }
+
+  private async createSkin(skinId: string, registry: ContentRegistry) {
+    const def = registry.getBallSkin(skinId) ?? registry.getBallSkin(DEFAULT_BALL_SKIN_ID);
+    if (!def) return null;
+    const source = registry.resolveBallSkinGltf(def.id);
+    const model = source ? await this.loadGltfTemplate(`skin::${def.id}`, source) : null;
+    return { id: def.id, look: buildBallSkin(def, model), owned: model === null };
+  }
+
+  /** Changes the look of the ball. The size and the physics stay the same. */
+  async setBallSkin(skinId: string, registry: ContentRegistry): Promise<void> {
+    const token = ++this.skinToken;
+    const next = await this.createSkin(skinId, registry);
+    if (!next) return;
+    if (this.disposed || token !== this.skinToken) {
+      if (next.owned) this.disposeGroupResources(next.look);
+      return;
+    }
+    this.styler.release(this.katamariCoreGroup);
+    if (this.ownsSkinResources) this.disposeGroupResources(this.katamariCoreGroup);
+    this.katamariCoreGroup.clear();
+    this.katamariCoreGroup.add(next.look);
+    this.ownsSkinResources = next.owned;
+    this.activeSkinId = next.id;
+    this.styler.styleObject(this.katamariCoreGroup, 'plastic', 2);
+  }
+
+  getActiveBallSkinId(): string {
+    return this.activeSkinId;
+  }
+
+  getVisualStyle(): string {
+    return this.visualStyle;
+  }
+
+  /**
+   * Switches between the low-poly look and a texture pack, also during a mission. Returns the names of
+   * materials whose image did not load; those parts stay low-poly.
+   */
+  async setVisualStyle(styleId: string, registry: ContentRegistry): Promise<string[]> {
+    const token = ++this.styleToken;
+    const def = styleId === LOW_POLY ? undefined : registry.getTexturePack(styleId);
+    if (!def) {
+      this.styler.deactivate();
+      this.visualStyle = LOW_POLY;
+      this.scene.environment = null;
+      this.applyVisualStyle();
+      return [];
+    }
+    const [{ RoomEnvironment }, failed] = await Promise.all([
+      import('three/examples/jsm/environments/RoomEnvironment.js'),
+      this.styler.activate(
+        def,
+        (path) => registry.resolveTextureUrl(def.id, path),
+        () => token === this.styleToken && !this.disposed,
+      ),
+    ]);
+    if (this.disposed || token !== this.styleToken) return failed;
+    if (!this.environment) {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      const room = new RoomEnvironment();
+      this.environment = pmrem.fromScene(room, 0.04);
+      room.dispose();
+      pmrem.dispose();
+    }
+    this.scene.environment = this.environment.texture;
+    this.scene.environmentIntensity = 0.28;
+    this.visualStyle = def.id;
+    this.applyVisualStyle();
+    return failed;
+  }
+
+  private applyVisualStyle(): void {
+    const photo = this.styler.active;
+    if (this.gridHelper) this.gridHelper.visible = !photo;
+    if (this.lights) {
+      // Photos carry their own light and dark. Less flat light and more sun keeps shadows and bumps visible.
+      const { ambient, sun, level } = this.lights;
+      ambient.intensity = level.lighting.ambientIntensity * (photo ? 0.35 : 1);
+      sun.intensity = level.lighting.sunIntensity * (photo ? 1.1 : 1);
+    }
+    if (!photo) return;
+    for (const { mesh, surface } of this.surfaceMeshes) this.styler.styleSurface(mesh, surface);
+    for (const [id, look] of this.itemLooks) {
+      const obj = this.worldItemMeshes.get(id);
+      if (obj) this.styler.styleObject(obj, look.category, look.sizeM);
+    }
+    this.styler.styleObject(this.katamariCoreGroup, 'plastic', 2);
+    if (this.pusherModel) this.styler.styleObject(this.pusherModel, 'soft', 0.26);
+  }
+
+  /** Drops cached models, so a pack that was updated or removed never shows its old look. */
+  evictModels(ids: Iterable<string>): void {
+    for (const id of ids) {
+      for (const kind of ['obj', 'char', 'skin']) {
+        const key = `${kind}::${id}`;
+        const template = this.gltfTemplateCache.get(key);
+        if (!template) continue;
+        this.gltfTemplateCache.delete(key);
+        this.disposeGroupResources(template);
+      }
+    }
+  }
+
+  private async createCharacter(characterId: string, registry: ContentRegistry, look?: CharacterCustomization) {
+    const def = registry.getCharacter(characterId) ?? registry.getAllCharacters()[0];
+    const source = def && registry.resolveCharacterGltf(def.id);
+    if (!def || !source) return null;
+    const template = await this.loadGltfTemplate(`char::${def.id}`, source);
+    const model = template.clone(true);
+    const custom = look ?? def.customization;
+    const release = custom ? applyCustomization(model, custom) : () => {};
+    return { def, model, release };
+  }
+
+  /** Puts a character and a ball on the customizer stage. Returns the parts of the character that can change. */
+  async showInShowroom(subjects: ShowroomSubjects, registry: ContentRegistry) {
+    const token = ++this.showroomToken;
+    const [character, skin] = await Promise.all([
+      this.createCharacter(subjects.characterId, registry, subjects.customization),
+      this.createSkin(subjects.skinId, registry),
+    ]);
+    const release = () => {
+      character?.release();
+      if (skin?.owned) this.disposeGroupResources(skin.look);
+    };
+    if (this.disposed || token !== this.showroomToken) {
+      release();
+      return [];
+    }
+    this.releaseShowroom?.();
+    this.releaseShowroom = release;
+    const stage: THREE.Object3D[] = [];
+    if (character) {
+      // Scale by the plain model, so that a bigger head or longer legs show as bigger.
+      const template = this.gltfTemplateCache.get(`char::${character.def.id}`);
+      const height = template ? new THREE.Box3().setFromObject(template).getSize(new THREE.Vector3()).y : 0.26;
+      character.model.scale.multiplyScalar(1.45 / Math.max(height, 0.01));
+      character.model.position.set(-0.55, 0, 0);
+      stage.push(character.model);
+    }
+    if (skin) {
+      skin.look.scale.setScalar(0.5);
+      skin.look.position.set(0.75, 0.5, 0.1);
+      stage.push(skin.look);
+    }
+    this.showroom.setSubjects(...stage);
+    return character ? customizableRegions(character.model) : [];
+  }
+
+  leaveShowroom(): void {
+    this.showroomToken += 1;
+    this.showroom.clear();
+    this.releaseShowroom?.();
+    this.releaseShowroom = null;
+  }
+
+  spinShowroom(deltaRad: number): void {
+    this.showroom.spin(deltaRad);
+  }
+
+  setShowroomShift(x: number, y: number): void {
+    this.showroom.setShift(x, y);
+  }
+
+  renderShowroom(dtSec: number): void {
+    this.showroom.render(this.renderer, dtSec);
+  }
+
+  /** A small picture (PNG data URL) of one item, or an empty string when its model cannot be drawn. */
+  async renderThumbnail(kind: ThumbnailKind, id: string, registry: ContentRegistry): Promise<string> {
+    if (kind === 'object') {
+      const source = registry.resolveObjectGltf(id);
+      return source ? this.showroom.thumbnail(this.renderer, (await this.loadGltfTemplate(`obj::${id}`, source)).clone(true)) : '';
+    }
+    if (kind === 'character') {
+      const character = await this.createCharacter(id, registry);
+      if (!character) return '';
+      const url = this.showroom.thumbnail(this.renderer, character.model);
+      character.release();
+      return url;
+    }
+    const skin = await this.createSkin(id, registry);
+    if (!skin) return '';
+    const url = this.showroom.thumbnail(this.renderer, skin.look);
+    if (skin.owned) this.disposeGroupResources(skin.look);
+    return url;
   }
 
   private async loadGltfTemplate(cacheKey: string, source: GltfAssetSource): Promise<THREE.Group> {
@@ -234,7 +425,8 @@ export class KatamariSceneRenderer {
       if (typeof source === 'string') {
         this.loader.load(source, resolve, undefined, reject);
       } else {
-        this.loader.parse(JSON.stringify(source), '', resolve, reject);
+        const data = source instanceof Uint8Array ? source.slice().buffer : JSON.stringify(source);
+        this.loader.parse(data, '', resolve, reject);
       }
     });
 
@@ -274,8 +466,12 @@ export class KatamariSceneRenderer {
     await Promise.all(
       uniqueObjIds.map(async (objectId) => {
         const src = registry.resolveObjectGltf(objectId);
-        if (src) {
+        if (!src) return;
+        try {
           await this.loadGltfTemplate(`obj::${objectId}`, src);
+        } catch (err) {
+          // One bad model must not stop the level: the object shows as a plain box instead.
+          console.warn(`Model of "${objectId}" did not load`, err);
         }
       }),
     );
@@ -318,10 +514,13 @@ export class KatamariSceneRenderer {
     sun.shadow.camera.bottom = -d;
     sun.shadow.bias = -0.0005;
     this.levelGroup.add(sun);
+    this.lights = { ambient: hemi, sun, level };
 
     // Build stylized room surfaces (floors, rugs, platforms, true wedge ramps, walls, windows)
     for (const surface of level.surfaces) {
-      this.levelGroup.add(this.createSurfaceMesh(surface));
+      const mesh = this.createSurfaceMesh(surface);
+      this.surfaceMeshes.push({ mesh, surface });
+      this.levelGroup.add(mesh);
     }
 
     // Subtle floor grid accent lines scaled dynamically to level bounds
@@ -336,6 +535,7 @@ export class KatamariSceneRenderer {
       m.opacity = 0.22;
     }
     this.levelGroup.add(gridHelper);
+    this.gridHelper = gridHelper;
 
     // Spawn item instances from preloaded templates
     for (const item of items) {
@@ -360,6 +560,12 @@ export class KatamariSceneRenderer {
       meshObj.rotation.y = item.rotationY;
 
       this.worldItemMeshes.set(item.instanceId, meshObj);
+      if (!item.def.powerUp) {
+        this.itemLooks.set(item.instanceId, {
+          category: item.def.sounds.sfxCategory,
+          sizeM: item.def.sizeCm / 100 / (item.def.model.scale ?? 1),
+        });
+      }
       this.itemsGroup.add(meshObj);
     }
 
@@ -370,27 +576,36 @@ export class KatamariSceneRenderer {
       if (this.disposed || token !== this.levelLoadToken) return;
     }
 
+    this.applyVisualStyle();
     this.cameraController.reset();
   }
 
   /** Hot-swaps the active rigged pusher character without reloading the level. */
   async setCharacter(characterId: string, registry: ContentRegistry): Promise<void> {
     const token = ++this.charLoadToken;
-    const def = registry.getCharacter(characterId) ?? registry.getAllCharacters()[0];
-    if (!def) return;
-    const charSrc = registry.resolveCharacterGltf(def.id);
-    if (!charSrc) return;
-    const charTpl = await this.loadGltfTemplate(`char::${def.id}`, charSrc);
-    if (this.disposed || token !== this.charLoadToken) return;
-    if (this.pusherModel) {
-      this.pusherPivot.remove(this.pusherModel);
-      this.pusherModel = null;
+    const next = await this.createCharacter(characterId, registry);
+    if (!next) return;
+    if (this.disposed || token !== this.charLoadToken) {
+      next.release();
+      return;
     }
-    this.pusherModel = charTpl.clone(true);
+    this.removePusher();
+    this.pusherModel = next.model;
+    this.releasePusher = next.release;
     this.pusherModel.rotation.y = Math.PI;
     this.pusherPivot.add(this.pusherModel);
-    this.characterAnimator.bind(this.pusherModel, def.rigStyle);
-    this.activeCharacterId = def.id;
+    this.characterAnimator.bind(this.pusherModel, next.def.rigStyle);
+    this.activeCharacterId = next.def.id;
+    this.styler.styleObject(this.pusherModel, 'soft', 0.26);
+  }
+
+  private removePusher(): void {
+    if (!this.pusherModel) return;
+    this.styler.release(this.pusherModel);
+    this.pusherPivot.remove(this.pusherModel);
+    this.pusherModel = null;
+    this.releasePusher?.();
+    this.releasePusher = null;
   }
 
   getActiveCharacterId(): string | null {
@@ -491,6 +706,11 @@ export class KatamariSceneRenderer {
     this.effects.length = 0;
     this.fxGroup.clear();
 
+    this.styler.restore();
+    this.surfaceMeshes.length = 0;
+    this.itemLooks.clear();
+    this.gridHelper = null;
+    this.lights = null;
     this.disposeGroupResources(this.levelGroup);
     this.levelGroup.clear();
 
@@ -508,10 +728,7 @@ export class KatamariSceneRenderer {
     this.attachedIds.clear();
     this.worldItemMeshes.clear();
 
-    if (this.pusherModel) {
-      this.pusherPivot.remove(this.pusherModel);
-      this.pusherModel = null;
-    }
+    this.removePusher();
     this.characterAnimator.clear();
     this.auraRingMesh.visible = false;
     this.clearRemoteAndGhostVisuals();
@@ -1050,6 +1267,7 @@ export class KatamariSceneRenderer {
     this.renderer.setSize(Math.max(width, 1), Math.max(height, 1));
     this.cameraController.resize(width, height);
     this.automapScene.resize(width, height);
+    this.showroom.resize(width, height);
   }
 
   dispose(): void {
@@ -1057,12 +1275,16 @@ export class KatamariSceneRenderer {
     this.levelLoadToken += 1;
     this.charLoadToken += 1;
     this.clearLevel();
+    this.leaveShowroom();
+    this.showroom.dispose();
+    this.styler.deactivate();
+    this.environment?.dispose();
     this.automapScene.dispose();
     for (const template of this.gltfTemplateCache.values()) {
       this.disposeGroupResources(template);
     }
     this.gltfTemplateCache.clear();
-    this.disposeGroupResources(this.katamariCoreGroup);
+    if (this.ownsSkinResources) this.disposeGroupResources(this.katamariCoreGroup);
     this.ringGeo.dispose();
     this.puffGeo.dispose();
     this.auraGeo.dispose();

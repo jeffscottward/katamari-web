@@ -1,6 +1,6 @@
 {
-  "name": "@katamari/engine",
-  "version": "0.1.0",
+  "name": "@jeffscottward/katamari-engine",
+  "version": "0.4.0",
   "type": "module",
   "description": "Pure Three.js + headless simulation engine for Katamari Web",
   "main": "./dist/index.js",
@@ -16,21 +16,33 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@katamari/controls": "workspace:*",
-    "@katamari/schema": "workspace:*",
+    "@jeffscottward/katamari-controls": "workspace:*",
+    "@jeffscottward/katamari-schema": "workspace:*",
     "three": "^0.175.0"
   },
   "devDependencies": {
     "@types/three": "^0.175.0",
-    "@katamari/pack-starter": "workspace:*",
-    "@katamari/pack-story": "workspace:*",
-    "@katamari/level-living-room": "workspace:*"
+    "@jeffscottward/katamari-pack-starter": "workspace:*",
+    "@jeffscottward/katamari-pack-story": "workspace:*",
+    "@jeffscottward/katamari-level-living-room": "workspace:*"
+  },
+  "license": "MIT",
+  "author": "Jeff Scott Ward",
+  "homepage": "https://katamari.jeffscott.world",
+  "keywords": [
+    "katamari-web",
+    "game",
+    "threejs"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

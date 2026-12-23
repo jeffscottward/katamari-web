@@ -1,11 +1,17 @@
-import { KatamariControls } from '@katamari/controls';
-import type { UiActionFrame } from '@katamari/controls';
+import { KatamariControls } from '@jeffscottward/katamari-controls';
+import type { UiActionFrame } from '@jeffscottward/katamari-controls';
+import type { CharacterRegion } from '@jeffscottward/katamari-schema';
 import type { ContentPackBundle } from './content/registry.js';
 import { ContentRegistry } from './content/registry.js';
 import { MusicPlayer } from './audio/music-player.js';
 import { SoundEngine } from './audio/sound-engine.js';
 import type { AutomapViewState } from './render/automap-scene.js';
-import type { GhostVisualState, RemotePlayerVisualState } from './render/scene.js';
+import type {
+  GhostVisualState,
+  RemotePlayerVisualState,
+  ShowroomSubjects,
+  ThumbnailKind,
+} from './render/scene.js';
 import { KatamariSceneRenderer } from './render/scene.js';
 import type { ExplorationGrid } from './sim/exploration.js';
 import type {
@@ -15,7 +21,7 @@ import type {
 } from './sim/simulation.js';
 import { KatamariSimulation } from './sim/simulation.js';
 
-export type GameMode = 'attract' | 'playing' | 'paused' | 'ended';
+export type GameMode = 'attract' | 'playing' | 'paused' | 'ended' | 'showroom';
 
 export interface KatamariGameOptions {
   container: HTMLElement;
@@ -74,6 +80,8 @@ export class KatamariGame {
     for (const pack of options.packs) {
       this.registry.registerPack(pack);
     }
+
+    this.music.setPackTracks(this.registry.getAllMusic());
 
     const level = this.registry.getLevel(options.levelId);
     if (!level) {
@@ -184,6 +192,8 @@ export class KatamariGame {
         } else if (this.mode === 'attract') {
           const snap = this.simulation.getSnapshot();
           this.sceneRenderer.renderAttract(snap, this.simulation.items, this.simulation.level, dtSec);
+        } else if (this.mode === 'showroom') {
+          this.sceneRenderer.renderShowroom(dtSec);
         } else if (this.mode === 'ended') {
           const snap = this.simulation.getSnapshot();
           this.sceneRenderer.sync(snap, this.simulation.items, [], this.simulation.level, dtSec);
@@ -246,8 +256,9 @@ export class KatamariGame {
     const nextMode = opts?.mode ?? 'playing';
     this.setMode(nextMode);
 
-    if (level.story?.musicTrackId && !this.music.getCurrentTrack().id.startsWith('local:')) {
-      this.music.selectTrack(level.story.musicTrackId, nextMode === 'playing');
+    const levelTrack = level.story?.musicTrackId ?? level.musicTrackId;
+    if (levelTrack && this.music.getCurrentTrack().source !== 'local') {
+      this.music.selectTrack(levelTrack, nextMode === 'playing');
     } else if (nextMode === 'playing') {
       this.music.setPlaying(true);
     }
@@ -267,11 +278,55 @@ export class KatamariGame {
     await this.sceneRenderer.setCharacter(characterId, this.registry);
   }
 
+  /** Adds or replaces a content pack while the game runs. Throws, and changes nothing, when it is not valid. */
+  addPack(bundle: ContentPackBundle): void {
+    this.registry.registerPack(bundle);
+    this.packContentChanged([
+      ...(bundle.objects ?? []),
+      ...(bundle.characters ?? []),
+      ...(bundle.ballSkins ?? []),
+    ].map((d) => d.id));
+  }
+
+  removePack(packId: string): void {
+    this.packContentChanged(this.registry.unregisterPack(packId));
+  }
+
+  private packContentChanged(ids: string[]): void {
+    this.sceneRenderer.evictModels(ids);
+    this.music.setPackTracks(this.registry.getAllMusic());
+    // Something on screen came from a pack that is gone: go back to the default look.
+    const skin = this.sceneRenderer.getActiveBallSkinId();
+    if (ids.includes(skin)) void this.setBallSkin(skin);
+    const style = this.sceneRenderer.getVisualStyle();
+    if (style !== 'low-poly' && !this.registry.getTexturePack(style)) void this.setVisualStyle('low-poly');
+  }
+
+  setBallSkin(skinId: string): Promise<void> {
+    return this.sceneRenderer.setBallSkin(skinId, this.registry);
+  }
+
+  /** `low-poly` or the ID of a registered texture pack. Returns materials that could not be loaded. */
+  setVisualStyle(styleId: string): Promise<string[]> {
+    return this.sceneRenderer.setVisualStyle(styleId, this.registry);
+  }
+
+  /** Shows a character and a ball on the customizer stage instead of the level. */
+  showInShowroom(subjects: ShowroomSubjects): Promise<CharacterRegion[]> {
+    if (this.mode !== 'showroom') this.setMode('showroom');
+    return this.sceneRenderer.showInShowroom(subjects, this.registry);
+  }
+
+  renderThumbnail(kind: ThumbnailKind, id: string): Promise<string> {
+    return this.sceneRenderer.renderThumbnail(kind, id, this.registry);
+  }
+
   getMode(): GameMode {
     return this.mode;
   }
 
   setMode(mode: GameMode): void {
+    if (this.mode === 'showroom' && mode !== 'showroom') this.sceneRenderer.leaveShowroom();
     this.mode = mode;
     this.controls.setGameplayEnabled(mode === 'playing');
     if (mode !== 'playing') {

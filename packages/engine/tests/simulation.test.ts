@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_CONTROL_FRAME } from '@katamari/controls';
-import type { ControlFrame } from '@katamari/controls';
-import type { KatamariLevelDef, KatamariObjectDef } from '@katamari/schema';
-import { LIVING_ROOM_LEVEL, LIVING_ROOM_PACK } from '@katamari/level-living-room';
-import { STARTER_PACK } from '@katamari/pack-starter';
+import { EMPTY_CONTROL_FRAME } from '@jeffscottward/katamari-controls';
+import type { ControlFrame } from '@jeffscottward/katamari-controls';
+import type { KatamariLevelDef, KatamariObjectDef } from '@jeffscottward/katamari-schema';
+import { LIVING_ROOM_LEVEL, LIVING_ROOM_PACK } from '@jeffscottward/katamari-level-living-room';
+import { STARTER_PACK } from '@jeffscottward/katamari-pack-starter';
 import { ContentRegistry, FIXED_TIMESTEP_SEC, KatamariSimulation } from '../src/index.js';
 
 function makeControl(overrides: Partial<ControlFrame> = {}): ControlFrame {
@@ -21,7 +21,7 @@ function createStarterRegistry(): ContentRegistry {
   return reg;
 }
 
-describe('@katamari/engine simulation & modular packs', () => {
+describe('@jeffscottward/katamari-engine simulation & modular packs', () => {
   it('picks up only objects small enough, grows diameter, and modifies composite shape', () => {
     const reg = createStarterRegistry();
     const level: KatamariLevelDef = {

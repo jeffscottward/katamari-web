@@ -2,18 +2,24 @@ import type {
   KatamariBallSkinDef,
   KatamariCharacterDef,
   KatamariLevelDef,
+  KatamariMusicDef,
   KatamariObjectDef,
   KatamariPackManifest,
-} from '@katamari/schema';
+  KatamariTexturePackDef,
+  ValidationResult,
+} from '@jeffscottward/katamari-schema';
 import {
   validateBallSkin,
   validateCharacter,
   validateLevel,
+  validateMusic,
   validateObject,
   validatePack,
-} from '@katamari/schema';
+  validateTexturePack,
+} from '@jeffscottward/katamari-schema';
 
-export type GltfAssetSource = Record<string, unknown> | string;
+/** Parsed GLTF JSON, GLTF or GLB bytes, or a URL. */
+export type GltfAssetSource = Record<string, unknown> | Uint8Array | string;
 
 export interface ContentPackBundle {
   manifest: KatamariPackManifest;
@@ -21,9 +27,48 @@ export interface ContentPackBundle {
   levels?: readonly KatamariLevelDef[];
   characters?: readonly KatamariCharacterDef[];
   ballSkins?: readonly KatamariBallSkinDef[];
-  /** Map of model.gltf relative path -> parsed GLTF JSON object or URL string */
+  texturePacks?: readonly KatamariTexturePackDef[];
+  music?: readonly KatamariMusicDef[];
+  /** Map of model.gltf relative path -> parsed GLTF JSON object, bytes or URL string */
   gltfAssets?: Record<string, GltfAssetSource>;
+  /** Map of texture image path -> URL (http, blob: or data:) */
+  imageUrls?: Record<string, string>;
 }
+
+export type ContentKind = 'object' | 'level' | 'character' | 'ballSkin' | 'texturePack' | 'music';
+
+interface ContentTypes {
+  object: KatamariObjectDef;
+  level: KatamariLevelDef;
+  character: KatamariCharacterDef;
+  ballSkin: KatamariBallSkinDef;
+  texturePack: KatamariTexturePackDef;
+  music: KatamariMusicDef;
+}
+
+interface Entry<T> {
+  def: T;
+  packId: string;
+}
+
+const VALIDATORS: { [K in ContentKind]: (input: unknown) => ValidationResult<ContentTypes[K]> } = {
+  object: validateObject,
+  level: validateLevel,
+  character: validateCharacter,
+  ballSkin: validateBallSkin,
+  texturePack: validateTexturePack,
+  music: validateMusic,
+};
+const LABELS: Record<ContentKind, string> = {
+  object: 'object',
+  level: 'level',
+  character: 'character',
+  ballSkin: 'ball skin',
+  texturePack: 'texture pack',
+  music: 'music track',
+};
+/** Pack ID for content that is registered on its own, without a pack. */
+const CUSTOM_PACK = 'custom';
 
 /**
  * Pure data-driven registry for modular Katamari npm packs.
@@ -31,15 +76,19 @@ export interface ContentPackBundle {
  */
 export class ContentRegistry {
   private readonly packs = new Map<string, KatamariPackManifest>();
-  private readonly objects = new Map<string, KatamariObjectDef>();
-  private readonly levels = new Map<string, KatamariLevelDef>();
-  private readonly characters = new Map<string, KatamariCharacterDef>();
-  private readonly ballSkins = new Map<string, KatamariBallSkinDef>();
-  /** Keyed by `${packId}::${gltfRelPath}` as well as direct `gltfRelPath` fallback */
-  private readonly gltfByKey = new Map<string, GltfAssetSource>();
-  private readonly objectPackById = new Map<string, string>();
-  private readonly characterPackById = new Map<string, string>();
+  private readonly tables: { [K in ContentKind]: Map<string, Entry<ContentTypes[K]>> } = {
+    object: new Map(),
+    level: new Map(),
+    character: new Map(),
+    ballSkin: new Map(),
+    texturePack: new Map(),
+    music: new Map(),
+  };
+  /** Keyed by `${packId}::${path}`. */
+  private readonly gltf = new Map<string, GltfAssetSource>();
+  private readonly images = new Map<string, string>();
 
+  /** Adds a whole pack, or throws and adds nothing. An ID that another pack owns is refused. */
   registerPack(bundle: ContentPackBundle): void {
     const manifestRes = validatePack(bundle.manifest);
     if (!manifestRes.valid) {
@@ -47,136 +96,165 @@ export class ContentRegistry {
       throw new Error(`Invalid pack manifest "${bundle.manifest?.id ?? 'unknown'}": ${msg}`);
     }
     const packId = bundle.manifest.id;
-    this.packs.set(packId, bundle.manifest);
+    const content: { [K in ContentKind]: readonly ContentTypes[K][] } = {
+      object: bundle.objects ?? [],
+      level: bundle.levels ?? [],
+      character: bundle.characters ?? [],
+      ballSkin: bundle.ballSkins ?? [],
+      texturePack: bundle.texturePacks ?? [],
+      music: bundle.music ?? [],
+    };
+    const kinds = Object.keys(content) as ContentKind[];
+    for (const kind of kinds) for (const def of content[kind]) this.check(kind, def, packId);
 
-    if (bundle.gltfAssets) {
-      for (const [relPath, asset] of Object.entries(bundle.gltfAssets)) {
-        this.gltfByKey.set(`${packId}::${relPath}`, asset);
-        if (!this.gltfByKey.has(relPath)) {
-          this.gltfByKey.set(relPath, asset);
-        }
+    this.unregisterPack(packId);
+    this.packs.set(packId, bundle.manifest);
+    for (const kind of kinds) for (const def of content[kind]) this.commit(kind, def, packId);
+    for (const [path, asset] of Object.entries(bundle.gltfAssets ?? {})) {
+      this.gltf.set(`${packId}::${path}`, asset);
+    }
+    for (const [path, url] of Object.entries(bundle.imageUrls ?? {})) {
+      this.images.set(`${packId}::${path}`, url);
+    }
+  }
+
+  /** Removes a pack and returns the IDs of everything that went with it. */
+  unregisterPack(packId: string): string[] {
+    const removed: string[] = [];
+    for (const table of Object.values(this.tables) as Array<Map<string, Entry<unknown>>>) {
+      for (const [id, entry] of table) {
+        if (entry.packId !== packId) continue;
+        table.delete(id);
+        removed.push(id);
       }
     }
+    for (const map of [this.gltf, this.images]) {
+      for (const key of map.keys()) if (key.startsWith(`${packId}::`)) map.delete(key);
+    }
+    this.packs.delete(packId);
+    return removed;
+  }
 
-    for (const obj of bundle.objects ?? []) {
-      this.registerObject(obj, undefined, packId);
+  private check<K extends ContentKind>(kind: K, def: ContentTypes[K], packId: string): void {
+    const res = VALIDATORS[kind](def);
+    if (!res.valid) {
+      const msg = res.errors.map((e) => `${e.path}: ${e.message}`).join('; ');
+      throw new Error(`Invalid ${LABELS[kind]} "${def?.id ?? 'unknown'}": ${msg}`);
     }
-    for (const lvl of bundle.levels ?? []) {
-      this.registerLevel(lvl);
-    }
-    for (const ch of bundle.characters ?? []) {
-      this.registerCharacter(ch, undefined, packId);
-    }
-    for (const skin of bundle.ballSkins ?? []) {
-      this.registerBallSkin(skin);
+    const owner = this.tables[kind].get(def.id)?.packId;
+    if (owner !== undefined && owner !== packId) {
+      throw new Error(`The ${LABELS[kind]} ID "${def.id}" already belongs to pack "${owner}"`);
     }
   }
 
-  registerObject(
-    def: KatamariObjectDef,
-    gltfAsset?: GltfAssetSource,
-    packId = 'custom',
-  ): void {
-    const res = validateObject(def);
-    if (!res.valid) {
-      const msg = res.errors.map((e) => `${e.path}: ${e.message}`).join('; ');
-      throw new Error(`Invalid object "${def?.id ?? 'unknown'}": ${msg}`);
-    }
-    this.objects.set(def.id, def);
-    this.objectPackById.set(def.id, packId);
-    if (gltfAsset) {
-      this.gltfByKey.set(`${packId}::${def.model.gltf}`, gltfAsset);
-      this.gltfByKey.set(def.model.gltf, gltfAsset);
-    }
+  private commit<K extends ContentKind>(kind: K, def: ContentTypes[K], packId: string): void {
+    this.tables[kind].set(def.id, { def, packId });
   }
 
-  registerLevel(def: KatamariLevelDef): void {
-    const res = validateLevel(def);
-    if (!res.valid) {
-      const msg = res.errors.map((e) => `${e.path}: ${e.message}`).join('; ');
-      throw new Error(`Invalid level "${def?.id ?? 'unknown'}": ${msg}`);
-    }
-    this.levels.set(def.id, def);
+  private add<K extends ContentKind>(kind: K, def: ContentTypes[K], packId: string): void {
+    this.check(kind, def, packId);
+    this.commit(kind, def, packId);
   }
 
-  registerCharacter(
-    def: KatamariCharacterDef,
-    gltfAsset?: GltfAssetSource,
-    packId = 'custom',
-  ): void {
-    const res = validateCharacter(def);
-    if (!res.valid) {
-      const msg = res.errors.map((e) => `${e.path}: ${e.message}`).join('; ');
-      throw new Error(`Invalid character "${def?.id ?? 'unknown'}": ${msg}`);
-    }
-    this.characters.set(def.id, def);
-    this.characterPackById.set(def.id, packId);
-    if (gltfAsset) {
-      this.gltfByKey.set(`${packId}::${def.model.gltf}`, gltfAsset);
-      this.gltfByKey.set(def.model.gltf, gltfAsset);
-    }
+  registerObject(def: KatamariObjectDef, gltfAsset?: GltfAssetSource, packId = CUSTOM_PACK): void {
+    this.add('object', def, packId);
+    if (gltfAsset) this.gltf.set(`${packId}::${def.model.gltf}`, gltfAsset);
   }
 
-  registerBallSkin(def: KatamariBallSkinDef): void {
-    const res = validateBallSkin(def);
-    if (!res.valid) {
-      const msg = res.errors.map((e) => `${e.path}: ${e.message}`).join('; ');
-      throw new Error(`Invalid ball skin "${def?.id ?? 'unknown'}": ${msg}`);
-    }
-    this.ballSkins.set(def.id, def);
+  registerLevel(def: KatamariLevelDef, packId = CUSTOM_PACK): void {
+    this.add('level', def, packId);
+  }
+
+  registerCharacter(def: KatamariCharacterDef, gltfAsset?: GltfAssetSource, packId = CUSTOM_PACK): void {
+    this.add('character', def, packId);
+    if (gltfAsset) this.gltf.set(`${packId}::${def.model.gltf}`, gltfAsset);
+  }
+
+  registerBallSkin(def: KatamariBallSkinDef, packId = CUSTOM_PACK): void {
+    this.add('ballSkin', def, packId);
+  }
+
+  /** Removes one item, for example a deleted player level. */
+  unregister(kind: ContentKind, id: string): void {
+    this.tables[kind].delete(id);
+  }
+
+  private all<K extends ContentKind>(kind: K): Array<ContentTypes[K]> {
+    return [...this.tables[kind].values()].map((e) => e.def as ContentTypes[K]);
+  }
+
+  /** The pack an item belongs to; "custom" for items registered on their own. */
+  getOwner(kind: ContentKind, id: string): string | undefined {
+    return this.tables[kind].get(id)?.packId;
   }
 
   getObject(id: string): KatamariObjectDef | undefined {
-    return this.objects.get(id);
+    return this.tables.object.get(id)?.def;
   }
 
   getAllObjects(): KatamariObjectDef[] {
-    return Array.from(this.objects.values());
+    return this.all('object');
   }
 
   getLevel(id: string): KatamariLevelDef | undefined {
-    return this.levels.get(id);
+    return this.tables.level.get(id)?.def;
   }
 
   getAllLevels(): KatamariLevelDef[] {
-    return Array.from(this.levels.values());
+    return this.all('level');
   }
 
   getCharacter(id: string): KatamariCharacterDef | undefined {
-    return this.characters.get(id);
+    return this.tables.character.get(id)?.def;
   }
 
   getAllCharacters(): KatamariCharacterDef[] {
-    return Array.from(this.characters.values());
+    return this.all('character');
   }
 
   getBallSkin(id: string): KatamariBallSkinDef | undefined {
-    return this.ballSkins.get(id);
+    return this.tables.ballSkin.get(id)?.def;
+  }
+
+  getAllBallSkins(): KatamariBallSkinDef[] {
+    return this.all('ballSkin');
+  }
+
+  getTexturePack(id: string): KatamariTexturePackDef | undefined {
+    return this.tables.texturePack.get(id)?.def;
+  }
+
+  getAllTexturePacks(): KatamariTexturePackDef[] {
+    return this.all('texturePack');
+  }
+
+  getAllMusic(): KatamariMusicDef[] {
+    return this.all('music');
   }
 
   getPacks(): KatamariPackManifest[] {
     return Array.from(this.packs.values());
   }
 
+  private asset(kind: 'object' | 'character' | 'ballSkin', id: string, path?: string): GltfAssetSource | undefined {
+    const packId = this.tables[kind].get(id)?.packId;
+    return packId === undefined || path === undefined ? undefined : this.gltf.get(`${packId}::${path}`);
+  }
+
   resolveObjectGltf(objectId: string): GltfAssetSource | undefined {
-    const def = this.objects.get(objectId);
-    if (!def) return undefined;
-    const packId = this.objectPackById.get(objectId);
-    if (packId) {
-      const scoped = this.gltfByKey.get(`${packId}::${def.model.gltf}`);
-      if (scoped) return scoped;
-    }
-    return this.gltfByKey.get(def.model.gltf);
+    return this.asset('object', objectId, this.getObject(objectId)?.model.gltf);
   }
 
   resolveCharacterGltf(characterId: string): GltfAssetSource | undefined {
-    const def = this.characters.get(characterId);
-    if (!def) return undefined;
-    const packId = this.characterPackById.get(characterId);
-    if (packId) {
-      const scoped = this.gltfByKey.get(`${packId}::${def.model.gltf}`);
-      if (scoped) return scoped;
-    }
-    return this.gltfByKey.get(def.model.gltf);
+    return this.asset('character', characterId, this.getCharacter(characterId)?.model.gltf);
+  }
+
+  resolveBallSkinGltf(skinId: string): GltfAssetSource | undefined {
+    return this.asset('ballSkin', skinId, this.getBallSkin(skinId)?.model?.gltf);
+  }
+
+  resolveTextureUrl(texturePackId: string, path: string): string | undefined {
+    const packId = this.tables.texturePack.get(texturePackId)?.packId;
+    return packId === undefined ? undefined : this.images.get(`${packId}::${path}`);
   }
 }

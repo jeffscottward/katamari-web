@@ -1,12 +1,17 @@
-import type { ControlFrame } from '@katamari/controls';
+import type { ControlFrame } from '@jeffscottward/katamari-controls';
 import type {
   KatamariLevelDef,
   KatamariObjectDef,
   LevelSurfaceDef,
   MissionGrade,
   PowerUpKind,
-  SurfaceKind,
-} from '@katamari/schema';
+} from '@jeffscottward/katamari-schema';
+import {
+  DEFAULT_PICKUP_RATIO,
+  DEFAULT_VOLUME_FACTOR,
+  diameterFromVolumeCm3,
+  sphereVolumeCm3,
+} from '@jeffscottward/katamari-schema';
 import type { ContentRegistry } from '../content/registry.js';
 import type { ExplorationCellMeta } from './exploration.js';
 import { ExplorationGrid } from './exploration.js';
@@ -24,8 +29,6 @@ import {
 export const FIXED_TIMESTEP_SEC = 1 / 60;
 const MAX_FRAME_DT_SEC = 0.05;
 const GRAVITY_MPS2 = 14.5;
-const DEFAULT_PICKUP_RATIO = 0.78;
-const DEFAULT_VOLUME_FACTOR = 0.72;
 const KNOCKOFF_COOLDOWN_SEC = 0.45;
 const RE_PICKUP_COOLDOWN_SEC = 1.5;
 const FLIP_DURATION_SEC = 0.28;
@@ -171,14 +174,36 @@ interface SurfaceQueryResult {
   onRamp: boolean;
 }
 
-function sphereVolumeCm3(diameterCm: number): number {
-  const r = diameterCm * 0.5;
-  return (4 / 3) * Math.PI * r * r * r;
-}
-
-function diameterFromVolumeCm3(volumeCm3: number): number {
-  const safeVol = Math.max(volumeCm3, 1);
-  return 2 * Math.cbrt((3 * safeVol) / (4 * Math.PI));
+/** Height of the highest rug, platform or ramp above a point; 0 is the floor. */
+export function surfaceTopAt(
+  surfaces: readonly LevelSurfaceDef[],
+  wx: number,
+  wz: number,
+): { y: number; surface: LevelSurfaceDef | null } {
+  let y = 0;
+  let surface: LevelSurfaceDef | null = null;
+  for (const s of surfaces) {
+    if (s.kind !== 'rug' && s.kind !== 'platform' && s.kind !== 'ramp') continue;
+    const [cx, cy, cz] = s.position;
+    const [sx, sy, sz] = s.size;
+    const halfX = sx * 0.5;
+    const halfZ = sz * 0.5;
+    if (wx < cx - halfX || wx > cx + halfX || wz < cz - halfZ || wz > cz + halfZ) continue;
+    let t = 1;
+    if (s.kind === 'ramp') {
+      t = 0;
+      if (s.rampDirection === '+x') t = (wx - (cx - halfX)) / sx;
+      else if (s.rampDirection === '-x') t = (cx + halfX - wx) / sx;
+      else if (s.rampDirection === '+z') t = (wz - (cz - halfZ)) / sz;
+      else if (s.rampDirection === '-z') t = (cz + halfZ - wz) / sz;
+    }
+    const top = cy - sy * 0.5 + Math.max(0, Math.min(1, t)) * sy;
+    if (top >= y) {
+      y = top;
+      surface = s;
+    }
+  }
+  return { y, surface };
 }
 
 export class KatamariSimulation {
@@ -255,41 +280,8 @@ export class KatamariSimulation {
   }
 
   private sampleSurfaceMeta(wx: number, wz: number, floorColor: string): ExplorationCellMeta {
-    let bestY = 0;
-    let bestColor = floorColor;
-    let bestKind: SurfaceKind = 'floor';
-
-    for (const s of this.climbSurfaces) {
-      const [cx, cy, cz] = s.position;
-      const [sx, sy, sz] = s.size;
-      const halfX = sx * 0.5;
-      const halfZ = sz * 0.5;
-      if (wx < cx - halfX || wx > cx + halfX || wz < cz - halfZ || wz > cz + halfZ) {
-        continue;
-      }
-      if (s.kind === 'rug' || s.kind === 'platform') {
-        const topY = cy + sy * 0.5;
-        if (topY >= bestY) {
-          bestY = topY;
-          bestColor = s.color;
-          bestKind = s.kind;
-        }
-      } else if (s.kind === 'ramp') {
-        const baseY = cy - sy * 0.5;
-        let t = 0;
-        if (s.rampDirection === '+x') t = (wx - (cx - halfX)) / sx;
-        else if (s.rampDirection === '-x') t = (cx + halfX - wx) / sx;
-        else if (s.rampDirection === '+z') t = (wz - (cz - halfZ)) / sz;
-        else if (s.rampDirection === '-z') t = (cz + halfZ - wz) / sz;
-        const rampY = baseY + Math.max(0, Math.min(1, t)) * sy;
-        if (rampY >= bestY) {
-          bestY = rampY;
-          bestColor = s.color;
-          bestKind = 'ramp';
-        }
-      }
-    }
-    return { topY: bestY, color: bestColor, kind: bestKind };
+    const top = surfaceTopAt(this.climbSurfaces, wx, wz);
+    return { topY: top.y, color: top.surface?.color ?? floorColor, kind: top.surface?.kind ?? 'floor' };
   }
 
   /** Flushes pending fixed-step accumulator & one-shot latches (called when entering pause/menus). */

@@ -1,10 +1,11 @@
+import type { KatamariMusicDef } from '@jeffscottward/katamari-schema';
 import type { SoundEngine } from './sound-engine.js';
 
 export interface MusicTrackInfo {
   id: string;
   title: string;
   artist: string;
-  source: 'procedural' | 'local';
+  source: 'procedural' | 'pack' | 'local';
   bpm?: number;
   license: string;
 }
@@ -133,6 +134,7 @@ const PROCEDURAL_TRACKS: readonly ProceduralTrackPattern[] = [
 export class MusicPlayer {
   private readonly sound: SoundEngine;
   private readonly localTracks: LocalTrackEntry[] = [];
+  private packTracks: ProceduralTrackPattern[] = [];
   private currentTrackId: string = PROCEDURAL_TRACKS[0]!.info.id;
   private playing = false;
   private pausedForOverlay = false;
@@ -161,7 +163,7 @@ export class MusicPlayer {
 
   getPlaylist(): MusicTrackInfo[] {
     return [
-      ...PROCEDURAL_TRACKS.map((t) => ({ ...t.info })),
+      ...this.synthTracks().map((t) => ({ ...t.info })),
       ...this.localTracks.map((l) => ({ ...l.info })),
     ];
   }
@@ -169,8 +171,32 @@ export class MusicPlayer {
   getCurrentTrack(): MusicTrackInfo {
     const local = this.localTracks.find((t) => t.info.id === this.currentTrackId);
     if (local) return { ...local.info };
-    const proc = PROCEDURAL_TRACKS.find((t) => t.info.id === this.currentTrackId) ?? PROCEDURAL_TRACKS[0]!;
-    return { ...proc.info };
+    return { ...this.currentPattern().info };
+  }
+
+  private synthTracks(): readonly ProceduralTrackPattern[] {
+    return [...PROCEDURAL_TRACKS, ...this.packTracks];
+  }
+
+  private currentPattern(): ProceduralTrackPattern {
+    return this.synthTracks().find((t) => t.info.id === this.currentTrackId) ?? PROCEDURAL_TRACKS[0]!;
+  }
+
+  /** Replaces the tracks that come from content packs. A track that is gone stops; the first built-in one follows. */
+  setPackTracks(tracks: readonly KatamariMusicDef[]): void {
+    this.packTracks = tracks.map((t) => ({
+      info: { id: t.id, title: t.title, artist: t.artist, source: 'pack', bpm: t.bpm, license: t.license },
+      bpm: t.bpm,
+      stepDiv: t.stepDiv,
+      leadWave: t.leadWave,
+      bassWave: t.bassWave,
+      lead: t.lead,
+      bass: t.bass,
+      chords: t.chords,
+    }));
+    if (!this.getPlaylist().some((t) => t.id === this.currentTrackId)) {
+      this.selectTrack(PROCEDURAL_TRACKS[0]!.info.id);
+    }
   }
 
   isPlaying(): boolean {
@@ -240,7 +266,7 @@ export class MusicPlayer {
 
   selectTrack(trackId: string, autoPlay = false): void {
     const exists =
-      PROCEDURAL_TRACKS.some((t) => t.info.id === trackId) ||
+      this.synthTracks().some((t) => t.info.id === trackId) ||
       this.localTracks.some((t) => t.info.id === trackId);
     if (!exists) return;
     this.currentTrackId = trackId;
@@ -372,8 +398,7 @@ export class MusicPlayer {
     const settings = this.sound.getSettings();
     if (settings.muted || settings.musicVolume <= 0.001) return;
 
-    const pattern =
-      PROCEDURAL_TRACKS.find((t) => t.info.id === this.currentTrackId) ?? PROCEDURAL_TRACKS[0]!;
+    const pattern = this.currentPattern();
     const stepDur = 60 / pattern.bpm / pattern.stepDiv;
 
     // Clamp catch-up drift after backgrounded tabs so oscillators never burst
