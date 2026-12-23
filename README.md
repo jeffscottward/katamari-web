@@ -2,7 +2,21 @@
 
 A modular, data-driven Three.js Katamari rolling-ball game built as an npm/pnpm workspace monorepo so every content pack (objects, levels, characters, ball skins) is a separately installable package defined in versioned JSON Schema + GLTF 2.0.
 
-![Phase 1 Architecture](./docs/assets/phase1-architecture.png)
+![Phase 2 Architecture](./docs/assets/phase2-architecture.png)
+
+## Features (Phase 2 — Story, Menus, Maps, Characters, Power-Ups & Audio)
+
+- **Splash Screen & Story Campaign (`@katamari/pack-story`)**:
+  - Live orbiting 3D splash screen (`Start Story Mode`, `Single Player & Missions`, `Multiplayer · Phase 3`, `Options & Music`, `Credits`, bottom-corner `v0.2.0` badge).
+  - Original mentor **Grand Architect Nova** and **3 Story Chapters** (*Sunbeam Study*, *Clover Courtyard*, *Starlight Night Market*) plus *Sunny Living Room* Free Roll, mission results with `S/A/B/C/TRY AGAIN` grading, top pickups, explored %, and easter-egg tracking.
+- **Rigged Low-Poly Characters**:
+  - 4 playable original CC0 hierarchical GLTF 2.0 character rigs (`Cosmic Roller`, `Prism Scout`, `Orbit Sprout`, `Nebula Knight`) with 12 Hz quantized stiff mode and smooth articulated mode.
+- **HUD, Circular Minimap & Pause 3D Explored Automap**:
+  - Size gauge vs goal, countdown timer, active power-up timers, Launch Star early-finish CTA, and GTA-style circular corner minimap driven by a shared `ExplorationGrid` fog-of-war tracker.
+  - Pause (`Esc`/`P`/Gamepad `Start`/Minimap tap) switches the single WebGL canvas to a rotatable isometric 3D automap rendering **explored areas only**.
+- **Power-Ups, Easter Eggs, VFX & Original Audio**:
+  - 3 original power-ups (`Star Magnet`, `Hyper Bolt`, `Mega Bloom`) and 5 original CC0 video-game nod easter eggs (`Mystery Question Cube`, `Emerald Chaos Gem`, `Weighted Heart Cube`, `Voxel Relic Blade`, `Golden Tri-Shard`).
+  - Material-aware Web Audio SFX, 4 original CC0 procedural Web Audio synth tracks (*Sunny Tatami Bounce*, *Clover Courtyard Waltz*, *Neon Lantern Funk*, *Constellation Parade*), and a privacy-safe client-only local music file loader (`URL.createObjectURL`, never leaves your device).
 
 ## Features (Phase 1 — Core Foundation)
 

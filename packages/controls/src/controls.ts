@@ -5,7 +5,9 @@ import type {
   GamepadLike,
   InputSource,
   Stick2D,
+  UiActionFrame,
 } from './types.js';
+import { EMPTY_CONTROL_FRAME, EMPTY_UI_ACTION_FRAME } from './types.js';
 
 interface DeviceReading {
   left: Stick2D;
@@ -53,11 +55,24 @@ export class KatamariControls {
   // Gamepad provider
   private gamepadProvider: () => ReadonlyArray<GamepadLike | null>;
 
+  // Gameplay gating & menu button latches
+  private gameplayEnabled = true;
+  private waitReleaseGamepadDash = false;
+  private waitReleaseKeyboardFlip = false;
+
   // Edge detection & arbitration
   private lastSource: InputSource = 'none';
   private lastKeyboardFlipHeld = false;
   private keyboardFlipQueued = false;
   private lastGamepadFlipHeld = false;
+
+  // UI/Menu Gamepad edge & repeat state
+  private lastUiConfirm = false;
+  private lastUiBack = false;
+  private lastUiPause = false;
+  private lastUiLaunchStar = false;
+  private lastUiDir: 'none' | 'up' | 'down' | 'left' | 'right' = 'none';
+  private uiRepeatTimer = 0;
 
   // Spin Charge Dash state
   private dashCharge = 0;
@@ -93,11 +108,17 @@ export class KatamariControls {
     this.detachWindow();
     this.boundTarget = win;
     this.keyDownHandler = (e: KeyboardEvent) => {
-      if (PREVENT_DEFAULT_CODES[e.code]) {
-        e.preventDefault();
-      }
-      if (!e.repeat && (e.code === 'KeyQ' || e.code === 'Space' || e.code === 'KeyF')) {
-        this.keyboardFlipQueued = true;
+      const target = e.target as HTMLElement | null;
+      const inFormControl =
+        target !== null &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
+      if (this.gameplayEnabled && !inFormControl) {
+        if (PREVENT_DEFAULT_CODES[e.code]) {
+          e.preventDefault();
+        }
+        if (!e.repeat && (e.code === 'KeyQ' || e.code === 'Space' || e.code === 'KeyF')) {
+          this.keyboardFlipQueued = true;
+        }
       }
       this.pressedKeys.add(e.code);
     };
@@ -159,6 +180,40 @@ export class KatamariControls {
     this.gamepadProvider = provider;
   }
 
+  /**
+   * Enable or disable gameplay input capture.
+   * When false (menus/pause/results), Arrow/Space preventDefault is suppressed and poll() returns empty frames.
+   * Re-enabling latches currently held confirm/flip keys until released so menu presses never bleed into gameplay.
+   */
+  setGameplayEnabled(enabled: boolean): void {
+    if (this.gameplayEnabled === enabled) return;
+    this.gameplayEnabled = enabled;
+    this.reset();
+    if (enabled) {
+      const pad = this.getActiveGamepad();
+      if (pad && Boolean(pad.buttons[0]?.pressed)) {
+        this.waitReleaseGamepadDash = true;
+      }
+      if (this.pressedKeys.has('Space') || this.pressedKeys.has('KeyQ') || this.pressedKeys.has('KeyF')) {
+        this.waitReleaseKeyboardFlip = true;
+      }
+    }
+  }
+
+  isGameplayEnabled(): boolean {
+    return this.gameplayEnabled;
+  }
+
+  private getActiveGamepad(): GamepadLike | null {
+    const pads = this.gamepadProvider();
+    for (const candidate of pads) {
+      if (candidate && candidate.connected) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
   reset(): void {
     this.pressedKeys.clear();
     this.touchLeft = { x: 0, y: 0 };
@@ -189,8 +244,14 @@ export class KatamariControls {
     const leftClusterActive = w || s || a || d;
     const rightClusterActive = up || down || leftArr || rightArr;
     const dashHeld = k.has('ShiftLeft') || k.has('ShiftRight');
-    const flipHeld = k.has('KeyQ') || k.has('Space') || k.has('KeyF');
-    const flipPressed = this.keyboardFlipQueued || (flipHeld && !this.lastKeyboardFlipHeld);
+    const rawFlipHeld = k.has('KeyQ') || k.has('Space') || k.has('KeyF');
+    if (this.waitReleaseKeyboardFlip) {
+      if (!rawFlipHeld) {
+        this.waitReleaseKeyboardFlip = false;
+      }
+    }
+    const flipHeld = this.waitReleaseKeyboardFlip ? false : rawFlipHeld;
+    const flipPressed = !this.waitReleaseKeyboardFlip && (this.keyboardFlipQueued || (flipHeld && !this.lastKeyboardFlipHeld));
     this.keyboardFlipQueued = false;
     this.lastKeyboardFlipHeld = flipHeld;
 
@@ -226,14 +287,7 @@ export class KatamariControls {
   }
 
   private readGamepad(): DeviceReading {
-    const pads = this.gamepadProvider();
-    let pad: GamepadLike | null = null;
-    for (const candidate of pads) {
-      if (candidate && candidate.connected) {
-        pad = candidate;
-        break;
-      }
-    }
+    const pad = this.getActiveGamepad();
     if (!pad) {
       this.lastGamepadFlipHeld = false;
       return {
@@ -261,8 +315,13 @@ export class KatamariControls {
     const btn = (idx: number): boolean => Boolean(pad.buttons[idx]?.pressed);
     const btnVal = (idx: number): number => pad.buttons[idx]?.value ?? (btn(idx) ? 1 : 0);
 
+    // Latch A/Cross (0) release after menu -> gameplay transition
+    if (this.waitReleaseGamepadDash && !btn(0)) {
+      this.waitReleaseGamepadDash = false;
+    }
+    const aDash = this.waitReleaseGamepadDash ? false : btn(0);
     // Dash hold: RT (7), LT (6), or A/Cross (0)
-    const dashHeld = btnVal(7) > 0.35 || btnVal(6) > 0.35 || btn(0);
+    const dashHeld = btnVal(7) > 0.35 || btnVal(6) > 0.35 || aDash;
     // 180 flip: classic Katamari L3+R3 (10+11) OR Y/Triangle (3)
     const flipHeld = (btn(10) && btn(11)) || btn(3);
     const flipPressed = flipHeld && !this.lastGamepadFlipHeld;
@@ -312,11 +371,107 @@ export class KatamariControls {
   }
 
   /**
+   * Poll edge-triggered menu/pause actions and 3D automap orbit from Gamepad.
+   * Safe to call on every RAF tick across all screens without disturbing gameplay input.
+   */
+  pollUiActions(dtSec: number): UiActionFrame {
+    const dt = clamp(dtSec, 0, 0.05);
+    const pad = this.getActiveGamepad();
+    if (!pad) {
+      this.lastUiConfirm = false;
+      this.lastUiBack = false;
+      this.lastUiPause = false;
+      this.lastUiLaunchStar = false;
+      this.lastUiDir = 'none';
+      this.uiRepeatTimer = 0;
+      return EMPTY_UI_ACTION_FRAME;
+    }
+
+    const btn = (idx: number): boolean => Boolean(pad.buttons[idx]?.pressed);
+    const btnVal = (idx: number): number => pad.buttons[idx]?.value ?? (btn(idx) ? 1 : 0);
+
+    const confirmNow = btn(0);
+    const backNow = btn(1);
+    const launchNow = btn(2);
+    const pauseNow = btn(9);
+
+    const confirm = confirmNow && !this.lastUiConfirm;
+    const back = backNow && !this.lastUiBack;
+    const launchStar = launchNow && !this.lastUiLaunchStar;
+    const pause = pauseNow && !this.lastUiPause;
+
+    this.lastUiConfirm = confirmNow;
+    this.lastUiBack = backNow;
+    this.lastUiLaunchStar = launchNow;
+    this.lastUiPause = pauseNow;
+
+    const ax0 = pad.axes[0] ?? 0;
+    const ax1 = -(pad.axes[1] ?? 0);
+    const left = applyRadialDeadzone(ax0, ax1, 0.32, this.outerDeadzone);
+    const ax2 = pad.axes[2] ?? 0;
+    const ax3 = -(pad.axes[3] ?? 0);
+    const right = applyRadialDeadzone(ax2, ax3, this.innerDeadzone, this.outerDeadzone);
+
+    let dir: 'none' | 'up' | 'down' | 'left' | 'right' = 'none';
+    if (btn(12) || left.y > 0.5) dir = 'up';
+    else if (btn(13) || left.y < -0.5) dir = 'down';
+    else if (btn(14) || left.x < -0.5) dir = 'left';
+    else if (btn(15) || left.x > 0.5) dir = 'right';
+
+    let firedDir: 'none' | 'up' | 'down' | 'left' | 'right' = 'none';
+    if (dir === 'none') {
+      this.lastUiDir = 'none';
+      this.uiRepeatTimer = 0;
+    } else if (dir !== this.lastUiDir) {
+      this.lastUiDir = dir;
+      this.uiRepeatTimer = 0.32;
+      firedDir = dir;
+    } else {
+      this.uiRepeatTimer -= dt;
+      if (this.uiRepeatTimer <= 0) {
+        this.uiRepeatTimer = 0.14;
+        firedDir = dir;
+      }
+    }
+
+    const zoomIn = btn(5) || btnVal(7) > 0.35 ? 1 : 0;
+    const zoomOut = btn(4) || btnVal(6) > 0.35 ? 1 : 0;
+    const zoomDelta = zoomIn - zoomOut;
+    const anyActive =
+      confirm ||
+      back ||
+      pause ||
+      launchStar ||
+      firedDir !== 'none' ||
+      Math.hypot(right.x, right.y) > 0 ||
+      zoomDelta !== 0;
+
+    return {
+      up: firedDir === 'up',
+      down: firedDir === 'down',
+      left: firedDir === 'left',
+      right: firedDir === 'right',
+      confirm,
+      back,
+      pause,
+      launchStar,
+      orbitX: right.x,
+      orbitY: right.y,
+      zoomDelta,
+      activeSource: anyActive ? 'gamepad' : 'none',
+    };
+  }
+
+  /**
    * Poll all input platforms and produce a unified ControlFrame for fixed-step simulation.
    */
   poll(dtSec: number): ControlFrame {
     const dt = clamp(dtSec, 0, 0.05);
     this.elapsedSec += dt;
+
+    if (!this.gameplayEnabled) {
+      return EMPTY_CONTROL_FRAME;
+    }
 
     const kb = this.readKeyboard();
     const gp = this.readGamepad();

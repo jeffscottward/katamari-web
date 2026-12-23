@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:market-cart",
+  "name": "Night Market Cart",
+  "category": "market",
+  "sizeCm": 152,
+  "weightGrams": 54000,
+  "points": 1600,
+  "model": {
+    "gltf": "models/market-cart.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_wood",
+    "bump": "bump_wood",
+    "drop": "drop_wood",
+    "sfxCategory": "wood"
+  },
+  "tags": [
+    "large",
+    "market",
+    "furniture"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

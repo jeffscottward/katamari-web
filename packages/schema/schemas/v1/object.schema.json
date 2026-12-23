@@ -108,6 +108,44 @@
         }
       }
     },
+    "powerUp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "durationSec"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["magnet", "turbo", "size-surge"]
+        },
+        "durationSec": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2.0
+        }
+      }
+    },
+    "easterEgg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nod"],
+      "properties": {
+        "nod": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      }
+    },
     "tags": {
       "type": "array",
       "items": {

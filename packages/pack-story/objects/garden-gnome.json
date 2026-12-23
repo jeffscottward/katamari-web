@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:garden-gnome",
+  "name": "Ceramic Gnome",
+  "category": "garden",
+  "sizeCm": 36,
+  "weightGrams": 2200,
+  "points": 220,
+  "model": {
+    "gltf": "models/garden-gnome.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_ceramic",
+    "bump": "bump_ceramic",
+    "drop": "drop_ceramic",
+    "sfxCategory": "ceramic"
+  },
+  "tags": [
+    "medium",
+    "garden",
+    "ceramic"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

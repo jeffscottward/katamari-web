@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:paper-lantern",
+  "name": "Glow Paper Lantern",
+  "category": "market",
+  "sizeCm": 38,
+  "weightGrams": 320,
+  "points": 240,
+  "model": {
+    "gltf": "models/paper-lantern.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_soft",
+    "bump": "bump_soft",
+    "drop": "drop_soft",
+    "sfxCategory": "soft"
+  },
+  "tags": [
+    "medium",
+    "market",
+    "lighting"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

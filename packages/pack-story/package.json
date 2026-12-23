@@ -1,0 +1,23 @@
+{
+  "name": "@katamari/pack-story",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Katamari Web Phase 2 story pack: 3 rigged characters, 3 power-ups, 5 video-game easter eggs, 10 themed collectibles, and 3 story missions (100% CC0-1.0)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "generate": "node scripts/generate-story-pack.mjs",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@katamari/schema": "workspace:*"
+  }
+}

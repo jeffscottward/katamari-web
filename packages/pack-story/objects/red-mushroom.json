@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:red-mushroom",
+  "name": "Spotted Toadstool",
+  "category": "garden",
+  "sizeCm": 14,
+  "weightGrams": 110,
+  "points": 60,
+  "model": {
+    "gltf": "models/red-mushroom.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_organic",
+    "bump": "bump_organic",
+    "drop": "drop_organic",
+    "sfxCategory": "organic"
+  },
+  "tags": [
+    "small",
+    "garden",
+    "organic"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

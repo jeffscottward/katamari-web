@@ -137,5 +137,48 @@ describe('@katamari/schema validators', () => {
     const levelReport = validatePackDirectory(path.join(REPO_ROOT, 'packages/level-living-room'));
     expect(levelReport.valid).toBe(true);
     expect(levelReport.counts.levels).toBe(1);
+
+    const storyReport = validatePackDirectory(path.join(REPO_ROOT, 'packages/pack-story'));
+    expect(storyReport.valid).toBe(true);
+    expect(storyReport.counts.objects).toBe(18);
+    expect(storyReport.counts.characters).toBe(3);
+    expect(storyReport.counts.levels).toBe(3);
+  });
+
+  it('enforces cross-field easterEgg tag requirement and validates powerUp schema', () => {
+    const missingTag = validateObject({
+      schemaVersion: '1.0.0',
+      id: 'mod:secret',
+      name: 'Secret Gem',
+      category: 'easter-egg',
+      sizeCm: 15,
+      weightGrams: 100,
+      points: 500,
+      model: { gltf: 'models/secret.gltf' },
+      sounds: { pickup: 'p', bump: 'b' },
+      easterEgg: { nod: 'Retro nod' },
+      tags: ['relic'],
+      license: 'CC0-1.0',
+      author: 'test',
+    });
+    expect(missingTag.valid).toBe(false);
+    expect(missingTag.errors.some((e) => e.path === '/tags')).toBe(true);
+
+    const validPowerUp = validateObject({
+      schemaVersion: '1.0.0',
+      id: 'mod:turbo',
+      name: 'Hyper Bolt',
+      category: 'power-up',
+      sizeCm: 20,
+      weightGrams: 80,
+      points: 200,
+      model: { gltf: 'models/turbo.gltf' },
+      sounds: { pickup: 'p', bump: 'b' },
+      powerUp: { kind: 'turbo', durationSec: 7, strength: 1.0 },
+      tags: ['power-up'],
+      license: 'CC0-1.0',
+      author: 'test',
+    });
+    expect(validPowerUp.valid).toBe(true);
   });
 });

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:arcade-cabinet",
+  "name": "Starlight Arcade Cab",
+  "category": "market",
+  "sizeCm": 118,
+  "weightGrams": 48000,
+  "points": 1100,
+  "model": {
+    "gltf": "models/arcade-cabinet.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_electronic",
+    "bump": "bump_electronic",
+    "drop": "drop_electronic",
+    "sfxCategory": "electronic"
+  },
+  "tags": [
+    "large",
+    "market",
+    "retro"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

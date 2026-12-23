@@ -30,6 +30,19 @@ export interface ObjectSoundRefs {
   sfxCategory?: SfxCategory;
 }
 
+export type PowerUpKind = 'magnet' | 'turbo' | 'size-surge';
+
+export interface ObjectPowerUpDef {
+  kind: PowerUpKind;
+  durationSec: number;
+  strength?: number;
+}
+
+export interface ObjectEasterEggDef {
+  nod: string;
+  hint?: string;
+}
+
 export interface KatamariObjectDef {
   schemaVersion: SchemaVersion;
   id: string;
@@ -42,6 +55,8 @@ export interface KatamariObjectDef {
   volumeFactor?: number;
   model: ObjectModelRef;
   sounds: ObjectSoundRefs;
+  powerUp?: ObjectPowerUpDef;
+  easterEgg?: ObjectEasterEggDef;
   tags: string[];
   license: string;
   author: string;
@@ -97,6 +112,15 @@ export interface LevelBoundsDef {
   wallHeight: number;
 }
 
+export interface LevelStoryDef {
+  chapter: number;
+  order: number;
+  musicTrackId: string;
+  briefing: string[];
+  successLine: string;
+  retryLine: string;
+}
+
 export interface KatamariLevelDef {
   schemaVersion: SchemaVersion;
   id: string;
@@ -114,6 +138,7 @@ export interface KatamariLevelDef {
   surfaces: LevelSurfaceDef[];
   placements: LevelPlacementDef[];
   objectives?: LevelObjectiveDef[];
+  story?: LevelStoryDef;
   packDependencies: string[];
   tags: string[];
   license: string;
@@ -131,6 +156,7 @@ export interface KatamariCharacterDef {
     scale?: number;
   };
   accentColor?: string;
+  bio?: string;
   license: string;
   author: string;
 }

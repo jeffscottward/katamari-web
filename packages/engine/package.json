@@ -30,6 +30,7 @@
   "devDependencies": {
     "@types/three": "^0.175.0",
     "@katamari/pack-starter": "workspace:*",
+    "@katamari/pack-story": "workspace:*",
     "@katamari/level-living-room": "workspace:*"
   }
 }

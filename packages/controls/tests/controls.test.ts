@@ -149,4 +149,41 @@ describe('@katamari/controls', () => {
     frame = controls.poll(1 / 60);
     expect(frame.flip180Triggered).toBe(true);
   });
+
+  it('gates gameplay input while menus are open, latches held Gamepad A on resume, and polls UI actions', () => {
+    let activePad: GamepadLike | null = makeGamepad([0, 0, 0.8, -0.5], [0, 9]);
+    const controls = new KatamariControls({}, () => [activePad]);
+
+    controls.setGameplayEnabled(false);
+    expect(controls.isGameplayEnabled()).toBe(false);
+
+    // Gameplay poll returns empty frame while menus are active
+    const gatedFrame = controls.poll(1 / 60);
+    expect(gatedFrame.dashCharging).toBe(false);
+    expect(gatedFrame.activeSource).toBe('none');
+
+    // UI action poll sees edge-triggered confirm (A), pause (Start), and continuous right-stick orbit
+    const ui1 = controls.pollUiActions(1 / 60);
+    expect(ui1.confirm).toBe(true);
+    expect(ui1.pause).toBe(true);
+    expect(ui1.orbitX).toBeGreaterThan(0.5);
+    expect(ui1.orbitY).toBeGreaterThan(0.2);
+
+    // Holding A + Start on next tick does NOT re-trigger edge events
+    const ui2 = controls.pollUiActions(1 / 60);
+    expect(ui2.confirm).toBe(false);
+    expect(ui2.pause).toBe(false);
+
+    // Re-enabling gameplay while A (btn 0) is still held must latch until released (no instant dash!)
+    controls.setGameplayEnabled(true);
+    const resumeHeld = controls.poll(1 / 60);
+    expect(resumeHeld.dashCharging).toBe(false);
+
+    // Release A, then press A again -> now dash charges normally
+    activePad = makeGamepad([0, 0, 0, 0], []);
+    controls.poll(1 / 60);
+    activePad = makeGamepad([0, 0, 0, 0], [0]);
+    const resumeFresh = controls.poll(1 / 60);
+    expect(resumeFresh.dashCharging).toBe(true);
+  });
 });

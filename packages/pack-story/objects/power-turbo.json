@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:power-turbo",
+  "name": "Hyper Bolt",
+  "category": "power-up",
+  "sizeCm": 28,
+  "weightGrams": 90,
+  "points": 200,
+  "model": {
+    "gltf": "models/power-turbo.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_electronic",
+    "bump": "bump_electronic",
+    "drop": "drop_electronic",
+    "sfxCategory": "electronic"
+  },
+  "powerUp": {
+    "kind": "turbo",
+    "durationSec": 7,
+    "strength": 1
+  },
+  "tags": [
+    "power-up",
+    "turbo",
+    "special"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

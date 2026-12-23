@@ -52,7 +52,16 @@ function runValidator<T>(
 }
 
 export function validateObject(input: unknown): ValidationResult<KatamariObjectDef> {
-  return runValidator(validateObjectFn, input);
+  return runValidator(validateObjectFn, input, (obj) => {
+    const issues: ValidationIssue[] = [];
+    if (obj.easterEgg && !obj.tags.includes('easter-egg')) {
+      issues.push({
+        path: '/tags',
+        message: 'objects declaring easterEgg metadata must include the "easter-egg" tag',
+      });
+    }
+    return issues;
+  });
 }
 
 export function validateLevel(input: unknown): ValidationResult<KatamariLevelDef> {

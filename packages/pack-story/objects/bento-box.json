@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "story:bento-box",
+  "name": "Festival Bento",
+  "category": "market",
+  "sizeCm": 22,
+  "weightGrams": 460,
+  "points": 110,
+  "model": {
+    "gltf": "models/bento-box.gltf",
+    "scale": 1,
+    "collider": "box"
+  },
+  "sounds": {
+    "pickup": "pickup_plastic",
+    "bump": "bump_plastic",
+    "drop": "drop_plastic",
+    "sfxCategory": "plastic"
+  },
+  "tags": [
+    "small",
+    "market",
+    "food"
+  ],
+  "license": "CC0-1.0",
+  "author": "katamari-web contributors"
+}

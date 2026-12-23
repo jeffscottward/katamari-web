@@ -3,8 +3,10 @@ import { defineConfig } from '@playwright/test';
 
 const systemChrome =
   process.env.CHROME_PATH ??
-  (fs.existsSync('/usr/bin/google-chrome') && !process.env.GITHUB_ACTIONS
-    ? '/usr/bin/google-chrome'
+  (!process.env.GITHUB_ACTIONS
+    ? ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find((p) =>
+        fs.existsSync(p),
+      )
     : undefined);
 
 export default defineConfig({

@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildRiggedCharacterGltf } from '../../../scripts/lib/gltf-builder.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PACK_ROOT = path.resolve(__dirname, '..');
@@ -849,26 +850,41 @@ for (const spec of OBJECT_SPECS) {
   objectTsImports.push({ id: spec.id, objRel, modelRel });
 }
 
-// Original low-poly stiff-rig pusher character: Cosmic Roller
-const pusherGltf = new MeshBuilder()
-  // Torso tunic
-  .addCylinder(0.22, 0.28, 0.5, 8, 0, 0.45, 0, '#10b981', 0.6)
-  // Belt
-  .addCylinder(0.26, 0.26, 0.08, 8, 0, 0.32, 0, '#fbbf24', 0.35, 0.4)
-  // Scarf
-  .addTorus(0.2, 0.06, 10, 6, 0, 0.72, 0, '#f43f5e', 0.7)
-  // Head
-  .addSphere(0.24, 6, 10, 0, 0.94, 0, '#fde68a', 0.55)
-  // Visor cap
-  .addCylinder(0.26, 0.25, 0.16, 10, 0, 1.12, 0, '#0ea5e9', 0.45)
-  .addBox(0.32, 0.05, 0.24, 0, 1.07, 0.22, '#38bdf8', 0.45)
-  // Stiff legs
-  .addBox(0.11, 0.26, 0.13, -0.11, 0.13, 0, '#1e293b', 0.7)
-  .addBox(0.11, 0.26, 0.13, 0.11, 0.13, 0, '#1e293b', 0.7)
-  // Stiff pushing arms outstretched forward (+Z)
-  .addBox(0.1, 0.1, 0.36, -0.26, 0.58, 0.22, '#34d399', 0.6)
-  .addBox(0.1, 0.1, 0.36, 0.26, 0.58, 0.22, '#34d399', 0.6)
-  .toGltf('cosmic_roller', 0.26, false);
+// Original hierarchical low-poly stiff-rig pusher character: Cosmic Roller
+const pusherGltf = buildRiggedCharacterGltf(
+  'cosmic_roller',
+  0.26,
+  {
+    hipY: 0.3,
+    neckY: 0.48,
+    shoulderX: 0.25,
+    shoulderY: 0.34,
+    hipX: 0.11,
+    torso: new MeshBuilder()
+      .addCylinder(0.21, 0.27, 0.46, 8, 0, 0.23, 0, '#10b981', 0.6)
+      .addCylinder(0.25, 0.25, 0.08, 8, 0, 0.1, 0, '#fbbf24', 0.35, 0.4)
+      .addTorus(0.19, 0.055, 10, 6, 0, 0.44, 0, '#f43f5e', 0.7),
+    head: new MeshBuilder()
+      .addSphere(0.22, 6, 10, 0, 0.2, 0, '#fde68a', 0.55)
+      .addCylinder(0.24, 0.23, 0.15, 10, 0, 0.35, 0, '#0ea5e9', 0.45)
+      .addBox(0.3, 0.05, 0.22, 0, 0.31, 0.2, '#38bdf8', 0.45)
+      .addCylinder(0.03, 0.03, 0.14, 6, 0, 0.47, 0, '#facc15', 0.3, 0.4)
+      .addSphere(0.06, 5, 8, 0, 0.56, 0, '#f43f5e', 0.4),
+    leftArm: new MeshBuilder()
+      .addBox(0.11, 0.11, 0.36, 0, 0, 0.18, '#34d399', 0.6)
+      .addSphere(0.065, 5, 8, 0, 0, 0.37, '#fde68a', 0.55),
+    rightArm: new MeshBuilder()
+      .addBox(0.11, 0.11, 0.36, 0, 0, 0.18, '#34d399', 0.6)
+      .addSphere(0.065, 5, 8, 0, 0, 0.37, '#fde68a', 0.55),
+    leftLeg: new MeshBuilder()
+      .addBox(0.11, 0.28, 0.13, 0, -0.14, 0, '#1e293b', 0.7)
+      .addBox(0.12, 0.07, 0.18, 0, -0.265, 0.03, '#f43f5e', 0.55),
+    rightLeg: new MeshBuilder()
+      .addBox(0.11, 0.28, 0.13, 0, -0.14, 0, '#1e293b', 0.7)
+      .addBox(0.12, 0.07, 0.18, 0, -0.265, 0.03, '#f43f5e', 0.55),
+  },
+  '@katamari/pack-starter procedural rig generator',
+);
 
 fs.writeFileSync(path.join(PACK_ROOT, 'models/cosmic-roller.gltf'), JSON.stringify(pusherGltf));
 
@@ -883,6 +899,7 @@ const characterJson = {
     scale: 1,
   },
   accentColor: '#10b981',
+  bio: 'Dependable visor-capped rookie apprentice of the Star Loom. Stiff stride, big heart.',
   license: 'CC0-1.0',
   author: 'katamari-web contributors',
 };
