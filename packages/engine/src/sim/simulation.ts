@@ -507,6 +507,10 @@ export class KatamariSimulation {
       this.points = Math.max(0, this.points - item.def.points);
       this.goalReached = this.diameterCm >= this.level.targetDiameterCm;
       item.state = 'consumed';
+      if (this.discoveredEasterEggIds.has(item.objectId) && !this.stuckOrder.some((it) => it.objectId === item.objectId)) {
+        this.discoveredEasterEggIds.delete(item.objectId);
+        this.discoveredEasterEggs.splice(this.discoveredEasterEggs.findIndex((e) => e.objectId === item.objectId), 1);
+      }
       this.updateCompositeShape();
       return true;
     }
@@ -1290,6 +1294,7 @@ export class KatamariSimulation {
       instanceId: item.instanceId,
       objectId: item.objectId,
       objectName: item.def.name,
+      sizeCm: item.sizeCm,
       points: item.def.points,
       powerUpKind: pDef.kind,
     });

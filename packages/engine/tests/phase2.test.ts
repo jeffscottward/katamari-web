@@ -261,6 +261,15 @@ describe('Katamari Web Phase 2 — Story Packs, Power-Ups, Exploration, Easter E
     expect(simTimeout.getResultsSummary().grade).toBe('TRY_AGAIN');
   });
 
+  it('takes a relic back when an online room gives it to another player', () => {
+    const sim = new KatamariSimulation(STORY_LEVELS[0]!, makeRegistry());
+    const egg = sim.items.find((it) => Boolean(it.def.easterEgg))!;
+    Reflect.get(sim, 'attachItem').call(sim, egg);
+    expect(sim.getResultsSummary().easterEggsFound).toHaveLength(1);
+    sim.revertRejectedItemClaim(egg.instanceId);
+    expect(sim.getResultsSummary().easterEggsFound).toEqual([]);
+  });
+
   it('animates hierarchical stiff/articulated rigs + fallback and manages MusicPlayer pause & local tracks safely', () => {
     const reg = makeRegistry();
     const sim = new KatamariSimulation(STORY_LEVELS[0]!, reg);

@@ -49,7 +49,7 @@ An arrow means "is used by". `schema` depends on nothing at run time. `mods` and
 | pack files of a player | `packages/mods/src/install.ts` (decides), `apps/web/src/mods-service.ts` (stores and registers) |
 | pickup card | `apps/web/src/pickup-queue.ts` (what to show), `pickup-card.ts` (page), `packages/engine/src/render/item-stage.ts` (model); see [the design](./design/pickup-library.md) |
 | collection | `apps/web/src/item-library.ts` (counts and saves), `library-screen.ts` (screen) |
-| gallery, editor, customizer | `apps/web/src/*-screen.ts`; each is loaded when first opened |
+| gallery, editor, customizer | `apps/web/src/*-screen.ts`; each is loaded when first opened. `thumbs.ts` makes the pictures of the gallery and the collection |
 | title, play, pause and results screens | `apps/web/index.html`, `apps/web/src/main.ts` |
 
 ## Life of a pack in `packs/`
@@ -71,8 +71,8 @@ The five core packs in `packages/` are different only in one point: `main.ts` im
 
 | Command | Covers |
 |---|---|
-| `pnpm test` | schemas, every rule of the gate, pack files, the rules for `packs/`, simulation, looks, network protocol, score checks |
-| `pnpm test:e2e` | the site in Chromium: controls, story, rooms with four clients, ghosts, modules, bad packs, editor, customizer, styles, four screen sizes |
+| `pnpm test` | schemas, every rule of the gate, pack files, the rules for `packs/`, simulation, looks, pickup card, saved collection, network protocol, score checks |
+| `pnpm test:e2e` | the site in Chromium: controls, story, rooms with four clients, ghosts, modules, bad packs, editor, customizer, styles, pickup card, collection, four screen sizes |
 | `E2E_BASE_URL=https://katamari.jeffscott.world pnpm test:e2e phase4` | the live site |
 
 `window.__KATAMARI__` is the handle the browser tests use.

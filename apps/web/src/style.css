@@ -905,6 +905,16 @@ body,
   color: #a7f3d0;
 }
 
+/* In the menus a message lies over panels, so it keeps its own background and may wrap. */
+#app:not([data-screen='playing']) .hud-toast {
+  z-index: 40;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  border-radius: 14px;
+  white-space: normal;
+  text-align: center;
+}
+
 /* Circular GTA-Style Corner Minimap */
 .minimap-wrap {
   position: fixed;
@@ -2079,7 +2089,7 @@ body,
 .hud-gameplay .icon-btn,
 .hud-gameplay .powerup-pill,
 .hud-gameplay .hud-ghost-pill,
-.hud-gameplay .hud-toast,
+#app[data-screen='playing'] .hud-toast,
 .hud-gameplay .hud-mp-standings,
 .hud-gameplay .minimap-badge {
   background: none;
@@ -2107,12 +2117,12 @@ body,
 
 .hud-gameplay .goal-pill.goal-done,
 .hud-gameplay .timer-pill.warn,
-.hud-gameplay .hud-toast.goal {
+#app[data-screen='playing'] .hud-toast.goal {
   color: #fde047;
 }
 
 .hud-gameplay .timer-pill.urgent,
-.hud-gameplay .hud-toast.knockoff {
+#app[data-screen='playing'] .hud-toast.knockoff {
   color: #fecdd3;
 }
 
@@ -2209,8 +2219,13 @@ body,
 }
 
 @media (max-width: 640px) {
+  /* Right of the card */
+  .vfx-pop {
+    left: 57%;
+  }
+
   .pickup-card {
-    top: 126px;
+    top: 130px;
     left: 6px;
     width: 104px;
   }

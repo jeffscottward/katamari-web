@@ -1,7 +1,7 @@
 # Pickup card and collection
 
 - **Author:** jeffscottward
-- **Status:** Proposed
+- **Status:** Implemented
 - **Date:** 2026-12-23
 
 ![Before: a line of text at each pickup. After: a turning model with name and size, and a collection that stays on the device](../assets/pickup-library-before-after.png)
@@ -23,8 +23,8 @@ record of the other items. 107 kinds of items stand in the levels of the game (c
 ## Goals
 
 - At a pickup, the model, name and size are visible within one frame when the card is free, at desktop size and at 375 px width.
-- Several pickups per second do not flicker. Each card stays at least 550 ms and goes away 2.6 s after the last pickup. When it is free, the oldest waiting first find comes
-  next, else the newest pickup; the pickups between are only recorded. At most three first finds wait, so the card is never more than about 2 s behind the ball.
+- Several pickups per second do not flicker. Each card stays at least 550 ms and goes away 2.6 s after it appeared or its count changed. When it is free, the oldest waiting first find comes
+  next, else the newest pickup; the pickups between are only recorded. At most three first finds wait; of more, the oldest are only recorded. So the card is never more than about 2 s behind the ball. Pickups of an online match behind the pause screen are recorded, not shown.
 - The card covers no control, no other HUD part and not the ball, and paints no background. A soft white glow behind the model is allowed.
 - The collection survives a reload, a pack that is missing for a while and two open tabs. Damaged entries are dropped, readable ones are kept.
 - The collection works with touch, keyboard and gamepad. A paused mission stays as it was; an online match goes on.
@@ -37,7 +37,7 @@ record of the other items. 107 kinds of items stand in the levels of the game (c
 
 - Level layout and the look of item models. Another change works on those.
 - Accounts, sync between devices, rewards for a complete collection, search and filters.
-- Counting pickups from before this version. Only story relics were saved; those are taken over once, with count 1 and no level.
+- Counting pickups from before this version. Only story relics were saved; those are taken over at the first start of this version, with count 1 and no level.
 - Secrecy. The Gallery is the catalog of packs and still shows every object.
 
 ## What counts
@@ -55,7 +55,7 @@ record of the other items. 107 kinds of items stand in the levels of the game (c
 ## User journeys
 
 1. **Given** a running mission, **when** the ball picks up a jam jar, **then** the card shows a turning jam jar, "Jam Jar" and "12.0 cm · +12 pts", and "New!" if it is the
-   first one ever, else how many the player has collected in all games ("×4").
+   first one ever, else how many the player has collected in all games ("×4", from the second on).
 2. **Given** a paused mission, **when** the player opens Collection, looks at an item and presses Escape, B or Back, **then** the pause screen is there with the same
    ball, clock and points.
 3. **Given** a saved collection, **when** the page is loaded again, **then** Collection shows the same items and counts.
@@ -64,7 +64,7 @@ record of the other items. 107 kinds of items stand in the levels of the game (c
 
 ### The card: a second small pass in the same canvas
 
-`ItemStage` in the engine holds a small scene with fixed lights, a camera and the models of all items of the level. After the game is drawn, it sets a scissor
+`ItemStage` in the engine holds a small scene with fixed lights, a camera and the models of the items of all levels played since the start (a model adds only its materials; the geometry stays loaded anyway). After the game is drawn, it sets a scissor
 rectangle, clears only the depth there and draws the model over the game. That is one draw call for most items plus one for the glow. Nothing is loaded at a pickup:
 
 - The models share the geometry that the level already has on the GPU. Materials are copies, because three.js stores the light setup per material, and one material in
@@ -140,15 +140,16 @@ screenshots, (5) collection, browser tests, (6) frame times, docs.
 | File | Change |
 |---|---|
 | `packages/engine/src/render/item-stage.ts` (new) | `ItemView { objectId, rect, alone?, silhouette? }`. `rect` is in CSS pixels from the top left corner of the canvas; `alone` draws no game behind the item; `silhouette` draws one flat color. `ItemStage`: `add`, `getModel`, `warmUp`, `show`, `ready`, `spin`, `render`, `evict`, `dispose` |
-| `packages/engine/src/render/scene.ts` | `loadLevel` fills the stage; `applyPhotoLook` (new, taken out of `applyVisualStyle`) styles its models; `applyVisualStyle` warms it up in both styles; `sync` draws it; `renderAttract` and `renderAutomap` draw it alone when asked; `evictModels` drops its models before their geometry is freed; new `showItem`, `spinItem`, `getShownItemId`. Effects: materials of ended rings and puffs are reused and freed only in `dispose`. Freeing the last one dropped its shader, and the next pickup built it again (5 shader builds in a 6 s roll before, 2 now) |
-| `packages/engine/src/game.ts`, `index.ts` | `showItem`, `spinItem`; the right stick turns the item; exports |
+| `packages/engine/src/render/scene.ts` | `loadLevel` fills the stage; `applyPhotoLook` (new, taken out of `applyVisualStyle`) styles its models; `applyVisualStyle` warms it up in both styles; `sync` draws it; `renderAttract` and `renderAutomap` draw it alone when asked; `evictModels` drops its models before their geometry is freed; new `showItem`, `spinItem`, `isItemAlone`, `getShownItemId`. Effects: materials of ended rings and puffs are reused and freed only in `dispose`. Freeing the last one dropped its shader, and the next pickup built it again (5 shader builds in a 6 s roll before, 2 now) |
+| `packages/engine/src/sim/simulation.ts` | the power-up event has a size; a refused pickup also takes its relic back |
+| `packages/engine/src/game.ts`, `packages/engine/src/index.ts` | `showItem`, `spinItem`; the right stick turns the item; exports |
 | `apps/web/src/pickup-queue.ts` (new) | `PickupInfo`, `PickupQueue`: `push(info, nowMs)`, `tick(nowMs)`, `clear()`, `current` |
 | `apps/web/src/pickup-card.ts` (new) | `PickupCard`: writes the text and places the model |
-| `apps/web/src/item-library.ts` (new) | `ItemLibrary`: `collect(instanceId, objectId, stage)` returns true for the first of a kind, `revoke(instanceId)`, `startRun()`, `addKnown(objectIds)`, `get(objectId)`, `save()`, `isSaved`; `parseLibrary(raw)` |
+| `apps/web/src/item-library.ts` (new) | `ItemLibrary`: `collect(instanceId, objectId, stage)` returns true for the first of a kind, `revoke(instanceId)`, `startRun()`, `takeOver(objectIds)`, `get(objectId)`, `save()`, `isSaved`; `parseLibrary(raw)` |
 | `apps/web/src/library-screen.ts` (new) | `createLibraryScreen(root, { game, mods, library, close })` returns `open`, `close`, `move(dir)` |
-| `apps/web/src/thumbs.ts` (new), `gallery-screen.ts` | picture queue shared by both; one picture per frame |
-| `apps/web/src/main.ts` | `recordPickup` for `pickup` and `powerUpStart` events (`easterEgg` comes in addition to `pickup` and is not counted); the toast and the floating text of the `pickup` event go away; `library.startRun()` when `snap.elapsedSec` is lower than in the last update; `onItemRejected` calls `revoke`; modal `library` in `ModalId`, `setModal`, `getFocusableButtons` and `handleUiActions`; `setScreen` closes it; saving |
-| `apps/web/index.html`, `apps/web/src/style.css`, `apps/web/src/mods.css` | card, buttons on title and pause, modal |
+| `apps/web/src/thumbs.ts` (new), `apps/web/src/gallery-screen.ts` | picture queue shared by both; one picture per frame |
+| `apps/web/src/main.ts` | `recordPickup` for `pickup` and `powerUpStart` events (`easterEgg` comes in addition to `pickup` and is not counted); the toast and the floating text of the `pickup` event go away; `library.startRun()` when `snap.elapsedSec` is lower than in the last update; `onItemRejected` calls `revoke`; modal `library` in `ModalId`, `setModal`, `getFocusableButtons` and `handleUiActions`; `setScreen` closes it; the end of the start no longer opens the title again, because the player may be in a menu; saving; test handle `getShownItemId` |
+| `apps/web/index.html`, `apps/web/src/style.css`, `apps/web/src/mods.css` | card, buttons on title and pause, modal; the message line moves out of the HUD, because in the menus nobody could see it; floating texts make room for the card |
 | `packages/schema/src/node.ts` | `isReadableItemName`: two letters in a row, no `_`, `:` or `/`, not an ID like `jam-jar`, not a word like "Object 3", "Untitled" or "test". `checkRepoPacks` refuses others in `packages/` and `packs/`. All 107 names pass |
 | `scripts/capture-library.mjs` (new) | screenshots on a real GPU |
 | `docs/play.md`, `architecture.md`, `make-packs.md` | the new screen, files and name rule |
@@ -158,6 +159,6 @@ screenshots, (5) collection, browser tests, (6) frame times, docs.
 
 - Unit tests: 550 ms minimum in a burst of 30, order of first finds, more of the same, hiding; once per run, undo before and after saving, two tabs, full and blocked storage, damaged data, relics.
 - `pnpm validate:packs`, `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:e2e`.
-- `e2e/library.spec.ts`: the card at 375x812, 812x375 and 1440x900 against every HUD part with the longest names; the collection from pause, after a reload, with keyboard and gamepad.
+- `e2e/library.spec.ts`: the card at 375x812, 812x375 and 1440x900 against the HUD parts, messages and floating text, with the longest names; the collection from pause, after a reload, with keyboard and gamepad.
 - Frame times on a real GPU without a frame limit: the version before and this one in turn, four rounds of 12 s each in Buttonhook City at 1440x810.
 - `node scripts/capture-library.mjs <url> <folder>`: screenshots at three sizes, also on the live site after the deploy.

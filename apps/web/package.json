@@ -1,6 +1,6 @@
 {
   "name": "@jeffscottward/katamari-web",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Katamari Web playable browser app (desktop, tablet, mobile) for katamari.jeffscott.world",

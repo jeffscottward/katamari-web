@@ -53,13 +53,20 @@ for (const [name, width, height] of [
       document.querySelector('#hud-powerups')!.innerHTML =
         '<span class="powerup-pill turbo">TURBO 8.0s</span><span class="powerup-pill magnet">MAGNET 8.0s</span>';
       document.querySelector('#hud-mp-standings')!.classList.add('visible');
+      document.querySelector('#hud-toast')!.textContent = '⚡ Star Magnet activated!';
+      document.querySelector('#hud-toast')!.classList.add('visible');
+      const pop = document.createElement('div');
+      pop.className = 'vfx-pop vfx-pop-milestone';
+      pop.style.animation = 'none';
+      pop.textContent = 'SIZE UP · 140 cm!';
+      document.querySelector('#vfx-pop-layer')!.append(pop);
       card.classList.add('visible');
       const a = card.getBoundingClientRect();
       const hits = (b: { left: number; right: number; top: number; bottom: number }) =>
         b.right > b.left && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
       const [w, h] = [window.innerWidth, window.innerHeight];
       const ball = { left: w / 2 - h * 0.13, right: w / 2 + h * 0.13, top: h * 0.4, bottom: h * 0.75 };
-      const others = '.size-card, .timer-pill, .utility-dock, #hud-powerups, #hud-mp-standings, #minimap-wrap, .touch-stick, .touch-action-btn';
+      const others = '.size-card, .timer-pill, .utility-dock, #hud-powerups, #hud-mp-standings, #hud-toast, .vfx-pop, #minimap-wrap, .touch-stick, .touch-action-btn';
       return [
         ...[...document.querySelectorAll(others)].filter((el) => hits(el.getBoundingClientRect())).map((el) => el.id || el.className),
         ...(hits(ball) ? ['ball'] : []),
@@ -213,6 +220,17 @@ test('the collection stays open while packs still load, and takes no picture aft
   const before = await reads();
   await page.waitForTimeout(700);
   expect(await reads()).toBe(before);
+});
+
+test('a collection that does not load says so on the title screen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.route('**/assets/library-screen-*.js', (route) => route.abort());
+  await open(page);
+  await page.getByTestId('btn-library').click();
+  await expect(page.getByTestId('hud-toast')).toBeVisible();
+  await expect(page.getByTestId('hud-toast')).toHaveText(/did not load/);
+  await expect(page.getByTestId('modal-library')).toBeHidden();
+  problems = problems.filter((p) => !p.includes('net::ERR_FAILED'));
 });
 
 test('an online match goes on behind the collection, and its end shows the results', async ({ page }) => {

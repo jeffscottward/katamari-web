@@ -301,7 +301,7 @@ async function bootstrap(): Promise<void> {
   const optTouchToggleBtn = mustEl<HTMLButtonElement>('opt-touch-toggle');
   const creditsContentEl = mustEl<HTMLDivElement>('credits-content');
 
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.6.0';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.7.0';
   versionBadgeEl.textContent = `v${appVersion}`;
 
   const minimap = new CircularMinimap(minimapCanvas);
@@ -318,7 +318,7 @@ async function bootstrap(): Promise<void> {
   const prefs = loadPrefs();
   const progress = loadStoryProgress();
   const library = new ItemLibrary(deviceStorage());
-  library.addKnown(progress.discoveredEasterEggs.filter((id) => typeof id === 'string'));
+  library.takeOver(progress.discoveredEasterEggs.filter((id) => typeof id === 'string'));
 
   let currentScreen: ScreenId = 'splash';
   let activeModal: ModalId = 'none';
@@ -470,6 +470,8 @@ async function bootstrap(): Promise<void> {
     if (!ev.instanceId || !ev.objectId || !ev.objectName) return;
     const isNew =
       testPlayLevelId === null && library.collect(ev.instanceId, ev.objectId, { id: snap.levelId, name: snap.levelName });
+    // An online match goes on behind the pause screen; its pickups would be old news after it.
+    if (currentScreen !== 'playing') return;
     pickupCard.push({
       objectId: ev.objectId,
       name: ev.objectName,
@@ -951,6 +953,7 @@ async function bootstrap(): Promise<void> {
     if (isModScreen(currentScreen) && currentScreen !== next) openModScreens.get(currentScreen)?.close();
     if (currentScreen === 'playing' && next !== 'playing') {
       pickupCard.clear();
+      toastEl.classList.remove('visible');
       library.save();
     }
     currentScreen = next;
@@ -1304,7 +1307,7 @@ async function bootstrap(): Promise<void> {
     if (summary.finalDiameterCm > prevDia) {
       progress.bestDiameterByLevel[summary.levelId] = Number(summary.finalDiameterCm.toFixed(1));
     }
-    for (const egg of summary.easterEggsFound) {
+    for (const egg of testPlayLevelId === null ? summary.easterEggsFound : []) {
       // The counter shows the five relics of the story; relics of packs only count in the run.
       if (egg.objectId.startsWith('story:') && !progress.discoveredEasterEggs.includes(egg.objectId)) {
         progress.discoveredEasterEggs.push(egg.objectId);

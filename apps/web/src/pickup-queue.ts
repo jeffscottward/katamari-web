@@ -33,6 +33,9 @@ export class PickupQueue {
       // More of the same: the model stays, only the numbers change.
       this.current = { ...info, isNew: this.current.isNew };
       this.hideAt = nowMs + HOLD_MS;
+      this.latest = null;
+    } else if (this.finds.some((f) => f.objectId === info.objectId)) {
+      this.finds = this.finds.map((f) => (f.objectId === info.objectId ? { ...info, isNew: true } : f));
     } else if (info.isNew) {
       this.finds = [...this.finds, info].slice(-MAX_NEW);
     } else {

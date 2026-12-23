@@ -179,6 +179,9 @@
         </div>
       </section>
 
+      <!-- Short messages, during play and in the menus -->
+      <div id="hud-toast" class="hud-toast" aria-live="polite" data-testid="hud-toast"></div>
+
       <!-- Screens for player-made and installed content; their contents are built in TypeScript -->
       <section id="screen-gallery" class="screen-overlay screen-mods" aria-label="Gallery" data-testid="screen-gallery"></section>
       <section id="screen-editor" class="screen-overlay screen-mods" aria-label="Level editor" data-testid="screen-editor"></section>
@@ -314,9 +317,6 @@
           </div>
           <ol id="hud-mp-list" class="mp-hud-list" data-testid="hud-mp-list"></ol>
         </aside>
-
-        <!-- Pickup / Event Ticker -->
-        <div id="hud-toast" class="hud-toast" aria-live="polite" data-testid="hud-toast"></div>
 
         <!-- What was just picked up; the turning model is drawn by the game under pickup-model -->
         <div id="pickup-card" class="pickup-card" data-testid="pickup-card">

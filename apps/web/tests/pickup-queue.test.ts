@@ -66,6 +66,18 @@ describe('pickup card queue', () => {
     expect(queue.current).toBeNull();
   });
 
+  it('joins a repeat with the first find that waits, and ends on the newest item', () => {
+    const shown = play([[0, item('a')], [10, item('b', { isNew: true })], [20, item('b')], [30, item('a')]], 9000);
+    expect(shown.map(([, id]) => id)).toEqual(['a', 'b', null]);
+    const back = play([[0, item('a')], [10, item('b')], [20, item('a')]], 9000);
+    expect(back.map(([, id]) => id)).toEqual(['a', null]);
+  });
+
+  it('lets at most three first finds wait, so the card stays close to the ball', () => {
+    const finds = ['a', 'b', 'c', 'd', 'e', 'f'].map((id): [number, PickupInfo] => [0, item(id, { isNew: true })]);
+    expect(play(finds, 9000).map(([, id]) => id)).toEqual(['d', 'e', 'f', null]);
+  });
+
   it('is empty after clear', () => {
     const queue = new PickupQueue();
     queue.push(item('a'), 0);

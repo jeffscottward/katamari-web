@@ -324,6 +324,8 @@ export class KatamariSceneRenderer {
     this.scene.environmentIntensity = 0.28;
     this.visualStyle = def.id;
     this.applyVisualStyle();
+    const shown = this.itemStage.objectId;
+    if (shown) this.styleCardItem(shown, registry);
     return failed;
   }
 

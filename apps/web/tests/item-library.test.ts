@@ -77,16 +77,21 @@ describe('item library', () => {
     expect(library.get('b:jam')).toEqual({ count: 1, stages: [CITY] });
   });
 
-  it('takes over relics from before there was a collection, once', () => {
+  it('takes over relics from before there was a collection, only at the first start', () => {
     const storage = memoryStorage();
-    for (let start = 0; start < 2; start += 1) {
-      const library = new ItemLibrary(storage);
-      library.addKnown(['s:egg']);
-      expect(library.get('s:egg')).toEqual({ count: 1, stages: [] });
-      expect(library.collect(`i${start}`, 's:other', CITY)).toBe(start === 0);
-      library.save();
-    }
+    const first = new ItemLibrary(storage);
+    first.takeOver(['s:egg']);
+    expect(first.get('s:egg')).toEqual({ count: 1, stages: [] });
     expect(saved(storage)['s:egg']).toEqual({ count: 1, stages: [] });
+    new ItemLibrary(storage).takeOver(['s:egg', 's:later']);
+    expect(Object.keys(saved(storage))).toEqual(['s:egg']);
+
+    // Also when there was nothing to take over: a relic of a test play must not come in later.
+    const empty = memoryStorage();
+    new ItemLibrary(empty).takeOver([]);
+    const next = new ItemLibrary(empty);
+    next.takeOver(['s:egg']);
+    expect(next.get('s:egg')).toBeUndefined();
   });
 
   it('two open tabs keep the finds of both', () => {

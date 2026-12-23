@@ -73,6 +73,8 @@ export class ItemLibrary {
   /** Kinds that this run found in its level for the first time. */
   private readonly newHere = new Set<string>();
   private failed = false;
+  /** True when a collection was saved here before, even an empty one. */
+  private hasRecord = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private readonly storage: LibraryStorage | null) {
@@ -81,7 +83,10 @@ export class ItemLibrary {
 
   private read(): Entries | null {
     try {
-      return this.storage ? parseLibrary(this.storage.getItem(LIBRARY_KEY)) : null;
+      if (!this.storage) return null;
+      const raw = this.storage.getItem(LIBRARY_KEY);
+      if (raw !== null) this.hasRecord = true;
+      return parseLibrary(raw);
     } catch {
       this.failed = true;
       return null;
@@ -122,9 +127,12 @@ export class ItemLibrary {
     this.add({ ...change, by: -1, forgetStage: isLast && this.newHere.delete(change.objectId) });
   }
 
-  /** Adds items that the game knew before there was a collection. Those that are already in it stay as they are. */
-  addKnown(objectIds: readonly string[]): void {
-    for (const objectId of objectIds) if (!this.entries.has(objectId)) this.add({ objectId, stage: null, by: 1 });
+  /** Takes over items that the game knew before there was a collection. Only the very first start does this. */
+  takeOver(objectIds: readonly string[]): void {
+    if (this.hasRecord) return;
+    this.hasRecord = true;
+    for (const objectId of new Set(objectIds)) this.add({ objectId, stage: null, by: 1 });
+    this.write();
   }
 
   private add(change: Change): void {
@@ -137,7 +145,10 @@ export class ItemLibrary {
   save(): void {
     clearTimeout(this.timer);
     this.timer = undefined;
-    if (this.unsaved.length === 0) return;
+    if (this.unsaved.length > 0) this.write();
+  }
+
+  private write(): void {
     const merged = this.read();
     if (!merged) return;
     for (const change of this.unsaved) apply(merged, change);
