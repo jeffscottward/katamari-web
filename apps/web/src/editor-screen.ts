@@ -262,7 +262,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
     let best: MapSelection | null = null;
     let bestDistance = Infinity;
     level.placements.forEach((p, index) => {
-      const cm = (mods.lookup(p.objectId)?.def.sizeCm ?? 10) * (p.scaleMultiplier ?? 1);
+      const cm = (mods.lookup(p.objectId)?.def?.sizeCm ?? 10) * (p.scaleMultiplier ?? 1);
       const distance = Math.hypot(p.position[0] - x, p.position[2] - z);
       if (distance <= Math.max(finger, cm / 200) && distance < bestDistance) {
         best = { kind: 'object', index };

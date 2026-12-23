@@ -421,7 +421,7 @@ it('the generated validators match the schemas and need no eval', () => {
 
 describe('stages that would be too heavy or look wrong', () => {
   const issues = (extra: object, vertices?: number) =>
-    checkLevel(level('demo:l', ['demo:a'], extra) as KatamariLevelDef, () => undefined, () => vertices)
+    checkLevel(level('demo:l', ['demo:a'], extra) as KatamariLevelDef, (id) => (vertices !== undefined && id === 'models/demo:tree' ? { primitives: 1, vertices } : undefined))
       .filter((i) => i.rule !== 'level-objects')
       .map((i) => i.message)
       .join('; ');
@@ -437,6 +437,7 @@ describe('stages that would be too heavy or look wrong', () => {
     const line = { points: [[0, 0], [5, 0]], widthM: 0.1, color: '#ffffff' };
     expect(issues({ lines: [line, { ...line, dashM: 0.5 }] })).toBe('');
     expect(issues({ lines: [{ ...line, dashM: 1e-9 }] })).toContain('painted lines');
+    expect(issues({ lines: [{ ...line, widthM: 1e9 }] })).toContain('painted lines');
   });
 
   it('refuses ground whose edge runs through a pond', () => {

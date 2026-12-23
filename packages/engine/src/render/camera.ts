@@ -47,10 +47,9 @@ export class KatamariCameraController {
   private freeShare(from: THREE.Vector3, to: THREE.Vector3): number {
     let nearest = 1;
     for (const s of this.blockers) {
-      // A ball that touches the wall is inside the margin already; then the wall itself counts.
-      let enter = this.entry(s, from, to, 0.25);
-      if (enter <= 0) enter = this.entry(s, from, to, 0.05);
-      nearest = Math.min(nearest, Math.max(0, enter));
+      // Close to a wall the margin shrinks with the distance, so the camera moves smoothly when the ball leaves it.
+      const gap = Math.max(...[0, 1, 2].map((axis) => Math.abs(from.getComponent(axis) - s.position[axis]!) - s.size[axis]! / 2));
+      nearest = Math.min(nearest, Math.max(0, this.entry(s, from, to, Math.min(0.25, Math.max(0.03, gap * 0.4)))));
     }
     return nearest;
   }

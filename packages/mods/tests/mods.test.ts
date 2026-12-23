@@ -145,6 +145,19 @@ describe('preparePackInstall', () => {
     expect((await refusal(preparePackInstall(without, env({ installed, savedLevels })))).message).toContain('old version stays');
     expect(findDependents(old, installed, savedLevels)).toEqual(['your level "Test level"']);
 
+    // The same for a level that only takes scenery from the pack.
+    const parkLevel = level('local:park', [], { scenery: [{ model: 'demo:a', position: [0, 0, 0] }] }) as KatamariLevelDef;
+    expect(findDependents(old, installed, [parkLevel])).toHaveLength(1);
+    const noModel = await packTgz({
+      version: '3.0.0',
+      change: (f, set) => {
+        set('models/z.gltf', JSON.parse(new TextDecoder().decode(f.get('models/a.gltf'))));
+        set('objects/a.json', { ...object('demo:a'), model: { ...object('demo:a').model, gltf: 'models/z.gltf' } });
+        f.delete('models/a.gltf');
+      },
+    });
+    expect((await refusal(preparePackInstall(noModel, env({ installed, savedLevels: [parkLevel] })))).message).toContain('old version stays');
+
     const twin = await packTgz({ name: 'katamari-pack-twin' });
     expect((await refusal(preparePackInstall(twin, env({ installed })))).issues[0]?.rule).toBe('pack-id');
   });

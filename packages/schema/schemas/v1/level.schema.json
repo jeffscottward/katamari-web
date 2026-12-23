@@ -713,7 +713,8 @@
           },
           "widthM": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "maximum": 10
           },
           "color": {
             "type": "string",

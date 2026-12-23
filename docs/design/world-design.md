@@ -121,14 +121,14 @@ Pillowfort Room is a child's room at floor height: a toy railway on the rug, a c
 
 | Risk | Answer |
 |---|---|
-| Frame time | Scenery is merged per 16 m square, equal items share a draw call, shadows follow the ball. Stage 1 needs 214 draw calls; its processor time per frame is below that of the old stage |
+| Frame time | Scenery is merged per 16 m square, equal items share a draw call, shadows follow the ball. Stage 1 needs 217 draw calls; its processor time per frame is below that of the old stage |
 | The look becomes a copy | Own map, names, signs and characters. The reviewer compares pictures for copied designs too |
 | Old levels break | Every new field is optional. Old levels keep their camera, light and objects. New people replace the old ones under the same IDs in all three levels |
 | Levels from players and other packs | The pack check inspects scenery models like item models, limits the number of scenery and ground pieces, and accepts only `pack:name` as a model name |
 | A copy of a stage in the level editor | The editor keeps scenery and ground, and locks the room size |
 | Going back to version 0.6 | Levels that players saved with new fields would be refused by 0.6. Copies of stage 1 are the only such levels |
 | Ten people and vans of 0.7 now add less to the ball | A level that a player built from them needs a lower goal when that goal is now out of reach. The editor says so and keeps the level. With the old weight, stage 1 would reach its goal in 80 s and the ball would outgrow the town |
-| Download size | 0.99 MB instead of 0.53 MB, compressed. Models load with the game, so there is no wait before a stage |
+| Download size | 1.02 MB instead of 0.55 MB, compressed. Models load with the game, so there is no wait before a stage |
 | Old records | Best size and grade of stage 1 stay, although the goal is now 240 cm instead of 170 cm |
 
 ## Detailed Implementation Plan

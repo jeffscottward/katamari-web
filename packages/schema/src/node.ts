@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { inspectGltf } from './gltf-rules.js';
 import { PACK_LIMITS } from './limits.js';
 import type { ValidPack } from './pack-rules.js';
-import { checkLevel, objectLookup, sceneryLookup, validatePackFiles } from './pack-rules.js';
+import { checkLevel, objectLookup, validatePackFiles } from './pack-rules.js';
 import type { KatamariPackManifest, ValidationIssue } from './types.js';
 
 export interface PackDirectoryValidationReport {
@@ -103,13 +103,16 @@ export interface NamedPack {
 export function validateLevelsTogether(packs: readonly NamedPack[], extra: readonly NamedPack[] = []): ValidationIssue[] {
   const all = [...extra, ...packs];
   const lookup = objectLookup(all.map((p) => p.pack));
-  const scenery = sceneryLookup(all.map((p) => p.pack));
   const names = new Set(all.map((p) => p.packageName));
   const owners = new Map(all.flatMap((p) => p.pack.objects.map((o) => [o.id, p.packageName] as const)));
   return packs.flatMap((p) =>
     p.pack.levels.flatMap((level) => {
-      const issues = checkLevel(level, lookup, scenery).map((i) => ({ path: i.file, message: i.message }));
-      const used = new Set(level.placements.map((x) => owners.get(x.objectId)));
+      const issues = checkLevel(level, lookup).map((i) => ({ path: i.file, message: i.message }));
+      const models = [...(level.scenery ?? []), ...level.surfaces].flatMap((s) => (s.model ? [s.model.split(':')[0]] : []));
+      const used = new Set([
+        ...level.placements.map((x) => owners.get(x.objectId)),
+        ...models.map((id) => all.find((x) => x.pack.manifest.id === id)?.packageName),
+      ]);
       for (const name of used) {
         if (name && name !== p.packageName && !level.packDependencies.includes(name)) {
           issues.push({ path: level.id, message: `uses objects of "${name}"; add it to packDependencies` });

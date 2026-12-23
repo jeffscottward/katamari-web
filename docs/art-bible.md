@@ -65,7 +65,7 @@ Checked when the pack is generated. The largest model of each kind today is in b
 | Pusher character | 300 |
 | Ball core with bumps | 900 |
 
-A whole stage may draw 250,000 triangles in 250 calls in one picture, shadows included. Buttonhook City draws 213,000 in 214 at 1440 x 810 and 167,000 in 145 at 375 x 812.
+A whole stage may draw 250,000 triangles in 250 calls in one picture, shadows included. Buttonhook City draws 220,000 in 217 at 1440 x 810 and 171,000 in 147 at 375 x 812.
 
 ## Placing objects
 

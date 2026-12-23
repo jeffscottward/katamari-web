@@ -34,6 +34,8 @@ export interface PackModel {
   bytes: Uint8Array;
   primitives: number;
   vertices: number;
+  /** The model has image textures. */
+  pictured?: boolean;
 }
 
 export interface ValidPack {
@@ -52,9 +54,11 @@ export type PackResult = { ok: true; pack: ValidPack } | { ok: false; issues: Ga
 
 /** What a level needs to know about an object to be checked. */
 export interface ObjectCost {
-  def: KatamariObjectDef;
+  /** Missing for a scenery model, which is looked up by its `sceneryKey`. */
+  def?: KatamariObjectDef;
   primitives: number;
   vertices: number;
+  pictured?: boolean;
 }
 
 const MAX_ISSUES = 25;
@@ -84,7 +88,6 @@ function crossesPond(points: readonly (readonly [number, number])[], pond: Level
 export function checkLevel(
   level: KatamariLevelDef,
   lookup: (objectId: string) => ObjectCost | undefined,
-  sceneryVertices: (model: string) => number | undefined = () => undefined,
   file = level.id,
 ): GateIssue[] {
   const issues: GateIssue[] = [];
@@ -137,7 +140,9 @@ export function checkLevel(
     const points = line.closed ? [...line.points, line.points[0]!] : line.points;
     return points.reduce((n, p, i) => {
       const [x, z] = points[i - 1] ?? p;
-      return n + Math.ceil(Math.hypot(p[0] - x, p[1] - z) / Math.max(1e-6, line.dashM ?? 0.7)) + 1;
+      // A solid line reaches past its corners by a part of its width.
+      const reach = line.dashM ? 0 : line.widthM * 0.8;
+      return n + Math.ceil((Math.hypot(p[0] - x, p[1] - z) + reach) / Math.max(1e-6, line.dashM ?? 0.7)) + 1;
     }, sum);
   }, 0);
   if (linePieces > L.levelLinePieces) bad('level-size', `the painted lines have ${linePieces} pieces; the limit is ${L.levelLinePieces}`);
@@ -154,6 +159,7 @@ export function checkLevel(
   }
 
   const unknown = new Set<string>();
+  const pictured = new Set<string>();
   const instanceIds = new Set<string>();
   let outside = 0;
   let primitives = 0;
@@ -174,7 +180,13 @@ export function checkLevel(
   });
   // Scenery is joined into a few large parts, so only its size counts.
   for (const { model } of [...(level.scenery ?? []), ...level.surfaces]) {
-    if (model) vertices += sceneryVertices(model) ?? L.unknownSceneryVertices;
+    if (!model) continue;
+    const cost = lookup(sceneryKey(model));
+    vertices += cost?.vertices ?? L.unknownSceneryVertices;
+    if (cost?.pictured) pictured.add(model);
+  }
+  if (pictured.size > 0) {
+    bad('scenery-picture', `scenery is drawn with plain colors and ground patterns; these models have image textures: ${[...pictured].slice(0, 5).join(', ')}`);
   }
   if (unknown.size > 0) bad('level-objects', `unknown objects: ${[...unknown].slice(0, 5).join(', ')}`);
   if (outside > 0) bad('level-layout', `${outside} objects are outside the room`);
@@ -281,7 +293,6 @@ export function validatePackFiles(
     }
   };
 
-  const pictured = new Set<string>();
   const readModel = (path: string, usedBy: string) => {
     if (pack.models.has(path)) return;
     if (!isSafePackPath(path)) {
@@ -300,8 +311,7 @@ export function validatePackFiles(
     const report = inspectGltf(bytes, path.endsWith('.glb'));
     for (const p of report.problems) bad(path, p.rule, p.message);
     pixels += report.pixels;
-    if (report.pixels > 0) pictured.add(path);
-    pack.models.set(path, { bytes, primitives: report.primitives, vertices: report.vertices });
+    pack.models.set(path, { bytes, primitives: report.primitives, vertices: report.vertices, pictured: report.pixels > 0 });
   };
 
   const readImage = (path: string, usedBy: string) => {
@@ -339,9 +349,7 @@ export function validatePackFiles(
       // Models of other packs come from those packs.
       if (!model?.startsWith(`${manifest.id}:`)) continue;
       const path = `models/${model.slice(manifest.id.length + 1)}`;
-      const file = !files.has(`${path}.gltf`) && files.has(`${path}.glb`) ? `${path}.glb` : `${path}.gltf`;
-      readModel(file, f);
-      if (pictured.has(file)) bad(file, 'scenery-picture', 'scenery is drawn with plain colors and ground patterns; this model has image textures');
+      readModel(!files.has(`${path}.gltf`) && files.has(`${path}.glb`) ? `${path}.glb` : `${path}.gltf`, f);
     }
   });
   readEntries(entries.characters, validateCharacter, pack.characters, (c, f) => readModel(c.model.gltf, f));
@@ -364,23 +372,18 @@ export function validatePackFiles(
   return issues.length > 0 ? refuse() : { ok: true, pack };
 }
 
-/** Looks up the vertices of the scenery models of checked packs, for `checkLevel`. */
-export function sceneryLookup(packs: Iterable<ValidPack>): (model: string) => number | undefined {
-  const map = new Map<string, number>();
-  for (const pack of packs) {
-    for (const [path, cost] of pack.models) {
-      const name = /^models\/(.+)\.gl(?:tf|b)$/.exec(path)?.[1];
-      if (name) map.set(`${pack.manifest.id}:${name}`, cost.vertices);
-    }
-  }
-  return (model) => map.get(model);
-}
+/** The name under which a lookup knows a scenery model. Object IDs have no slash, so the two never meet. */
+export const sceneryKey = (model: string): string => `models/${model}`;
 
-/** Looks up the objects of checked packs, for `checkLevel`. */
+/** Looks up the objects and the scenery models of checked packs, for `checkLevel`. */
 export function objectLookup(packs: Iterable<ValidPack>): (id: string) => ObjectCost | undefined {
   const map = new Map<string, ObjectCost>();
   for (const pack of packs) {
     for (const def of pack.objects) map.set(def.id, { def, ...(pack.models.get(def.model.gltf) ?? NO_COST) });
+    for (const [path, { primitives, vertices, pictured }] of pack.models) {
+      const name = /^models\/(.+)\.gl(?:tf|b)$/.exec(path)?.[1];
+      if (name) map.set(sceneryKey(`${pack.manifest.id}:${name}`), { primitives, vertices, pictured });
+    }
   }
   return (id) => map.get(id);
 }

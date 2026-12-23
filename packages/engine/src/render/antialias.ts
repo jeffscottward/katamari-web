@@ -25,6 +25,8 @@ export function readRendererName(): string {
 /** Multisampling where it works. Elsewhere more pixels make the edges smooth. */
 export function chooseEdges(rendererName: string, devicePixelRatio: number): { antialias: boolean; pixelRatio: number } {
   const ratio = devicePixelRatio || 1;
+  // The processor draws every pixel itself: fewer pixels, no extra samples.
+  if (isSoftwareRenderer(rendererName)) return { antialias: false, pixelRatio: Math.min(ratio, 1) * 0.6 };
   return hasDepthFlicker(rendererName)
     ? { antialias: false, pixelRatio: Math.min(ratio * 1.5, 2) }
     : { antialias: true, pixelRatio: Math.min(ratio, 1.5) };
