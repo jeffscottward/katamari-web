@@ -112,7 +112,7 @@ export class CircularMinimap {
     }
 
     // 2. Draw explored world-item blips
-    const surgeActive = snapshot.activePowerUps.some((p) => p.kind === 'size-surge');
+    const surge = snapshot.activePowerUps.find((p) => p.kind === 'size-surge');
     for (const item of items) {
       if (item.state !== 'world') continue;
       if (!exploration.isPointExplored(item.position.x, item.position.z)) continue;
@@ -146,7 +146,7 @@ export class CircularMinimap {
         ctx.stroke();
       } else {
         const baseRatio = item.def.pickupRatioOverride ?? 0.78;
-        const effRatio = surgeActive ? Math.max(baseRatio, 1.0) : baseRatio;
+        const effRatio = surge ? Math.max(baseRatio, Math.min(1.0, baseRatio * surge.strength)) : baseRatio;
         const pickable = item.sizeCm <= snapshot.diameterCm * effRatio;
         ctx.fillStyle = pickable ? '#4ade80' : '#f43f5e';
         ctx.beginPath();

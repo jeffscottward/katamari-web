@@ -75,6 +75,15 @@ function formatClock(sec: number): string {
   return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
 }
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function loadStoryProgress(): StoryProgressStore {
   const empty: StoryProgressStore = {
     bestGradeByLevel: {},
@@ -409,6 +418,25 @@ async function bootstrap(): Promise<void> {
       return;
     }
 
+    if (ui.left || ui.right) {
+      const activeEl = document.activeElement;
+      if (activeEl instanceof HTMLInputElement && activeEl.type === 'range') {
+        const delta = ui.right ? 5 : -5;
+        const nextVal = Math.max(0, Math.min(100, Number(activeEl.value) + delta));
+        activeEl.value = String(nextVal);
+        activeEl.dispatchEvent(new Event('input', { bubbles: true }));
+        game.sound.playUi('click');
+        return;
+      }
+      if (activeEl instanceof HTMLSelectElement && activeEl.options.length > 0) {
+        const len = activeEl.options.length;
+        activeEl.selectedIndex = (activeEl.selectedIndex + (ui.right ? 1 : -1) + len) % len;
+        activeEl.dispatchEvent(new Event('change', { bubbles: true }));
+        game.sound.playUi('click');
+        return;
+      }
+    }
+
     if (ui.up || ui.down || ui.left || ui.right) {
       const items = getFocusableButtons();
       if (items.length === 0) return;
@@ -551,14 +579,17 @@ async function bootstrap(): Promise<void> {
     resultsTopItemsEl.innerHTML =
       summary.topItems.length > 0
         ? summary.topItems
-            .map((it) => `<li><strong>${it.name}</strong> · ${it.sizeCm.toFixed(1)} cm (+${it.points})</li>`)
+            .map(
+              (it) =>
+                `<li><strong>${escapeHtml(it.name)}</strong> · ${it.sizeCm.toFixed(1)} cm (+${it.points})</li>`,
+            )
             .join('')
         : '<li>No items rolled yet!</li>';
 
     resultsEasterEggsEl.innerHTML =
       summary.easterEggsFound.length > 0
         ? summary.easterEggsFound
-            .map((e) => `<li>★ <strong>${e.name}</strong> — ${e.nod}</li>`)
+            .map((e) => `<li>★ <strong>${escapeHtml(e.name)}</strong> — ${escapeHtml(e.nod)}</li>`)
             .join('')
         : '<li>None found this run — check ramps &amp; corners!</li>';
 
@@ -582,13 +613,14 @@ async function bootstrap(): Promise<void> {
         const gradeHtml = bestGrade
           ? `<span class="mission-grade-badge">Best: ${bestGrade === 'TRY_AGAIN' ? 'Try' : bestGrade}</span>`
           : '';
+        const safeId = escapeHtml(lvl.id);
         return `
-          <button type="button" class="mission-card ${lvl.id === selectedLevelId ? 'selected' : ''}" data-level-id="${lvl.id}" data-testid="mission-card-${lvl.id}">
+          <button type="button" class="mission-card ${lvl.id === selectedLevelId ? 'selected' : ''}" data-level-id="${safeId}" data-testid="mission-card-${safeId}">
             <div class="mission-card-top">
-              <span class="mission-chapter-tag">${chapterLabel}</span>
+              <span class="mission-chapter-tag">${escapeHtml(chapterLabel)}</span>
               ${gradeHtml}
             </div>
-            <div class="mission-card-name">${lvl.name}</div>
+            <div class="mission-card-name">${escapeHtml(lvl.name)}</div>
             <div class="mission-card-meta">Start ${lvl.startDiameterCm} cm → Goal ${lvl.targetDiameterCm} cm · ${formatClock(lvl.timeLimitSec)}</div>
           </button>`;
       })
@@ -609,22 +641,24 @@ async function bootstrap(): Promise<void> {
       ? `Chapter ${activeLvl.story.chapter}: ${activeLvl.name}`
       : `Free Roll: ${activeLvl.name}`;
     const lines = activeLvl.story?.briefing ?? [activeLvl.description];
-    briefingLinesEl.innerHTML = lines.map((line) => `<p>${line}</p>`).join('');
+    briefingLinesEl.innerHTML = lines.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
     briefingMetaEl.textContent = `Goal: ${activeLvl.targetDiameterCm} cm · Time Limit: ${formatClock(activeLvl.timeLimitSec)} · Found Relics: ${progress.discoveredEasterEggs.length}/5`;
 
     const chars = game.registry.getAllCharacters();
     characterListEl.innerHTML = chars
-      .map(
-        (ch) => `
-        <button type="button" class="char-card ${ch.id === selectedCharacterId ? 'selected' : ''}" data-char-id="${ch.id}" data-testid="char-card-${ch.id}">
+      .map((ch) => {
+        const safeId = escapeHtml(ch.id);
+        const safeColor = /^#[0-9a-fA-F]{6}$/.test(ch.accentColor ?? '') ? ch.accentColor : '#10b981';
+        return `
+        <button type="button" class="char-card ${ch.id === selectedCharacterId ? 'selected' : ''}" data-char-id="${safeId}" data-testid="char-card-${safeId}">
           <div class="char-card-head">
-            <span class="char-swatch" style="background:${ch.accentColor ?? '#10b981'}"></span>
-            <span>${ch.name}</span>
-            <span class="char-rig-tag">${ch.rigStyle}</span>
+            <span class="char-swatch" style="background:${safeColor}"></span>
+            <span>${escapeHtml(ch.name)}</span>
+            <span class="char-rig-tag">${escapeHtml(ch.rigStyle)}</span>
           </div>
-          <p class="char-bio">${ch.bio ?? 'Original CC0 low-poly Katamari roller.'}</p>
-        </button>`,
-      )
+          <p class="char-bio">${escapeHtml(ch.bio ?? 'Original CC0 low-poly Katamari roller.')}</p>
+        </button>`;
+      })
       .join('');
 
     for (const btn of characterListEl.querySelectorAll<HTMLButtonElement>('.char-card')) {
@@ -651,15 +685,15 @@ async function bootstrap(): Promise<void> {
       </div>
       <div>
         <h4>Installed Modular Content Packs (${packs.length})</h4>
-        <p>${packs.map((p) => `<code>${p.id}</code> v${p.version} (${p.license}, ${p.creditsFile})`).join(' · ')}</p>
+        <p>${packs.map((p) => `<code>${escapeHtml(p.id)}</code> v${escapeHtml(p.version)} (${escapeHtml(p.license)}, ${escapeHtml(p.creditsFile)})`).join(' · ')}</p>
       </div>
       <div>
         <h4>Playable Rigged Characters (${chars.length})</h4>
-        <p>${chars.map((c) => `${c.name} (${c.rigStyle}, ${c.license})`).join(' · ')}</p>
+        <p>${chars.map((c) => `${escapeHtml(c.name)} (${escapeHtml(c.rigStyle)}, ${escapeHtml(c.license)})`).join(' · ')}</p>
       </div>
       <div>
         <h4>Original CC0 Synth Music Playlist (${tracks.length})</h4>
-        <p>${tracks.map((t) => `${t.title} (${t.bpm ?? 120} BPM, ${t.license})`).join(' · ')}</p>
+        <p>${tracks.map((t) => `${escapeHtml(t.title)} (${t.bpm ?? 120} BPM, ${escapeHtml(t.license)})`).join(' · ')}</p>
       </div>
     `;
   };
@@ -678,13 +712,15 @@ async function bootstrap(): Promise<void> {
 
     const tracks = game.music.getPlaylist();
     const cur = game.music.getCurrentTrack();
-    trackSelectEl.innerHTML = tracks
-      .map(
-        (t) =>
-          `<option value="${t.id}" ${t.id === cur.id ? 'selected' : ''}>${t.source === 'local' ? '🎵 ' : ''}${t.title}</option>`,
-      )
-      .join('');
-    musicPlayBtn.textContent = game.music.isPlaying() ? 'Pause' : 'Play';
+    const options = tracks.map((t) => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.selected = t.id === cur.id;
+      opt.textContent = `${t.source === 'local' ? '🎵 ' : ''}${t.title}`;
+      return opt;
+    });
+    trackSelectEl.replaceChildren(...options);
+    musicPlayBtn.textContent = game.music.isPlaybackDesired() ? 'Pause' : 'Play';
     optMinimapRotateBtn.textContent = minimapRotateWithCamera ? 'Rotate w/ Camera' : 'North Up';
   };
 
@@ -879,7 +915,7 @@ async function bootstrap(): Promise<void> {
   });
   musicPlayBtn.addEventListener('click', () => {
     game.sound.unlock();
-    game.music.setPlaying(!game.music.isPlaying());
+    game.music.setPlaying(!game.music.isPlaybackDesired());
     refreshAudioUi();
   });
   trackSelectEl.addEventListener('change', () => {
@@ -956,7 +992,9 @@ async function bootstrap(): Promise<void> {
     }
   });
 
+  window.addEventListener('resize', syncTouchOverlayVisibility);
   window.addEventListener('beforeunload', () => {
+    window.removeEventListener('resize', syncTouchOverlayVisibility);
     game.destroy();
   });
 

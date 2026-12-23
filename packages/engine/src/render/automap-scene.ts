@@ -204,6 +204,7 @@ export class PauseAutomapScene {
       this.pinInstanced = null;
     }
 
+    const surge = snapshot.activePowerUps.find((p) => p.kind === 'size-surge');
     const eligible: Array<{ item: WorldItemState; hex: string; scale: number }> = [];
     for (const item of items) {
       if (item.state !== 'world') continue;
@@ -214,7 +215,9 @@ export class PauseAutomapScene {
       } else if (item.def.easterEgg) {
         eligible.push({ item, hex: '#facc15', scale: 1.7 });
       } else {
-        const pickable = item.sizeCm <= snapshot.diameterCm * (item.def.pickupRatioOverride ?? 0.78);
+        const baseRatio = item.def.pickupRatioOverride ?? 0.78;
+        const effRatio = surge ? Math.max(baseRatio, Math.min(1.0, baseRatio * surge.strength)) : baseRatio;
+        const pickable = item.sizeCm <= snapshot.diameterCm * effRatio;
         eligible.push({
           item,
           hex: pickable ? '#4ade80' : '#f43f5e',

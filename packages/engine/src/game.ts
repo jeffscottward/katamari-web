@@ -88,6 +88,7 @@ export class KatamariGame {
       this.registry,
       this.activeCharacterId,
     );
+    if (this.disposed) return;
 
     this.controls.attachWindow(window);
 
@@ -189,20 +190,22 @@ export class KatamariGame {
     }
 
     const nextSim = new KatamariSimulation(level, this.registry);
-    await this.sceneRenderer.loadLevel(level, nextSim.items, this.registry, this.activeCharacterId);
-
-    // Discard stale async completion if a newer loadMission call started
-    if (token !== this.loadToken || this.disposed) {
-      return this.simulation.getSnapshot();
+    try {
+      await this.sceneRenderer.loadLevel(level, nextSim.items, this.registry, this.activeCharacterId);
+      if (token !== this.loadToken || this.disposed) {
+        return this.simulation.getSnapshot();
+      }
+      this.simulation = nextSim;
+      this.sound.resetMissionState();
+      this.sceneRenderer.clearFx();
+      this.sceneRenderer.automapScene.resetView();
+      this.sceneRenderer.automapScene.invalidate();
+      this.controls.reset();
+    } finally {
+      if (token === this.loadToken) {
+        this.isLoadingMission = false;
+      }
     }
-
-    this.simulation = nextSim;
-    this.sound.resetMissionState();
-    this.sceneRenderer.clearFx();
-    this.sceneRenderer.automapScene.resetView();
-    this.sceneRenderer.automapScene.invalidate();
-    this.controls.reset();
-    this.isLoadingMission = false;
 
     const nextMode = opts?.mode ?? 'playing';
     this.setMode(nextMode);

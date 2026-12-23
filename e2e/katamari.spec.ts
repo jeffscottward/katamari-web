@@ -3,7 +3,10 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
-const SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots');
+const SCREENSHOT_DIR =
+  process.env.UPDATE_SCREENSHOTS === '1' || process.env.CI === 'true'
+    ? path.resolve(process.cwd(), 'docs/screenshots')
+    : path.resolve(process.cwd(), 'test-results/screenshots');
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
 interface GameSnapshot {

@@ -46,6 +46,8 @@ export class KatamariSceneRenderer {
   private readonly auraRingMat: THREE.MeshBasicMaterial;
   private pusherModel: THREE.Object3D | null = null;
   private activeCharacterId: string | null = null;
+  private levelLoadToken = 0;
+  private charLoadToken = 0;
   private dashTrailAccum = 0;
   private visualTimeSec = 0;
   private contextLostHandler: ((e: Event) => void) | null = null;
@@ -195,6 +197,20 @@ export class KatamariSceneRenderer {
     registry: ContentRegistry,
     characterId?: string,
   ): Promise<void> {
+    const token = ++this.levelLoadToken;
+
+    // Preload unique GLTF object templates BEFORE clearing/mutating live scene groups
+    const uniqueObjIds = Array.from(new Set(items.map((it) => it.objectId)));
+    await Promise.all(
+      uniqueObjIds.map(async (objectId) => {
+        const src = registry.resolveObjectGltf(objectId);
+        if (src) {
+          await this.loadGltfTemplate(`obj::${objectId}`, src);
+        }
+      }),
+    );
+    if (token !== this.levelLoadToken) return;
+
     this.clearLevel();
     this.automapScene.invalidate();
 
@@ -251,18 +267,7 @@ export class KatamariSceneRenderer {
     }
     this.levelGroup.add(gridHelper);
 
-    // Load unique GLTF object templates in parallel
-    const uniqueObjIds = Array.from(new Set(items.map((it) => it.objectId)));
-    await Promise.all(
-      uniqueObjIds.map(async (objectId) => {
-        const src = registry.resolveObjectGltf(objectId);
-        if (src) {
-          await this.loadGltfTemplate(`obj::${objectId}`, src);
-        }
-      }),
-    );
-
-    // Spawn item instances
+    // Spawn item instances from preloaded templates
     for (const item of items) {
       const template = this.gltfTemplateCache.get(`obj::${item.objectId}`);
       let meshObj: THREE.Object3D;
@@ -292,6 +297,7 @@ export class KatamariSceneRenderer {
     const targetCharId = characterId ?? this.activeCharacterId ?? registry.getAllCharacters()[0]?.id;
     if (targetCharId) {
       await this.setCharacter(targetCharId, registry);
+      if (token !== this.levelLoadToken) return;
     }
 
     this.cameraController.reset();
@@ -299,11 +305,13 @@ export class KatamariSceneRenderer {
 
   /** Hot-swaps the active rigged pusher character without reloading the level. */
   async setCharacter(characterId: string, registry: ContentRegistry): Promise<void> {
+    const token = ++this.charLoadToken;
     const def = registry.getCharacter(characterId) ?? registry.getAllCharacters()[0];
     if (!def) return;
     const charSrc = registry.resolveCharacterGltf(def.id);
     if (!charSrc) return;
     const charTpl = await this.loadGltfTemplate(`char::${def.id}`, charSrc);
+    if (token !== this.charLoadToken) return;
     if (this.pusherModel) {
       this.pusherPivot.remove(this.pusherModel);
       this.pusherModel = null;

@@ -177,6 +177,11 @@ export class MusicPlayer {
     return this.playing && !this.pausedForOverlay;
   }
 
+  /** True when playback is desired (independent of pause overlay suppression). */
+  isPlaybackDesired(): boolean {
+    return this.playing;
+  }
+
   addLocalFiles(files: FileList | readonly File[]): MusicTrackInfo[] {
     const added: MusicTrackInfo[] = [];
     const list = Array.from(files);
@@ -314,8 +319,10 @@ export class MusicPlayer {
         }
       };
       this.audioEl.onerror = () => {
-        this.onErrorCb?.(`Could not play local audio "${entry.info.title}"; falling back to synth.`);
-        this.selectTrack(PROCEDURAL_TRACKS[0]!.info.id, true);
+        if (!this.audioEl?.getAttribute('src')) return;
+        const activeTitle = this.getCurrentTrack().title;
+        this.onErrorCb?.(`Could not play local audio "${activeTitle}"; falling back to synth.`);
+        this.selectTrack(PROCEDURAL_TRACKS[0]!.info.id, this.playing);
       };
     }
     this.syncMixerVolume();
@@ -442,6 +449,10 @@ export class MusicPlayer {
 
   dispose(): void {
     this.stopProcedural();
+    if (this.audioEl) {
+      this.audioEl.onended = null;
+      this.audioEl.onerror = null;
+    }
     this.stopLocalAudioElement();
     for (const entry of this.localTracks) {
       URL.revokeObjectURL(entry.blobUrl);

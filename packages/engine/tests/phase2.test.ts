@@ -7,9 +7,12 @@ import type { ControlFrame } from '@katamari/controls';
 import { LIVING_ROOM_PACK } from '@katamari/level-living-room';
 import { STARTER_GLTF_ASSETS, STARTER_PACK } from '@katamari/pack-starter';
 import { STORY_LEVELS, STORY_PACK } from '@katamari/pack-story';
+import * as THREE from 'three';
 import {
+  CharacterAnimator,
   ContentRegistry,
   KatamariSimulation,
+  MusicPlayer,
   SoundEngine,
   projectWorldToRadar,
 } from '../src/index.js';
@@ -149,14 +152,27 @@ describe('Katamari Web Phase 2 — Story Packs, Power-Ups, Exploration, Easter E
     sim.stepFixed(EMPTY_CONTROL_FRAME);
     expect(bigBook.state).toBe('stuck');
 
-    // Advance 9 seconds so 8s power-ups expire cleanly
+    // Turbo power-up in Chapter 2 boosts speed without self-knockoff
+    const sim2 = new KatamariSimulation(STORY_LEVELS[1]!, reg);
+    const turbo = sim2.items.find((it) => it.def.powerUp?.kind === 'turbo')!;
+    turbo.position = { ...sim2.position };
+    sim2.stepFixed(EMPTY_CONTROL_FRAME);
+    const turboEvs = sim2.drainEvents();
+    expect(turbo.state).toBe('consumed');
+    expect(turboEvs.some((e) => e.type === 'powerUpStart' && e.powerUpKind === 'turbo')).toBe(true);
+    expect(sim2.getSnapshot().activePowerUps.some((p) => p.kind === 'turbo')).toBe(true);
+
+    // Advance 9 seconds so 8s power-ups expire cleanly and emit powerUpEnd
+    let sawEnd = false;
     for (let i = 0; i < 60 * 9; i++) {
       sim.stepFixed(EMPTY_CONTROL_FRAME);
+      if (sim.drainEvents().some((e) => e.type === 'powerUpEnd')) sawEnd = true;
     }
+    expect(sawEnd).toBe(true);
     expect(sim.getSnapshot().activePowerUps.length).toBe(0);
   });
 
-  it('discovers easter eggs once, keeps discovery after knock-off, enforces mission end & S-grade calculation, and logs SFX', () => {
+  it('discovers easter eggs once, preserves discovery across knock-off & re-pickup, auto-ends on timer expiry, and logs SFX', () => {
     const reg = makeRegistry();
     const sim = new KatamariSimulation(STORY_LEVELS[0]!, reg);
     const sound = new SoundEngine();
@@ -189,6 +205,24 @@ describe('Katamari Web Phase 2 — Story Packs, Power-Ups, Exploration, Easter E
     expect(eggEvs.some((e) => e.type === 'easterEgg')).toBe(true);
     expect(sim.getSnapshot().easterEggsFoundCount).toBe(1);
 
+    // Slam into room wall hard enough to knock off the most recent item (the easter egg!)
+    sim.position.x = sim.level.bounds.minX + sim.compositeRadiusM + 0.01;
+    sim.velocity.x = -12;
+    sim.stepFixed(EMPTY_CONTROL_FRAME);
+    const knockEvs = sim.drainEvents();
+    expect(knockEvs.some((e) => e.type === 'knockoff')).toBe(true);
+    // Discovery persists even after knock-off!
+    expect(sim.getSnapshot().easterEggsFoundCount).toBe(1);
+    expect(sim.getResultsSummary().easterEggsFound.length).toBe(1);
+
+    // Re-collecting the knocked-off easter egg after cooldown must NOT duplicate discovery!
+    egg.pickupCooldownSec = 0;
+    egg.position = { ...sim.position };
+    sim.stepFixed(EMPTY_CONTROL_FRAME);
+    const rePickEvs = sim.drainEvents();
+    expect(rePickEvs.some((e) => e.type === 'easterEgg')).toBe(false);
+    expect(sim.getSnapshot().easterEggsFoundCount).toBe(1);
+
     // Finish mission early now that goal is met
     const summary = sim.finishMissionNow(false);
     expect(summary).not.toBeNull();
@@ -214,5 +248,65 @@ describe('Katamari Web Phase 2 — Story Packs, Power-Ups, Exploration, Easter E
     expect(log).toContain('easter-egg');
     expect(log).toContain('missionComplete:win');
     expect(log).toContain('ui:confirm');
+
+    // Timer expiry auto-ends a fresh mission with TRY_AGAIN when target not met
+    const simTimeout = new KatamariSimulation(STORY_LEVELS[0]!, reg);
+    simTimeout.elapsedSec = simTimeout.level.timeLimitSec - 0.01;
+    simTimeout.stepFixed(EMPTY_CONTROL_FRAME);
+    expect(simTimeout.missionEnded).toBe(true);
+    expect(simTimeout.getResultsSummary().grade).toBe('TRY_AGAIN');
+  });
+
+  it('animates hierarchical stiff/articulated rigs + fallback and manages MusicPlayer pause & local tracks safely', () => {
+    const reg = makeRegistry();
+    const sim = new KatamariSimulation(STORY_LEVELS[0]!, reg);
+    const animator = new CharacterAnimator();
+    const pivot = new THREE.Group();
+
+    // Build canonical rig hierarchy
+    const root = new THREE.Group();
+    const hips = new THREE.Group();
+    hips.name = 'Hips';
+    hips.position.y = 0.06;
+    const torso = new THREE.Group();
+    torso.name = 'Torso';
+    const head = new THREE.Group();
+    head.name = 'Head';
+    const leftArm = new THREE.Group();
+    leftArm.name = 'LeftArm';
+    const rightArm = new THREE.Group();
+    rightArm.name = 'RightArm';
+    const leftLeg = new THREE.Group();
+    leftLeg.name = 'LeftLeg';
+    const rightLeg = new THREE.Group();
+    rightLeg.name = 'RightLeg';
+    torso.add(head, leftArm, rightArm);
+    hips.add(torso, leftLeg, rightLeg);
+    root.add(hips);
+
+    animator.bind(root, 'stiff');
+    expect(animator.hasHierarchicalRig()).toBe(true);
+    const movingSnap = { ...sim.getSnapshot(), speedMps: 2.0 };
+    animator.update(pivot, movingSnap, 0.25);
+    expect(torso.rotation.x).toBeGreaterThan(0);
+
+    // Fallback single-mesh character does not throw
+    const simpleMesh = new THREE.Group();
+    animator.bind(simpleMesh, 'articulated');
+    expect(animator.hasHierarchicalRig()).toBe(false);
+    animator.update(pivot, movingSnap, 0.25);
+
+    // MusicPlayer desired playback state vs pause overlay + track cycling
+    const sound = new SoundEngine();
+    const music = new MusicPlayer(sound);
+    expect(music.getPlaylist().length).toBe(4);
+    music.setPlaying(true);
+    expect(music.isPlaybackDesired()).toBe(true);
+    music.setPausedForOverlay(true);
+    expect(music.isPlaying()).toBe(false);
+    expect(music.isPlaybackDesired()).toBe(true);
+    const next = music.nextTrack();
+    expect(next.id).toBe('clover-waltz');
+    music.dispose();
   });
 });

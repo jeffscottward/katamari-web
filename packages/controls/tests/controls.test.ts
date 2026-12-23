@@ -185,5 +185,16 @@ describe('@katamari/controls', () => {
     activePad = makeGamepad([0, 0, 0, 0], [0]);
     const resumeFresh = controls.poll(1 / 60);
     expect(resumeFresh.dashCharging).toBe(true);
+
+    // Keyboard flip latch: Space held during menu -> gameplay resume must NOT fire flip until released
+    controls.setGameplayEnabled(false);
+    controls.setKey('Space', true);
+    controls.setGameplayEnabled(true);
+    controls.setKey('Space', true);
+    expect(controls.poll(1 / 60).flip180Triggered).toBe(false);
+    controls.setKey('Space', false);
+    controls.poll(1 / 60);
+    controls.setKey('Space', true);
+    expect(controls.poll(1 / 60).flip180Triggered).toBe(true);
   });
 });
