@@ -167,9 +167,9 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
       mimeType: 'audio/wav',
       buffer: silentWav,
     });
-    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(5);
+    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(initialTrackCount + 1);
     await page.getByTestId('btn-clear-local-music').click();
-    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(4);
+    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(initialTrackCount);
     await page.getByTestId('btn-options-close').click();
 
     await page.getByTestId('btn-credits').click();

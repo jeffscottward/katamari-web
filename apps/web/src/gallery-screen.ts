@@ -265,7 +265,6 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
       accept: '.tgz,application/gzip',
       class: 'mod-file',
       'data-testid': 'gallery-file',
-      disabled: Boolean(working),
       onchange: () => {
         const f = file.files?.[0];
         if (f) void f.arrayBuffer().then((b) => install(new Uint8Array(b), f.name));

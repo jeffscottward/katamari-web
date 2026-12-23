@@ -306,6 +306,7 @@ describe('packs of the repository', () => {
   it.each<[string, (files: Files, set: (p: string, v: unknown) => void) => void]>([
     ['packs/demo: build.mjs: only data files', (f) => f.set('build.mjs', new Uint8Array())],
     ['packs/demo: src/a.json: only data files', (_f, set) => set('src/a.json', {})],
+    ['packs/demo: .gitattributes: only data files', (f) => f.set('.gitattributes', new Uint8Array())],
     ['packs/demo: package.json: file not found', (f) => f.delete('package.json')],
     ['packs/demo: package.json: the name "toys" is taken', (_f, set) => set('package.json', { name: 'toys', version: '1.0.0' })],
     ['packs/demo: the license "CC-BY-NC-4.0" is not one of', (_f, set) => set('objects/a.json', object('demo:a', 5, { license: 'CC-BY-NC-4.0' }))],

@@ -75,7 +75,7 @@ the file button. Unpacked into `packs/<id>`, an exported file is a complete cont
 
 | Stored in the browser | What happens |
 |---|---|
-| carnival, installed from npm | deleted once the module pack has loaded. IDs are the same, so own levels, the chosen character and the chosen ball still work |
+| carnival, installed from npm | not used while the module pack is there, and steps in when that does not load. IDs are the same, so own levels, the chosen character and the chosen ball still work |
 | any other npm pack | stays and works like a pack file |
 | a pack file with the name or ID of a module pack that was added later | kept but switched off, with the reason and a remove button |
 
@@ -136,5 +136,5 @@ To go back: `npx wrangler rollback`.
 | `packages/mods/tests/mods.test.ts` | names and IDs of the game are refused; the carnival pack survives packing |
 | `e2e/phase4.spec.ts`, "every pack folder is in the game" | each folder has a card; carnival level, character and ball work without an install; no request leaves the site; no console error |
 | same file, "a module that does not load" | the message, and that the saved choice comes back |
-| same file, "the copy that version 0.4 stored" | the old copy goes, other packs stay |
+| same file, "the copy that version 0.4 stored" | the module wins, the old copy steps in when it does not load, other packs stay |
 | by hand, in a clean clone | a new folder and nothing else puts a pack into the game; the README commands work without a login |

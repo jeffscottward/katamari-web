@@ -250,13 +250,13 @@ export class ModsService {
     this.changed();
   }
 
-  /** Packs the player added. Copies that version 0.4 stored from npm are deleted when the pack is part of the game now. */
+  /**
+   * Packs the player added. A copy that version 0.4 stored from npm is not used when the pack is part of the game now.
+   * It is not deleted: it steps in when the module does not load, and a tab that still runs 0.4 needs it.
+   */
   private async storedPacks(store: ModStore): Promise<StoredPack[]> {
     const packs: Array<StoredPack & { source?: string }> = await store.list('packs');
-    const isOldCopy = (p: (typeof packs)[number]) =>
-      p.source === 'npm' && this.builtIns.some((b) => b.packageName === p.name);
-    for (const { name } of packs.filter(isOldCopy)) void store.delete('packs', name).catch(() => undefined);
-    return packs.filter((p) => !isOldCopy(p));
+    return packs.filter((p) => p.source !== 'npm' || !this.builtIns.some((b) => b.packageName === p.name));
   }
 
   /** Loads the packs of the repository that are separate files. The game also works without one of them. */
@@ -279,12 +279,24 @@ export class ModsService {
         }
       }),
     );
-    const loaded = results.flat();
-    const objects = objectLookup(loaded.map((m) => m.pack));
+    // Levels may use objects of other modules. When one is refused, the rest is checked again without it.
+    let loaded = results.flat();
+    for (let before = -1; before !== loaded.length; ) {
+      before = loaded.length;
+      const objects = objectLookup(loaded.map((m) => m.pack));
+      loaded = loaded.filter(({ module, pack }) => {
+        try {
+          checkPackLevels(pack, (id) => this.builtInObjects.get(id) ?? objects(id));
+          return true;
+        } catch (err) {
+          fail(module, err);
+          return false;
+        }
+      });
+    }
     for (const { module, pack } of loaded) {
       const { bundle } = toBundle(pack);
       try {
-        checkPackLevels(pack, (id) => this.builtInObjects.get(id) ?? objects(id));
         this.game.addPack(bundle);
         this.learnObjects(bundle);
         this.builtIns.push({ folder: `packs/${module.id}`, packageName: module.packageName, bundle });

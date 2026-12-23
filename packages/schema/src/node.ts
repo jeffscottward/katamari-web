@@ -137,7 +137,7 @@ function modulePackIssues(dir: string, folder: string, report: ReturnType<typeof
   if (report.pack && report.pack.id !== folder) issues.push(`the folder must have the name of the pack ID "${report.pack.id}"`);
   if (report.valid && !report.packageName) issues.push('package.json: file not found, or it has no name');
   for (const file of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
-    if (file.isDirectory() || file.name.startsWith('.')) continue;
+    if (file.isDirectory() || file.name === '.DS_Store') continue;
     const rel = path.relative(dir, path.join(file.parentPath, file.name)).replaceAll('\\', '/');
     if (!file.isFile() || !PACK_FILE.test(rel) || SKIP_DIRS.has(rel.split('/')[0]!)) {
       issues.push(`${rel}: only data files are allowed, no code and no links`);

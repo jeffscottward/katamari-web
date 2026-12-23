@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { packTgz } from '../packages/mods/tests/fixtures.js';
+import { packFiles, packTgz } from '../packages/mods/tests/fixtures.js';
 
 const CARNIVAL = '@jeffscottward/katamari-pack-carnival';
 const SIZES = [
@@ -48,6 +48,7 @@ test.describe('packs', () => {
       if (protocol.startsWith('http') && origin !== new URL(page.url()).origin && page.url() !== 'about:blank') outside.push(r.url());
     });
     const problems = await openGame(page);
+    expect(fs.readFileSync('apps/web/public/_headers', 'utf8')).not.toContain('npm');
     const folders = fs.readdirSync('packs');
     expect(folders).toContain('carnival');
     const state = await mods(page);
@@ -102,31 +103,35 @@ test.describe('packs', () => {
     expect(await mods(page)).toMatchObject({ failedModules: [], characterId: 'carnival:ringmaster-rolo' });
   });
 
-  test('the copy that version 0.4 stored from npm is replaced, other packs stay', async ({ page }) => {
+  test('the copy that version 0.4 stored from npm is only used when the module does not load', async ({ page }) => {
     await openGame(page);
     await page.getByTestId('btn-gallery').click();
     await addFile(page, await packTgz());
     await expect(page.getByTestId('gallery-message')).toContainText('is added');
-    const names = () =>
-      page.evaluate(async () => {
+    // Rows as 0.4 wrote them: the pack of another author, and an old carnival with only one object.
+    const old = Object.fromEntries(packFiles({ id: 'carnival', name: CARNIVAL }));
+    await page.evaluate(
+      async ({ name, files }) => {
         const db = await new Promise<IDBDatabase>((ok) => (indexedDB.open('katamari-mods').onsuccess = (e) => ok((e.target as IDBOpenDBRequest).result)));
-        const rows = await new Promise<Array<{ name: string }>>((ok) => (db.transaction('packs').objectStore('packs').getAll().onsuccess = (e) => ok((e.target as IDBRequest).result)));
+        const store = db.transaction('packs', 'readwrite').objectStore('packs');
+        const [row] = await new Promise<object[]>((ok) => (store.getAll().onsuccess = (e) => ok((e.target as IDBRequest).result)));
+        await new Promise((ok) => (store.put({ ...row, source: 'npm', integrity: 'x' }).onsuccess = ok));
+        const bytes = Object.fromEntries(files.map(([p, list]) => [p, new Uint8Array(list)]));
+        await new Promise((ok) => (store.put({ ...row, name, source: 'npm', integrity: 'x', files: bytes }).onsuccess = ok));
         db.close();
-        return rows.map((r) => r.name);
-      });
-    await page.evaluate(async (carnival) => {
-      const db = await new Promise<IDBDatabase>((ok) => (indexedDB.open('katamari-mods').onsuccess = (e) => ok((e.target as IDBOpenDBRequest).result)));
-      const store = db.transaction('packs', 'readwrite').objectStore('packs');
-      const [row] = await new Promise<object[]>((ok) => (store.getAll().onsuccess = (e) => ok((e.target as IDBRequest).result)));
-      await new Promise((ok) => (store.put({ ...row, source: 'npm' }).onsuccess = ok));
-      await new Promise((ok) => (store.put({ ...row, name: carnival, source: 'npm' }).onsuccess = ok));
-      db.close();
-    }, CARNIVAL);
-    expect(await names()).toHaveLength(2);
+      },
+      { name: CARNIVAL, files: Object.entries(old).map(([p, bytes]) => [p, [...bytes]] as const) },
+    );
     await page.reload();
     await ready(page);
     expect(await mods(page)).toMatchObject({ packs: ['katamari-pack-demo@1.0.0'], broken: [], failedModules: [] });
-    await expect.poll(names).toEqual(['katamari-pack-demo']);
+
+    await page.route(/carnival.*\.tgz/, (route) => route.abort());
+    await page.reload();
+    await ready(page);
+    const state = await mods(page);
+    expect(state).toMatchObject({ failedModules: ['carnival'], broken: [] });
+    expect([...state.packs].sort()).toEqual([`${CARNIVAL}@1.0.0`, 'katamari-pack-demo@1.0.0']);
   });
 
   test('bad packs are refused with the file and the reason, and leave nothing behind', async ({ page }) => {

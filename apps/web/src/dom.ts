@@ -64,7 +64,7 @@ export function keepFocus(root: HTMLElement, redraw: () => void): void {
   if (!(before instanceof HTMLElement) || before === root || !root.contains(before)) return redraw();
   const key = (el: HTMLElement) => el.dataset.testid ?? `${el.tagName}|${el.getAttribute('aria-label') ?? el.textContent}`;
   const wanted = key(before);
-  const alike = () => [...root.querySelectorAll<HTMLElement>('button, input, select')].filter((el) => key(el) === wanted);
+  const alike = () => [...root.querySelectorAll<HTMLElement>('button, a, input, select')].filter((el) => key(el) === wanted);
   const old = alike();
   redraw();
   const now = alike();

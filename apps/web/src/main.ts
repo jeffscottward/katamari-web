@@ -614,7 +614,7 @@ async function bootstrap(): Promise<void> {
     else if (currentScreen === 'results') root = screenResults;
     else if (isModScreen(currentScreen)) root = modScreenEls[currentScreen];
     if (!root) return [];
-    return Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled]), select, input[type="range"]')).filter(
+    return Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], select, input[type="range"]')).filter(
       (el) => el.offsetParent !== null,
     );
   };
