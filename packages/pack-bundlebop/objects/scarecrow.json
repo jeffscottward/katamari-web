@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/scarecrow.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       1.475,
       1.78,

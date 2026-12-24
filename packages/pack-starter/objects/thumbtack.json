@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/thumbtack.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "sphere",
+    "colliderExtents": [
+      0.028,
+      0.025,
+      0.027
+    ]
   },
   "sounds": {
     "pickup": "pickup_plastic",

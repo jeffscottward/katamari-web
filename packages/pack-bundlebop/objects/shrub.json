@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/shrub.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.92,
       0.699,

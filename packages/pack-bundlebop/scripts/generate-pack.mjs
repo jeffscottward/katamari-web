@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MeshBuilder, buildRiggedCharacterGltf } from '../../../scripts/lib/gltf-builder.mjs';
+import { MeshBuilder, buildRiggedCharacterGltf, colliderOf } from '../../../scripts/lib/gltf-builder.mjs';
 import { pickupSound } from '../../../scripts/lib/item-sounds.mjs';
 // Built by `pnpm --filter @jeffscottward/katamari-schema build`.
 import { expandPattern } from '../../schema/dist/layout.js';
@@ -107,7 +107,7 @@ const addObject = (kind, budget, light = true) => ([id, name, sizeCm, points, sf
     schemaVersion: '1.0.0', id: `bundlebop:${id}`, name, category: kind, sizeCm,
     weightGrams: Math.max(1, Math.round(sizeCm ** 2.4 / 6)), points,
     ...(light ? { volumeFactor: Number(Math.max(0.05, Math.min(0.85, fill * weight)).toFixed(3)) } : {}),
-    model: { gltf, scale: 1, collider: 'box', colliderExtents: extents },
+    model: { gltf, scale: 1, collider: colliderOf(b), colliderExtents: extents },
     sounds: { pickup: pickupSound(id, kind, sfx), bump: `bump_${sfx}`, drop: `drop_${sfx}`, sfxCategory: sfx },
     tags: [kind, ...(flees ? ['flees'] : [])], ...BASE,
   });

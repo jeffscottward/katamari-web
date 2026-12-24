@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/garden-gnome.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.191,
+      0.36,
+      0.195
+    ]
   },
   "sounds": {
     "pickup": "pickup_stone",

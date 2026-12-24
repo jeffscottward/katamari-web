@@ -9,7 +9,7 @@
   "model": {
     "gltf": "models/pigeon.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.095,
       0.137,

@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/shoe.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.285,
+      0.182,
+      0.119
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",

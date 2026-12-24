@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/popcorn-kernel.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.022,
+      0.022,
+      0.019
+    ]
   },
   "sounds": {
     "pickup": "pickup_food",

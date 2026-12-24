@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/stool.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.54,
+      0.535,
+      0.54
+    ]
   },
   "sounds": {
     "pickup": "pickup_wood",

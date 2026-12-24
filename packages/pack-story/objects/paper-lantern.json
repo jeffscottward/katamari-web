@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/paper-lantern.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "sphere",
+    "colliderExtents": [
+      0.327,
+      0.38,
+      0.327
+    ]
   },
   "sounds": {
     "pickup": "pickup_chime",

@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/toy-drum.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.244,
+      0.135,
+      0.238
+    ]
   },
   "sounds": {
     "pickup": "pickup_drum",

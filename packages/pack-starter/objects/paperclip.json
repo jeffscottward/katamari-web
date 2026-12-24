@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/paperclip.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.018,
+      0.003,
+      0.035
+    ]
   },
   "sounds": {
     "pickup": "pickup_metal",

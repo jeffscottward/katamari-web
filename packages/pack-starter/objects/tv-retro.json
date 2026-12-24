@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/tv-retro.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.567,
+      0.72,
+      0.429
+    ]
   },
   "sounds": {
     "pickup": "pickup_electronic",

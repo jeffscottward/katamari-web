@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/rubber-duck.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "sphere",
+    "colliderExtents": [
+      0.125,
+      0.095,
+      0.08
+    ]
   },
   "sounds": {
     "pickup": "pickup_toy",

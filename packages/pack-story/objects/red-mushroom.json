@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/red-mushroom.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "sphere",
+    "colliderExtents": [
+      0.14,
+      0.127,
+      0.133
+    ]
   },
   "sounds": {
     "pickup": "pickup_plant",

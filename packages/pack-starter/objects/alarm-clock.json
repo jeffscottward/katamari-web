@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/alarm-clock.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.144,
+      0.165,
+      0.049
+    ]
   },
   "sounds": {
     "pickup": "pickup_phone",

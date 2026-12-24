@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/park-bench.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      1.38,
+      0.966,
+      0.515
+    ]
   },
   "sounds": {
     "pickup": "pickup_wood",

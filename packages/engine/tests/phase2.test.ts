@@ -209,7 +209,7 @@ describe('Katamari Web Phase 2 — Story Packs, Power-Ups, Exploration, Easter E
     expect(sim.getSnapshot().easterEggsFoundCount).toBe(1);
 
     // Slam into room wall hard enough to knock off the most recent item (the easter egg!)
-    sim.position.x = sim.level.bounds.minX + sim.compositeRadiusM + 0.01;
+    sim.position.x = sim.level.bounds.minX + sim.coreRadiusM + 0.01;
     sim.velocity.x = -12;
     sim.stepFixed(EMPTY_CONTROL_FRAME);
     const knockEvs = sim.drainEvents();

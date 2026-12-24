@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/ticket.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.04,
+      0.002,
+      0.02
+    ]
   },
   "sounds": {
     "pickup": "pickup_paper",

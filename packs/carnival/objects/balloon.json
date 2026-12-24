@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/balloon.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "sphere",
+    "colliderExtents": [
+      0.167,
+      0.192,
+      0.167
+    ]
   },
   "sounds": {
     "pickup": "pickup_toy",

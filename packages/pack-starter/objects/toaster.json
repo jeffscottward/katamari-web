@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/toaster.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.31,
+      0.246,
+      0.174
+    ]
   },
   "sounds": {
     "pickup": "pickup_metal",

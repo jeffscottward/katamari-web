@@ -9,7 +9,7 @@
   "model": {
     "gltf": "models/yarn.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.124,
       0.124,

@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/lemon.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.1,
       0.066,

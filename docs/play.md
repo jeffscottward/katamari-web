@@ -3,6 +3,8 @@
 Roll the ball over things that are smaller than it. They stick, the ball grows, and larger things come within reach. Reach the goal size before
 the time is up.
 
+The ball rolls on what sticks to it. A long or large thing makes it bump and pull to one side; collect more to make it round again.
+
 Ramps lead to roofs, beds and treehouses. Launch pads throw the ball up, and trams, ferries and trays carry it. A ball that lands hard bounces.
 
 ## Controls

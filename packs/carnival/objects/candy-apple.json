@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/candy-apple.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "sphere",
+    "colliderExtents": [
+      0.055,
+      0.056,
+      0.052
+    ]
   },
   "sounds": {
     "pickup": "pickup_food",

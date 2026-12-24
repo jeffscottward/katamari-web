@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/eraser.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.055,
+      0.02,
+      0.03
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",

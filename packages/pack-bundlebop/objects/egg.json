@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/egg.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.073,
       0.09,

@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/button.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "sphere",
+    "colliderExtents": [
+      0.038,
+      0.007,
+      0.038
+    ]
   },
   "sounds": {
     "pickup": "pickup_plastic",

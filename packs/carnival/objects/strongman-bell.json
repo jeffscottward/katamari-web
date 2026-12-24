@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/strongman-bell.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.359,
+      0.045,
+      0.224
+    ]
   },
   "sounds": {
     "pickup": "pickup_chime",

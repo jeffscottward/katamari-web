@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MeshBuilder, buildRiggedCharacterGltf } from './lib/gltf-builder.mjs';
+import { MeshBuilder, buildRiggedCharacterGltf, colliderOf } from './lib/gltf-builder.mjs';
 import { pickupSound } from './lib/item-sounds.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../packs/carnival');
@@ -85,7 +85,10 @@ const OBJECTS = [
 ];
 for (const [id, name, sizeCm, weightGrams, points, sfx, tags, build] of OBJECTS) {
   const gltf = `models/${id}.gltf`;
-  write(gltf, build().toGltf(id, sizeCm / 100, true, GENERATOR), false);
+  const shape = build();
+  const model = shape.toGltf(id, sizeCm / 100, true, GENERATOR);
+  write(gltf, model, false);
+  const { min, max } = model.accessors.find((a) => a.type === 'VEC3' && a.min);
   const rel = `objects/${id}.json`;
   write(rel, {
     schemaVersion: '1.0.0',
@@ -95,7 +98,7 @@ for (const [id, name, sizeCm, weightGrams, points, sfx, tags, build] of OBJECTS)
     sizeCm,
     weightGrams,
     points,
-    model: { gltf, scale: 1, collider: 'box' },
+    model: { gltf, scale: 1, collider: colliderOf(shape), colliderExtents: min.map((low, i) => Number((max[i] - low).toFixed(3))) },
     sounds: { pickup: pickupSound(id, 'carnival', sfx), bump: `bump_${sfx}`, drop: `drop_${sfx}`, sfxCategory: sfx },
     tags,
     ...BASE,

@@ -12,6 +12,25 @@ export function hexToRgba(hex, alpha = 1) {
   return [toLin(r), toLin(g), toLin(b), alpha];
 }
 
+/**
+ * The collider of a model: 'sphere' when no corner stands far out of the round shape inside its box, else 'box'.
+ * The ball rolls softly over round items and hard over the edges of boxes.
+ */
+export function colliderOf(builder) {
+  const lists = [...builder.parts.values()].map((part) => part.positions);
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (const list of lists) for (let i = 0; i < list.length; i += 1) {
+    lo[i % 3] = Math.min(lo[i % 3], list[i]);
+    hi[i % 3] = Math.max(hi[i % 3], list[i]);
+  }
+  let far = 0;
+  for (const list of lists) for (let i = 0; i < list.length; i += 3) {
+    far = Math.max(far, Math.hypot(...[0, 1, 2].map((k) => (2 * list[i + k] - lo[k] - hi[k]) / (hi[k] - lo[k]))));
+  }
+  return far < 1.25 ? 'sphere' : 'box';
+}
+
 export class MeshBuilder {
   constructor() {
     this.parts = [];
