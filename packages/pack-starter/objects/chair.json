@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/chair.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.443,
+      0.88,
+      0.443
+    ]
   },
   "sounds": {
     "pickup": "pickup_wood",

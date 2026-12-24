@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildRiggedCharacterGltf } from '../../../scripts/lib/gltf-builder.mjs';
+import { buildRiggedCharacterGltf, colliderOf } from '../../../scripts/lib/gltf-builder.mjs';
 import { pickupSound } from '../../../scripts/lib/item-sounds.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -817,7 +817,8 @@ const objectEntries = [];
 const objectTsImports = [];
 
 for (const spec of OBJECT_SPECS) {
-  const gltf = spec.build().toGltf(spec.id, spec.sizeCm / 100, true);
+  const shape = spec.build();
+  const gltf = shape.toGltf(spec.id, spec.sizeCm / 100, true);
   const modelRel = `models/${spec.id}.gltf`;
   fs.writeFileSync(path.join(PACK_ROOT, modelRel), JSON.stringify(gltf));
 
@@ -832,7 +833,7 @@ for (const spec of OBJECT_SPECS) {
     model: {
       gltf: modelRel,
       scale: 1,
-      collider: spec.tags.includes('round') ? 'sphere' : 'box',
+      ...colliderOf(shape, spec.sizeCm),
     },
     sounds: {
       pickup: pickupSound(spec.id, spec.category, spec.sfxCategory),

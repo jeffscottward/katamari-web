@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/sunflower.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.733,
       1.72,

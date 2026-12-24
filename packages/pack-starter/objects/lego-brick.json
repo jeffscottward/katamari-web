@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/lego-brick.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.052,
+      0.029,
+      0.028
+    ]
   },
   "sounds": {
     "pickup": "pickup_plastic",

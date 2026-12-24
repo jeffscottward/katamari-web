@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/stone-lantern.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.757,
+      0.78,
+      0.656
+    ]
   },
   "sounds": {
     "pickup": "pickup_stone",

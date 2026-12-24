@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/dice.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.032,
+      0.032,
+      0.032
+    ]
   },
   "sounds": {
     "pickup": "pickup_plastic",

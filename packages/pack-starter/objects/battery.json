@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/battery.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.031,
+      0.065,
+      0.03
+    ]
   },
   "sounds": {
     "pickup": "pickup_metal",

@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/donut.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.115,
+      0.041,
+      0.115
+    ]
   },
   "sounds": {
     "pickup": "pickup_food",

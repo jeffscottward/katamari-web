@@ -75,6 +75,7 @@ The exact rules are JSON Schema files in [`packages/schema/schemas/v1`](../packa
 ```
 
 - `sizeCm` decides when it can be picked up: the ball must be about 1.3 times as wide.
+- `model.colliderExtents` is the width, height and depth of the model in metres. With it, the ball rolls on the real box of the object: a pole makes a long lump. Without it, the object is a sphere. `"collider": "sphere"` makes the edges of the box round, for fruit and balls.
 - `sfxCategory` (`metal`, `wood`, `plastic`, `ceramic`, `soft`, `organic`, `glass`, `electronic`) sets the photo texture in the realistic style, and the sound of an item without one of its own.
 - `pickup` is `pickup_` and one of the item sounds of the game, for example `pickup_cow`, `pickup_horn` or `pickup_food`. The list is in [sound.md](./design/sound.md#item-sounds).
 - `powerUp` makes it a power-up: `{ "kind": "turbo", "durationSec": 7 }`. The kinds are `magnet`, `turbo` and `size-surge`. An optional `strength` from 0.5 to 2 makes the effect weaker or stronger.

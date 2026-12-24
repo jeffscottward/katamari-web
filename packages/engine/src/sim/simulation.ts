@@ -18,6 +18,8 @@ import {
 import type { ContentRegistry } from '../content/registry.js';
 import type { ExplorationCellMeta } from './exploration.js';
 import { ExplorationGrid } from './exploration.js';
+import type { Lump } from './lumps.js';
+import { BallShape, LUMPS } from './lumps.js';
 import { pathPoseAt } from './motion.js';
 import {
   WATER_DROP_M,
@@ -88,6 +90,8 @@ export interface WorldItemState {
   /** Local attachment data when stuck to katamari */
   localPos: Vec3;
   localQuat: Quat;
+  /** Its part of the shape of the ball while it is stuck. */
+  lump: Lump | null;
   /** Volume contributed when attached (cm^3) */
   volumeContribCm3: number;
 }
@@ -175,7 +179,7 @@ export interface KatamariSnapshot {
   coreRadiusM: number;
   /** Composite outer radius including lumpy stuck items (meters) */
   compositeRadiusM: number;
-  /** Vertical lumpy rolling wobble offset (meters) */
+  /** Height of the ball centre above its place on a smooth ball: the lump that the ball stands on, or a small hop. */
   lumpyLiftM: number;
   grounded: boolean;
   speedMps: number;
@@ -261,6 +265,8 @@ export class KatamariSimulation {
   readonly exploration: ExplorationGrid;
   readonly items: WorldItemState[] = [];
   private readonly stuckOrder: WorldItemState[] = [];
+  /** What the ball rolls on: the core and the boxes of the items on it. */
+  readonly shape = new BallShape();
   private readonly climbSurfaces: LevelSurfaceDef[] = [];
   /** Platforms and ramp sides (block until the ball can step up) and walls that stand inside the room (always block). */
   private readonly blockers: LevelSurfaceDef[] = [];
@@ -282,6 +288,10 @@ export class KatamariSimulation {
   coreRadiusM = 0.06;
   compositeRadiusM = 0.06;
   lumpyLiftM = 0;
+  private liftMps = 0;
+  /** Running mean of the lumps that passed under the ball. */
+  private meanLumpM = 0;
+  private groundNormal: Vec3 = { x: 0, y: 1, z: 0 };
   grounded = true;
   inWater = false;
 
@@ -390,7 +400,11 @@ export class KatamariSimulation {
     this.volumeCm3 = this.initialVolumeCm3;
     this.coreRadiusM = (this.diameterCm * 0.5) / 100;
     this.compositeRadiusM = this.coreRadiusM;
+    this.shape.reset(this.coreRadiusM);
     this.lumpyLiftM = 0;
+    this.liftMps = 0;
+    this.meanLumpM = 0;
+    this.groundNormal = { x: 0, y: 1, z: 0 };
 
     const [sx, sy, sz] = this.level.playerSpawn.position;
     this.position = { x: sx, y: sy + this.coreRadiusM, z: sz };
@@ -468,6 +482,7 @@ export class KatamariSimulation {
         pickupCooldownSec: 0,
         localPos: { x: 0, y: 0, z: 0 },
         localQuat: quatIdentity(),
+        lump: null,
         volumeContribCm3: 0,
       });
     }
@@ -521,6 +536,7 @@ export class KatamariSimulation {
     this.diameterCm = diameterCm;
     this.coreRadiusM = diameterCm / 200;
     this.compositeRadiusM = this.coreRadiusM;
+    this.resizeShape();
     this.position = { x, y: surfaceTopAt(this.climbSurfaces, x, z).y + this.coreRadiusM, z };
     this.velocity = { x: 0, y: 0, z: 0 };
     this.facingYaw = yaw;
@@ -555,7 +571,8 @@ export class KatamariSimulation {
       this.goalReached = this.diameterCm >= this.level.targetDiameterCm;
       item.state = 'consumed';
       this.forgetRelic(item.objectId);
-      this.updateCompositeShape();
+      this.dropLump(item);
+      this.resizeShape();
       return true;
     }
     if (item.state === 'world') {
@@ -797,6 +814,9 @@ export class KatamariSimulation {
 
     this.velocity.x += (fwdX * throttle + rightX * control.strafe * 0.72) * accel * dt;
     this.velocity.z += (fwdZ * throttle + rightZ * control.strafe * 0.72) * accel * dt;
+    const push = Math.min(1, Math.hypot(throttle, control.strafe * 0.72));
+    // A ball that spins for a dash on the spot stays on the spot.
+    if (push > 0 || !control.dashCharging) this.pullOffLump(baseAccel, push > 0 ? Math.min(accel, baseAccel) * push : baseAccel, push > 0, dt);
 
     // Ground rolling friction
     const drag = Math.exp(-3.1 * dt);
@@ -884,6 +904,7 @@ export class KatamariSimulation {
       if (this.position.y <= targetY && !launcher) this.land(targetY, -this.velocity.y);
     }
     this.groundSurfaceId = ground.surfaceId;
+    this.groundNormal = ground.normal;
     const wet =
       this.grounded &&
       this.climbSurfaces.some((s) => s.id === ground.surfaceId && isInWater(s, this.position.x, this.position.z));
@@ -902,8 +923,7 @@ export class KatamariSimulation {
       const ax = n.y * dz - n.z * 0;
       const ay = n.z * dx - n.x * dz;
       const az = n.x * 0 - n.y * dx;
-      const effRadius = Math.max(this.compositeRadiusM, 0.04);
-      const angle = dist / effRadius;
+      const angle = dist / Math.max(this.reachToward(-n.x, -n.y, -n.z), 0.04);
       const dq = quatFromAxisAngle({ x: ax, y: ay, z: az }, angle);
       this.quaternion = quatNormalize(quatMultiply(dq, this.quaternion));
     } else if (control.dashCharging) {
@@ -916,8 +936,8 @@ export class KatamariSimulation {
     // 8. Update world items (knocked-off scatter physics & cooldowns) and check pickup / collision
     this.updateWorldItems(dt);
 
-    // 9. Recompute lumpy composite shape radius & vertical rolling wobble
-    this.updateCompositeShape();
+    // 9. The ball stands on its lumps
+    this.standOnShape(dist, dt);
 
     // 10. Reveal explored fog-of-war cells around katamari
     this.revealAroundKatamari();
@@ -1011,6 +1031,8 @@ export class KatamariSimulation {
     let x = nextX;
     let z = nextZ;
     const r = this.compositeRadiusM;
+    const [right, left] = [this.sideReach(1, 0), this.sideReach(-1, 0)];
+    const [back, front] = [this.sideReach(0, 1), this.sideReach(0, -1)];
     const maxStep = this.getMaxStepClimbM(onRamp);
 
     for (const s of this.blockers) {
@@ -1030,10 +1052,10 @@ export class KatamariSimulation {
       // The ball fits below a ramp that bridges a gap, and below a wall that hangs, for example the frame of a bed.
       if ((isRamp || s.kind === 'wall') && currentFootY + r * 2 <= cy - sy * 0.5) continue;
 
-      const minX = cx - sx * 0.5 - r;
-      const maxX = cx + sx * 0.5 + r;
-      const minZ = cz - sz * 0.5 - r;
-      const maxZ = cz + sz * 0.5 + r;
+      const minX = cx - sx * 0.5 - right;
+      const maxX = cx + sx * 0.5 + left;
+      const minZ = cz - sz * 0.5 - back;
+      const maxZ = cz + sz * 0.5 + front;
 
       if (x > minX && x < maxX && z > minZ && z < maxZ) {
         // Compute shallowest pushback axis
@@ -1078,11 +1100,10 @@ export class KatamariSimulation {
   }
 
   private resolveRoomBounds(): void {
-    const r = this.compositeRadiusM;
-    const minX = this.level.bounds.minX + r;
-    const maxX = this.level.bounds.maxX - r;
-    const minZ = this.level.bounds.minZ + r;
-    const maxZ = this.level.bounds.maxZ - r;
+    const minX = this.level.bounds.minX + this.sideReach(-1, 0);
+    const maxX = this.level.bounds.maxX - this.sideReach(1, 0);
+    const minZ = this.level.bounds.minZ + this.sideReach(0, -1);
+    const maxZ = this.level.bounds.maxZ - this.sideReach(0, 1);
 
     if (this.position.x < minX) {
       const impact = -this.velocity.x;
@@ -1150,6 +1171,7 @@ export class KatamariSimulation {
       if (!item) break;
       item.state = 'world';
       item.pickupCooldownSec = RE_PICKUP_COOLDOWN_SEC;
+      this.dropLump(item);
 
       // Place safely outside composite radius and clamped inside room bounds
       const spreadAngle = (i - (count - 1) * 0.5) * 0.65;
@@ -1190,6 +1212,7 @@ export class KatamariSimulation {
     if (ejected > 0) {
       this.diameterCm = diameterFromVolumeCm3(this.volumeCm3);
       this.coreRadiusM = (this.diameterCm * 0.5) / 100;
+      this.resizeShape();
       // Keep live goalReached honest if knock-off dropped size below target
       this.goalReached = this.diameterCm >= this.level.targetDiameterCm;
       this.knockOffCount += ejected;
@@ -1293,23 +1316,33 @@ export class KatamariSimulation {
 
       if (item.alive) this.runFromBall(item, dt);
 
-      // Check contact with katamari: `out` points from the item to the ball, `gap` is the free space between them.
+      // The farthest corner of a box is at most 1.74 times half of its longest side away.
+      const near = Math.max(this.compositeRadiusM, this.shape.maxReachM) + item.radiusM * 1.74;
+      if (Math.abs(this.position.x - item.position.x) > near || Math.abs(this.position.z - item.position.z) > near) continue;
+
+      // Check contact with katamari: `out` points from the item to the ball, `away` is the space between its centre and the item.
       let out: Vec3;
-      let gap: number;
+      let away: number;
       if (item.half) {
         const center = { x: item.position.x, y: item.position.y - item.radiusM + item.half.y, z: item.position.z };
-        const reach = boxToPoint(center, item.half, item.rotationY, this.position);
-        out = reach;
-        gap = reach.dist - this.compositeRadiusM;
+        const box = boxToPoint(center, item.half, item.rotationY, this.position);
+        out = box;
+        away = box.dist;
       } else {
         out = {
           x: this.position.x - item.position.x,
           y: this.position.y - item.position.y,
           z: this.position.z - item.position.z,
         };
-        gap = Math.hypot(out.x, out.y, out.z) - this.compositeRadiusM - item.radiusM * 0.92;
+        away = Math.hypot(out.x, out.y, out.z) - item.radiusM * 0.92;
       }
-      if (gap >= 0) continue;
+      if (away >= Math.max(this.compositeRadiusM, this.shape.maxReachM)) continue;
+      // A lumpy ball picks up on every side as if its lumps were there, and further where a lump really is.
+      const reach = this.reachToward(-out.x, -out.y, -out.z);
+      if (away >= Math.max(this.compositeRadiusM, reach)) continue;
+
+      // A lump reaches further than the ball gets to a wall, but never through it.
+      if (away >= this.softSide(reach) && this.isWallBetween(out)) continue;
 
       // Power-ups are always collectible on touch and transition to 'consumed'
       if (item.def.powerUp) {
@@ -1323,7 +1356,8 @@ export class KatamariSimulation {
 
       if (canPickUp) {
         this.attachItem(item);
-      } else if (item.pickupCooldownSec <= 0) {
+      } else if (item.pickupCooldownSec <= 0 && away < this.softSide(reach)) {
+        const gap = away - this.softSide(reach);
         // Too big to pick up: push katamari back and evaluate hard-impact knock-off!
         const horizDist = Math.hypot(out.x, out.z);
         const nx = horizDist > 1e-5 ? out.x / horizDist : 0;
@@ -1430,24 +1464,17 @@ export class KatamariSimulation {
     // Transform contact offset into katamari local space and embed nicely onto shell
     const worldOffset = {
       x: item.position.x - this.position.x,
-      y: item.position.y - (item.half ? item.radiusM - item.half.y : 0) - this.position.y,
+      y: item.position.y - (item.half ? item.radiusM - item.half.y : 0) - this.position.y - this.lumpyLiftM,
       z: item.position.z - this.position.z,
     };
     item.fleeing = false;
     const invBallQ = quatInverse(this.quaternion);
-    const rawLocal = rotateVecByQuat(worldOffset, invBallQ);
-    const rawLen = Math.hypot(rawLocal.x, rawLocal.y, rawLocal.z);
-    const targetDist = Math.max(0.01, this.coreRadiusM * 0.86 + item.radiusM * 0.18);
-
-    if (rawLen > 1e-5) {
-      const s = targetDist / rawLen;
-      item.localPos = { x: rawLocal.x * s, y: rawLocal.y * s, z: rawLocal.z * s };
-    } else {
-      item.localPos = { x: 0, y: targetDist, z: 0 };
-    }
-
     const itemWorldQ = quatFromYaw(item.rotationY);
     item.localQuat = quatNormalize(quatMultiply(invBallQ, itemWorldQ));
+    const r = item.radiusM;
+    item.lump = this.shape.add(
+      rotateVecByQuat(worldOffset, invBallQ), item.localQuat, item.half ?? { x: r, y: r, z: r }, item.half === null || item.def.model.collider === 'sphere', this.coreRadiusM,
+    );
 
     // Cubic snowball volume growth
     const volumeFactor = item.def.volumeFactor ?? DEFAULT_VOLUME_FACTOR;
@@ -1458,6 +1485,7 @@ export class KatamariSimulation {
     this.coreRadiusM = (this.diameterCm * 0.5) / 100;
 
     this.stuckOrder.push(item);
+    this.resizeShape();
     this.points += item.def.points;
     this.lastCollectedName = item.def.name;
     this.lastCollectedSizeCm = item.sizeCm;
@@ -1516,37 +1544,114 @@ export class KatamariSimulation {
     }
   }
 
-  /**
-   * Computes lumpy composite radius and rolling wobble lift from stuck objects.
-   * Large stuck protrusions rotating beneath the ball create authentic bumpy rolling!
-   */
-  private updateCompositeShape(): void {
-    let maxProtrusion = this.coreRadiusM;
-    let bottomLump = 0;
+  /** Distance from the centre to the outside of the ball in a world direction of any length. */
+  private reachToward(x: number, y: number, z: number): number {
+    const length = Math.hypot(x, y, z);
+    if (length < 1e-6) return this.coreRadiusM;
+    const d = rotateVecByQuat({ x: x / length, y: y / length, z: z / length }, quatInverse(this.quaternion));
+    return this.shape.reach(d.x, d.y, d.z);
+  }
 
-    // Evaluate up to the 24 largest/most recent protrusions for crisp performance
-    const startIdx = Math.max(0, this.stuckOrder.length - 24);
-    for (let i = startIdx; i < this.stuckOrder.length; i++) {
-      const item = this.stuckOrder[i]!;
-      const worldOff = rotateVecByQuat(item.localPos, this.quaternion);
-      const radialReach = Math.hypot(worldOff.x, worldOff.y, worldOff.z) + item.radiusM * 0.45;
-      if (radialReach > maxProtrusion) {
-        maxProtrusion = radialReach;
-      }
-      // If protrusion is currently rotated near the bottom (-Y), compute subtle vertical lump lift
-      if (worldOff.y < 0) {
-        const bottomExtent = -worldOff.y + item.radiusM * 0.55 - this.coreRadiusM;
-        if (bottomExtent > bottomLump) {
-          bottomLump = bottomExtent;
+  /** Whether something that the ball cannot climb stands between its centre and the point that lies `out` before it. */
+  private isWallBetween(out: Vec3): boolean {
+    const { x, y, z } = this.position;
+    const climb = y - this.coreRadiusM + this.getMaxStepClimbM(false);
+    return this.blockers.some((s) => {
+      const [cx, cy, cz] = s.position;
+      const [sx, sy, sz] = s.size;
+      if (s.kind === 'ramp' || (s.kind !== 'wall' && cy + sy / 2 <= climb) || cy - sy / 2 >= y + this.coreRadiusM) return false;
+      // The part of the way from the ball (0) to the item (1) that lies inside the block.
+      let from = 0;
+      let to = 1;
+      for (const [start, way, middle, half] of [[x, -out.x, cx, sx / 2], [z, -out.z, cz, sz / 2]] as const) {
+        if (Math.abs(way) < 1e-9) {
+          if (Math.abs(start - middle) >= half) return false;
+          continue;
         }
+        const a = (middle - half - start) / way;
+        const b = (middle + half - start) / way;
+        from = Math.max(from, Math.min(a, b));
+        to = Math.min(to, Math.max(a, b));
       }
-    }
+      return from < to;
+    });
+  }
 
-    // Blend smoothly so composite radius reflects lumpy stuck items without explosive jumps
-    const targetComposite = Math.min(this.coreRadiusM * 1.32, Math.max(this.coreRadiusM, maxProtrusion));
-    this.compositeRadiusM = this.compositeRadiusM + (targetComposite - this.compositeRadiusM) * 0.25;
-    const clampedLift = Math.min(this.coreRadiusM * 0.22, Math.max(0, bottomLump));
-    this.lumpyLiftM = this.lumpyLiftM + (clampedLift - this.lumpyLiftM) * 0.3;
+  /** Walls and large items press a lump in a little, so that a lumpy ball still fits through a gate. */
+  private softSide(reach: number): number {
+    return this.coreRadiusM + (reach - this.coreRadiusM) * LUMPS.sides;
+  }
+
+  private sideReach(x: number, z: number): number {
+    return this.softSide(this.reachToward(x, 0, z));
+  }
+
+  private dropLump(item: WorldItemState): void {
+    if (item.lump) this.shape.remove(item.lump);
+    item.lump = null;
+  }
+
+  /** The core has a new size or an item left: the items on the ball move with its surface. */
+  private resizeShape(): void {
+    this.shape.setCore(this.coreRadiusM);
+    for (const item of this.stuckOrder) {
+      const { dir, distM } = item.lump!;
+      item.localPos = { x: dir.x * distM, y: dir.y * distM, z: dir.z * distM };
+    }
+  }
+
+  /** A lump works like a small hill: the ball loses speed on the way up and gains it on the way down, also to the side. */
+  private pullOffLump(drive: number, given: number, driven: boolean, dt: number): void {
+    if (!this.grounded) return;
+    const n = this.groundNormal;
+    const [cos, sin] = [Math.cos(LUMPS.slopeSpan), Math.sin(LUMPS.slopeSpan)];
+    const [px, pz] = [-n.x * cos, -n.z * cos];
+    const down = -n.y * cos;
+    const span = 2 * LUMPS.slopeSpan * this.coreRadiusM;
+    let slopeX = (this.reachToward(px + sin, down, pz) - this.reachToward(px - sin, down, pz)) / span;
+    let slopeZ = (this.reachToward(px, down, pz + sin) - this.reachToward(px, down, pz - sin)) / span;
+    const speed = Math.hypot(this.velocity.x, this.velocity.z);
+    if (speed > 0.05) {
+      // Across the way of the ball the pull is weaker, so that a lump on one side bends the way and does not take over the steering.
+      const [sideX, sideZ] = [-this.velocity.z / speed, this.velocity.x / speed];
+      const across = (slopeX * sideX + slopeZ * sideZ) * (1 - LUMPS.veer);
+      slopeX -= across * sideX;
+      slopeZ -= across * sideZ;
+    }
+    const slope = Math.hypot(slopeX, slopeZ);
+    if (slope < 1e-6 || (!driven && slope < LUMPS.restSlope)) return;
+    const pull = (Math.min(given * LUMPS.pullLimit, drive * LUMPS.pull * slope) / slope) * dt;
+    this.velocity.x -= slopeX * pull;
+    this.velocity.z -= slopeZ * pull;
+  }
+
+  /** Sets the height of the centre from the lump under the ball. Behind a lump the ball falls, so a fast ball hops. */
+  private standOnShape(rolledM: number, dt: number): void {
+    const core = this.coreRadiusM;
+    const target = core + (this.shape.maxReachM - core) * LUMPS.body;
+    this.compositeRadiusM += (target - this.compositeRadiusM) * 0.25;
+    const n = this.groundNormal;
+    const real = this.reachToward(-n.x, -n.y, -n.z) - core;
+    this.meanLumpM += (real - this.meanLumpM) * Math.min(1, 5 * dt);
+    const blur = rolledM / dt / core / LUMPS.blurRate;
+    const lump = this.meanLumpM + (real - this.meanLumpM) / (1 + blur ** 4);
+    if (!this.grounded) {
+      // In the air the ball slowly takes the height at which it will land.
+      this.liftMps = 0;
+      this.lumpyLiftM += Math.max(-LUMPS.rise * core, Math.min(LUMPS.rise * core, lump - this.lumpyLiftM));
+      return;
+    }
+    if (lump >= this.lumpyLiftM) {
+      // Rolling lifts the ball by no more than its way; a new item under it lifts it over some steps.
+      const rise = Math.min(lump - this.lumpyLiftM, rolledM + core * LUMPS.rise);
+      this.lumpyLiftM += rise;
+      this.liftMps = Math.min(rise / dt, Math.sqrt(2 * GRAVITY_MPS2 * LUMPS.fall * LUMPS.hop * core));
+      return;
+    }
+    this.liftMps -= GRAVITY_MPS2 * LUMPS.fall * dt;
+    const next = this.lumpyLiftM + this.liftMps * dt;
+    if (next <= lump) this.liftMps = Math.min(0, (lump - this.lumpyLiftM) / dt);
+    this.lumpyLiftM = Math.max(next, lump);
   }
 
   drainEvents(): SimulationEvent[] {

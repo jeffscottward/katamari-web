@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/candy-floss.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.222,
       0.36,

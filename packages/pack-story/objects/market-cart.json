@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/market-cart.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      1.52,
+      1.461,
+      0.987
+    ]
   },
   "sounds": {
     "pickup": "pickup_wood",

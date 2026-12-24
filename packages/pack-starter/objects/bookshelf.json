@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/bookshelf.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      1.006,
+      1.28,
+      0.411
+    ]
   },
   "sounds": {
     "pickup": "pickup_wood",

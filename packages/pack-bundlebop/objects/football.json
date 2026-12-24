@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/football.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.25,
       0.26,

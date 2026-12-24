@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/watering-can.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.44,
+      0.208,
+      0.217
+    ]
   },
   "sounds": {
     "pickup": "pickup_metal",

@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/teacup.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.11,
+      0.079,
+      0.085
+    ]
   },
   "sounds": {
     "pickup": "pickup_ceramic",
