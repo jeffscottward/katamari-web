@@ -398,6 +398,26 @@ describe('music player', () => {
     expect(load).toHaveBeenCalledWith(added!.id);
   });
 
+  it('a file that is added again is played from the new copy', async () => {
+    const player = createPlayer();
+    await player.ready;
+    store.full = true;
+    player.addLocalFiles([file('a.mp3', 'copy 1'), file('b.mp3', 'copy 1')]);
+    await player.settled();
+    player.addLocalFiles([file('b.mp3', 'copy 2')]);
+    await eventually('copy 2');
+  });
+
+  it('files of the player are back when the pack with the current track leaves', async () => {
+    const player = createPlayer();
+    await player.ready;
+    player.addLocalFiles([file('a.mp3')]);
+    player.setPackTracks([SONG]);
+    player.selectTrack('x:song');
+    player.setPackTracks([]);
+    expect(player.getCurrentTrack()?.title).toBe('a');
+  });
+
   it('the playlist is already right when a message about a broken file comes', async () => {
     const seen: string[][] = [];
     const player = createPlayer((p) => seen.push(p.getPlaylist().map((t) => t.title)));

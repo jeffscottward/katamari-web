@@ -155,14 +155,13 @@ export class MusicPlayer {
     return list.find((t) => t.id === this.currentTrackId) ?? list[0] ?? null;
   }
 
-  /** Replaces the tracks that come from content packs. When the current one is gone, the first of the list follows. */
+  /** Replaces the tracks that come from content packs. When the current one is gone, the music of the place follows. */
   setPackTracks(tracks: readonly KatamariMusicDef[]): void {
     this.packTracks = tracks.map((t) => ({
       ...t,
       info: { id: t.id, title: t.title, artist: t.artist, source: 'pack', bpm: t.bpm, license: t.license },
     }));
-    const list = this.getPlaylist();
-    if (list[0] && !list.some((t) => t.id === this.currentTrackId)) this.selectTrack(list[0].id);
+    if (!this.getPlaylist().some((t) => t.id === this.currentTrackId)) this.playFor(this.placeTrackId);
   }
 
   isPlaying(): boolean {
@@ -184,7 +183,11 @@ export class MusicPlayer {
       const title = file.name.replace(/\.[^.]+$/, '') || file.name;
       const known = this.localTracks.find((t) => t.title === title && t.bytes === file.size);
       if (known) {
-        if (known.file) this.saveLocalTrack(known, file); // The first try may have failed
+        if (known.file) {
+          // It could not be saved yet, and the first copy may be on a stick that is gone.
+          known.file = file;
+          this.saveLocalTrack(known, file);
+        }
         return known;
       }
       const now = Date.now();
