@@ -94,7 +94,7 @@ They need no download and no licence of others. All are set to the same loudness
 
 - **Options, Add my own music** takes audio files up to 150 MB each. The first one plays at once, or when the game goes on after a pause.
 - The browser keeps them on this device (IndexedDB). On the next visit they play by default, on the title screen and in every level, one after the other.
-- **Options, Clear Local** deletes only these files. The track of the place plays again.
+- **Options, Remove my files** deletes only these files. The track of the place plays again.
 - A file that the browser cannot decode leaves the list and the storage, with a message. After a passing fault the file stays.
 - When a file cannot be saved, it plays now and a message says that it is not kept.
 - The game does not upload these files. A browser test checks that an added file is in no request.
@@ -148,7 +148,7 @@ So packs from before this change still work.
 
 **Music player.** Its state is the current track, wanted or stopped, paused by the menu, and page hidden. One function makes the sound match this state.
 A file that arrives after another track was chosen is dropped.
-Changes of the storage run in order, so Clear Local also deletes a file that is still being saved.
+Changes of the storage run in order, so Remove my files also deletes a file that is still being saved.
 
 The database is called `katamari-music` like the other browser storage of the site (`katamari-mods`, `katamari-web-ghosts`). It is next to the player and not in
 `packages/mods`, whose tables hold checked packs.
