@@ -1559,7 +1559,7 @@ export class KatamariSimulation {
     return this.blockers.some((s) => {
       const [cx, cy, cz] = s.position;
       const [sx, sy, sz] = s.size;
-      if (s.kind === 'ramp' || cy + sy / 2 <= climb || cy - sy / 2 >= y + this.coreRadiusM) return false;
+      if (s.kind === 'ramp' || (s.kind !== 'wall' && cy + sy / 2 <= climb) || cy - sy / 2 >= y + this.coreRadiusM) return false;
       // The part of the way from the ball (0) to the item (1) that lies inside the block.
       let from = 0;
       let to = 1;

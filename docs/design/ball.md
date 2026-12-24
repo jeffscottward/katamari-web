@@ -156,7 +156,7 @@ The levels with score lists (the story chapters and Sunny Living Room) have no r
 | File | Change |
 |---|---|
 | `packages/engine/src/sim/lumps.ts`, `sim/index.ts` | New: `LUMPS`, `softLump`, and `BallShape` with `reset`, `add`, `remove`, `setCore`, `reach`, `maxReachM` and `unevenness` |
-| `packages/engine/src/sim/simulation.ts` | `BallShape` replaces `updateCompositeShape`. New: `pullOffLump`, `standOnShape`, `reachToward`, `softSide`, `sideReach`, `resizeShape`, `dropLump`, `WorldItemState.lump` |
+| `packages/engine/src/sim/simulation.ts` | `BallShape` replaces `updateCompositeShape`. New: `pullOffLump`, `standOnShape`, `reachToward`, `softSide`, `sideReach`, `isWallBetween`, `resizeShape`, `dropLump`, `WorldItemState.lump` |
 | `packages/engine/src/render/scene.ts` | A stuck item is drawn at `lump.fit` of its size and gets there in some frames |
 | Objects of `pack-starter`, `pack-story` and `carnival` | `colliderExtents`: width, height and depth of the model in metres before `scaleMultiplier`, 3 decimals. Not for power-ups, which never stick |
 | Objects of all our packs, `scripts/lib/gltf-builder.mjs` and the four pack generators | `collider: "sphere"` for round models (`colliderOf`) |

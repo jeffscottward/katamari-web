@@ -274,7 +274,7 @@ describe('a lumpy ball', () => {
   });
 
   it('does not collect through a wall', () => {
-    const collected = (wall: boolean) => {
+    const collected = (wallM: number) => {
       const next = random(5);
       let count = 0;
       for (let i = 0; i < 20; i += 1) {
@@ -284,7 +284,7 @@ describe('a lumpy ball', () => {
             { objectId: 'test:crate', position: [0, 0, -1.3] },
             { objectId: 'test:crate', position: [0, 0, -10.19], instanceId: 'behind' },
           ],
-          wall ? [{ id: 'fence', kind: 'wall', position: [0, 1, -10], size: [20, 2, 0.05], color: '#ffffff' }] : [],
+          wallM > 0 ? [{ id: 'fence', kind: 'wall', position: [0, wallM / 2, -10], size: [20, wallM, 0.05], color: '#ffffff' }] : [],
         );
         for (let n = 0; n < 60; n += 1) sim.stepFixed({ ...EMPTY_CONTROL_FRAME, throttle: 1 });
         sim.placeBall(0, -9.5, 0, sim.diameterCm);
@@ -294,8 +294,10 @@ describe('a lumpy ball', () => {
       }
       return count;
     };
-    expect(collected(false)).toBe(20);
-    expect(collected(true)).toBe(0);
+    expect(collected(0)).toBe(20);
+    expect(collected(2)).toBe(0);
+    // The ball never climbs a wall, also not a low one.
+    expect(collected(0.2)).toBe(0);
   });
 
   it('rolls off a steep lump and not up on it', () => {
