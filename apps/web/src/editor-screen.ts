@@ -734,7 +734,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
           const select = h(
             'select',
             { class: 'mod-input', onchange: () => edit(() => (level.musicTrackId = select.value || undefined)) },
-            h('option', { value: '' }, 'Keep what is playing'),
+            h('option', { value: '' }, 'Title track'),
             ...game.music.getPlaylist().filter((t) => t.source !== 'local').map((t) => h('option', { value: t.id }, t.title)),
           );
           select.value = level.musicTrackId ?? '';

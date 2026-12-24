@@ -12,7 +12,7 @@
     "collider": "box"
   },
   "sounds": {
-    "pickup": "pickup_ceramic",
+    "pickup": "pickup_stone",
     "bump": "bump_ceramic",
     "drop": "drop_ceramic",
     "sfxCategory": "ceramic"

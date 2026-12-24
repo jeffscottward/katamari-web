@@ -1,6 +1,6 @@
 # Bundlebop
 
-A rolling-ball game for the browser, made of parts anyone can replace. Every object, level, character, ball, texture set and music track is
+A rolling-ball game for the browser, made of parts anyone can replace. Every object, level, character, ball and texture set is
 a data file in this repository. Play it at **[katamari.jeffscott.world](https://katamari.jeffscott.world)** on a phone, tablet or computer.
 
 ![Anyone adds a folder; checks and a review; one public repository; all modules are in the game](./docs/assets/modules-before-after.png)
@@ -13,6 +13,7 @@ a data file in this repository. Play it at **[katamari.jeffscott.world](https://
 | make a level | [docs/make-levels.md](./docs/make-levels.md) |
 | match the look of the game | [docs/art-bible.md](./docs/art-bible.md) |
 | understand or change the code | [docs/architecture.md](./docs/architecture.md) |
+| know how it sounds, and why | [docs/design/sound.md](./docs/design/sound.md) |
 | see what may come next | [docs/v2-roadmap.md](./docs/v2-roadmap.md) |
 
 ## What is in the game
@@ -30,7 +31,7 @@ Content packs. A new folder in `packs/` is in the game without any other change.
 
 | Folder | What it is |
 |---|---|
-| [`packages/pack-bundlebop`](./packages/pack-bundlebop) | the first three chapters (city, park, kids room), the Mending Crew, the quilt ball, 301 objects, 45 people, 101 scenery models, three music tracks |
+| [`packages/pack-bundlebop`](./packages/pack-bundlebop) | the first three chapters (city, park, kids room), the Mending Crew, the quilt ball, 301 objects, 45 people, 101 scenery models |
 | [`packages/pack-starter`](./packages/pack-starter) | 30 objects, one character, five balls |
 | [`packages/pack-story`](./packages/pack-story) | chapters four to six, 18 objects, three characters |
 | [`packages/level-living-room`](./packages/level-living-room) | the free-roll level |
@@ -75,6 +76,6 @@ For maintainers: merge to `main`, wait until CI is green on that commit, then `p
 
 ## License
 
-Code is under the [MIT license](./LICENSE). The content packs in this repository are CC0-1.0 unless their `pack.json` names another license; each pack has a `CREDITS.md`. All models, levels, sounds and music are original work, and the photos of the
-realistic style are CC0 textures from [ambientCG](https://ambientcg.com). Bundlebop is an original game with its own name, cast,
-objects, levels and music; see the [art bible](./docs/art-bible.md). It is not connected to any other game or company.
+Code is under the [MIT license](./LICENSE). The content packs in this repository are CC0-1.0 unless their `pack.json` names another license; each pack has a `CREDITS.md`. All models, levels and sounds are original work. The music is by
+Kevin MacLeod under CC BY 4.0 ([credits](./apps/web/src/music/CREDITS.md)), and the photos of the realistic style are CC0 textures from [ambientCG](https://ambientcg.com). Bundlebop is an original game with its own name, cast,
+objects and levels; see the [art bible](./docs/art-bible.md). It is not connected to any other game or company.

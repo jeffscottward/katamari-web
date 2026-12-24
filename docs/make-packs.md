@@ -75,7 +75,8 @@ The exact rules are JSON Schema files in [`packages/schema/schemas/v1`](../packa
 ```
 
 - `sizeCm` decides when it can be picked up: the ball must be about 1.3 times as wide.
-- `sfxCategory` (`metal`, `wood`, `plastic`, `ceramic`, `soft`, `organic`, `glass`, `electronic`) sets the sound and the photo texture in the realistic style.
+- `sfxCategory` (`metal`, `wood`, `plastic`, `ceramic`, `soft`, `organic`, `glass`, `electronic`) sets the photo texture in the realistic style, and the sound of an item without one of its own.
+- `pickup` is `pickup_` and one of the item sounds of the game, for example `pickup_cow`, `pickup_horn` or `pickup_food`. The list is in [sound.md](./design/sound.md#item-sounds).
 - `powerUp` makes it a power-up: `{ "kind": "turbo", "durationSec": 7 }`. The kinds are `magnet`, `turbo` and `size-surge`. An optional `strength` from 0.5 to 2 makes the effect weaker or stronger.
 - `easterEgg` makes it a hidden relic: `{ "nod": "what it refers to" }` plus the tag `easter-egg`.
 
@@ -100,7 +101,7 @@ size of one tile in metres. `tint` 0 shows the image as it is; 1 colors it with 
 ### Music
 
 Notes as MIDI numbers, 0 for a rest: `bpm`, `stepDiv` (steps per beat), `lead`, `bass`, and one chord for every four steps in `chords`. The game's synth plays it in a loop.
-Audio files are not supported yet. See [`calliope-caper.json`](../packs/carnival/music/calliope-caper.json).
+Audio files in packs are not supported yet. See [`calliope-caper.json`](../packs/carnival/music/calliope-caper.json).
 
 ### Level
 

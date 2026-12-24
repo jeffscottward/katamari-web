@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-/** Generates every data file of the Bundlebop pack. All models, levels, characters and tunes are original (CC0-1.0). */
+/** Generates every data file of the Bundlebop pack. All models, levels and characters are original (CC0-1.0). */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MeshBuilder, buildRiggedCharacterGltf } from '../../../scripts/lib/gltf-builder.mjs';
+import { pickupSound } from '../../../scripts/lib/item-sounds.mjs';
 // Built by `pnpm --filter @jeffscottward/katamari-schema build`.
 import { expandPattern } from '../../schema/dist/layout.js';
 import { PARK } from './models/park-objects.mjs';
@@ -24,7 +25,7 @@ const BASE = { license: 'CC0-1.0', author: 'Bundlebop contributors' };
 const OAT = '#f0dfbf', DUSK = '#7f9fd1', TOMATO = '#e8553d', GOLD = '#f4b32e';
 const TEAL = '#1f9e96', PLUM = '#7a4b8f', CREAM = '#fff4dc', INK = '#2b2a3d', PINK = '#f58fb0', WOOD = '#b9824f', LEAF = '#5fae57';
 
-const entries = { objects: [], levels: [], characters: [], ballSkins: [], music: [] };
+const entries = { objects: [], levels: [], characters: [], ballSkins: [] };
 const written = new Set();
 const write = (rel, data, pretty = true) => {
   const file = path.join(ROOT, rel);
@@ -107,7 +108,7 @@ const addObject = (kind, budget, light = true) => ([id, name, sizeCm, points, sf
     weightGrams: Math.max(1, Math.round(sizeCm ** 2.4 / 6)), points,
     ...(light ? { volumeFactor: Number(Math.max(0.05, Math.min(0.85, fill * weight)).toFixed(3)) } : {}),
     model: { gltf, scale: 1, collider: 'box', colliderExtents: extents },
-    sounds: { pickup: `pickup_${sfx}`, bump: `bump_${sfx}`, drop: `drop_${sfx}`, sfxCategory: sfx },
+    sounds: { pickup: pickupSound(id, kind, sfx), bump: `bump_${sfx}`, drop: `drop_${sfx}`, sfxCategory: sfx },
     tags: [kind, ...(flees ? ['flees'] : [])], ...BASE,
   });
   entries.objects.push(`objects/${id}.json`);
@@ -184,23 +185,7 @@ write('models/quilt-ball.gltf', ball.toGltf('quilt_ball', 2, true, GENERATOR), f
 write('ball-skins/quilt-ball.json', { schemaVersion: '1.0.0', id: 'bundlebop:quilt-ball', name: 'Quilt Bundle', shape: 'custom', primaryColor: CREAM, accentColor: TOMATO, model: { gltf: 'models/quilt-ball.gltf' }, ...BASE });
 entries.ballSkins.push('ball-skins/quilt-ball.json');
 
-// === Tunes, composed as chord walks from a seed ===
 const rng = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
-const tune = (id, title, bpm, seed, leadWave, chords) => {
-  const rand = rng(seed);
-  const lead = [], bass = [];
-  chords.forEach((c) => {
-    for (let s = 0; s < 4; s++) {
-      lead.push(s === 0 || rand() < 0.62 ? c[Math.floor(rand() * 3)] + 12 + (rand() < 0.2 ? 2 : 0) : 0);
-      bass.push(s === 0 ? c[0] - 12 : s === 2 ? c[2] - 12 : 0);
-    }
-  });
-  write(`music/${id}.json`, { schemaVersion: '1.0.0', id: `bundlebop:${id}`, title, artist: 'Bundlebop workshop synth', bpm, stepDiv: 2, leadWave, bassWave: 'triangle', lead, bass, chords, ...BASE });
-  entries.music.push(`music/${id}.json`);
-};
-tune('buttonhook-bustle', 'Buttonhook Bustle', 132, 11, 'square', [[62, 66, 69], [67, 71, 74], [64, 67, 71], [57, 61, 64], [62, 66, 69], [59, 62, 66], [67, 71, 74], [57, 61, 64]]);
-tune('gingham-hill', 'Gingham Hill', 108, 29, 'triangle', [[65, 69, 72], [62, 65, 69], [58, 62, 65], [60, 64, 67], [65, 69, 72], [57, 60, 64], [58, 62, 65], [60, 64, 67]]);
-tune('under-the-blanket', 'Under the Blanket', 120, 47, 'sine', [[60, 64, 67], [57, 60, 64], [62, 65, 69], [67, 71, 74], [64, 67, 71], [57, 60, 64], [65, 69, 72], [67, 71, 74]]);
 
 // === Levels ===
 const r2 = (n) => Number(n.toFixed(2));
@@ -233,7 +218,7 @@ function authored({ stage, zones, route, patterns, surfaces, scenery, ground, li
     schemaVersion: '1.0.0', id: `bundlebop:${stage.id}`, name: stage.name, description: stage.description, startDiameterCm: stage.start, targetDiameterCm: stage.target, timeLimitSec: stage.time, ...(stage.growth ? { growth: stage.growth } : {}),
     playerSpawn: stage.spawn, bounds: { ...bounds, wallHeight: 6 }, skyColor: stage.sky, lighting: stage.lighting,
     surfaces: [floor, ...surfaces], zones, route, scenery, ground, lines, placements, objectives: [{ kind: 'diameterCm', targetValue: stage.target, label: `Roll a ${stage.target} cm bundle` }],
-    story: { chapter: stage.order, order: stage.order, musicTrackId: `bundlebop:${stage.music}`, briefing: stage.briefing, successLine: 'Good bundle. The workshop can work with this.', retryLine: 'Loose stitching. Roll it again.' },
+    story: { chapter: stage.order, order: stage.order, musicTrackId: stage.music, briefing: stage.briefing, successLine: 'Good bundle. The workshop can work with this.', retryLine: 'Loose stitching. Roll it again.' },
     packDependencies: [], tags: ['bundlebop'], ...BASE,
   }, false);
   // The tests compute the patterns again from this file.
@@ -245,13 +230,13 @@ authored(buttonhookCity);
 authored(picnicPark);
 authored(pillowfortRoom);
 
-write('pack.json', { schemaVersion: '1.0.0', id: 'bundlebop', name: 'Bundlebop', version: '0.9.0', packType: 'mixed', description: `The Mending Crew, the Quilt Bundle, ${entries.objects.length} low-poly objects, three levels and three tunes.`, entries, ...BASE, creditsFile: 'CREDITS.md' });
+write('pack.json', { schemaVersion: '1.0.0', id: 'bundlebop', name: 'Bundlebop', version: '0.9.0', packType: 'mixed', description: `The Mending Crew, the Quilt Bundle, ${entries.objects.length} low-poly objects, and three levels.`, entries, ...BASE, creditsFile: 'CREDITS.md' });
 
 // Files of things that no longer exist
 for (const folder of ['models', 'objects', 'levels', 'layouts']) for (const f of fs.readdirSync(path.join(ROOT, folder))) if (!written.has(`${folder}/${f}`)) fs.rmSync(path.join(ROOT, folder, f));
 
 // === src/index.ts and the bundled models ===
-const TYPES = { objects: 'KatamariObjectDef', levels: 'KatamariLevelDef', characters: 'KatamariCharacterDef', ballSkins: 'KatamariBallSkinDef', music: 'KatamariMusicDef' };
+const TYPES = { objects: 'KatamariObjectDef', levels: 'KatamariLevelDef', characters: 'KatamariCharacterDef', ballSkins: 'KatamariBallSkinDef' };
 const models = Object.fromEntries(fs.readdirSync(path.join(ROOT, 'models')).sort().map((f) => [`models/${f}`, JSON.parse(fs.readFileSync(path.join(ROOT, 'models', f), 'utf8'))]));
 write('src/gltf-assets.json', models, false);
 const imports = [], lists = [];
@@ -274,11 +259,10 @@ export const BUNDLEBOP_PACK = {
   levels,
   characters,
   ballSkins,
-  music,
   gltfAssets: gltfAssets as unknown as Record<string, Record<string, unknown>>,
 };
 `);
-fs.writeFileSync(path.join(ROOT, 'CREDITS.md'), '# Credits\n\nAll models, characters, levels and tunes in this pack are original work, released under CC0-1.0.\nThey are generated by `scripts/generate-pack.mjs`.\n');
+fs.writeFileSync(path.join(ROOT, 'CREDITS.md'), '# Credits\n\nAll models, characters and levels in this pack are original work, released under CC0-1.0.\nThey are generated by `scripts/generate-pack.mjs`.\n');
 fs.writeFileSync(path.join(ROOT, 'src/meta.ts'), `// Generated by scripts/generate-pack.mjs. Do not edit.
 /** Character IDs without models, for the score server. */
 export const BUNDLEBOP_CHARACTER_IDS: readonly string[] = ${JSON.stringify(CREW.map(([id]) => `bundlebop:${id}`))};

@@ -13,7 +13,6 @@ import {
   CharacterAnimator,
   ContentRegistry,
   KatamariSimulation,
-  MusicPlayer,
   SoundEngine,
   projectWorldToRadar,
 } from '../src/index.js';
@@ -278,7 +277,7 @@ describe('Katamari Web Phase 2 — Story Packs, Power-Ups, Exploration, Easter E
     expect(sim.getResultsSummary().easterEggsFound).toEqual([]);
   });
 
-  it('animates hierarchical stiff/articulated rigs + fallback and manages MusicPlayer pause & local tracks safely', () => {
+  it('animates hierarchical stiff/articulated rigs + fallback', () => {
     const reg = makeRegistry();
     const sim = new KatamariSimulation(STORY_LEVELS[0]!, reg);
     const animator = new CharacterAnimator();
@@ -333,18 +332,5 @@ describe('Katamari Web Phase 2 — Story Packs, Power-Ups, Exploration, Easter E
     animator.bind(simpleMesh, 'articulated');
     expect(animator.hasHierarchicalRig()).toBe(false);
     animator.update(pivot, movingSnap, 0.25);
-
-    // MusicPlayer desired playback state vs pause overlay + track cycling
-    const sound = new SoundEngine();
-    const music = new MusicPlayer(sound);
-    expect(music.getPlaylist().length).toBe(4);
-    music.setPlaying(true);
-    expect(music.isPlaybackDesired()).toBe(true);
-    music.setPausedForOverlay(true);
-    expect(music.isPlaying()).toBe(false);
-    expect(music.isPlaybackDesired()).toBe(true);
-    const next = music.nextTrack();
-    expect(next.id).toBe('clover-waltz');
-    music.dispose();
   });
 });

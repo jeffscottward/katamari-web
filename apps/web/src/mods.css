@@ -616,3 +616,11 @@ a.icon-btn {
   align-items: center;
   text-decoration: none;
 }
+
+.credits-content ul {
+  padding-left: 16px;
+}
+
+.credits-content a {
+  color: inherit;
+}

@@ -64,7 +64,8 @@ also during a mission.
 
 ## Music
 
-**Options** has the playlist and plays your own audio files. Your files stay on your device.
+**Options** has the playlist. With **Add my own music** you play your own audio files: they stay on this device, are never uploaded, and play first on your
+next visit too. **Clear Local** forgets them. Who made the music of the game is under **Credits**.
 
 ## What is saved, and where
 

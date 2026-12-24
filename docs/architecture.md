@@ -24,6 +24,7 @@ An arrow means "is used by". `schema` depends on nothing at run time. `mods` and
 ## Rules that hold everywhere
 
 1. **Content is data.** A new object, level, character, skin, texture set or track needs no engine change. No pack content is ever run as code.
+   The recorded music is the one exception: packs hold no audio files yet, so its list is `apps/web/src/soundtrack.ts`.
 2. **One gate.** `validatePackFiles` in `schema` decides what a pack may contain. The build, `pnpm validate:packs`, the start of the game and the button for pack files all call it.
 3. **The simulation is alone.** `KatamariSimulation` runs at fixed 1/60 s steps without a screen. It takes a level, a registry and input, and does not know the
    character, the ball skin or the visual style.
@@ -40,7 +41,7 @@ An arrow means "is used by". `schema` depends on nothing at run time. `mods` and
 | rolling, growth, power-ups | `packages/engine/src/sim/simulation.ts` |
 | camera | `packages/engine/src/render/camera.ts` |
 | looks of balls, characters, textures | `packages/engine/src/render/{ball-skin,character-style,surface-style}.ts` |
-| sounds and music | `packages/engine/src/audio/` |
+| sounds and music | `packages/engine/src/audio/`; the tracks: `apps/web/src/soundtrack.ts` ([design](./design/sound.md)) |
 | controls | `packages/controls/src/controls.ts` |
 | rooms and transports | `packages/net/src/transport.ts`, `apps/web/worker/room-do.ts` |
 | score checks | `packages/net/src/anti-cheat.ts` |

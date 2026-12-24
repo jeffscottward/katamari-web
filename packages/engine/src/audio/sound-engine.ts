@@ -1,5 +1,7 @@
-import type { PowerUpKind, SfxCategory } from '@jeffscottward/katamari-schema';
+import type { PowerUpKind } from '@jeffscottward/katamari-schema';
 import type { SimulationEvent } from '../sim/simulation.js';
+import { itemSoundFor, playPickupSounds } from './item-sounds.js';
+import { PickupMix } from './pickup-mix.js';
 
 export type UiSfxKind = 'click' | 'confirm' | 'pause' | 'back';
 
@@ -29,12 +31,12 @@ export class SoundEngine {
   private muted = false;
   private sfxVolume = 0.85;
   private musicVolume = 0.55;
-  private comboStep = 0;
-  private lastPickupTime = 0;
+  private readonly pickups = new PickupMix();
   private lastChargeTickSec = 0;
   private readonly audioLog: string[] = [];
 
-  constructor() {
+  /** `pickupNameOf` gives the `sounds.pickup` of an object. */
+  constructor(private readonly pickupNameOf: (objectId: string) => string | undefined = () => undefined) {
     this.loadPersistedSettings();
   }
 
@@ -94,8 +96,7 @@ export class SoundEngine {
   }
 
   resetMissionState(): void {
-    this.comboStep = 0;
-    this.lastPickupTime = 0;
+    this.pickups.reset();
     this.lastChargeTickSec = 0;
   }
 
@@ -254,9 +255,12 @@ export class SoundEngine {
     for (const ev of events) {
       switch (ev.type) {
         case 'pickup': {
-          const cat = (ev.sfxCategory ?? 'plastic') as SfxCategory;
-          this.recordEvent(`pickup:${cat}`);
-          if (this.canSynthesize()) this.playPickup(ev.sizeCm ?? 5, cat);
+          const sound = itemSoundFor(this.pickupNameOf(ev.objectId ?? ''), ev.sfxCategory);
+          this.recordEvent(`pickup:${sound}`);
+          if (this.canSynthesize() && this.ctx && this.sfxGain) {
+            const now = this.ctx.currentTime;
+            playPickupSounds(this.ctx, this.sfxGain, now, sound, this.pickups.plan(now, ev.sizeCm ?? 5, sound));
+          }
           break;
         }
         case 'bump':
@@ -332,47 +336,6 @@ export class SoundEngine {
     gain.connect(this.sfxGain);
     osc.start(now);
     osc.stop(now + lengthSec + 0.02);
-  }
-
-  private playPickup(sizeCm: number, category: SfxCategory): void {
-    if (!this.ctx || !this.sfxGain) return;
-    const now = this.ctx.currentTime;
-    if (now - this.lastPickupTime < 1.1) {
-      this.comboStep = (this.comboStep + 1) % 8;
-    } else {
-      this.comboStep = 0;
-    }
-    this.lastPickupTime = now;
-
-    const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
-    const sizeShift = Math.max(0.55, Math.min(1.2, 1.15 - Math.log10(Math.max(sizeCm, 2)) * 0.28));
-    const freq = (pentatonic[this.comboStep] ?? 659.25) * sizeShift;
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    const waveByCat: Record<SfxCategory, OscillatorType> = {
-      metal: 'sine',
-      glass: 'sine',
-      ceramic: 'triangle',
-      electronic: 'square',
-      wood: 'triangle',
-      plastic: 'triangle',
-      soft: 'sine',
-      organic: 'triangle',
-    };
-    osc.type = waveByCat[category] ?? 'triangle';
-    const pitchMult = category === 'metal' || category === 'glass' ? 1.35 : category === 'wood' ? 0.82 : 1.0;
-    osc.frequency.setValueAtTime(freq * 0.85 * pitchMult, now);
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.2 * pitchMult, now + 0.085);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(category === 'electronic' ? 0.09 : 0.14, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-
-    osc.connect(gain);
-    gain.connect(this.sfxGain);
-    osc.start(now);
-    osc.stop(now + 0.15);
   }
 
   private playBump(intensity: number): void {

@@ -179,13 +179,14 @@ it('surfaceTopAt gives the height the simulation uses', () => {
 });
 
 it('pack music joins the playlist and leaves with its pack', () => {
-  const player = new MusicPlayer(new SoundEngine());
+  const own = { id: 'own', title: 'Own', artist: 'A', url: '/own.mp3', license: 'CC0-1.0', licenseUrl: '', sourceUrl: '' };
+  const player = new MusicPlayer(new SoundEngine(), { recorded: [own] });
   const song: KatamariMusicDef = { schemaVersion: '1.0.0', id: 'x:song', title: 'Song', artist: 'A', bpm: 100, stepDiv: 2, leadWave: 'sine', bassWave: 'sine', lead: [60], bass: [0], chords: [[60]], license: 'CC0-1.0', author: 'A' };
   player.setPackTracks([song]);
   player.selectTrack('x:song');
   expect(player.getCurrentTrack()).toMatchObject({ title: 'Song', source: 'pack' });
   player.setPackTracks([]);
-  expect(player.getCurrentTrack().source).toBe('procedural');
+  expect(player.getCurrentTrack()?.source).toBe('recorded');
   expect(player.getPlaylist().some((t) => t.id === 'x:song')).toBe(false);
 });
 

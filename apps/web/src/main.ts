@@ -32,6 +32,7 @@ import { REALISTIC_PACK } from './realistic-pack.js';
 import type { LibraryScreen, MoveDirection } from './library-screen.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
 import { bindDualTouchControls } from './touch-ui.js';
+import { SOUNDTRACK } from './soundtrack.js';
 import { VfxOverlay } from './vfx-overlay.js';
 
 declare const __APP_VERSION__: string;
@@ -766,7 +767,11 @@ async function bootstrap(): Promise<void> {
     initialMode: 'attract',
     onStateChange: updateHud,
     onUiActions: handleUiActions,
-    onAudioNotice: (msg) => showToast(msg, 'knockoff'),
+    soundtrack: SOUNDTRACK,
+    onAudioNotice: (msg) => {
+      showToast(msg, 'knockoff');
+      refreshAudioUi(); // The file may have left the playlist
+    },
   });
 
   const pickupCard = new PickupCard(game, {
@@ -1456,11 +1461,12 @@ async function bootstrap(): Promise<void> {
   const renderCredits = () => {
     const packs = game.registry.getPacks();
     const chars = game.registry.getAllCharacters();
-    const tracks = game.music.getPlaylist().filter((t) => t.source !== 'local');
+    const tracks = game.music.getRecordedTracks();
+    const packTracks = game.music.getPlaylist().filter((t) => t.source === 'pack');
     creditsContentEl.innerHTML = `
       <div>
         <h4>IP &amp; Originality Guarantee</h4>
-        <p>Original low-poly GLTF 2.0 models, hierarchical rigs, story cast (Selvedge &amp; the Mending Crew), levels, procedural SFX, and Web Audio music tracks under <strong>CC0-1.0 Universal</strong>. The photos of the realistic style are CC0 textures from <strong>ambientCG.com</strong>. No assets of other games.</p>
+        <p>Original low-poly GLTF 2.0 models, hierarchical rigs, story cast (Selvedge &amp; the Mending Crew), levels and sound effects under <strong>CC0-1.0 Universal</strong>. The music is by other artists, named below. The photos of the realistic style are CC0 textures from <strong>ambientCG.com</strong>. No assets of other games.</p>
         <p>Packs you install name their own license and author in the gallery.</p>
       </div>
       <div>
@@ -1472,8 +1478,17 @@ async function bootstrap(): Promise<void> {
         <p>${chars.map((c) => `${escapeHtml(c.name)} (${escapeHtml(c.rigStyle)}, ${escapeHtml(c.license)})`).join(' · ')}</p>
       </div>
       <div>
-        <h4>Original CC0 Synth Music Playlist (${tracks.length})</h4>
-        <p>${tracks.map((t) => `${escapeHtml(t.title)} (${t.bpm ?? 120} BPM, ${escapeHtml(t.license)})`).join(' · ')}</p>
+        <h4>Music (${tracks.length + packTracks.length})</h4>
+        <ul data-testid="music-credits">
+          ${tracks
+            .map(
+              (t) =>
+                `<li>&ldquo;<a href="${escapeHtml(t.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(t.title)}</a>&rdquo; ${escapeHtml(t.artist)}, <a href="${escapeHtml(t.licenseUrl)}" target="_blank" rel="noopener">${escapeHtml(t.license)}</a></li>`,
+            )
+            .join('')}
+          ${packTracks.map((t) => `<li>&ldquo;${escapeHtml(t.title)}&rdquo; ${escapeHtml(t.artist)}, ${escapeHtml(t.license)}</li>`).join('')}
+        </ul>
+        <p>Loudness and file size were changed, and long tracks were shortened.</p>
       </div>
     `;
   };
@@ -1495,7 +1510,7 @@ async function bootstrap(): Promise<void> {
     const options = tracks.map((t) => {
       const opt = document.createElement('option');
       opt.value = t.id;
-      opt.selected = t.id === cur.id;
+      opt.selected = t.id === cur?.id;
       opt.textContent = `${t.source === 'local' ? '🎵 ' : ''}${t.title}`;
       return opt;
     });
@@ -1601,7 +1616,6 @@ async function bootstrap(): Promise<void> {
   muteBtn.addEventListener('click', () => {
     const nextMuted = !game.sound.isMuted();
     game.sound.setMuted(nextMuted);
-    game.music.syncMixerVolume();
     refreshAudioUi();
   });
   resetBtn.addEventListener('click', () => {
@@ -1854,7 +1868,6 @@ async function bootstrap(): Promise<void> {
 
   optMuteBtn.addEventListener('click', () => {
     game.sound.setMuted(!game.sound.isMuted());
-    game.music.syncMixerVolume();
     refreshAudioUi();
   });
   optSfxSlider.addEventListener('input', () => {
@@ -1863,7 +1876,6 @@ async function bootstrap(): Promise<void> {
   });
   optMusicSlider.addEventListener('input', () => {
     game.sound.setMusicVolume(Number(optMusicSlider.value) / 100);
-    game.music.syncMixerVolume();
     refreshAudioUi();
   });
   mustEl('btn-music-prev').addEventListener('click', () => {
@@ -1892,7 +1904,7 @@ async function bootstrap(): Promise<void> {
     const added = game.music.addLocalFiles(localMusicInput.files);
     refreshAudioUi();
     if (added.length > 0) {
-      showToast(`Loaded ${added.length} local track${added.length > 1 ? 's' : ''} (on-device only)`, 'goal');
+      showToast(added.length > 1 ? `Your ${added.length} tracks are kept on this device` : 'Your track is kept on this device', 'goal');
     }
     localMusicInput.value = '';
   });

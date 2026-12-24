@@ -17,7 +17,7 @@
     ]
   },
   "sounds": {
-    "pickup": "pickup_ceramic",
+    "pickup": "pickup_plant",
     "bump": "bump_ceramic",
     "drop": "drop_ceramic",
     "sfxCategory": "ceramic"
