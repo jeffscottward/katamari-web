@@ -18,7 +18,7 @@
     ]
   },
   "sounds": {
-    "pickup": "pickup_electronic",
+    "pickup": "pickup_chime",
     "bump": "bump_electronic",
     "drop": "drop_electronic",
     "sfxCategory": "electronic"

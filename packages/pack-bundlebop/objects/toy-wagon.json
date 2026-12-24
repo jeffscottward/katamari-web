@@ -18,7 +18,7 @@
     ]
   },
   "sounds": {
-    "pickup": "pickup_wood",
+    "pickup": "pickup_whistle",
     "bump": "bump_wood",
     "drop": "drop_wood",
     "sfxCategory": "wood"

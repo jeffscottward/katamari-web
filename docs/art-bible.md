@@ -1,6 +1,6 @@
 # Bundlebop art bible
 
-Bundlebop is an original game. Its name, cast, objects, levels, music and sounds are our own.
+Bundlebop is an original game. Its name, cast, objects, levels and sounds are our own; the music is licensed ([sound.md](./design/sound.md)).
 The only idea it shares with other rolling games is the mechanic: roll a ball, and smaller things stick to it.
 
 ## Studying other games

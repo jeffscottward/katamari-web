@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MeshBuilder, buildRiggedCharacterGltf } from './lib/gltf-builder.mjs';
+import { pickupSound } from './lib/item-sounds.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../packs/carnival');
 const GENERATOR = '@jeffscottward/katamari-pack-carnival generator';
@@ -95,7 +96,7 @@ for (const [id, name, sizeCm, weightGrams, points, sfx, tags, build] of OBJECTS)
     weightGrams,
     points,
     model: { gltf, scale: 1, collider: 'box' },
-    sounds: { pickup: `pickup_${sfx}`, bump: `bump_${sfx}`, drop: `drop_${sfx}`, sfxCategory: sfx },
+    sounds: { pickup: pickupSound(id, 'carnival', sfx), bump: `bump_${sfx}`, drop: `drop_${sfx}`, sfxCategory: sfx },
     tags,
     ...BASE,
   });
@@ -239,7 +240,7 @@ write('levels/midway.json', {
     at('striped-tent', -11.6, 11.2, 0, 0.1),
   ],
   objectives: [{ kind: 'diameterCm', targetValue: 110, label: 'Roll up a 110 cm bundle' }],
-  musicTrackId: 'carnival:calliope-caper',
+  musicTrackId: 'onion-capers',
   packDependencies: [],
   tags: ['carnival', 'outdoor', 'night'],
   ...BASE,

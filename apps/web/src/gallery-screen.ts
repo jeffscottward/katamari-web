@@ -355,7 +355,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
     music: () => [
       grid(
         game.music.getPlaylist().map((t) => {
-          const current = game.music.isPlaying() && game.music.getCurrentTrack().id === t.id;
+          const current = game.music.isPlaying() && game.music.getCurrentTrack()?.id === t.id;
           return card({
             id: t.id,
             title: t.title,

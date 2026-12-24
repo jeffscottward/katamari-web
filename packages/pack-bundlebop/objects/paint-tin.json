@@ -17,7 +17,7 @@
     ]
   },
   "sounds": {
-    "pickup": "pickup_metal",
+    "pickup": "pickup_drum",
     "bump": "bump_metal",
     "drop": "drop_metal",
     "sfxCategory": "metal"

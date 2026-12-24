@@ -4,7 +4,7 @@
   "name": "Bundlebop",
   "version": "0.9.0",
   "packType": "mixed",
-  "description": "The Mending Crew, the Quilt Bundle, 301 low-poly objects, three levels and three tunes.",
+  "description": "The Mending Crew, the Quilt Bundle, 301 low-poly objects, and three levels.",
   "entries": {
     "objects": [
       "objects/button.json",
@@ -322,11 +322,6 @@
     ],
     "ballSkins": [
       "ball-skins/quilt-ball.json"
-    ],
-    "music": [
-      "music/buttonhook-bustle.json",
-      "music/gingham-hill.json",
-      "music/under-the-blanket.json"
     ]
   },
   "license": "CC0-1.0",

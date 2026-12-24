@@ -24,7 +24,7 @@ Not built yet. Ordered by how much a player would notice, with the reason it was
 12. **Send a level in from the game.** A button that opens the pull request, so nobody needs Git. Needs a GitHub sign-in and a small server part.
 13. **Ratings and featured packs.** Today a review before the merge decides what goes in.
 14. **Load module packs when they are first used.** Today all load at every start. That is 70 KB now; it matters when there are many (above about 3 MB).
-15. **Audio files in packs**, with size limits and a license field, and sound sets for objects.
+15. **Audio files in packs**, with size limits and a license field, and new item sounds from packs.
 
 ## Looks and speed
 

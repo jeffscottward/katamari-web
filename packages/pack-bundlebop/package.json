@@ -2,7 +2,7 @@
   "name": "@jeffscottward/bundlebop-pack",
   "version": "0.9.0",
   "type": "module",
-  "description": "Bundlebop: original crew, ball, objects, movers, three dense levels and three tunes (CC0-1.0)",
+  "description": "Bundlebop: original crew, ball, objects, movers and three dense levels (CC0-1.0)",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

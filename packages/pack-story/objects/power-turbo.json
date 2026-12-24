@@ -12,7 +12,7 @@
     "collider": "box"
   },
   "sounds": {
-    "pickup": "pickup_electronic",
+    "pickup": "pickup_magic",
     "bump": "bump_electronic",
     "drop": "drop_electronic",
     "sfxCategory": "electronic"

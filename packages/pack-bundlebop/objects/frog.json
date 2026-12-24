@@ -18,7 +18,7 @@
     ]
   },
   "sounds": {
-    "pickup": "pickup_organic",
+    "pickup": "pickup_frog",
     "bump": "bump_organic",
     "drop": "drop_organic",
     "sfxCategory": "organic"

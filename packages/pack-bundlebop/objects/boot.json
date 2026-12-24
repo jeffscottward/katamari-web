@@ -17,7 +17,7 @@
     ]
   },
   "sounds": {
-    "pickup": "pickup_soft",
+    "pickup": "pickup_ball",
     "bump": "bump_soft",
     "drop": "drop_soft",
     "sfxCategory": "soft"

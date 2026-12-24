@@ -1,202 +1,167 @@
 import type { KatamariMusicDef } from '@jeffscottward/katamari-schema';
+import { indexedDbTracks, type LocalTrackStore, type StoredTrack } from './local-tracks.js';
 import type { SoundEngine } from './sound-engine.js';
 
 export interface MusicTrackInfo {
   id: string;
   title: string;
   artist: string;
-  source: 'procedural' | 'pack' | 'local';
+  source: 'recorded' | 'pack' | 'local';
   bpm?: number;
   license: string;
 }
 
-interface ProceduralTrackPattern {
-  info: MusicTrackInfo;
-  bpm: number;
-  stepDiv: number; // steps per beat (2 = eighth, 4 = sixteenth)
-  leadWave: OscillatorType;
-  bassWave: OscillatorType;
-  /** MIDI notes (0 = rest) */
-  lead: readonly number[];
-  bass: readonly number[];
-  chords: readonly (readonly number[])[];
+/** A track of the game itself: an audio file, and what its licence asks us to name. */
+export interface RecordedTrack {
+  id: string;
+  title: string;
+  artist: string;
+  url: string;
+  license: string;
+  licenseUrl: string;
+  sourceUrl: string;
 }
 
-interface LocalTrackEntry {
+/** A track of a content pack: note data for the built-in synth. */
+interface NoteTrack extends Pick<KatamariMusicDef, 'bpm' | 'stepDiv' | 'leadWave' | 'bassWave' | 'lead' | 'bass' | 'chords'> {
   info: MusicTrackInfo;
-  blobUrl: string;
 }
+
+interface LocalTrack extends StoredTrack {
+  /** Only until it is saved. After that it is read from the store when it is played: the original may be on a stick that is gone. */
+  file?: Blob;
+}
+
+export interface MusicPlayerOptions {
+  recorded?: readonly RecordedTrack[];
+  /** Where the player's own files are kept. `null` keeps them only until the page closes. */
+  store?: LocalTrackStore | null;
+  onError?: (message: string) => void;
+}
+
+/** Decoding needs the whole file in memory, next to a 3D game, and phones close pages that take too much. */
+const MAX_FILE_BYTES = 150e6;
+
+/** Files are mastered louder than the synth, and the mixer amplifies everything for phone speakers. */
+const FILE_GAIN = 0.45;
 
 function midiToHz(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-/**
- * 4 100% original CC0-1.0 procedural Shibuya/lounge/arcade synth loops.
- * No copyrighted melodies or external audio files are used.
- */
-const PROCEDURAL_TRACKS: readonly ProceduralTrackPattern[] = [
-  {
-    info: {
-      id: 'sunny-tatami',
-      title: 'Sunny Tatami Bounce',
-      artist: 'Bundlebop workshop synth',
-      source: 'procedural',
-      bpm: 124,
-      license: 'CC0-1.0',
-    },
-    bpm: 124,
-    stepDiv: 2,
-    leadWave: 'triangle',
-    bassWave: 'sine',
-    lead: [72, 0, 76, 79, 81, 0, 79, 76, 74, 0, 77, 81, 79, 0, 76, 72],
-    bass: [48, 0, 55, 0, 53, 0, 55, 0, 50, 0, 55, 0, 48, 52, 55, 0],
-    chords: [
-      [60, 64, 67],
-      [65, 69, 72],
-      [62, 65, 69],
-      [67, 71, 74],
-    ],
-  },
-  {
-    info: {
-      id: 'clover-waltz',
-      title: 'Clover Courtyard Waltz',
-      artist: 'Bundlebop workshop synth',
-      source: 'procedural',
-      bpm: 112,
-      license: 'CC0-1.0',
-    },
-    bpm: 112,
-    stepDiv: 2,
-    leadWave: 'sine',
-    bassWave: 'triangle',
-    lead: [74, 78, 81, 0, 79, 78, 76, 79, 83, 0, 81, 76],
-    bass: [50, 0, 57, 57, 0, 57, 45, 0, 52, 52, 0, 55],
-    chords: [
-      [62, 66, 69],
-      [67, 71, 74],
-      [57, 61, 64],
-    ],
-  },
-  {
-    info: {
-      id: 'neon-lantern',
-      title: 'Neon Lantern Funk',
-      artist: 'Bundlebop workshop synth',
-      source: 'procedural',
-      bpm: 128,
-      license: 'CC0-1.0',
-    },
-    bpm: 128,
-    stepDiv: 2,
-    leadWave: 'square',
-    bassWave: 'sawtooth',
-    lead: [69, 0, 72, 76, 0, 79, 76, 72, 74, 0, 76, 79, 81, 0, 79, 76],
-    bass: [45, 45, 0, 48, 50, 0, 52, 0, 43, 43, 0, 47, 48, 0, 52, 55],
-    chords: [
-      [57, 60, 64],
-      [62, 65, 69],
-      [55, 59, 62],
-      [60, 64, 67],
-    ],
-  },
-  {
-    info: {
-      id: 'constellation-parade',
-      title: 'Patchwork Parade',
-      artist: 'Bundlebop workshop synth',
-      source: 'procedural',
-      bpm: 134,
-      license: 'CC0-1.0',
-    },
-    bpm: 134,
-    stepDiv: 2,
-    leadWave: 'triangle',
-    bassWave: 'triangle',
-    lead: [76, 79, 84, 0, 83, 79, 81, 0, 77, 81, 86, 0, 84, 79, 76, 0],
-    bass: [48, 0, 52, 55, 57, 0, 52, 0, 53, 0, 57, 60, 55, 0, 59, 55],
-    chords: [
-      [60, 64, 67],
-      [57, 60, 64],
-      [65, 69, 72],
-      [67, 71, 74],
-    ],
-  },
-];
+/** A moment of silence. iOS lets an element play later on its own only after it has played during a tap. */
+function silentWav(): Blob {
+  const wav = new DataView(new ArrayBuffer(844));
+  const text = (at: number, value: string) => [...value].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF');
+  wav.setUint32(4, 836, true);
+  text(8, 'WAVEfmt ');
+  wav.setUint32(16, 16, true);
+  wav.setUint16(20, 1, true); // PCM
+  wav.setUint16(22, 1, true); // one channel
+  wav.setUint32(24, 8000, true);
+  wav.setUint32(28, 16000, true);
+  wav.setUint16(32, 2, true);
+  wav.setUint16(34, 16, true);
+  text(36, 'data');
+  wav.setUint32(40, 800, true);
+  return new Blob([wav.buffer], { type: 'audio/wav' });
+}
 
 /**
- * Dual-mode music player sharing SoundEngine's single AudioContext:
- * 1) Plays 4 original CC0 procedural Web Audio loops via lookahead scheduling.
- * 2) Plays user-selected local audio files strictly in-browser via URL.createObjectURL
- *    (files never leave the device and are never uploaded or persisted).
+ * Plays one track at a time: a recorded track of the game, a note track of a pack, or a file of the player.
+ * Files go through the mixer of the SoundEngine, so volume and mute work on iOS too, where `audio.volume` does nothing.
+ * They are always played from memory: the web host does not answer range requests, and Safari needs those to play a URL.
  */
 export class MusicPlayer {
   private readonly sound: SoundEngine;
-  private readonly localTracks: LocalTrackEntry[] = [];
-  private packTracks: ProceduralTrackPattern[] = [];
-  private currentTrackId: string = PROCEDURAL_TRACKS[0]!.info.id;
+  private readonly recorded: readonly RecordedTrack[];
+  private readonly store: LocalTrackStore | null;
+  private readonly onError?: (message: string) => void;
+  private packTracks: NoteTrack[] = [];
+  private localTracks: LocalTrack[] = [];
+  private currentTrackId = '';
+  /** The track of the place where the player is, also while something else plays. */
+  private placeTrackId = '';
   private playing = false;
   private pausedForOverlay = false;
+  private pageHidden = false;
 
-  // Procedural lookahead sequencer state
+  // Note tracks
   private schedulerTimer: number | null = null;
   private nextStepTime = 0;
   private stepIndex = 0;
 
-  // Local HTMLAudioElement playback (mutually exclusive with synth)
+  // Recorded and local tracks
   private audioEl: HTMLAudioElement | null = null;
-  private onErrorCb?: (message: string) => void;
-  private onTrackChangeCb?: (track: MusicTrackInfo) => void;
+  private objectUrl = '';
+  /** The track whose sound is in the audio element. */
+  private loadedTrackId = '';
+  private loadingTrackId = '';
+  /** Tracks that failed since the last one that played, so that they are not tried in a circle. */
+  private readonly failedTrackIds = new Set<string>();
 
-  constructor(
-    sound: SoundEngine,
-    opts?: {
-      onError?: (message: string) => void;
-      onTrackChange?: (track: MusicTrackInfo) => void;
-    },
-  ) {
+  private cleared = false;
+
+  /** Resolves when the files the player added before are in the playlist. */
+  readonly ready: Promise<void>;
+  /** Store changes run one after the other, so that a file still being saved cannot come back after "clear". */
+  private storeQueue: Promise<void>;
+
+  constructor(sound: SoundEngine, options: MusicPlayerOptions = {}) {
     this.sound = sound;
-    this.onErrorCb = opts?.onError;
-    this.onTrackChangeCb = opts?.onTrackChange;
+    this.recorded = options.recorded ?? [];
+    this.store = options.store !== undefined ? options.store : typeof indexedDB === 'undefined' ? null : indexedDbTracks;
+    this.onError = options.onError;
+    this.currentTrackId = this.recorded[0]?.id ?? '';
+    this.ready = this.restoreLocalTracks();
+    this.storeQueue = this.ready;
+  }
+
+  /** The player's own files play by default whenever there are some. */
+  private async restoreLocalTracks(): Promise<void> {
+    if (!this.store) return;
+    try {
+      const stored = await this.store.list();
+      if (this.cleared) return;
+      this.localTracks = [...stored, ...this.localTracks];
+    } catch {
+      return; // A private window, or storage is off: the player can still add files for this visit.
+    }
+    if (this.localTracks[0] && this.getCurrentTrack()?.source !== 'local') this.selectTrack(this.localTracks[0].id);
   }
 
   getPlaylist(): MusicTrackInfo[] {
     return [
-      ...this.synthTracks().map((t) => ({ ...t.info })),
-      ...this.localTracks.map((l) => ({ ...l.info })),
+      ...this.recorded.map(({ id, title, artist, license }): MusicTrackInfo => ({ id, title, artist, license, source: 'recorded' })),
+      ...this.packTracks.map((t) => ({ ...t.info })),
+      ...this.localTracks.map(({ id, title }): MusicTrackInfo => ({
+        id,
+        title,
+        artist: 'Your file, on this device',
+        source: 'local',
+        license: 'Your own file',
+      })),
     ];
   }
 
-  getCurrentTrack(): MusicTrackInfo {
-    const local = this.localTracks.find((t) => t.info.id === this.currentTrackId);
-    if (local) return { ...local.info };
-    return { ...this.currentPattern().info };
+  getRecordedTracks(): readonly RecordedTrack[] {
+    return this.recorded;
   }
 
-  private synthTracks(): readonly ProceduralTrackPattern[] {
-    return [...PROCEDURAL_TRACKS, ...this.packTracks];
+  /** `null` only when the game has no music at all. */
+  getCurrentTrack(): MusicTrackInfo | null {
+    const list = this.getPlaylist();
+    return list.find((t) => t.id === this.currentTrackId) ?? list[0] ?? null;
   }
 
-  private currentPattern(): ProceduralTrackPattern {
-    return this.synthTracks().find((t) => t.info.id === this.currentTrackId) ?? PROCEDURAL_TRACKS[0]!;
-  }
-
-  /** Replaces the tracks that come from content packs. A track that is gone stops; the first built-in one follows. */
+  /** Replaces the tracks that come from content packs. When the current one is gone, the music of the place follows. */
   setPackTracks(tracks: readonly KatamariMusicDef[]): void {
     this.packTracks = tracks.map((t) => ({
+      ...t,
       info: { id: t.id, title: t.title, artist: t.artist, source: 'pack', bpm: t.bpm, license: t.license },
-      bpm: t.bpm,
-      stepDiv: t.stepDiv,
-      leadWave: t.leadWave,
-      bassWave: t.bassWave,
-      lead: t.lead,
-      bass: t.bass,
-      chords: t.chords,
     }));
-    if (!this.getPlaylist().some((t) => t.id === this.currentTrackId)) {
-      this.selectTrack(PROCEDURAL_TRACKS[0]!.info.id);
-    }
+    if (!this.getPlaylist().some((t) => t.id === this.currentTrackId)) this.playFor(this.placeTrackId);
   }
 
   isPlaying(): boolean {
@@ -208,183 +173,280 @@ export class MusicPlayer {
     return this.playing;
   }
 
+  /** Adds files of the player, plays the first one, and keeps them on this device for the next visit. */
   addLocalFiles(files: FileList | readonly File[]): MusicTrackInfo[] {
-    const added: MusicTrackInfo[] = [];
-    const list = Array.from(files);
-    for (const file of list) {
-      if (!file) continue;
-      const blobUrl = URL.createObjectURL(file);
-      const id = `local:${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      const cleanName = file.name.replace(/\.[^.]+$/, '') || file.name;
-      const info: MusicTrackInfo = {
-        id,
-        title: cleanName,
-        artist: 'Local File (On Device)',
-        source: 'local',
-        license: 'User Local File',
+    const all = Array.from(files);
+    for (const file of all) {
+      if (file.size > MAX_FILE_BYTES) this.onError?.(`"${file.name}" is larger than ${MAX_FILE_BYTES / 1e6} MB and was left out.`);
+    }
+    const added = all.filter((file) => file.size <= MAX_FILE_BYTES).map((file, i): LocalTrack => {
+      const title = file.name.replace(/\.[^.]+$/, '') || file.name;
+      const known = this.localTracks.find((t) => t.title === title && t.bytes === file.size);
+      if (known) {
+        if (known.file) {
+          // It could not be saved yet, and the first copy may be on a stick that is gone.
+          known.file = file;
+          this.saveLocalTrack(known, file);
+        }
+        return known;
+      }
+      const now = Date.now();
+      const track: LocalTrack = {
+        id: `local:${now}_${i}_${Math.random().toString(36).slice(2, 7)}`,
+        title,
+        type: file.type,
+        bytes: file.size,
+        addedAt: now + i / 1000,
+        file,
       };
-      this.localTracks.push({ info, blobUrl });
-      added.push({ ...info });
-    }
-    if (added.length > 0 && added[0]) {
-      this.selectTrack(added[0].id, true);
-    }
-    return added;
+      this.localTracks.push(track);
+      this.saveLocalTrack(track, file);
+      return track;
+    });
+    if (added[0]) this.selectTrack(added[0].id, true);
+    const ids = new Set(added.map((t) => t.id));
+    return this.getPlaylist().filter((t) => ids.has(t.id));
   }
 
-  removeLocalTrack(trackId: string): void {
-    const idx = this.localTracks.findIndex((t) => t.info.id === trackId);
-    if (idx < 0) return;
-    const [removed] = this.localTracks.splice(idx, 1);
-    if (this.currentTrackId === trackId) {
-      this.stopLocalAudioElement();
-      this.currentTrackId = PROCEDURAL_TRACKS[0]!.info.id;
-      this.onTrackChangeCb?.(this.getCurrentTrack());
-      if (this.playing && !this.pausedForOverlay) {
-        this.startCurrentSource();
+  private saveLocalTrack(track: LocalTrack, file: File): void {
+    const { id, title, type, bytes, addedAt } = track;
+    this.changeStore(
+      async (store) => {
+        await store.save({ id, title, type, bytes, addedAt }, file);
+        track.file = undefined;
+      },
+      `"${title}" plays now, but this browser could not keep it for your next visit.`,
+    );
+  }
+
+  private changeStore(change: (store: LocalTrackStore) => Promise<void>, failure: string): void {
+    const { store } = this;
+    this.storeQueue = this.storeQueue.then(async () => {
+      try {
+        if (!store) throw new Error('no storage');
+        await change(store);
+      } catch {
+        this.onError?.(failure);
       }
-    }
-    if (removed) {
-      URL.revokeObjectURL(removed.blobUrl);
-    }
+    });
   }
 
+  /** Forgets every file of the player, here and in the storage of the browser. */
   clearLocalTracks(): void {
-    this.stopLocalAudioElement();
-    for (const entry of this.localTracks) {
-      URL.revokeObjectURL(entry.blobUrl);
+    const wasLocal = this.getCurrentTrack()?.source === 'local';
+    this.localTracks = [];
+    this.cleared = true;
+    if (this.store) this.changeStore((store) => store.clear(), 'Your music files could not be removed from this browser. Try again.');
+    if (wasLocal) {
+      this.unloadFile();
+      this.selectTrack(this.gameTrackId());
     }
-    this.localTracks.length = 0;
-    if (this.currentTrackId.startsWith('local:')) {
-      this.currentTrackId = PROCEDURAL_TRACKS[0]!.info.id;
-      this.onTrackChangeCb?.(this.getCurrentTrack());
-      if (this.playing && !this.pausedForOverlay) {
-        this.startCurrentSource();
-      }
-    }
+  }
+
+  /** Resolves when all changes to the stored files are written. */
+  async settled(): Promise<void> {
+    await this.storeQueue;
   }
 
   selectTrack(trackId: string, autoPlay = false): void {
-    const exists =
-      this.synthTracks().some((t) => t.info.id === trackId) ||
-      this.localTracks.some((t) => t.info.id === trackId);
-    if (!exists) return;
+    if (!this.getPlaylist().some((t) => t.id === trackId)) return;
+    if (trackId !== this.currentTrackId) this.stepIndex = 0;
     this.currentTrackId = trackId;
-    this.stepIndex = 0;
-    this.onTrackChangeCb?.(this.getCurrentTrack());
-    if (autoPlay) {
-      this.playing = true;
-    }
-    if (this.playing && !this.pausedForOverlay) {
-      this.startCurrentSource();
-    }
+    this.failedTrackIds.clear();
+    if (autoPlay) this.playing = true;
+    this.apply();
   }
 
-  nextTrack(): MusicTrackInfo {
+  /** The track of the place, or the title track when the place has none or names one that is gone. */
+  private gameTrackId(): string {
     const list = this.getPlaylist();
-    const idx = list.findIndex((t) => t.id === this.currentTrackId);
-    const next = list[(idx + 1) % list.length] ?? list[0]!;
-    this.selectTrack(next.id, this.playing);
-    return next;
+    return (list.find((t) => t.id === this.placeTrackId) ?? list[0])?.id ?? '';
   }
 
-  prevTrack(): MusicTrackInfo {
-    const list = this.getPlaylist();
-    const idx = list.findIndex((t) => t.id === this.currentTrackId);
-    const prev = list[(idx - 1 + list.length) % list.length] ?? list[0]!;
-    this.selectTrack(prev.id, this.playing);
-    return prev;
+  /**
+   * The music for a place in the game. Files of the player come first everywhere. A track the player chose by hand lasts until
+   * the next place. A place without a track, or with one that is gone, gets the title track.
+   */
+  playFor(trackId = ''): void {
+    this.placeTrackId = trackId;
+    if (this.getCurrentTrack()?.source !== 'local') this.selectTrack(this.localTracks[0]?.id ?? this.gameTrackId());
+  }
+
+  nextTrack(): void {
+    this.step(1);
+  }
+
+  prevTrack(): void {
+    this.step(-1);
+  }
+
+  private step(by: number, list = this.getPlaylist()): void {
+    const index = list.findIndex((t) => t.id === this.currentTrackId);
+    const target = list[(index + by + list.length) % list.length];
+    if (target) this.selectTrack(target.id);
   }
 
   setPlaying(play: boolean): void {
     this.playing = play;
-    if (!play) {
-      this.stopProcedural();
-      this.pauseLocalAudioElement();
-    } else if (!this.pausedForOverlay) {
-      this.startCurrentSource();
-    }
+    this.apply();
   }
 
   setPausedForOverlay(paused: boolean): void {
     this.pausedForOverlay = paused;
-    if (paused) {
-      this.stopProcedural();
-      this.pauseLocalAudioElement();
-    } else if (this.playing) {
-      this.startCurrentSource();
+    this.apply();
+  }
+
+  /** Music stops while the game is in the background: a locked phone would keep playing it. */
+  setPageHidden(hidden: boolean): void {
+    this.pageHidden = hidden;
+    this.apply();
+  }
+
+  /** Call during a tap or a key press: browsers let a page start sound only then. */
+  unlock(): void {
+    const el = this.audioElement();
+    if (el && !this.loadedTrackId) {
+      if (!this.objectUrl) {
+        this.objectUrl = URL.createObjectURL(silentWav());
+        el.src = this.objectUrl;
+      }
+      void el.play().catch(() => {});
+    }
+    this.apply();
+  }
+
+  private isAudible(): boolean {
+    return this.isPlaying() && !this.pageHidden;
+  }
+
+  /** Makes what is heard match the state: which track, and whether music may play now. */
+  private apply(): void {
+    const audible = this.isAudible();
+    const track = this.getCurrentTrack();
+    if (!track || track.source === 'pack') {
+      this.audioEl?.pause();
+      if (track && audible) this.startSequencer();
+      else this.stopSequencer();
+      return;
+    }
+    this.stopSequencer();
+    if (!audible) {
+      this.audioEl?.pause();
+    } else if (this.loadedTrackId === track.id) {
+      // The browser refuses before the first tap; the next one calls this again.
+      if (this.audioEl?.paused) void this.audioEl.play().catch(() => {});
+    } else if (this.loadingTrackId !== track.id && !this.failedTrackIds.has(track.id)) {
+      void this.loadFile(track);
     }
   }
 
-  syncMixerVolume(): void {
-    if (!this.audioEl) return;
-    const settings = this.sound.getSettings();
-    this.audioEl.muted = settings.muted;
-    this.audioEl.volume = settings.musicVolume;
+  private async loadFile(track: MusicTrackInfo): Promise<void> {
+    this.loadingTrackId = track.id;
+    let file: Blob | null = null;
+    let lost = false;
+    try {
+      file = await this.readFile(track);
+      lost = !file && track.source === 'local';
+    } catch {
+      // No connection, or the storage did not answer: reported below
+    }
+    if (this.loadingTrackId !== track.id) return; // Another track was chosen meanwhile
+    this.loadingTrackId = '';
+    if (this.currentTrackId !== track.id) return;
+    const el = this.audioElement();
+    if (!file || !el) {
+      if (el) this.fileFailed(track, 'could not be loaded', lost);
+      return;
+    }
+    this.unloadFile();
+    this.objectUrl = URL.createObjectURL(file);
+    this.loadedTrackId = track.id;
+    el.src = this.objectUrl;
+    this.apply();
   }
 
-  private startCurrentSource(): void {
-    const local = this.localTracks.find((t) => t.info.id === this.currentTrackId);
-    if (local) {
-      this.stopProcedural();
-      this.playLocalTrack(local);
-    } else {
-      this.pauseLocalAudioElement();
-      this.startProcedural();
+  private async readFile(track: MusicTrackInfo): Promise<Blob | null> {
+    const recorded = this.recorded.find((t) => t.id === track.id);
+    if (recorded) {
+      const res = await fetch(recorded.url);
+      return res.ok ? await res.blob() : null;
     }
+    const local = this.localTracks.find((t) => t.id === track.id);
+    return local?.file ?? (await this.store?.load(track.id)) ?? null;
   }
 
-  private playLocalTrack(entry: LocalTrackEntry): void {
-    if (typeof Audio === 'undefined') return;
-    if (!this.audioEl) {
-      this.audioEl = new Audio();
-      this.audioEl.loop = false;
-      this.audioEl.onended = () => {
-        if (this.playing && !this.pausedForOverlay) {
-          this.nextTrack();
-        }
-      };
-      this.audioEl.onerror = () => {
-        if (!this.audioEl?.getAttribute('src')) return;
-        const activeTitle = this.getCurrentTrack().title;
-        this.onErrorCb?.(`Could not play local audio "${activeTitle}"; falling back to synth.`);
-        this.selectTrack(PROCEDURAL_TRACKS[0]!.info.id, this.playing);
-      };
+  /** `forget`: the file itself is broken, so it would fail on every visit. */
+  private fileFailed(track: MusicTrackInfo, reason: string, forget: boolean): void {
+    this.unloadFile();
+    this.failedTrackIds.add(track.id);
+    if (track.source === 'recorded') {
+      this.onError?.(`The music "${track.title}" ${reason}. The game goes on without it.`);
+      return;
     }
-    this.syncMixerVolume();
-    if (this.audioEl.src !== entry.blobUrl) {
-      this.audioEl.src = entry.blobUrl;
+    if (forget) {
+      this.localTracks = this.localTracks.filter((t) => t.id !== track.id);
+      this.changeStore((store) => store.remove(track.id), `"${track.title}" could not be removed from this browser.`);
     }
-    void this.audioEl.play().catch(() => {
-      // Autoplay blocked until next user gesture; stay ready without crashing
-    });
+    this.currentTrackId = this.localTracks.find((t) => !this.failedTrackIds.has(t.id))?.id ?? this.gameTrackId();
+    this.apply();
+    this.onError?.(`"${track.title}" ${reason}${forget ? ', so it was taken off your list' : ''}.`);
   }
 
-  private pauseLocalAudioElement(): void {
-    if (this.audioEl && !this.audioEl.paused) {
-      this.audioEl.pause();
-    }
+  private audioElement(): HTMLAudioElement | null {
+    if (this.audioEl || typeof Audio === 'undefined') return this.audioEl;
+    const ctx = this.sound.unlock();
+    const mixer = this.sound.getMusicGainNode();
+    if (!ctx || !mixer) return null;
+    const el = new Audio();
+    el.onended = () => {
+      const track = this.getCurrentTrack();
+      if (!track || this.loadedTrackId !== track.id) return;
+      const own = this.getPlaylist().filter((t) => t.source === 'local');
+      // The files of the player follow each other; a track of the game repeats.
+      if (track.source === 'local' && own.length > 1) this.step(1, own);
+      else void el.play().catch(() => {});
+    };
+    el.onerror = () => {
+      const track = this.getCurrentTrack();
+      if (!track || this.loadedTrackId !== track.id) return;
+      const broken = el.error?.code === MediaError.MEDIA_ERR_DECODE || el.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED;
+      this.fileFailed(track, broken ? 'cannot be played by this browser' : 'stopped', broken);
+    };
+    // The lock screen of a phone has its own play button.
+    el.onplay = () => {
+      if (this.loadedTrackId && (!this.isAudible() || this.getCurrentTrack()?.source === 'pack')) el.pause();
+    };
+    el.onplaying = () => {
+      if (this.loadedTrackId) this.failedTrackIds.clear();
+    };
+    const trim = ctx.createGain();
+    trim.gain.value = FILE_GAIN;
+    ctx.createMediaElementSource(el).connect(trim).connect(mixer);
+    this.audioEl = el;
+    return el;
   }
 
-  private stopLocalAudioElement(): void {
-    if (!this.audioEl) return;
+  private unloadFile(): void {
+    this.loadedTrackId = '';
+    if (!this.audioEl || !this.objectUrl) return;
     this.audioEl.pause();
     this.audioEl.removeAttribute('src');
-    this.audioEl.load();
+    URL.revokeObjectURL(this.objectUrl);
+    this.objectUrl = '';
   }
 
-  private startProcedural(): void {
+  private startSequencer(): void {
     if (typeof window === 'undefined') return;
     const ctx = this.sound.unlock();
     if (!ctx) return;
-    this.nextStepTime = ctx.currentTime + 0.06;
     if (this.schedulerTimer !== null) return;
+    this.nextStepTime = ctx.currentTime + 0.06;
     this.schedulerTimer = window.setInterval(() => {
       this.scheduleLookahead();
     }, 60);
   }
 
-  private stopProcedural(): void {
+  private stopSequencer(): void {
     if (this.schedulerTimer !== null && typeof window !== 'undefined') {
       window.clearInterval(this.schedulerTimer);
       this.schedulerTimer = null;
@@ -398,7 +460,8 @@ export class MusicPlayer {
     const settings = this.sound.getSettings();
     if (settings.muted || settings.musicVolume <= 0.001) return;
 
-    const pattern = this.currentPattern();
+    const pattern = this.packTracks.find((t) => t.info.id === this.currentTrackId);
+    if (!pattern) return;
     const stepDur = 60 / pattern.bpm / pattern.stepDiv;
 
     // Clamp catch-up drift after backgrounded tabs so oscillators never burst
@@ -417,7 +480,7 @@ export class MusicPlayer {
   private scheduleStep(
     ctx: AudioContext,
     dest: GainNode,
-    pattern: ProceduralTrackPattern,
+    pattern: NoteTrack,
     idx: number,
     time: number,
     stepDur: number,
@@ -473,16 +536,10 @@ export class MusicPlayer {
   }
 
   dispose(): void {
-    this.stopProcedural();
-    if (this.audioEl) {
-      this.audioEl.onended = null;
-      this.audioEl.onerror = null;
-    }
-    this.stopLocalAudioElement();
-    for (const entry of this.localTracks) {
-      URL.revokeObjectURL(entry.blobUrl);
-    }
-    this.localTracks.length = 0;
+    this.playing = false;
+    this.loadingTrackId = '';
+    this.stopSequencer();
+    this.unloadFile();
     this.audioEl = null;
   }
 }

@@ -18,7 +18,7 @@
     ]
   },
   "sounds": {
-    "pickup": "pickup_plastic",
+    "pickup": "pickup_bird",
     "bump": "bump_plastic",
     "drop": "drop_plastic",
     "sfxCategory": "plastic"

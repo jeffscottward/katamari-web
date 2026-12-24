@@ -149,27 +149,14 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await expect(page.getByTestId('version-badge')).toHaveText(`v${APP_VERSION}`);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'phase2-splash-desktop.png') });
 
-    // Check Options, Local Music Loader, and Credits modals from Splash
+    // Check Options and Credits modals from Splash
     await page.getByTestId('btn-options').click();
     await expect(page.getByTestId('modal-options')).toBeVisible();
     const initialTrackCount = await page.getByTestId('opt-track-select').locator('option').count();
-    // Seven tracks of the game and those of the module packs.
+    // The tracks of the game and those of the module packs. Files of the player: sound.spec.ts.
     const packTracks = fs.readdirSync('packs', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).flatMap((p) => (JSON.parse(fs.readFileSync(`packs/${p}/pack.json`, 'utf8')) as { entries: { music?: string[] } }).entries.music ?? []);
-    expect(initialTrackCount).toBe(7 + packTracks.length);
+    expect(initialTrackCount).toBe(8 + packTracks.length);
 
-    // Upload a tiny silent client-only WAV via local music loader
-    const silentWav = Buffer.from(
-      'UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=',
-      'base64',
-    );
-    await page.getByTestId('input-local-music').setInputFiles({
-      name: 'my-local-jam.wav',
-      mimeType: 'audio/wav',
-      buffer: silentWav,
-    });
-    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(initialTrackCount + 1);
-    await page.getByTestId('btn-clear-local-music').click();
-    await expect(page.getByTestId('opt-track-select').locator('option')).toHaveCount(initialTrackCount);
     await page.getByTestId('btn-options-close').click();
 
     await page.getByTestId('btn-credits').click();

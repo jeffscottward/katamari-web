@@ -273,7 +273,7 @@ export const loose = [
 
 export const stage = {
   id: 'buttonhook-city', order: 1, name: 'Buttonhook City', seed: 101, bounds: { minX: -31, maxX: 31, minZ: -26.6, maxZ: 26 }, spawn: { position: [-28.4, 0, 22], yaw: -PI / 2 },
-  start: 30, target: 240, time: 300, music: 'buttonhook-bustle', sky: '#8ec9ea',
+  start: 30, target: 240, time: 300, music: 'quirky-dog', sky: '#8ec9ea',
   description: 'A whole town: a lane, a park with a duck pond, a market, a station and a school. Follow the lines of lost things and the gates open one by one.',
   briefing: ['The workshop needs a town, and this one is lying around in pieces.', 'Follow the buttons down Stitch Lane. The park gate opens at 48 cm.'],
   lighting: { ambientColor: '#ffffff', ambientIntensity: 1.75, sunColor: '#fff0d2', sunIntensity: 1.9, sunPosition: [14, 24, 13] },

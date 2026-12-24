@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MeshBuilder, buildRiggedCharacterGltf } from '../../../scripts/lib/gltf-builder.mjs';
+import { pickupSound } from '../../../scripts/lib/item-sounds.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PACK_ROOT = path.resolve(__dirname, '..');
@@ -527,7 +528,7 @@ for (const spec of OBJECT_SPECS) {
       collider: spec.tags.includes('crystal') ? 'sphere' : 'box',
     },
     sounds: {
-      pickup: `pickup_${spec.sfxCategory}`,
+      pickup: pickupSound(spec.savedId ?? spec.id, spec.category, spec.sfxCategory),
       bump: `bump_${spec.sfxCategory}`,
       drop: `drop_${spec.sfxCategory}`,
       sfxCategory: spec.sfxCategory,
@@ -654,7 +655,7 @@ const LEVELS = [
         // Chapters 1 to 3 are the Bundlebop levels.
         chapter: 4,
         order: 4,
-        musicTrackId: 'sunny-tatami',
+        musicTrackId: 'jaunty-gumption',
         briefing: [
           'Selvedge: "Morning. The roof leaked and three whole quilts came apart. We need stuffing, thread and a great deal of stuff."',
           'Start in the Sunbeam Study. Scoop up desk trinkets, snag glowing power-ups, and grow a bright 70 cm core!',
@@ -741,7 +742,7 @@ const LEVELS = [
       story: {
         chapter: 5,
         order: 5,
-        musicTrackId: 'clover-waltz',
+        musicTrackId: 'bossabossa',
         briefing: [
           'Selvedge: "The second quilt was a garden. I need 110 cm of garden, roots included."',
           'Climb the stone ramps to the gazebo, grab Hyper Bolt for extra climbing punch, and watch for shimmering relics!',
@@ -831,7 +832,7 @@ const LEVELS = [
       story: {
         chapter: 6,
         order: 6,
-        musicTrackId: 'neon-lantern',
+        musicTrackId: 'modern-jazz-samba',
         briefing: [
           'Selvedge: "Last quilt. The night market has lanterns, cabinets and nobody counting them."',
           'Roll to 150 cm to finish the last quilt. Use Mega Bloom to snatch big market carts ahead of schedule!',
@@ -878,7 +879,7 @@ fs.writeFileSync(path.join(PACK_ROOT, 'src/gltf-assets.json'), JSON.stringify(gl
 const creditsLines = [
   '# Credits & Licensing — @jeffscottward/katamari-pack-story',
   '',
-  'Every 3D model, hierarchical character rig, power-up, easter-egg relic, level layout, and accompanying Web Audio music/SFX composition is **100% original work** created for `katamari-web` and dedicated under **CC0-1.0 Universal**.',
+  'Every 3D model, hierarchical character rig, power-up, easter-egg relic, and level layout is **100% original work** created for `katamari-web` and dedicated under **CC0-1.0 Universal**.',
   'No copyrighted Bandai Namco assets, music, sound effects, models, or textures are included.',
   '',
   '## Rigged Characters (CC0-1.0)',
@@ -890,8 +891,7 @@ const creditsLines = [
   '## Story Levels (CC0-1.0)',
   ...LEVELS.map((l) => `- **${l.data.name}** (\`${l.data.id}\`, \`levels/${l.file}\`) — Original story mission layout & dialogue — CC0-1.0`),
   '',
-  '## Original Procedural Music & SFX (CC0-1.0)',
-  '- *Sunny Tatami Bounce*, *Clover Courtyard Waltz*, *Neon Lantern Funk*, *Patchwork Parade* — Original Web Audio API procedural synthesizer compositions by `katamari-web contributors` — CC0-1.0.',
+  'The levels name music tracks of the site; their credits are in `apps/web/src/music/CREDITS.md`.',
   '',
 ];
 fs.writeFileSync(path.join(PACK_ROOT, 'CREDITS.md'), creditsLines.join('\n'));

@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildRiggedCharacterGltf } from '../../../scripts/lib/gltf-builder.mjs';
+import { pickupSound } from '../../../scripts/lib/item-sounds.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PACK_ROOT = path.resolve(__dirname, '..');
@@ -834,7 +835,7 @@ for (const spec of OBJECT_SPECS) {
       collider: spec.tags.includes('round') ? 'sphere' : 'box',
     },
     sounds: {
-      pickup: `pickup_${spec.sfxCategory}`,
+      pickup: pickupSound(spec.id, spec.category, spec.sfxCategory),
       bump: `bump_${spec.sfxCategory}`,
       drop: `drop_${spec.sfxCategory}`,
       sfxCategory: spec.sfxCategory,
@@ -899,7 +900,7 @@ const characterJson = {
     scale: 1,
   },
   accentColor: '#10b981',
-  bio: 'Dependable visor-capped rookie apprentice of the Star Loom. Stiff stride, big heart.',
+  bio: 'Dependable visor-capped rookie apprentice of the Mending Workshop. Stiff stride, big heart.',
   license: 'CC0-1.0',
   author: 'katamari-web contributors',
 };
@@ -936,7 +937,7 @@ const packJson = {
   name: 'Starter Pack',
   version: '0.4.1',
   packType: 'mixed',
-  description: '28 original CC0 low-poly household objects across 4 size tiers, plus the Cosmic Roller character and 5 ball skins.',
+  description: 'Original CC0 low-poly household objects in 4 size tiers, the Cosmic Roller character and 5 ball skins.',
   entries: {
     objects: objectEntries,
     characters: ['characters/cosmic-roller.json'],

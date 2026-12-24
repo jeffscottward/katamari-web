@@ -3,7 +3,7 @@ import type { UiActionFrame } from '@jeffscottward/katamari-controls';
 import type { CharacterRegion } from '@jeffscottward/katamari-schema';
 import type { ContentPackBundle } from './content/registry.js';
 import { ContentRegistry } from './content/registry.js';
-import { MusicPlayer } from './audio/music-player.js';
+import { MusicPlayer, type RecordedTrack } from './audio/music-player.js';
 import { SoundEngine } from './audio/sound-engine.js';
 import type { AutomapViewState } from './render/automap-scene.js';
 import type { ItemView } from './render/item-stage.js';
@@ -32,18 +32,20 @@ export interface KatamariGameOptions {
   initialMode?: GameMode;
   onStateChange?: (snapshot: KatamariSnapshot, events: readonly SimulationEvent[]) => void;
   onUiActions?: (actions: UiActionFrame, dtSec: number) => void;
+  /** Music of the game itself; the first track plays on the title screen. */
+  soundtrack?: readonly RecordedTrack[];
   onAudioNotice?: (message: string) => void;
 }
 
 /**
  * High-level browser game host tying together modular packs, controls,
  * deterministic simulation, Three.js renderer + single-context 3D pause automap,
- * unified Web Audio SFX + procedural/local music player.
+ * unified Web Audio SFX + recorded/local music player.
  */
 export class KatamariGame {
   readonly registry = new ContentRegistry();
   readonly controls = new KatamariControls();
-  readonly sound = new SoundEngine();
+  readonly sound = new SoundEngine((objectId) => this.registry.getObject(objectId)?.sounds.pickup);
   readonly music: MusicPlayer;
   simulation: KatamariSimulation;
   readonly sceneRenderer: KatamariSceneRenderer;
@@ -63,6 +65,7 @@ export class KatamariGame {
   private lastTimestampMs = 0;
   private resizeObserver: ResizeObserver | null = null;
   private unlockHandler: (() => void) | null = null;
+  private visibilityHandler: (() => void) | null = null;
   private musicStarted = false;
   private disposed = false;
   private loadToken = 0;
@@ -76,6 +79,7 @@ export class KatamariGame {
     this.activeCharacterId = options.characterId;
 
     this.music = new MusicPlayer(this.sound, {
+      recorded: options.soundtrack,
       onError: (msg) => options.onAudioNotice?.(msg),
     });
 
@@ -108,13 +112,15 @@ export class KatamariGame {
 
     this.unlockHandler = () => {
       this.sound.unlock();
-      this.music.syncMixerVolume();
       // Browsers allow sound only after a tap, so the first one also starts the music.
       if (!this.musicStarted) {
         this.musicStarted = true;
-        if (!this.music.isPlaybackDesired()) this.music.setPlaying(true);
+        this.music.setPlaying(true);
       }
+      this.music.unlock();
     };
+    this.visibilityHandler = () => this.music.setPageHidden(document.hidden);
+    document.addEventListener('visibilitychange', this.visibilityHandler);
     window.addEventListener('pointerdown', this.unlockHandler, { once: false, passive: true });
     window.addEventListener('keydown', this.unlockHandler, { once: false, passive: true });
     window.addEventListener('touchend', this.unlockHandler, { once: false, passive: true });
@@ -232,6 +238,9 @@ export class KatamariGame {
     }
     // Throws for a level with unknown objects, before anything on screen changes.
     const nextSim = new KatamariSimulation(level, this.registry);
+    const nextMode = opts?.mode ?? 'playing';
+    // Before the models, so that a slow connection loads both at the same time.
+    if (nextMode === 'playing') this.music.playFor(level.story?.musicTrackId ?? level.musicTrackId);
     const token = ++this.loadToken;
     this.isLoadingMission = true;
     this.controls.setGameplayEnabled(false);
@@ -264,16 +273,8 @@ export class KatamariGame {
       }
     }
 
-    const nextMode = opts?.mode ?? 'playing';
     this.setMode(nextMode);
-
-    const levelTrack = level.story?.musicTrackId ?? level.musicTrackId;
-    const known = this.music.getPlaylist().some((t) => t.id === levelTrack);
-    if (levelTrack && known && this.music.getCurrentTrack().source !== 'local') {
-      this.music.selectTrack(levelTrack, nextMode === 'playing');
-    } else if (nextMode === 'playing') {
-      this.music.setPlaying(true);
-    }
+    if (nextMode === 'playing') this.music.setPlaying(true);
 
     const snap = this.simulation.getSnapshot();
     if (nextMode === 'attract') {
@@ -347,12 +348,14 @@ export class KatamariGame {
 
   setMode(mode: GameMode): void {
     if (this.mode === 'showroom' && mode !== 'showroom') this.sceneRenderer.leaveShowroom();
+    const before = this.mode;
     this.mode = mode;
     this.controls.setGameplayEnabled(mode === 'playing');
     if (mode !== 'playing') {
       this.simulation.clearLatches();
     }
     this.music.setPausedForOverlay(mode === 'paused' && !this.liveMultiplayer);
+    if (mode === 'attract' && (before === 'playing' || before === 'paused' || before === 'ended')) this.music.playFor();
     if (mode === 'paused') {
       this.sceneRenderer.automapScene.invalidate();
       const snap = this.simulation.getSnapshot();
@@ -450,6 +453,7 @@ export class KatamariGame {
       window.removeEventListener('touchend', this.unlockHandler);
       this.unlockHandler = null;
     }
+    if (this.visibilityHandler) document.removeEventListener('visibilitychange', this.visibilityHandler);
     this.resizeObserver?.disconnect();
     this.controls.detachWindow();
     this.music.dispose();

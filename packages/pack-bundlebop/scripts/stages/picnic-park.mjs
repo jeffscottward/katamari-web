@@ -290,7 +290,7 @@ export const loose = [
 
 export const stage = {
   id: 'picnic-park', order: 2, name: 'Picnic Park', seed: 202, bounds: { minX: -34, maxX: 34, minZ: -28, maxZ: 28 }, spawn: { position: [-31.4, 0, 24.4], yaw: -PI / 2 },
-  start: 30, target: 250, time: 330, growth: 0.42, music: 'gingham-hill', sky: '#9ad3ee',
+  start: 30, target: 250, time: 330, growth: 0.42, music: 'beachfront-celebration', sky: '#9ad3ee',
   description: 'Lawn, vegetable beds, a lake with an island, a fair, a farm and a hill with three terraces. The band plays at the top.',
   briefing: ['Picnic day. Everything worth having is on the grass.', 'Follow the path around the lawn. The garden gate opens at 50 cm.'],
   lighting: { ambientColor: '#ffffff', ambientIntensity: 1.75, sunColor: '#fff3d6', sunIntensity: 1.95, sunPosition: [14, 24, 13] },

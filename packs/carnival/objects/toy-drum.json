@@ -12,7 +12,7 @@
     "collider": "box"
   },
   "sounds": {
-    "pickup": "pickup_wood",
+    "pickup": "pickup_drum",
     "bump": "bump_wood",
     "drop": "drop_wood",
     "sfxCategory": "wood"

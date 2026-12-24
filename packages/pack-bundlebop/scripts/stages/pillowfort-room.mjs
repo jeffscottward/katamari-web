@@ -212,7 +212,7 @@ export const loose = [
 
 export const stage = {
   id: 'pillowfort-room', order: 3, name: 'Pillowfort Room', seed: 303, bounds: { minX: -20, maxX: 20, minZ: -18, maxZ: 18 }, spawn: { position: [-5.4, 0, 16.9], yaw: -PI / 2 },
-  start: 20, target: 150, time: 300, growth: 0.24, music: 'under-the-blanket', sky: '#f6e3d8',
+  start: 20, target: 150, time: 300, growth: 0.24, music: 'daily-beetle', sky: '#f6e3d8',
   description: 'A child\'s room after bedtime: a railway on the rug, a city of blocks, a dark place below the bed, a desk to climb and a fort of cushions.',
   briefing: ['Bedtime was an hour ago. The floor is still busy.', 'You start small: follow the marbles around the rug. The block gate opens at 30 cm.'],
   lighting: { ambientColor: '#fff6ea', ambientIntensity: 1.85, sunColor: '#ffe9c4', sunIntensity: 1.75, sunPosition: [5, 30, 8] },
