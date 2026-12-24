@@ -31,9 +31,9 @@ A pack is a folder with levels, objects or characters that anyone can add.
 
 | Principle | What we do with it |
 |---|---|
-| "Caught" is one friendly sound, always of the same kind | Every pickup that is heard starts with the same pop |
-| What was caught comes second, and is short | One voice per kind of item, 0.1 to 1 s |
-| Music carries the mood, effects carry the information | A voice is about 5 dB louder than the music at the default volumes |
+| "Caught" is one friendly sound, always of the same kind | Every pickup has the same pop |
+| What was caught comes second, and is short | One voice per kind of item, up to 1 s |
+| Music carries the mood, effects carry the information | At the default volumes the loudest part of a voice is well above the average level of the music (5 to 9 dB, depending on how it is measured) |
 | Cheerful and playful, not dark, slow or chiptune | The list of music below |
 
 ## Music
@@ -56,7 +56,7 @@ We measured 105 free tracks for mood and tempo and chose eight, one for each pla
 - A track of the game repeats until the player goes to another place.
 - A level that names no track, or one that is gone (levels that players saved with an old ID), plays the title track.
 - The files are MP3 at 112 kbit/s, 1.7 to 3 MB each, 18 MB together. The browser gets a file only when it is needed, at the same time as the models of the level.
-- Until a new file is loaded, the old track plays on. When it cannot be loaded, the music stops and a message says so once. The next level tries again.
+- Until a new file is loaded, the old file plays on. When the new one cannot be loaded, the music stops and a message says so once. The next level tries again.
 
 The seven note tracks of the old synth are deleted, four in the engine and three in the Bundlebop pack.
 The synth stays for packs that bring note tracks. The carnival pack keeps `calliope-caper` as the example of that format; it is in the gallery, but no level plays it.
@@ -80,11 +80,12 @@ A pickup has two parts:
 Examples: a cow has `pickup_cow`, a blue car `pickup_horn`, a teacup `pickup_ceramic`, a baker `pickup_person`.
 
 Voices are recipes for the synthesizer of the browser, not audio files: oscillators and noise through filters that move like a mouth.
-They need no download and no licence of others. All are set to the same loudness, measured without the bass that a phone speaker cannot play.
+They need no download and no licence of others. All are set to the same loudness, measured without the bass that a phone speaker cannot play. On headphones the deep ones (drum, stone, ball) are louder.
 
 **Many pickups at once:**
 
-- Pops start at least 0.06 s apart, voices at least 0.09 s apart, and the same voice at least 0.35 s apart.
+- Pops start at least 0.06 s apart. When a pop is left out, the voice can still play.
+- Voices start at least 0.09 s apart, and the same voice at least 0.35 s apart. A cow or a car does not wait for a material.
 - At most three voices play together, and each added voice is quieter (1, 0.71, 0.58).
 - Materials, food and plants use at most two of the three, so a cow is heard in a heap of cushions.
 - A skipped sound is not played later.
@@ -93,7 +94,7 @@ They need no download and no licence of others. All are set to the same loudness
 
 - **Options, Add my own music** takes audio files up to 150 MB each. The first one plays at once, or when the game goes on after a pause.
 - The browser keeps them on this device (IndexedDB). On the next visit they play by default, on the title screen and in every level, one after the other.
-- **Options, Clear Local** deletes only these files. The music of the game plays again.
+- **Options, Clear Local** deletes only these files. The track of the place plays again.
 - A file that the browser cannot decode leaves the list and the storage, with a message. After a passing fault the file stays.
 - When a file cannot be saved, it plays now and a message says that it is not kept.
 - The game does not upload these files. A browser test checks that an added file is in no request.
@@ -106,7 +107,7 @@ They need no download and no licence of others. All are set to the same loudness
 | Better music from our own synth | Three oscillators do not sound like a band |
 | Recorded clips for the voices (CC0) | A download, a decoder path and a source record for each clip. The next step if a voice is not liked |
 | Music from a URL straight into the audio element | Safari plays media only from servers that answer range requests, and our host does not. We load the whole file and play it from memory |
-| Music decoded into Web Audio buffers | About 60 MB of memory for a 3 MB track |
+| Music decoded into Web Audio buffers | About 80 MB of memory for a 3 MB track |
 | Keeping files as Blob objects in the storage | Safari has lost such blobs after a restart, so we store plain bytes |
 
 ## Risks

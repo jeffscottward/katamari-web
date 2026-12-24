@@ -28,7 +28,7 @@ interface NoteTrack extends Pick<KatamariMusicDef, 'bpm' | 'stepDiv' | 'leadWave
 }
 
 interface LocalTrack extends StoredTrack {
-  /** Only for a file added since the page opened. Others are read from the store when they are played. */
+  /** Only until it is saved. After that it is read from the store when it is played: the original may be on a stick that is gone. */
   file?: Blob;
 }
 
@@ -81,6 +81,8 @@ export class MusicPlayer {
   private packTracks: NoteTrack[] = [];
   private localTracks: LocalTrack[] = [];
   private currentTrackId = '';
+  /** The track of the place where the player is, also while something else plays. */
+  private placeTrackId = '';
   private playing = false;
   private pausedForOverlay = false;
   private pageHidden = false;
@@ -96,7 +98,8 @@ export class MusicPlayer {
   /** The track whose sound is in the audio element. */
   private loadedTrackId = '';
   private loadingTrackId = '';
-  private failedTrackId = '';
+  /** Tracks that failed since the last one that played, so that they are not tried in a circle. */
+  private readonly failedTrackIds = new Set<string>();
 
   private cleared = false;
 
@@ -180,7 +183,10 @@ export class MusicPlayer {
     const added = all.filter((file) => file.size <= MAX_FILE_BYTES).map((file, i): LocalTrack => {
       const title = file.name.replace(/\.[^.]+$/, '') || file.name;
       const known = this.localTracks.find((t) => t.title === title && t.bytes === file.size);
-      if (known) return known;
+      if (known) {
+        if (known.file) this.saveLocalTrack(known, file); // The first try may have failed
+        return known;
+      }
       const now = Date.now();
       const track: LocalTrack = {
         id: `local:${now}_${i}_${Math.random().toString(36).slice(2, 7)}`,
@@ -199,9 +205,13 @@ export class MusicPlayer {
     return this.getPlaylist().filter((t) => ids.has(t.id));
   }
 
-  private saveLocalTrack({ id, title, type, bytes, addedAt }: LocalTrack, file: File): void {
+  private saveLocalTrack(track: LocalTrack, file: File): void {
+    const { id, title, type, bytes, addedAt } = track;
     this.changeStore(
-      (store) => store.save({ id, title, type, bytes, addedAt }, file),
+      async (store) => {
+        await store.save({ id, title, type, bytes, addedAt }, file);
+        track.file = undefined;
+      },
       `"${title}" plays now, but this browser could not keep it for your next visit.`,
     );
   }
@@ -226,8 +236,7 @@ export class MusicPlayer {
     if (this.store) this.changeStore((store) => store.clear(), 'Your music files could not be removed from this browser. Try again.');
     if (wasLocal) {
       this.unloadFile();
-      const first = this.getPlaylist()[0];
-      if (first) this.selectTrack(first.id);
+      this.selectTrack(this.gameTrackId());
     }
   }
 
@@ -240,20 +249,24 @@ export class MusicPlayer {
     if (!this.getPlaylist().some((t) => t.id === trackId)) return;
     if (trackId !== this.currentTrackId) this.stepIndex = 0;
     this.currentTrackId = trackId;
-    this.failedTrackId = '';
+    this.failedTrackIds.clear();
     if (autoPlay) this.playing = true;
     this.apply();
+  }
+
+  /** The track of the place, or the title track when the place has none or names one that is gone. */
+  private gameTrackId(): string {
+    const list = this.getPlaylist();
+    return (list.find((t) => t.id === this.placeTrackId) ?? list[0])?.id ?? '';
   }
 
   /**
    * The music for a place in the game. Files of the player come first everywhere. A track the player chose by hand lasts until
    * the next place. A place without a track, or with one that is gone, gets the title track.
    */
-  playFor(trackId?: string): void {
-    if (this.getCurrentTrack()?.source === 'local') return;
-    const list = this.getPlaylist();
-    const target = this.localTracks[0] ?? list.find((t) => t.id === trackId) ?? list[0];
-    if (target) this.selectTrack(target.id);
+  playFor(trackId = ''): void {
+    this.placeTrackId = trackId;
+    if (this.getCurrentTrack()?.source !== 'local') this.selectTrack(this.localTracks[0]?.id ?? this.gameTrackId());
   }
 
   nextTrack(): void {
@@ -319,7 +332,7 @@ export class MusicPlayer {
     } else if (this.loadedTrackId === track.id) {
       // The browser refuses before the first tap; the next one calls this again.
       if (this.audioEl?.paused) void this.audioEl.play().catch(() => {});
-    } else if (this.loadingTrackId !== track.id && this.failedTrackId !== track.id) {
+    } else if (this.loadingTrackId !== track.id && !this.failedTrackIds.has(track.id)) {
       void this.loadFile(track);
     }
   }
@@ -362,20 +375,18 @@ export class MusicPlayer {
   /** `forget`: the file itself is broken, so it would fail on every visit. */
   private fileFailed(track: MusicTrackInfo, reason: string, forget: boolean): void {
     this.unloadFile();
-    this.failedTrackId = track.id;
+    this.failedTrackIds.add(track.id);
     if (track.source === 'recorded') {
       this.onError?.(`The music "${track.title}" ${reason}. The game goes on without it.`);
       return;
     }
-    this.onError?.(`"${track.title}" ${reason}${forget ? ', so it was taken off your list' : ''}.`);
-    const others = this.localTracks.filter((t) => t.id !== track.id);
     if (forget) {
-      this.localTracks = others;
+      this.localTracks = this.localTracks.filter((t) => t.id !== track.id);
       this.changeStore((store) => store.remove(track.id), `"${track.title}" could not be removed from this browser.`);
     }
-    // One file after the other may fail, but never the same one twice in a row.
-    const next = others[0]?.id ?? this.getPlaylist().find((t) => t.source !== 'local')?.id;
-    if (next) this.selectTrack(next);
+    this.currentTrackId = this.localTracks.find((t) => !this.failedTrackIds.has(t.id))?.id ?? this.gameTrackId();
+    this.apply();
+    this.onError?.(`"${track.title}" ${reason}${forget ? ', so it was taken off your list' : ''}.`);
   }
 
   private audioElement(): HTMLAudioElement | null {
@@ -400,7 +411,10 @@ export class MusicPlayer {
     };
     // The lock screen of a phone has its own play button.
     el.onplay = () => {
-      if (this.loadedTrackId && !this.isAudible()) el.pause();
+      if (this.loadedTrackId && (!this.isAudible() || this.getCurrentTrack()?.source === 'pack')) el.pause();
+    };
+    el.onplaying = () => {
+      if (this.loadedTrackId) this.failedTrackIds.clear();
     };
     const trim = ctx.createGain();
     trim.gain.value = FILE_GAIN;
@@ -422,8 +436,8 @@ export class MusicPlayer {
     if (typeof window === 'undefined') return;
     const ctx = this.sound.unlock();
     if (!ctx) return;
-    this.nextStepTime = ctx.currentTime + 0.06;
     if (this.schedulerTimer !== null) return;
+    this.nextStepTime = ctx.currentTime + 0.06;
     this.schedulerTimer = window.setInterval(() => {
       this.scheduleLookahead();
     }, 60);

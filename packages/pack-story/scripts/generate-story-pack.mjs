@@ -879,7 +879,7 @@ fs.writeFileSync(path.join(PACK_ROOT, 'src/gltf-assets.json'), JSON.stringify(gl
 const creditsLines = [
   '# Credits & Licensing — @jeffscottward/katamari-pack-story',
   '',
-  'Every 3D model, hierarchical character rig, power-up, easter-egg relic, level layout, and accompanying Web Audio music/SFX composition is **100% original work** created for `katamari-web` and dedicated under **CC0-1.0 Universal**.',
+  'Every 3D model, hierarchical character rig, power-up, easter-egg relic, and level layout is **100% original work** created for `katamari-web` and dedicated under **CC0-1.0 Universal**.',
   'No copyrighted Bandai Namco assets, music, sound effects, models, or textures are included.',
   '',
   '## Rigged Characters (CC0-1.0)',
@@ -891,8 +891,7 @@ const creditsLines = [
   '## Story Levels (CC0-1.0)',
   ...LEVELS.map((l) => `- **${l.data.name}** (\`${l.data.id}\`, \`levels/${l.file}\`) — Original story mission layout & dialogue — CC0-1.0`),
   '',
-  '## Original Procedural Music & SFX (CC0-1.0)',
-  '- *Sunny Tatami Bounce*, *Clover Courtyard Waltz*, *Neon Lantern Funk*, *Patchwork Parade* — Original Web Audio API procedural synthesizer compositions by `katamari-web contributors` — CC0-1.0.',
+  'The levels name music tracks of the site; their credits are in `apps/web/src/music/CREDITS.md`.',
   '',
 ];
 fs.writeFileSync(path.join(PACK_ROOT, 'CREDITS.md'), creditsLines.join('\n'));

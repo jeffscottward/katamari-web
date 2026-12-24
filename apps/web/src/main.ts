@@ -1901,11 +1901,11 @@ async function bootstrap(): Promise<void> {
   localMusicInput.addEventListener('change', () => {
     if (!localMusicInput.files || localMusicInput.files.length === 0) return;
     game.sound.unlock();
+    const chosen = localMusicInput.files.length;
     const added = game.music.addLocalFiles(localMusicInput.files);
     refreshAudioUi();
-    if (added.length > 0) {
-      showToast(added.length > 1 ? `Your ${added.length} tracks are kept on this device` : 'Your track is kept on this device', 'goal');
-    }
+    // When a file was left out, that message stays on the screen.
+    if (added.length === chosen) showToast(chosen > 1 ? `Added your ${chosen} tracks, on this device only` : 'Added your track, on this device only', 'goal');
     localMusicInput.value = '';
   });
   mustEl('btn-clear-local-music').addEventListener('click', () => {

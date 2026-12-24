@@ -101,19 +101,24 @@ describe('pickup mix', () => {
     const mix = new PickupMix();
     const sounds: ItemSound[] = ['person', 'cow', 'wood', 'horn', 'metal'];
     const pops: number[] = [];
-    const voices: Array<{ start: number; end: number; sound: ItemSound }> = [];
+    const voices: Array<{ start: number; end: number; sound: ItemSound; volume: number }> = [];
     for (let i = 0; i < 200; i++) {
       const now = i * 0.01;
       const sound = sounds[i % sounds.length]!;
       const plan = mix.plan(now, 60, sound);
       if (plan.pop) pops.push(now);
-      if (plan.voice) voices.push({ start: now, end: now + itemSoundLength(sound), sound });
+      if (plan.voice) voices.push({ start: now, end: now + itemSoundLength(sound), sound, volume: plan.voice.volume });
     }
     expect(pops.length).toBeLessThanOrEqual(34);
     expect(pops.length).toBeGreaterThan(15);
     for (const v of voices) {
       const together = voices.filter((o) => o.start <= v.start && o.end > v.start);
       expect(together.length).toBeLessThanOrEqual(3);
+      const material = (sound: ItemSound) => sound === 'wood' || sound === 'metal';
+      if (material(v.sound)) expect(together.length).toBeLessThanOrEqual(2);
+      const before = voices.filter((o) => o.start < v.start && (material(v.sound) || !material(o.sound)));
+      for (const o of before) expect(v.start - o.start).toBeGreaterThan(0.089);
+      expect(v.volume).toBeLessThanOrEqual(1);
       expect(voices.filter((o) => o !== v && o.sound === v.sound && Math.abs(o.start - v.start) < 0.34)).toEqual([]);
     }
     expect(voices.length).toBeGreaterThan(4);
@@ -146,12 +151,14 @@ class FakeAudio {
   onended: (() => void) | null = null;
   onerror: (() => void) | null = null;
   onplay: (() => void) | null = null;
+  onplaying: (() => void) | null = null;
   error: { code: number } | null = null;
   constructor() {
     FakeAudio.made.push(this);
   }
   play(): Promise<void> {
     this.paused = false;
+    this.onplaying?.();
     return Promise.resolve();
   }
   pause(): void {
@@ -184,16 +191,26 @@ describe('music player', () => {
   const RECORDED = [recorded('one'), recorded('two')];
   const file = (name: string, content = name) => new File([content], name, { type: 'audio/mpeg' });
 
+  const SONG: KatamariMusicDef = { schemaVersion: '1.0.0', id: 'x:song', title: 'Song', artist: 'A', bpm: 100, stepDiv: 2, leadWave: 'sine', bassWave: 'sine', lead: [60], bass: [0], chords: [[60]], license: 'CC0-1.0', author: 'A' };
+
   const blobs = new Map<string, Blob>();
   let store: MemoryStore;
   let errors: string[];
   let fetched: string[];
 
-  const createPlayer = () => {
+  const createPlayer = (onError?: (player: MusicPlayer) => void): MusicPlayer => {
     const sound = new SoundEngine();
     vi.spyOn(sound, 'unlock').mockReturnValue(context as unknown as AudioContext);
     vi.spyOn(sound, 'getMusicGainNode').mockReturnValue(node as unknown as GainNode);
-    return new MusicPlayer(sound, { recorded: RECORDED, store, onError: (m) => errors.push(m) });
+    const player: MusicPlayer = new MusicPlayer(sound, {
+      recorded: RECORDED,
+      store,
+      onError: (m) => {
+        errors.push(m);
+        onError?.(player);
+      },
+    });
+    return player;
   };
   /** What the speaker would play now. */
   const heard = async () => {
@@ -318,7 +335,12 @@ describe('music player', () => {
   });
 
   it('"clear" wins over a file that is still being saved, and over files still being read', async () => {
-    const player = createPlayer();
+    const earlier = createPlayer();
+    earlier.addLocalFiles([file('old.mp3')]);
+    await earlier.settled();
+    expect(store.tracks.size).toBe(1);
+
+    const player = createPlayer(); // Its list is still being read
     player.addLocalFiles([file('a.mp3')]);
     player.clearLocalTracks();
     await player.settled();
@@ -339,6 +361,51 @@ describe('music player', () => {
     await eventually('a.mp3');
     await player.settled();
     expect([...store.tracks.values()].map((t) => t.info.title)).toEqual(['a']);
+  });
+
+  it('files that cannot be read are each tried once, then the game plays its own music', async () => {
+    const first = createPlayer();
+    await first.ready;
+    first.addLocalFiles([file('a.mp3'), file('b.mp3'), file('c.mp3')]);
+    await first.settled();
+
+    const load = vi.spyOn(store, 'load').mockRejectedValue(new Error('storage closed'));
+    const second = createPlayer();
+    await second.ready;
+    second.setPlaying(true);
+    await eventually('sound of /assets/one.mp3');
+    expect(load).toHaveBeenCalledTimes(3);
+    expect(errors).toHaveLength(3);
+    expect(store.tracks.size).toBe(3);
+  });
+
+  it('plays the stored copy once a file is saved, and saves again what could not be saved', async () => {
+    const player = createPlayer();
+    await player.ready;
+    store.full = true;
+    const [added] = player.addLocalFiles([file('a.mp3')]);
+    await player.settled();
+    store.full = false;
+    player.addLocalFiles([file('a.mp3')]);
+    await player.settled();
+    expect([...store.tracks.keys()]).toEqual([added!.id]);
+
+    const load = vi.spyOn(store, 'load');
+    player.selectTrack('two');
+    await eventually('sound of /assets/two.mp3');
+    player.selectTrack(added!.id);
+    await eventually('a.mp3');
+    expect(load).toHaveBeenCalledWith(added!.id);
+  });
+
+  it('the playlist is already right when a message about a broken file comes', async () => {
+    const seen: string[][] = [];
+    const player = createPlayer((p) => seen.push(p.getPlaylist().map((t) => t.title)));
+    await player.ready;
+    player.addLocalFiles([file('a.mp3')]);
+    await eventually('a.mp3');
+    fail(4);
+    expect(seen).toEqual([['one', 'two']]);
   });
 
   it('leaves out a file that is too large for a phone', async () => {
@@ -364,11 +431,15 @@ describe('music player', () => {
     const [own] = player.addLocalFiles([file('a.mp3')]);
     player.playFor('two');
     expect(player.getCurrentTrack()?.id).toBe(own!.id);
+    // Without them the track of the place is back.
+    player.clearLocalTracks();
+    expect(player.getCurrentTrack()?.id).toBe('two');
+    const [again] = player.addLocalFiles([file('a.mp3')]);
     // A choice by hand lasts until the next place.
     player.selectTrack('two');
     expect(player.getCurrentTrack()?.id).toBe('two');
     player.playFor('one');
-    expect(player.getCurrentTrack()?.id).toBe(own!.id);
+    expect(player.getCurrentTrack()?.id).toBe(again!.id);
   });
 
   it('the play button of a lock screen does not start music that the game stopped', async () => {
@@ -406,13 +477,49 @@ describe('music player', () => {
     expect(errors).toHaveLength(3);
   });
 
+  it('keeps the tempo of a note track while a key is held', async () => {
+    vi.useFakeTimers();
+    try {
+      let now = 0;
+      const starts: number[] = [];
+      const param = { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} };
+      const ctx = {
+        state: 'running',
+        get currentTime() {
+          return now;
+        },
+        createGain: () => ({ gain: param, connect() {} }),
+        createOscillator: () => ({ type: '', frequency: param, connect() {}, start: (t: number) => starts.push(t), stop() {} }),
+      } as unknown as AudioContext;
+      vi.stubGlobal('window', globalThis);
+      const sound = new SoundEngine();
+      vi.spyOn(sound, 'unlock').mockReturnValue(ctx);
+      vi.spyOn(sound, 'getAudioContext').mockReturnValue(ctx);
+      vi.spyOn(sound, 'getMusicGainNode').mockReturnValue(node as unknown as GainNode);
+      vi.stubGlobal('Audio', undefined);
+      const player = new MusicPlayer(sound, { store: null });
+      player.setPackTracks([{ ...SONG, lead: [60], bass: [0], chords: [[]] }]);
+      player.setPlaying(true);
+      for (let i = 0; i < 100; i++) {
+        now += 0.03;
+        vi.advanceTimersByTime(30);
+        player.unlock();
+      }
+      // 100 beats per minute in halves: a note each 0.3 s for 3 s.
+      expect(starts.length).toBeGreaterThanOrEqual(10);
+      expect(starts.length).toBeLessThanOrEqual(12);
+      player.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('plays note tracks of packs without the audio element', async () => {
     const player = createPlayer();
     await player.ready;
     player.setPlaying(true);
     await eventually('sound of /assets/one.mp3');
-    const song: KatamariMusicDef = { schemaVersion: '1.0.0', id: 'x:song', title: 'Song', artist: 'A', bpm: 100, stepDiv: 2, leadWave: 'sine', bassWave: 'sine', lead: [60], bass: [0], chords: [[60]], license: 'CC0-1.0', author: 'A' };
-    player.setPackTracks([song]);
+    player.setPackTracks([SONG]);
     player.selectTrack('x:song');
     expect(player.getCurrentTrack()?.source).toBe('pack');
     expect(await heard()).toBeNull();

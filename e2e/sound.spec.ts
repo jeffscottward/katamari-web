@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 /** One second of a 440 Hz tone as a WAV file: a stand-in for a song of the player. */
@@ -35,6 +36,23 @@ test('recorded music plays after a tap, follows the level, and is credited', asy
     if (m.type() === 'error') problems.push(m.text());
   });
   page.on('pageerror', (e) => problems.push(e.message));
+  // The size of each sound the page plays tells which file it is.
+  await page.addInitScript(() => {
+    const sizes = new Map<string, number>();
+    const create = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (blob: Blob) => {
+      const url = create(blob);
+      sizes.set(url, blob.size);
+      return url;
+    };
+    const played: number[] = [];
+    Object.defineProperty(window, 'playedSizes', { value: played });
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      played.push(sizes.get(this.src) ?? 0);
+      return play.call(this);
+    };
+  });
   const music: string[] = [];
   page.on('response', (r) => {
     if (r.url().includes('.mp3')) music.push(`${r.status()} ${new URL(r.url()).pathname.split('/').pop()!.replace(/-[^-]+\.mp3$/, '')}`);
@@ -48,6 +66,9 @@ test('recorded music plays after a tap, follows the level, and is credited', asy
 
   await page.evaluate(() => window.__KATAMARI__!.startMission('bundlebop:buttonhook-city'));
   await expect.poll(() => music).toEqual(['200 zazie', '200 quirky-dog']);
+  await expect
+    .poll(() => page.evaluate(() => (Reflect.get(window, 'playedSizes') as number[]).at(-1)))
+    .toBe(fs.statSync('apps/web/src/music/quirky-dog.mp3').size);
   await heard(page);
 
   await open(page);

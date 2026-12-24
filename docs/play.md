@@ -69,7 +69,7 @@ next visit too. **Clear Local** forgets them. Who made the music of the game is 
 
 ## What is saved, and where
 
-Progress, packs, levels, characters and ghosts are saved in this browser on this device. Clearing the browser data deletes them. To keep a level or
+Progress, packs, levels, characters, ghosts and your music files are saved in this browser on this device. Clearing the browser data deletes them. To keep a level or
 move it to another device, use **Files**, **Export JSON** in the level editor.
 
 ## When something is wrong
