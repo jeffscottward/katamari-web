@@ -12,8 +12,8 @@
     "collider": "box",
     "colliderExtents": [
       0.359,
-      0.045,
-      0.224
+      0.48,
+      0.229
     ]
   },
   "sounds": {

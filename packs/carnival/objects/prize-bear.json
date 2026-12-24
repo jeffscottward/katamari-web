@@ -11,8 +11,8 @@
     "scale": 1,
     "collider": "box",
     "colliderExtents": [
-      0.21,
-      0.216,
+      0.284,
+      0.38,
       0.213
     ]
   },

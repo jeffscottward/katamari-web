@@ -107,7 +107,7 @@ const addObject = (kind, budget, light = true) => ([id, name, sizeCm, points, sf
     schemaVersion: '1.0.0', id: `bundlebop:${id}`, name, category: kind, sizeCm,
     weightGrams: Math.max(1, Math.round(sizeCm ** 2.4 / 6)), points,
     ...(light ? { volumeFactor: Number(Math.max(0.05, Math.min(0.85, fill * weight)).toFixed(3)) } : {}),
-    model: { gltf, scale: 1, collider: colliderOf(b), colliderExtents: extents },
+    model: { gltf, scale: 1, collider: colliderOf(b, sizeCm).collider, colliderExtents: extents },
     sounds: { pickup: pickupSound(id, kind, sfx), bump: `bump_${sfx}`, drop: `drop_${sfx}`, sfxCategory: sfx },
     tags: [kind, ...(flees ? ['flees'] : [])], ...BASE,
   });

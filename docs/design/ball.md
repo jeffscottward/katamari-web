@@ -93,7 +93,7 @@ Forgiveness is part of this shape:
 | Speed | A lump is a small hill: it slows the ball on the way up and speeds it up on the way down. |
 | Always rollable | The pull of a lump is at most 35% of the drive that the player gives. So at least 65% of the drive is left at any stick position, also in a dash charge. |
 | Steering | Across the direction of travel the ball gets 25% of the pull. A lump on one side bends the path; it does not take over. |
-| Rest | Without input, a ball on a steep lump rolls off it, usually by less than half a radius, and stops. |
+| Rest | Without input, a ball on a steep lump rolls off it, usually by less than half a radius, and stops. While a dash charges without the stick, the ball spins on the spot. |
 | In the air | The lift moves slowly to the height at which the ball will land. |
 
 The slope of a lump is measured between two points 0.2 radians to each side. This rounds the sharp point between two lumps, where the ball would otherwise tremble.
@@ -104,7 +104,7 @@ The slope of a lump is measured between two points 0.2 radians to each side. Thi
 |---|---|---|
 | Ramps, stairs, launch pads, falls | Smooth centre and core; body radius for the height of a stair | A launch pad throws a lumpy ball as high as a smooth one, and no level needs a change |
 | Walls and items that are too big | Core plus 35% of the reach above it, on that side | A lump pushes the ball off the wall, but a lumpy ball fits through every gate. A lump can go into a wall by up to a third of the core radius |
-| Pickups | Body radius, or the reach on that side when it is larger | Collecting is as generous as before, and a long item sweeps up what it passes. The reach goes a little further than the drawn item |
+| Pickups | Body radius, or the reach on that side when it is larger | Collecting is as generous as before, and a long item sweeps up what it passes. The reach goes a little further than the drawn item, but not through a wall or a high block |
 | Camera, pusher, map | Body radius for distances, smooth centre as target | The camera does not bounce |
 
 A rejected online pickup and a knock-off remove the lump at once; the ball then drops with the rule for drops.
@@ -113,21 +113,21 @@ A rejected online pickup and a knock-off remove the lump at once; the ball then 
 
 A recorded run (ghost) is a list of places, sizes and flags, five per second. It holds no inputs, so nothing is simulated again and old recordings play as before. The score check on the server tests speed, growth and pickup rate. Its speed limit still fits, because the pull of a lump is added before the speed limit of the ball.
 
-Old scores stay on the lists. The test driver needs about the same time as before, so the lists stay fair:
+Old scores stay on the lists. The simple test driver of the repository needs about the same time as before. It played both versions with the same settings:
 
 | Level | Version 0.9 | Version 0.10 |
 |---|---|---|
 | Picnic Park | 146 s, 249 cm | 144 s, 247 cm |
 | Pillowfort Room | 113 s, 152 cm | 112 s, 158 cm |
-| Buttonhook City | 124 s, 226 cm (missed 5 points of the route) | 66 s, 229 cm |
+| Buttonhook City | 124 s, 226 cm; it got stuck and missed 5 points | 66 s, 229 cm |
 
-The levels with score lists (the story chapters and Sunny Living Room) have no route. On a fixed square path the ball rolls at 99 to 101% of its old mean speed there.
+The levels with score lists (the story chapters and Sunny Living Room) have no route. There the driver rolled six times around a square of 2.4 m from the middle to each side. The mean speed was 99 to 101% of the old one.
 
 ### Real boxes for more objects
 
-`model.colliderExtents` gives the box of an object. 57 objects of the older packs had none, so a pencil would have made a round lump. They now have the box of their model. This box also blocks the ball and decides when it touches the item, as described in [world-design.md](./world-design.md). An object of another pack without the field stays a sphere.
+`model.colliderExtents` gives the box of an object. 59 objects of the older packs had none, so a pencil would have made a round lump. They now have the box of their model; a test compares all boxes with the models. This box also blocks the ball and decides when it touches the item, as described in [world-design.md](./world-design.md). An object of another pack without the field stays a sphere.
 
-`model.collider` is now used: `sphere` marks round objects. The generators of our packs set it when no corner of the model stands far out of the round shape in its box.
+`model.collider` is now used: `sphere` marks round objects. The generators of our four packs set it (`colliderOf`) when no corner of the model stands far out of the round shape in its box.
 
 ## Alternatives considered
 
@@ -158,11 +158,11 @@ The levels with score lists (the story chapters and Sunny Living Room) have no r
 | `packages/engine/src/sim/lumps.ts`, `sim/index.ts` | New: `LUMPS`, `softLump`, and `BallShape` with `reset`, `add`, `remove`, `setCore`, `reach`, `maxReachM` and `unevenness` |
 | `packages/engine/src/sim/simulation.ts` | `BallShape` replaces `updateCompositeShape`. New: `pullOffLump`, `standOnShape`, `reachToward`, `softSide`, `sideReach`, `resizeShape`, `dropLump`, `WorldItemState.lump` |
 | `packages/engine/src/render/scene.ts` | A stuck item is drawn at `lump.fit` of its size and gets there in some frames |
-| Objects of `pack-starter`, `pack-story` and `carnival` | `colliderExtents`: width, height and depth of the model in metres before `scaleMultiplier`, 3 decimals. Not for power-ups and the two old round objects, which stay spheres |
-| Objects of all our packs, `scripts/lib/gltf-builder.mjs` and both pack generators | `collider: "sphere"` for round models (`colliderOf`) |
-| `packages/engine/tests/ball-shape.test.ts` | New: checks 1 to 5, rest, knock-off, pickup on a lump |
+| Objects of `pack-starter`, `pack-story` and `carnival` | `colliderExtents`: width, height and depth of the model in metres before `scaleMultiplier`, 3 decimals. Not for power-ups, which never stick |
+| Objects of all our packs, `scripts/lib/gltf-builder.mjs` and the four pack generators | `collider: "sphere"` for round models (`colliderOf`) |
+| `packages/engine/tests/ball-shape.test.ts` | New: checks 1 to 5, rest, knock-off, walls, dash charge, pickup on a lump and at a wall. Ten deliberate errors in the code each made a test fail |
 | `apps/web/tests/recorded-run.test.ts`, `fixtures/run-0.9.0.json` | New: check 7, with a run recorded by version 0.9 |
-| `packages/engine/tests/drive.ts` | The driver slows down in tight turns and is a little more patient |
+| `packages/engine/tests/drive.ts` | The driver slows down in tight turns, where it circled around a point for ever, and waits 12 instead of 9 seconds. Without this it misses single points of the route in Pillowfort Room, for example (-13, 6.8), where it rubs along the corner of a wall |
 
 ### Formulas
 

@@ -9,6 +9,8 @@ import {
   LUMPS,
   quatFromAxisAngle,
   quatIdentity,
+  quatInverse,
+  rotateVecByQuat,
   softLump,
 } from '../src/index.js';
 
@@ -46,12 +48,12 @@ const OBJECTS = [
   object('pebble', [0.05, 0.05, 0.05]),
 ];
 
-function yard(placements: KatamariLevelDef['placements'] = []): KatamariSimulation {
+function yard(placements: KatamariLevelDef['placements'] = [], walls: KatamariLevelDef['surfaces'] = []): KatamariSimulation {
   const level = {
     id: 'test:yard', name: 'Yard', startDiameterCm: 40, targetDiameterCm: 900, timeLimitSec: 900,
     playerSpawn: { position: [0, 0, 0], yaw: 0 },
     bounds: { minX: -60, maxX: 60, minZ: -60, maxZ: 60, wallHeight: 4 },
-    surfaces: [{ id: 'floor', kind: 'floor', position: [0, -0.05, 0], size: [120, 0.1, 120], color: '#ffffff' }],
+    surfaces: [{ id: 'floor', kind: 'floor', position: [0, -0.05, 0], size: [120, 0.1, 120], color: '#ffffff' }, ...walls],
     placements,
   } as unknown as KatamariLevelDef;
   return new KatamariSimulation(level, { getObject: (id: string) => OBJECTS.find((o) => o.id === id) } as unknown as ContentRegistry);
@@ -121,6 +123,10 @@ describe('the shape of the ball', () => {
     }
     expect(spreads[1]).toBeLessThan(spreads[0]! * 0.8);
     expect(spreads[3]).toBeLessThan(spreads[0]! * 0.6);
+    const lump = shape.add({ x: 0, y: CORE, z: 0 }, quatIdentity(), { x: 0.05, y: 0.05, z: 0.05 }, false, CORE);
+    shape.setCore(CORE * 1.5);
+    // Also in metres an old lump gets lower.
+    expect(lump.farM - CORE * 1.5).toBeLessThan(lump.heightM * 0.8);
     let last = spreads[3]!;
     for (const core of [CORE * 1.3, CORE * 1.8, CORE * 3]) {
       shape.setCore(core);
@@ -198,12 +204,11 @@ describe('a lumpy ball', () => {
     sim.quaternion = quatIdentity();
     Object.assign(item, { state: 'world', pickupCooldownSec: 0, position: { x: sim.position.x, y: item.radiusM, z: sim.position.z - sim.coreRadiusM } });
     const lift = sim.lumpyLiftM;
-    const from = { ...sim.position };
     sim.stepFixed(EMPTY_CONTROL_FRAME);
     expect(item.state).toBe('stuck');
-    const { dir } = item.lump!;
-    const down = from.y + lift - item.half!.y;
-    expect(dir.y / Math.abs(dir.z)).toBeCloseTo(-down / sim.coreRadiusM, 0);
+    const dir = rotateVecByQuat(item.lump!.dir, sim.quaternion);
+    const down = sim.position.y + lift - item.half!.y;
+    expect(dir.y / Math.abs(dir.z)).toBeCloseTo(-down / (sim.position.z - item.position.z), 6);
   });
 
   it('loses only a little speed, and comes to rest without input', () => {
@@ -221,7 +226,7 @@ describe('a lumpy ball', () => {
     expect(Math.hypot(lumpy.position.x - rest.x, lumpy.position.z - rest.z)).toBeLessThan(0.01);
   });
 
-  it('draws an item where the physics has it, and in its real size again after a knock-off', () => {
+  it('draws an item where the physics has it, and forgets it after a knock-off', () => {
     const sim = lumpyBall();
     for (const item of sim.getStuckItems()) {
       expect(Math.hypot(item.localPos.x, item.localPos.y, item.localPos.z)).toBeCloseTo(item.lump!.distM, 9);
@@ -233,5 +238,82 @@ describe('a lumpy ball', () => {
     }
     expect(sim.knockOffCount).toBeGreaterThan(0);
     expect(sim.items.filter((i) => i.state === 'world').every((i) => i.lump === null)).toBe(true);
+    // What is off the ball is off its shape too, and the ball is round again without items.
+    expect(sim.shape.maxReachM).toBeLessThanOrEqual(Math.max(...sim.getStuckItems().map((i) => i.lump!.farM), sim.coreRadiusM));
+    for (const item of [...sim.getStuckItems()]) sim.revertRejectedItemClaim(item.instanceId);
+    expect(sim.shape.maxReachM).toBe(sim.coreRadiusM);
+  });
+
+  it('a lump pushes the ball off a wall by a part of its height', () => {
+    const sim = lumpyBall();
+    const stop = () => {
+      sim.placeBall(0, -59, 0, sim.diameterCm);
+      for (let i = 0; i < 180; i += 1) sim.stepFixed({ ...EMPTY_CONTROL_FRAME, throttle: 0.5 });
+      return (60 + sim.position.z) / sim.coreRadiusM - 1;
+    };
+    const gaps = Array.from({ length: 24 }, (_, i) => {
+      sim.quaternion = quatFromAxisAngle({ x: 1, y: 0.3, z: 0 }, i);
+      return stop();
+    });
+    expect(Math.min(...gaps)).toBeGreaterThan(-1e-6);
+    expect(Math.max(...gaps)).toBeGreaterThan(0.05);
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(LUMPS.cap * LUMPS.sides + 1e-6);
+  });
+
+  it('spins on the spot while a dash is charging', () => {
+    const sim = lumpyBall();
+    sim.placeBall(0, 0, 0, sim.diameterCm);
+    let turned = 0;
+    for (let i = 0; i < 60; i += 1) {
+      const before = sim.quaternion;
+      sim.stepFixed({ ...EMPTY_CONTROL_FRAME, dashCharging: true });
+      if (Math.abs(before.x - sim.quaternion.x) + Math.abs(before.w - sim.quaternion.w) > 1e-3) turned += 1;
+    }
+    expect(turned).toBeGreaterThan(55);
+    expect(Math.hypot(sim.position.x, sim.position.z)).toBeLessThan(0.01);
+  });
+
+  it('does not collect through a wall', () => {
+    const collected = (wall: boolean) => {
+      const next = random(5);
+      let count = 0;
+      for (let i = 0; i < 20; i += 1) {
+        const sim = yard(
+          [
+            { objectId: 'test:pole', position: [0, 0, -0.6] },
+            { objectId: 'test:crate', position: [0, 0, -1.3] },
+            { objectId: 'test:crate', position: [0, 0, -10.19], instanceId: 'behind' },
+          ],
+          wall ? [{ id: 'fence', kind: 'wall', position: [0, 1, -10], size: [20, 2, 0.05], color: '#ffffff' }] : [],
+        );
+        for (let n = 0; n < 60; n += 1) sim.stepFixed({ ...EMPTY_CONTROL_FRAME, throttle: 1 });
+        sim.placeBall(0, -9.5, 0, sim.diameterCm);
+        sim.quaternion = turnOf(next);
+        for (let n = 0; n < 120; n += 1) sim.stepFixed({ ...EMPTY_CONTROL_FRAME, throttle: 0.6 });
+        if (sim.items.find((item) => item.instanceId === 'behind')!.state === 'stuck') count += 1;
+      }
+      return count;
+    };
+    expect(collected(false)).toBe(20);
+    expect(collected(true)).toBe(0);
+  });
+
+  it('rolls off a steep lump and not up on it', () => {
+    const next = random(2);
+    const sim = lumpyBall();
+    let sunk = 0;
+    for (let i = 0; i < 60; i += 1) {
+      sim.placeBall(0, 0, 0, sim.diameterCm);
+      sim.quaternion = turnOf(next);
+      const height = () => {
+        const d = rotateVecByQuat({ x: 0, y: -1, z: 0 }, quatInverse(sim.quaternion));
+        return sim.shape.reach(d.x, d.y, d.z);
+      };
+      const begin = height();
+      for (let n = 0; n < 180; n += 1) sim.stepFixed(EMPTY_CONTROL_FRAME);
+      expect(height()).toBeLessThan(begin + sim.coreRadiusM * 0.05);
+      if (height() < begin - sim.coreRadiusM * 0.02) sunk += 1;
+    }
+    expect(sunk).toBeGreaterThan(10);
   });
 });

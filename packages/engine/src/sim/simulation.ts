@@ -815,7 +815,8 @@ export class KatamariSimulation {
     this.velocity.x += (fwdX * throttle + rightX * control.strafe * 0.72) * accel * dt;
     this.velocity.z += (fwdZ * throttle + rightZ * control.strafe * 0.72) * accel * dt;
     const push = Math.min(1, Math.hypot(throttle, control.strafe * 0.72));
-    this.pullOffLump(baseAccel, push > 0 ? Math.min(accel, baseAccel) * push : baseAccel, push > 0, dt);
+    // A ball that spins for a dash on the spot stays on the spot.
+    if (push > 0 || !control.dashCharging) this.pullOffLump(baseAccel, push > 0 ? Math.min(accel, baseAccel) * push : baseAccel, push > 0, dt);
 
     // Ground rolling friction
     const drag = Math.exp(-3.1 * dt);
@@ -1340,6 +1341,9 @@ export class KatamariSimulation {
       const reach = this.reachToward(-out.x, -out.y, -out.z);
       if (away >= Math.max(this.compositeRadiusM, reach)) continue;
 
+      // A lump reaches further than the ball gets to a wall, but never through it.
+      if (away >= this.softSide(reach) && this.isWallBetween(out)) continue;
+
       // Power-ups are always collectible on touch and transition to 'consumed'
       if (item.def.powerUp) {
         this.consumePowerUp(item);
@@ -1546,6 +1550,31 @@ export class KatamariSimulation {
     if (length < 1e-6) return this.coreRadiusM;
     const d = rotateVecByQuat({ x: x / length, y: y / length, z: z / length }, quatInverse(this.quaternion));
     return this.shape.reach(d.x, d.y, d.z);
+  }
+
+  /** Whether something that the ball cannot climb stands between its centre and the point that lies `out` before it. */
+  private isWallBetween(out: Vec3): boolean {
+    const { x, y, z } = this.position;
+    const climb = y - this.coreRadiusM + this.getMaxStepClimbM(false);
+    return this.blockers.some((s) => {
+      const [cx, cy, cz] = s.position;
+      const [sx, sy, sz] = s.size;
+      if (s.kind === 'ramp' || cy + sy / 2 <= climb || cy - sy / 2 >= y + this.coreRadiusM) return false;
+      // The part of the way from the ball (0) to the item (1) that lies inside the block.
+      let from = 0;
+      let to = 1;
+      for (const [start, way, middle, half] of [[x, -out.x, cx, sx / 2], [z, -out.z, cz, sz / 2]] as const) {
+        if (Math.abs(way) < 1e-9) {
+          if (Math.abs(start - middle) >= half) return false;
+          continue;
+        }
+        const a = (middle - half - start) / way;
+        const b = (middle + half - start) / way;
+        from = Math.max(from, Math.min(a, b));
+        to = Math.min(to, Math.max(a, b));
+      }
+      return from < to;
+    });
   }
 
   /** Walls and large items press a lump in a little, so that a lumpy ball still fits through a gate. */

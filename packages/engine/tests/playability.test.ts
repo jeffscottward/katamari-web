@@ -47,6 +47,17 @@ describe('grounding', () => {
   // three.js reports loading progress with this browser class, which Node lacks.
   beforeEach(() => vi.stubGlobal('ProgressEvent', Event));
 
+  it('every object has the box of its model, because the ball rolls on that box', async () => {
+    for (const def of registry.getAllObjects()) {
+      if (def.powerUp) continue;
+      const size = new THREE.Box3().setFromObject(await loadModel(def.id), true).getSize(new THREE.Vector3());
+      size.toArray().forEach((side, i) => {
+        // The generator of Bundlebop makes nothing thinner than 1 cm.
+        expect(def.model.colliderExtents?.[i], `${def.id} side ${i}`).toBeCloseTo(Math.max(side, def.id.startsWith('bundlebop:') ? 0.01 : 0), 2);
+      });
+    }
+  });
+
   it.each(levels.map((l) => [l.id, l] as const))('%s: every object rests on its surface', async (_id, level) => {
     const sim = new KatamariSimulation(level, registry);
     expect(sim.items.length).toBeGreaterThan(50);

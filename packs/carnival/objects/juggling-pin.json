@@ -11,9 +11,9 @@
     "scale": 1,
     "collider": "sphere",
     "colliderExtents": [
-      0.022,
-      0.078,
-      0.022
+      0.063,
+      0.2,
+      0.059
     ]
   },
   "sounds": {
