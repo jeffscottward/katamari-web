@@ -333,10 +333,13 @@ const server = http.createServer(async (req, res) => {
   let relPath = decodeURIComponent(url.pathname);
   if (relPath === '/') relPath = '/index.html';
   const candidate = path.resolve(DIST_DIR, `.${relPath}`);
-  const filePath =
-    candidate.startsWith(DIST_DIR) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()
-      ? candidate
-      : path.join(DIST_DIR, 'index.html');
+  const isFile = candidate.startsWith(DIST_DIR) && fs.existsSync(candidate) && fs.statSync(candidate).isFile();
+  if (!isFile && relPath.startsWith('/assets/')) {
+    res.writeHead(404, { 'cache-control': 'no-store', 'content-type': 'text/plain' });
+    res.end('Not found');
+    return;
+  }
+  const filePath = isFile ? candidate : path.join(DIST_DIR, 'index.html');
   const ext = path.extname(filePath);
   res.writeHead(200, { ...PAGE_HEADERS, 'content-type': MIME[ext] ?? 'application/octet-stream' });
   fs.createReadStream(filePath).pipe(res);
