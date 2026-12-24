@@ -1,11 +1,10 @@
 import type { KatamariGame } from '@jeffscottward/katamari-engine';
 import type { KatamariObjectDef } from '@jeffscottward/katamari-schema';
-import { h, keepFocus } from './dom.js';
+import { backButton, h, keepFocus } from './dom.js';
 import type { ItemLibrary, Stage } from './item-library.js';
+import type { MoveDirection } from './menu-nav.js';
 import type { ModsService } from './mods-service.js';
 import { createThumbs } from './thumbs.js';
-
-export type MoveDirection = 'left' | 'right' | 'up' | 'down';
 
 export interface LibraryScreen {
   open: () => void;
@@ -28,18 +27,18 @@ export function createLibraryScreen(root: HTMLElement, { game, mods, library, cl
 
   const progress = h('p', { class: 'library-progress', 'data-testid': 'library-progress' });
   const bar = h('progress', { class: 'library-bar', 'aria-hidden': 'true' });
-  const grid = h('div', { class: 'library-grid', 'data-testid': 'library-grid', role: 'group', 'aria-label': 'Items' });
+  const grid = h('div', { class: 'sheet-body library-grid', 'data-testid': 'library-grid', role: 'group', 'aria-label': 'Items' });
   const { thumb, clear: clearThumbs } = createThumbs(game, grid);
   /** Empty: the game draws the turning model here, on the canvas behind the page. */
   const stage = h('div', { class: 'library-stage', 'data-testid': 'library-stage' });
   const detail = h('div', { class: 'library-detail', 'aria-live': 'polite', 'data-testid': 'library-detail' });
-  const backButton = h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-library-back', onclick: close }, 'Back');
+  const leave = backButton('btn-library-back', close);
   root.replaceChildren(
     h('div', { class: 'library-show' }, stage, detail),
     h(
       'div',
-      { class: 'library-panel' },
-      h('header', { class: 'mod-header' }, h('h2', { class: 'panel-title' }, 'Collection'), backButton),
+      { class: 'sheet library-panel cloth-plum' },
+      h('header', { class: 'sheet-head mod-header' }, leave, h('h2', { class: 'panel-title' }, 'Collection')),
       progress,
       bar,
       grid,
@@ -139,7 +138,7 @@ export function createLibraryScreen(root: HTMLElement, { game, mods, library, cl
     const top = all[0]!.offsetTop;
     const perRow = Math.max(1, all.filter((c) => c.offsetTop === top).length);
     const to = at + { left: -1, right: 1, up: -perRow, down: perRow }[dir];
-    if (to < 0) backButton.focus();
+    if (to < 0) leave.focus();
     else all[Math.min(to, all.length - 1)]?.focus();
     return true;
   };

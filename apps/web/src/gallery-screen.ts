@@ -1,8 +1,8 @@
 import { LOW_POLY } from '@jeffscottward/katamari-engine';
 import { PackError } from '@jeffscottward/katamari-mods';
 import type { KatamariLevelDef, KatamariTexturePackDef } from '@jeffscottward/katamari-schema';
-import { h, keepFocus } from './dom.js';
-import { drawLevelMap, fitLevel } from './level-map.js';
+import { backButton, h, keepFocus } from './dom.js';
+import { levelPicture } from './level-pictures.js';
 import type { BuiltInPack } from './mods-service.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
 import { createThumbs } from './thumbs.js';
@@ -28,19 +28,18 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
 
   const tabBar = h('div', { class: 'mod-tabs', role: 'tablist', 'aria-label': 'Gallery sections' });
   const messages = h('div', { class: 'mod-messages', 'aria-live': 'polite', 'data-testid': 'gallery-message' });
-  const body = h('div', { class: 'mod-body', 'data-testid': 'gallery-body' });
+  const body = h('div', { class: 'sheet-body mod-body', 'data-testid': 'gallery-body' });
   root.replaceChildren(
     h(
       'div',
-      { class: 'mod-shell' },
+      { class: 'sheet mod-shell cloth-plum' },
       h(
         'header',
-        { class: 'mod-header' },
+        { class: 'sheet-head mod-header' },
+        backButton('btn-gallery-back', () => ctx.back()),
         h('h2', { class: 'panel-title' }, 'Gallery'),
-        h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-gallery-back', onclick: () => ctx.back() }, 'Back'),
       ),
-      tabBar,
-      messages,
+      h('div', { class: 'mod-top' }, tabBar, messages),
       body,
     ),
   );
@@ -155,13 +154,6 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
   const grid = (cards: HTMLElement[], empty: string) =>
     cards.length > 0 ? h('div', { class: 'mod-grid' }, ...cards) : h('p', { class: 'mod-empty' }, empty);
 
-  const levelPicture = (level: KatamariLevelDef) => {
-    const canvas = h('canvas', { class: 'mod-thumb', width: 192, height: 192 });
-    const c = canvas.getContext('2d');
-    if (c) drawLevelMap(c, 192, 192, level, fitLevel(level, 192, 192), mods.lookup);
-    return canvas;
-  };
-
   const swatches = (style: KatamariTexturePackDef) => {
     const strip = h('div', { class: 'mod-swatches' });
     for (const m of Object.values(style.materials).slice(0, 4)) {
@@ -187,7 +179,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
       .join(', ');
   const packPicture = ({ levels, characters, objects, texturePacks }: PackContent) => {
     if (characters?.[0]) return thumb('character', characters[0].id);
-    if (levels?.[0]) return levelPicture(levels[0]);
+    if (levels?.[0]) return levelPicture(levels[0], mods.lookup);
     if (objects?.[0]) return thumb('object', objects[0].id);
     return texturePacks?.[0] ? swatches(texturePacks[0]) : undefined;
   };
@@ -245,7 +237,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
   const renderers: Record<Tab, () => Node[]> = {
     modules: renderModules,
     characters: () => [
-      h('div', { class: 'mod-forms' }, h('button', { type: 'button', class: 'icon-btn icon-btn-cyan', 'data-testid': 'btn-open-customizer', onclick: () => ctx.openCustomizer() }, 'Customize a character')),
+      h('div', { class: 'mod-forms' }, h('button', { type: 'button', class: 'icon-btn icon-btn-cyan', 'data-testid': 'btn-open-customizer', onclick: () => ctx.openCustomizer() }, 'Dress up a character')),
       grid(
         game.registry.getAllCharacters().map((c) =>
           card({
@@ -257,7 +249,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
             badge: c.id === prefs.characterId ? 'In use' : undefined,
             actions: [
               { label: 'Use', main: true, testid: `use-${c.id}`, run: () => void ctx.chooseCharacter(c.id).then(render) },
-              { label: 'Customize', run: () => ctx.openCustomizer(c.id) },
+              { label: 'Dress up', run: () => ctx.openCustomizer(c.id) },
             ],
           }),
         ),
@@ -291,7 +283,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
               title: o.name,
               picture: thumb('object', o.id),
               lines: [`${o.sizeCm} cm, ${o.weightGrams} g, ${o.points} points`, packNameOf(game.registry.getOwner('object', o.id))],
-              badge: o.powerUp ? 'Power-up' : o.easterEgg ? 'Easter egg' : undefined,
+              badge: o.powerUp ? 'Power-up' : o.easterEgg ? 'Secret' : undefined,
             }),
           ),
         '',
@@ -310,7 +302,7 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
             card({
               id: l.id,
               title: l.name,
-              picture: levelPicture(l),
+              picture: levelPicture(l, mods.lookup),
               badge: own.has(l.id) ? (mods.isPlayable(l) ? 'Yours' : 'Your draft') : undefined,
               lines: [l.description, `${l.startDiameterCm} cm to ${l.targetDiameterCm} cm in ${Math.round(l.timeLimitSec / 60)} min, ${l.placements.length} objects`],
               actions: [

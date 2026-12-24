@@ -3,7 +3,7 @@ const LINE_HEIGHT_PX = 26;
 
 /**
  * Kinetic arcade VFX overlay: floating pickup/milestone/easter-egg text pops,
- * screen-edge speed lines during Dash/Turbo, and confetti celebration bursts.
+ * screen-edge speed lines during Dash/Turbo, and sewing buttons that rain down.
  */
 export class VfxOverlay {
   private readonly popLayer: HTMLElement;
@@ -42,19 +42,20 @@ export class VfxOverlay {
   }
 
   spawnConfettiBurst(count = 26): void {
-    const colors = ['#facc15', '#34d399', '#38bdf8', '#f43f5e', '#a78bfa', '#fb923c'];
+    const colors = ['#f4b32e', '#1f9e96', '#e8553d', '#fff4dc', '#7a4b8f', '#f58fb0'];
     for (let i = 0; i < count; i++) {
       const piece = document.createElement('span');
       piece.className = 'vfx-confetti';
-      piece.style.left = `${(10 + Math.random() * 80).toFixed(1)}%`;
-      piece.style.background = colors[i % colors.length] ?? '#facc15';
+      piece.style.left = `${(4 + Math.random() * 88).toFixed(1)}%`;
+      piece.style.setProperty('--button', colors[i % colors.length]!);
+      piece.style.setProperty('--size', `${(18 + Math.random() * 26).toFixed(0)}px`);
       piece.style.setProperty('--confetti-dx', `${((Math.random() - 0.5) * 180).toFixed(0)}px`);
       piece.style.setProperty('--confetti-rot', `${(Math.random() * 540 - 270).toFixed(0)}deg`);
-      piece.style.animationDelay = `${(Math.random() * 0.25).toFixed(2)}s`;
+      piece.style.animationDelay = `${(Math.random() * 0.5).toFixed(2)}s`;
       this.confettiLayer.appendChild(piece);
       window.setTimeout(() => {
         piece.remove();
-      }, 1700);
+      }, 2100);
     }
   }
 

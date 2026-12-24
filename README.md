@@ -76,5 +76,5 @@ For maintainers: merge to `main`, wait until CI is green on that commit, then `p
 ## License
 
 Code is under the [MIT license](./LICENSE). The content packs in this repository are CC0-1.0 unless their `pack.json` names another license; each pack has a `CREDITS.md`. All models, levels, sounds and music are original work, and the photos of the
-realistic style are CC0 textures from [ambientCG](https://ambientcg.com). Bundlebop is an original game with its own name, cast,
+realistic style are CC0 textures from [ambientCG](https://ambientcg.com). The two fonts of the interface are under the [SIL Open Font License](./apps/web/src/fonts). Bundlebop is an original game with its own name, cast,
 objects, levels and music; see the [art bible](./docs/art-bible.md). It is not connected to any other game or company.

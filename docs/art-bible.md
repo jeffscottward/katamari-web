@@ -115,5 +115,5 @@ All three follow this guide. Their maps and routes are in [world-design.md](./de
 
 ## Interface
 
-The game version is visible in menus only. During play there are no panel backgrounds.
+[ui.md](./design/ui.md) describes the menus and the play display. The game version is visible on the title only. During play there are no panel backgrounds.
 The name of a zone shows when the ball enters it.

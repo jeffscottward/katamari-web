@@ -72,13 +72,13 @@ export class CircularMinimap {
     ctx.clip();
 
     const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, radius);
-    grad.addColorStop(0, '#0f2938');
-    grad.addColorStop(1, '#051019');
+    grad.addColorStop(0, '#5a3469');
+    grad.addColorStop(1, '#35204a');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cssSize, cssSize);
 
     // Subtle range rings
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.strokeStyle = 'rgba(255, 244, 220, 0.16)';
     ctx.lineWidth = 1;
     for (const frac of [0.35, 0.7]) {
       ctx.beginPath();
@@ -114,13 +114,13 @@ export class CircularMinimap {
         } else if (meta?.kind === 'launcher') {
           ctx.fillStyle = 'rgba(244, 114, 182, 0.6)';
         } else if (meta?.kind === 'rug') {
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
+          ctx.fillStyle = 'rgba(127, 178, 224, 0.55)';
         } else if (meta?.kind === 'hill') {
           ctx.fillStyle = 'rgba(132, 204, 22, 0.45)';
         } else if (meta?.kind === 'pond') {
           ctx.fillStyle = 'rgba(37, 99, 235, 0.6)';
         } else {
-          ctx.fillStyle = 'rgba(14, 116, 144, 0.32)';
+          ctx.fillStyle = 'rgba(236, 214, 166, 0.5)';
         }
         ctx.fillRect(sx - tilePx * 0.5, sy - tilePx * 0.5, tilePx, tilePx);
       }
@@ -187,7 +187,7 @@ export class CircularMinimap {
         ctx.beginPath();
         ctx.arc(sx, sy, 4.4, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#0f172a';
+        ctx.strokeStyle = '#2b2a3d';
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
@@ -217,7 +217,7 @@ export class CircularMinimap {
     ctx.translate(cx, cy);
     ctx.rotate(playerRelAngle);
 
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+    ctx.fillStyle = 'rgba(255, 244, 220, 0.24)';
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.arc(0, 0, Math.min(26, radius * 0.44), -Math.PI * 0.72, -Math.PI * 0.28);
@@ -237,7 +237,7 @@ export class CircularMinimap {
     ctx.restore(); // end circular clip
 
     // Outer metallic/cyan bezel ring
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+    ctx.strokeStyle = '#2b2a3d';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -247,15 +247,15 @@ export class CircularMinimap {
     const northProj = projectWorldToRadar(0, -1, yaw);
     const nx = cx + northProj.radarX * (radius - 1);
     const ny = cy + northProj.radarY * (radius - 1);
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#2b2a3d';
     ctx.beginPath();
     ctx.arc(nx, ny, 8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = '#fff4dc';
     ctx.lineWidth = 1.4;
     ctx.stroke();
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = '800 9px ui-monospace, SFMono-Regular, monospace';
+    ctx.fillStyle = '#fff4dc';
+    ctx.font = "800 11px 'M PLUS Rounded 1c', sans-serif";
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('N', nx, ny + 0.5);

@@ -30,6 +30,29 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
+/** One of the drawings at the top of index.html. */
+export function icon(name: string): SVGSVGElement {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
+/** Changes the drawing of an icon button and the name that says what it does. */
+export function setIcon(button: HTMLElement, name: string, label: string): void {
+  button.querySelector('use')?.setAttribute('href', `#i-${name}`);
+  button.setAttribute('aria-label', label);
+  button.title = label;
+}
+
+/** The round button that leaves a screen. */
+export function backButton(testid: string, onclick: () => void): HTMLButtonElement {
+  return h('button', { type: 'button', class: 'round-btn', 'aria-label': 'Back', title: 'Back', 'data-testid': testid, onclick }, icon('back'));
+}
+
 /** The control under a mouse button or finger. Drawing its screen again now would lose the click. */
 let held: Node | null = null;
 const waiting = new Map<HTMLElement, () => void>();

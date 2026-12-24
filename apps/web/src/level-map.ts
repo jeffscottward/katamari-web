@@ -49,7 +49,7 @@ export function drawLevelMap(
 ): void {
   const px = (x: number) => width / 2 + (x - view.x) * view.scale;
   const pz = (z: number) => height / 2 + (z - view.z) * view.scale;
-  ctx.fillStyle = '#0b1220';
+  ctx.fillStyle = '#e4cf9f';
   ctx.fillRect(0, 0, width, height);
 
   const { minX, maxX, minZ, maxZ } = level.bounds;
@@ -102,7 +102,7 @@ export function drawLevelMap(
       ctx.save();
       ctx.translate(left + w / 2, top + d / 2);
       ctx.rotate(angle);
-      ctx.strokeStyle = '#0f172a';
+      ctx.strokeStyle = '#2b2a3d';
       ctx.lineWidth = Math.max(1.5, r * 0.2);
       ctx.beginPath();
       ctx.moveTo(-r, 0);
@@ -172,7 +172,7 @@ export function drawLevelMap(
   ctx.lineTo(0, r * 0.5);
   ctx.lineTo(-r, r);
   ctx.closePath();
-  ctx.fillStyle = '#22c55e';
+  ctx.fillStyle = '#c93820';
   ctx.fill();
   ctx.lineWidth = 2;
   ctx.strokeStyle = '#f8fafc';

@@ -674,7 +674,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     await expect(page.getByTestId('screen-results')).toBeVisible();
     await page.getByTestId('input-results-nickname').fill('CosmicE2E');
     await page.getByTestId('btn-submit-score').click();
-    await expect(page.getByTestId('results-submit-status')).toContainText('Verified!', { timeout: 10_000 * CI_SLOW });
+    await expect(page.getByTestId('results-submit-status')).toContainText('Sent!', { timeout: 10_000 * CI_SLOW });
 
     // 2. Verify obviously forged scores are REJECTED by server-side anti-cheat (HTTP 422)
     const forgedRes = await page.evaluate(async () => {
