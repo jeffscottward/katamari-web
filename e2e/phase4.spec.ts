@@ -1,7 +1,14 @@
 import fs from 'node:fs';
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { packFiles, packTgz } from '../packages/mods/tests/fixtures.js';
+
+declare global {
+  interface Window {
+    /** Set by `oneTabInFront`. */
+    __setTabBehind?: (behind: boolean) => void;
+  }
+}
 
 const CARNIVAL = '@jeffscottward/katamari-pack-carnival';
 const SIZES = [
@@ -379,9 +386,48 @@ test('after a crash mods stay off once and the bad pack can be removed', async (
   expect(await mods(page)).toMatchObject({ safeMode: false, packs: [], broken: [] });
 });
 
+/**
+ * A browser gives no animation frames to a tab in the background. Headless Chrome gives them to every tab, so
+ * on a CPU renderer the tab behind takes most of the time of the tab in use. Returns a function that brings
+ * one tab to the front; the game in the other tabs then draws nothing, but their scripts still run.
+ */
+async function oneTabInFront(context: BrowserContext): Promise<(front: Page) => Promise<void>> {
+  await context.addInitScript(() => {
+    const request = window.requestAnimationFrame.bind(window);
+    const cancel = window.cancelAnimationFrame.bind(window);
+    const waiting = new Map<number, FrameRequestCallback>();
+    let behind = false;
+    window.requestAnimationFrame = (callback) => {
+      const id = request((now) => {
+        if (behind) waiting.set(id, callback);
+        else callback(now);
+      });
+      return id;
+    };
+    window.cancelAnimationFrame = (id) => {
+      waiting.delete(id);
+      cancel(id);
+    };
+    const flush = (now: number) => {
+      if (behind) return;
+      for (const [id, callback] of [...waiting]) if (waiting.delete(id)) callback(now);
+    };
+    window.__setTabBehind = (value) => {
+      behind = value;
+      if (!behind) request(flush);
+    };
+  });
+  return async (front) => {
+    for (const p of context.pages()) if (p !== front) await p.evaluate(() => window.__setTabBehind?.(true));
+    await front.evaluate(() => window.__setTabBehind?.(false));
+  };
+}
+
 test('two tabs do not overwrite each other', async ({ page, context }) => {
+  const toFront = await oneTabInFront(context);
   const other = await context.newPage();
   await openGame(page);
+  await toFront(other);
   await openGame(other);
   // Tab two would continue the open draft of tab one, so it starts a level of its own.
   other.on('dialog', (d) => void d.accept());
@@ -397,7 +443,9 @@ test('two tabs do not overwrite each other', async ({ page, context }) => {
     await p.getByTestId('btn-editor-save').click();
     await expect(p.getByTestId('editor-title')).toHaveText(name);
   };
+  await toFront(page);
   await make(page, 'From tab one');
+  await toFront(other);
   await make(other, 'From tab two');
   expect((await mods(other)).levels).toHaveLength(2);
 
@@ -405,11 +453,13 @@ test('two tabs do not overwrite each other', async ({ page, context }) => {
   const [first] = (await mods(page)).levels;
   await other.getByTestId('editor-panel-files').click();
   await other.getByTestId(`editor-open-${first}`).click();
+  await toFront(page);
   await page.getByTestId('editor-name').fill('Newer');
   await page.getByTestId('editor-name').blur();
   await page.getByTestId('btn-editor-save').click();
   await expect(page.getByTestId('editor-title')).toHaveText('Newer');
   // The accepted dialog says: changed in another tab, save yours as a second level.
+  await toFront(other);
   await other.getByTestId('editor-panel-level').click();
   await other.getByTestId('editor-name').fill('Older');
   await other.getByTestId('editor-name').blur();

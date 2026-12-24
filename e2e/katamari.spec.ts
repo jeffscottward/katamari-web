@@ -6,6 +6,9 @@ import type { Locator, Page } from '@playwright/test';
 /** CI runners render WebGL on CPU (SwiftShader), so 4 clients in one browser run several times slower. */
 const CI_SLOW = process.env.CI ? 4 : 1;
 
+/** True when the suite runs against a deployed site, whose score list real players see. */
+const ON_LIVE_SITE = !['127.0.0.1', 'localhost'].includes(new URL(process.env.E2E_BASE_URL ?? 'http://127.0.0.1').hostname);
+
 const APP_VERSION = (JSON.parse(fs.readFileSync('apps/web/package.json', 'utf8')) as { version: string }).version;
 const SCREENSHOT_DIR =
   process.env.UPDATE_SCREENSHOTS === '1' || process.env.CI === 'true'
@@ -646,6 +649,7 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
     page,
     context,
   }) => {
+    test.skip(ON_LIVE_SITE, 'This test sends a real score, which would stay on the public score list.');
     test.setTimeout(90_000 * CI_SLOW);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
