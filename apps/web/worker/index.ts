@@ -32,8 +32,14 @@ export default {
   async fetch(request: Request, env: KatamariWorkerEnv): Promise<Response> {
     const url = new URL(request.url);
 
+    // Files of the site are served without this worker; what comes here is not one of them.
+    if (url.pathname.startsWith('/assets/')) {
+      // While a new version spreads, a file of it can be missing for a moment. `_headers` would let browsers keep that
+      // answer for a year, and with it a game without its styles.
+      return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store', 'content-type': 'text/plain' } });
+    }
     if (!url.pathname.startsWith('/api/')) {
-      return env.ASSETS.fetch(request);
+      return env.ASSETS.fetch(new URL('/', url));
     }
 
     if (!isAllowedOrigin(request, url)) {

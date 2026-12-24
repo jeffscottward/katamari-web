@@ -213,6 +213,17 @@ test('keys pressed while the Roll covers the menu change nothing', async ({ page
   expect(await page.evaluate(() => window.__KATAMARI__!.getScreen())).toBe('playing');
 });
 
+test('a missing file is no page that a browser keeps, and other addresses open the game', async ({ request }) => {
+  const missing = await request.get('/assets/index-gone.css');
+  expect(missing.status()).toBe(404);
+  expect(missing.headers()['cache-control']).toBe('no-store');
+  const page = await request.get('/some/old/address');
+  expect(page.status()).toBe(200);
+  expect(await page.text()).toContain('id="screen-splash"');
+  const style = /\/assets\/index-[^"]+\.css/.exec(await page.text())![0];
+  expect((await request.get(style)).headers()['content-type']).toContain('text/css');
+});
+
 test('a dialog gives the focus back and locks the screen below', async ({ page }) => {
   await open(page);
   await page.keyboard.press('ArrowDown');
