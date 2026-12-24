@@ -327,7 +327,7 @@ async function bootstrap(): Promise<void> {
   const optTouchToggleBtn = mustEl<HTMLButtonElement>('opt-touch-toggle');
   const creditsContentEl = mustEl<HTMLDivElement>('credits-content');
 
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.10.0';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.11.0';
   versionBadgeEl.textContent = `v${appVersion}`;
 
   const minimap = new CircularMinimap(minimapCanvas);

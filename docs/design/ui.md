@@ -21,7 +21,7 @@ It belongs to the [art bible](../art-bible.md), which describes the world the pl
 
 ## Problem
 
-Until version 0.9.0 the menus were dark blue panels with thin borders and small gray text.
+Until version 0.10.0 the menus were dark blue panels with thin borders and small gray text.
 On the title a dark layer, from 45% in the middle to 84% at the edge, covered the bright 3D town.
 Three more faults follow from the same screens:
 
