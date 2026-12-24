@@ -31,7 +31,7 @@ Online rooms and the leaderboard need the server part; everything else works wit
    ```
 
 3. Run `pnpm validate:packs`. It names each file that needs a change.
-4. Run `pnpm dev` and play it. Your level is in **Single Player & Missions**, your character in **Gallery**.
+4. Run `pnpm dev` and play it. Your level is in the list behind **Play**, your character in **Gallery**.
 5. Open a pull request with this one folder.
 
 ### With your own models, textures or music

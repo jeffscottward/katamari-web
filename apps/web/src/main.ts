@@ -19,8 +19,11 @@ import type { KatamariGhostReplay, RoomStandingEntry, RoomTransportMode } from '
 import { normalizeRoomCode } from '@jeffscottward/katamari-net';
 import type { KatamariLevelDef } from '@jeffscottward/katamari-schema';
 import { REPO_MODULES } from 'virtual:repo-modules';
-import { escapeHtml } from './dom.js';
+import { escapeHtml, h, icon, setIcon } from './dom.js';
 import { ItemLibrary } from './item-library.js';
+import { levelPicture } from './level-pictures.js';
+import { fieldKeeps, moveFocus, reachable } from './menu-nav.js';
+import type { MoveDirection } from './menu-nav.js';
 import { CircularMinimap } from './minimap.js';
 import type { BuiltInPack } from './mods-service.js';
 import { ModsService } from './mods-service.js';
@@ -29,8 +32,10 @@ import { OnlineController, loadSavedNickname, saveNickname } from './online-cont
 import { PickupCard } from './pickup-card.js';
 import { DEFAULT_CHARACTER_ID, loadPrefs, savePrefs } from './prefs.js';
 import { REALISTIC_PACK } from './realistic-pack.js';
-import type { LibraryScreen, MoveDirection } from './library-screen.js';
+import type { LibraryScreen } from './library-screen.js';
+import { Roll } from './roll.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
+import { createThumbs } from './thumbs.js';
 import { bindDualTouchControls } from './touch-ui.js';
 import { SOUNDTRACK } from './soundtrack.js';
 import { VfxOverlay } from './vfx-overlay.js';
@@ -129,6 +134,8 @@ declare global {
 }
 
 const GAUGE_CIRCUMFERENCE = 2 * Math.PI * 36;
+/** The size counts up this long on the result screen; until then no key can press a button there. */
+const COUNT_UP_MS = 900;
 const PROGRESS_STORAGE_KEY = 'katamari:story:v1';
 const GRADE_RANK: Record<MissionGrade, number> = {
   TRY_AGAIN: 0,
@@ -143,6 +150,9 @@ function mustEl<T extends HTMLElement>(id: string): T {
   if (!el) throw new Error(`Missing required DOM element #${id}`);
   return el as T;
 }
+
+/** The server sends grades as text, so only the known ones are shown. */
+const gradeName = (grade: string) => (Object.hasOwn(GRADE_RANK, grade) && grade !== 'TRY_AGAIN' ? grade : 'Try again');
 
 function formatClock(sec: number): string {
   const clamped = Math.max(0, Math.ceil(sec));
@@ -248,6 +258,9 @@ async function bootstrap(): Promise<void> {
   // Select / Briefing elements
   const missionListEl = mustEl<HTMLDivElement>('mission-list');
   const characterListEl = mustEl<HTMLDivElement>('character-list');
+  const briefingPictureEl = mustEl<HTMLDivElement>('briefing-picture');
+  const characterBioEl = mustEl<HTMLParagraphElement>('character-bio');
+  const launchLineEl = mustEl<HTMLElement>('launch-line');
   const briefingTitleEl = mustEl<HTMLDivElement>('briefing-title');
   const briefingLinesEl = mustEl<HTMLDivElement>('briefing-lines');
   const briefingMetaEl = mustEl<HTMLDivElement>('briefing-meta');
@@ -258,9 +271,11 @@ async function bootstrap(): Promise<void> {
 
   // Results elements
   const resultsGradeEl = mustEl<HTMLDivElement>('results-grade');
+  const resultsSizeEl = mustEl<HTMLParagraphElement>('results-size');
   const resultsKickerEl = mustEl<HTMLParagraphElement>('results-kicker');
   const resultsLevelNameEl = mustEl<HTMLHeadingElement>('results-level-name');
   const resultsNovaLineEl = mustEl<HTMLParagraphElement>('results-nova-line');
+  const resultsCard = screenResults.querySelector<HTMLElement>('.results-card')!;
   const resultsStatsGridEl = mustEl<HTMLDivElement>('results-stats-grid');
   const resultsTopItemsEl = mustEl<HTMLUListElement>('results-top-items');
   const resultsEasterEggsEl = mustEl<HTMLUListElement>('results-easter-eggs');
@@ -269,11 +284,14 @@ async function bootstrap(): Promise<void> {
   const submitScoreBtn = mustEl<HTMLButtonElement>('btn-submit-score');
   const raceOwnGhostBtn = mustEl<HTMLButtonElement>('btn-race-own-ghost');
   const resultsSubmitStatusEl = mustEl<HTMLParagraphElement>('results-submit-status');
+  const replayBtn = mustEl<HTMLButtonElement>('btn-replay-mission');
+  const scoreFormEl = mustEl<HTMLDivElement>('results-score-form');
   const nextMissionBtn = mustEl<HTMLButtonElement>('btn-next-mission');
 
   // Multiplayer Lobby elements
   const mpNicknameInput = mustEl<HTMLInputElement>('mp-nickname');
   const mpLevelSelect = mustEl<HTMLSelectElement>('mp-level-select');
+  const mpLevelPictureEl = mustEl<HTMLDivElement>('mp-level-picture');
   const mpTransportSelect = mustEl<HTMLSelectElement>('mp-transport-select');
   const mpRoomCodeInput = mustEl<HTMLInputElement>('mp-room-code-input');
   const mpStatusNoteEl = mustEl<HTMLParagraphElement>('mp-status-note');
@@ -281,6 +299,7 @@ async function bootstrap(): Promise<void> {
   const mpCopyLinkBtn = mustEl<HTMLButtonElement>('btn-mp-copy-link');
   const mpTransportBadgeEl = mustEl<HTMLSpanElement>('mp-transport-badge');
   const mpPlayerListEl = mustEl<HTMLUListElement>('mp-player-list');
+  const mpCreateBtn = mustEl<HTMLButtonElement>('btn-mp-create');
   const mpStartBtn = mustEl<HTMLButtonElement>('btn-mp-start');
   const mpLeaveBtn = mustEl<HTMLButtonElement>('btn-mp-leave');
 
@@ -308,7 +327,7 @@ async function bootstrap(): Promise<void> {
   const optTouchToggleBtn = mustEl<HTMLButtonElement>('opt-touch-toggle');
   const creditsContentEl = mustEl<HTMLDivElement>('credits-content');
 
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.10.0';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.11.0';
   versionBadgeEl.textContent = `v${appVersion}`;
 
   const minimap = new CircularMinimap(minimapCanvas);
@@ -331,6 +350,15 @@ async function bootstrap(): Promise<void> {
   let activeModal: ModalId = 'none';
   let selectedLevelId: string = BUNDLEBOP_LEVELS[0]?.id ?? LIVING_ROOM_LEVEL.id;
   let selectedCharacterId = prefs.characterId;
+  const roll = new Roll(mustEl('roll'), mustEl('roll-title'), mustEl('roll-line'));
+  /** What moved the focus last. Only keys and gamepads get a focus when a screen opens. */
+  let lastInput: 'pointer' | 'keyboard' | 'gamepad' = 'pointer';
+  let isStarting = false;
+  /** The Roll covers the menu below it, which must not be used any more. */
+  let isCovered = false;
+  /** The control that opened the dialog; it gets the focus back. */
+  let modalOpener: HTMLElement | null = null;
+  let resultsShownAt = 0;
   /** Level that was started from the editor, or null. */
   let testPlayLevelId: string | null = null;
   /** Mission clock at the last frame; it falls when a new run starts. */
@@ -374,7 +402,7 @@ async function bootstrap(): Promise<void> {
     touchOverlayEl.classList.toggle('visible', visible);
     touchToggleBtn.setAttribute('aria-pressed', String(wantsTouch));
     optTouchToggleBtn.textContent =
-      userTouchOverlayPref === null ? 'Auto' : userTouchOverlayPref ? 'Always On' : 'Off';
+      userTouchOverlayPref === null ? 'Automatic' : userTouchOverlayPref ? 'Always' : 'Never';
   };
 
   const setTouchOverlayVisible = (visible: boolean) => {
@@ -390,9 +418,9 @@ async function bootstrap(): Promise<void> {
   };
 
   const POWERUP_LABELS: Record<string, string> = {
-    magnet: 'MAGNET',
-    turbo: 'TURBO',
-    'size-surge': 'BLOOM',
+    magnet: 'Magnet',
+    turbo: 'Turbo',
+    'size-surge': 'Bloom',
   };
 
   // Forward declarations resolved once game & online controller are instantiated
@@ -437,8 +465,8 @@ async function bootstrap(): Promise<void> {
     onHostChanged: (newHostName, isLocalHost) => {
       showToast(
         isLocalHost
-          ? 'Previous host left — you are now the Room Host!'
-          : `Host migrated — ${newHostName} is now Host`,
+          ? 'The host left. You are the host now.'
+          : `The host left. ${newHostName} is the host now.`,
         'goal',
       );
     },
@@ -449,25 +477,19 @@ async function bootstrap(): Promise<void> {
     const show = st.connected && st.matchState === 'playing' && currentScreen === 'playing';
     mpStandingsEl.classList.toggle('visible', show);
     if (!show) return;
-    mpHudRoomEl.textContent = `ROOM ${st.roomCode}`;
-    const transportLabel =
-      st.activeTransport === 'edge-do'
-        ? st.fallbackReason
-          ? 'FALLBACK·EDGE'
-          : 'EDGE DO'
-        : 'WEBRTC P2P';
+    mpHudRoomEl.textContent = st.roomCode;
+    const transportLabel = st.activeTransport === 'edge-do' ? 'Server' : 'Direct';
     mpHudTransportEl.textContent =
-      st.rttMs !== null ? `${transportLabel} · ${st.rttMs}ms` : transportLabel;
+      st.rttMs !== null ? `${transportLabel} · ${st.rttMs} ms` : transportLabel;
 
     mpHudListEl.innerHTML = st.standings
       .slice(0, 6)
       .map((row) => {
         const isSelf = row.peerId === st.peerId;
-        const crown = row.peerId === st.hostId ? '👑 ' : '';
         const safeDia = Number.isFinite(Number(row.diameterCm)) ? Number(row.diameterCm).toFixed(1) : '12.0';
         return `<li class="mp-hud-row ${isSelf ? 'is-self' : ''}">
           <span class="mp-dot" style="background:${safeColorHex(row.colorHex)}"></span>
-          <span class="mp-hud-name">${safeInt(row.rank, 1)}. ${crown}${escapeHtml(String(row.nickname))}</span>
+          <span class="mp-hud-name">${safeInt(row.rank, 1)}. ${escapeHtml(String(row.nickname))}</span>
           <span class="mp-hud-size">${safeDia}cm</span>
         </li>`;
       })
@@ -529,8 +551,8 @@ async function bootstrap(): Promise<void> {
     }
     goalPillEl.classList.toggle('goal-done', snap.goalReached);
     goalPillEl.textContent = snap.goalReached
-      ? `Goal ${snap.targetDiameterCm} cm Clear!`
-      : `Goal: ${snap.targetDiameterCm} cm`;
+      ? 'Goal reached!'
+      : `Goal ${snap.targetDiameterCm} cm`;
 
     // Deliver Bundle button (visible only while goal is currently met!)
     launchStarBtn.classList.toggle('visible', snap.goalReached && !snap.missionEnded);
@@ -554,13 +576,13 @@ async function bootstrap(): Promise<void> {
     dashFillEl.style.width = `${dashPct.toFixed(1)}%`;
 
     if (snap.dashActive) {
-      dashStateEl.textContent = 'BOOST!';
+      dashStateEl.textContent = 'Go!';
       dashStateEl.className = 'dash-state-tag active';
     } else if (snap.dashCharge > 0.02) {
       dashStateEl.textContent = `${Math.round(snap.dashCharge * 100)}%`;
       dashStateEl.className = 'dash-state-tag charging';
     } else {
-      dashStateEl.textContent = 'READY';
+      dashStateEl.textContent = '';
       dashStateEl.className = 'dash-state-tag';
     }
 
@@ -586,9 +608,9 @@ async function bootstrap(): Promise<void> {
       const cls = delta >= 0 ? 'ghost-delta-pos' : 'ghost-delta-neg';
       const offlineBadge =
         typeof navigator !== 'undefined' && navigator.onLine === false
-          ? '<span class="ghost-offline-tag">OFFLINE</span>'
+          ? '<span>offline</span>'
           : '';
-      ghostPillEl.innerHTML = `👻 ${escapeHtml(ghostVisual.nickname)} · <span class="${cls}">${sign}${delta.toFixed(1)} cm</span> ${offlineBadge}`;
+      ghostPillEl.innerHTML = `${escapeHtml(ghostVisual.nickname)} <span class="${cls}">${sign}${delta.toFixed(1)} cm</span> ${offlineBadge}`;
       ghostPillEl.classList.add('visible');
     } else {
       ghostPillEl.classList.remove('visible');
@@ -597,7 +619,7 @@ async function bootstrap(): Promise<void> {
     // Circular Minimap redraw + explored % + Rival & Ghost beacons
     const pct = Math.round(snap.exploredRatio * 100);
     minimapBadgeEl.textContent = `${pct}%`;
-    pauseExploredPctEl.textContent = `Explored: ${pct}%`;
+    pauseExploredPctEl.textContent = `${pct}% explored`;
     if (currentScreen === 'playing') {
       const remoteBlips = online.isInLiveMultiplayerMatch()
         ? online.getRemoteVisuals().map((r) => ({ x: r.x, z: r.z, colorHex: r.colorHex }))
@@ -626,25 +648,24 @@ async function bootstrap(): Promise<void> {
         online.sendItemClaim(ev.instanceId, ev.type === 'powerUpStart');
       }
       if (ev.type === 'goalReached') {
-        showToast(`Goal reached! ${snap.targetDiameterCm} cm — keep rolling or deliver the bundle!`, 'goal');
-        vfx.spawnFloatingText('★ GOAL CLEAR! ★', 'milestone');
+        vfx.spawnFloatingText('Goal!', 'milestone');
         vfx.spawnConfettiBurst(24);
       } else if (ev.type === 'easterEgg' && ev.objectName) {
-        showToast(`Workshop secret found: ${ev.objectName}!`, 'goal');
-        vfx.spawnFloatingText(`★ ${ev.objectName}!`, 'easter-egg');
+        showToast(`You found a secret: ${ev.objectName}!`, 'goal');
+        vfx.spawnFloatingText(`${ev.objectName}!`, 'easter-egg');
         vfx.spawnConfettiBurst(18);
       } else if (ev.type === 'powerUpStart' && ev.objectName) {
-        showToast(`⚡ ${ev.objectName} activated!`, 'goal');
-        vfx.spawnFloatingText(`⚡ ${ev.objectName}`, 'powerup');
+        showToast(`${ev.objectName}!`, 'goal');
+        vfx.spawnFloatingText(ev.objectName, 'powerup');
         recordPickup(ev, snap);
       } else if (ev.type === 'milestone' && ev.milestoneCm) {
-        vfx.spawnFloatingText(`SIZE UP · ${ev.milestoneCm} cm!`, 'milestone');
+        vfx.spawnFloatingText(`${ev.milestoneCm} cm!`, 'milestone');
       } else if (ev.type === 'knockoff') {
         showToast(
-          `Hard hit! Knocked off ${ev.count ?? 1} item${(ev.count ?? 1) > 1 ? 's' : ''}`,
+          `Ouch! ${ev.count ?? 1} thing${(ev.count ?? 1) > 1 ? 's' : ''} fell off.`,
           'knockoff',
         );
-        vfx.spawnFloatingText(`-${ev.count ?? 1} KNOCK-OFF!`, 'knockoff');
+        vfx.spawnFloatingText(`-${ev.count ?? 1}`, 'knockoff');
       } else if (ev.type === 'pickup') {
         recordPickup(ev, snap);
       } else if (ev.type === 'missionComplete') {
@@ -654,32 +675,52 @@ async function bootstrap(): Promise<void> {
     if (currentScreen === 'playing') pickupCard.update();
   };
 
-  // Focus helper for Gamepad D-pad menu navigation
-  const getFocusableButtons = (): HTMLElement[] => {
-    let root: HTMLElement | null = null;
-    if (activeModal === 'options') root = modalOptions;
-    else if (activeModal === 'credits') root = modalCredits;
-    else if (activeModal === 'leaderboard') root = modalLeaderboard;
-    else if (activeModal === 'library') root = modalLibrary;
-    else if (currentScreen === 'splash') root = screenSplash;
-    else if (currentScreen === 'select') root = screenSelect;
-    else if (currentScreen === 'multiplayer') root = screenMultiplayer;
-    else if (currentScreen === 'paused') root = screenPause;
-    else if (currentScreen === 'results') root = screenResults;
-    else if (isModScreen(currentScreen)) root = modScreenEls[currentScreen];
-    if (!root) return [];
-    return Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], select, input[type="range"]')).filter(
-      (el) => el.offsetParent !== null,
-    );
+  /** The dialog or screen that has the controls now, or null during play. */
+  const currentRoot = (): HTMLElement | null => {
+    if (activeModal !== 'none') return { options: modalOptions, credits: modalCredits, leaderboard: modalLeaderboard, library: modalLibrary }[activeModal];
+    if (currentScreen === 'playing') return null;
+    if (isModScreen(currentScreen)) return modScreenEls[currentScreen];
+    return { splash: screenSplash, select: screenSelect, multiplayer: screenMultiplayer, paused: screenPause, results: screenResults }[currentScreen];
   };
 
+  const mainControl = (root: HTMLElement): HTMLElement | undefined => {
+    const all = reachable(root);
+    return all.find((el) => 'main' in el.dataset) ?? all[0];
+  };
+
+  const useInput = (source: typeof lastInput) => {
+    if (lastInput === source) return;
+    lastInput = source;
+    if (source === 'pointer') delete appEl.dataset.nav;
+    else appEl.dataset.nav = 'keys';
+  };
+
+  /** Arrow keys and D-pad: moves the focus, or scrolls when there is only text on the way. */
+  const step = (dir: MoveDirection): void => {
+    const root = currentRoot();
+    if (!root) return;
+    if (moveFocus(root, dir, mainControl(root))) game.sound.playUi('click');
+  };
+
+  /** Escape and the B button. */
+  const goBack = (): void => {
+    if (isResultFresh()) return;
+    if (activeModal === 'none' && (currentScreen === 'playing' || currentScreen === 'paused')) return togglePause();
+    if (activeModal === 'none' && currentScreen === 'splash') return;
+    game.sound.playUi('back');
+    if (activeModal !== 'none') setModal('none');
+    else setScreen(currentScreen === 'results' ? 'select' : 'splash');
+  };
+
+  /** A key or button held from play must not press something on the result screen the moment it opens. */
+  const isResultFresh = () => currentScreen === 'results' && activeModal === 'none' && performance.now() - resultsShownAt < COUNT_UP_MS;
+
   const handleUiActions = (ui: UiActionFrame) => {
+    if (isCovered) return;
+    if (ui.pause || ui.confirm || ui.back || ui.up || ui.down || ui.left || ui.right) useInput('gamepad');
     if (ui.pause) {
-      if (activeModal !== 'none') {
-        setModal('none');
-      } else if (currentScreen === 'playing' || currentScreen === 'paused') {
-        togglePause();
-      }
+      if (activeModal !== 'none') setModal('none');
+      else if (currentScreen === 'playing' || currentScreen === 'paused') togglePause();
       return;
     }
 
@@ -692,62 +733,40 @@ async function bootstrap(): Promise<void> {
       return;
     }
 
-    if (currentScreen === 'playing' && activeModal === 'none') return;
+    const root = currentRoot();
+    if (!root) return;
+    if (ui.back) return goBack();
 
-    if (ui.back) {
-      game.sound.playUi('back');
-      if (activeModal !== 'none') {
-        setModal('none');
-      } else if (currentScreen === 'paused') {
-        togglePause();
-      } else if (currentScreen === 'select' || currentScreen === 'multiplayer' || currentScreen === 'results' || isModScreen(currentScreen)) {
-        setScreen('splash');
-      }
-      return;
-    }
-
+    const focused = document.activeElement;
     if (ui.left || ui.right) {
-      const activeEl = document.activeElement;
-      if (activeEl instanceof HTMLInputElement && activeEl.type === 'range') {
-        const delta = ui.right ? 5 : -5;
-        const nextVal = Math.max(Number(activeEl.min || 0), Math.min(Number(activeEl.max || 100), Number(activeEl.value) + delta));
-        activeEl.value = String(nextVal);
-        activeEl.dispatchEvent(new Event('input', { bubbles: true }));
+      if (focused instanceof HTMLInputElement && (focused.type === 'range' || focused.type === 'number')) {
+        // A slider goes in 20 steps, so that the D-pad gets from one end to the other.
+        const by = focused.type === 'range' ? Math.max(1, Math.round((Number(focused.max || 100) - Number(focused.min || 0)) / 20 / Number(focused.step || 1))) : 1;
+        if (ui.right) focused.stepUp(by);
+        else focused.stepDown(by);
+        focused.dispatchEvent(new Event('input', { bubbles: true }));
+        focused.dispatchEvent(new Event('change', { bubbles: true }));
         game.sound.playUi('click');
         return;
       }
-      if (activeEl instanceof HTMLSelectElement && activeEl.options.length > 0) {
-        const len = activeEl.options.length;
-        activeEl.selectedIndex = (activeEl.selectedIndex + (ui.right ? 1 : -1) + len) % len;
-        activeEl.dispatchEvent(new Event('change', { bubbles: true }));
+      if (focused instanceof HTMLSelectElement && focused.options.length > 0) {
+        const len = focused.options.length;
+        focused.selectedIndex = (focused.selectedIndex + (ui.right ? 1 : -1) + len) % len;
+        focused.dispatchEvent(new Event('change', { bubbles: true }));
         game.sound.playUi('click');
         return;
       }
     }
 
     const dir: MoveDirection | null = ui.up ? 'up' : ui.down ? 'down' : ui.left ? 'left' : ui.right ? 'right' : null;
-    if (dir && activeModal === 'library' && libraryScreen?.move(dir)) {
-      game.sound.playUi('click');
-      return;
-    }
-
     if (dir) {
-      const items = getFocusableButtons();
-      if (items.length === 0) return;
-      const curIdx = items.indexOf(document.activeElement as HTMLElement);
-      const step = ui.down || ui.right ? 1 : -1;
-      const nextIdx = curIdx < 0 ? 0 : (curIdx + step + items.length) % items.length;
-      items[nextIdx]?.focus();
-      game.sound.playUi('click');
+      if (activeModal === 'library' && libraryScreen?.move(dir)) game.sound.playUi('click');
+      else step(dir);
     }
 
-    if (ui.confirm) {
-      const activeEl = document.activeElement as HTMLElement | null;
-      if (activeEl && getFocusableButtons().includes(activeEl)) {
-        activeEl.click();
-      } else {
-        getFocusableButtons()[0]?.click();
-      }
+    if (ui.confirm && !isResultFresh()) {
+      if (focused instanceof HTMLElement && reachable(root).includes(focused)) focused.click();
+      else mainControl(root)?.focus();
     }
   };
 
@@ -783,6 +802,8 @@ async function bootstrap(): Promise<void> {
   });
 
   const mods = new ModsService(game, corePacks, REPO_MODULES);
+  const findThumbs = createThumbs(game, resultsTopItemsEl);
+  const crewThumbs = createThumbs(game, characterListEl);
 
   /** The server only knows characters of the core packs. A customized one plays the same, so its original is reported. */
   const onlineCharacterId = (id: string): string => {
@@ -797,7 +818,7 @@ async function bootstrap(): Promise<void> {
 
   /** Mission list: core levels, then the player's own, then those of module packs and added packs. */
   const allMissions = (): Array<{ level: KatamariLevelDef; tag: string }> => [
-    ...builtInMissions.map((level, i) => ({ level, tag: level.story ? `Chapter ${i + 1}` : 'Free Roll' })),
+    ...builtInMissions.map((level, i) => ({ level, tag: level.story ? `Chapter ${i + 1}` : 'Free roll' })),
     ...mods.playableLevels().map((level) => ({ level, tag: 'Your level' })),
     ...mods.packLevels().map(({ level, packName }) => ({ level, tag: packName })),
   ];
@@ -845,6 +866,8 @@ async function bootstrap(): Promise<void> {
     optStyleSelect.value = game.sceneRenderer.getVisualStyle();
   };
   mods.onChange(() => {
+    crewThumbs.clear();
+    findThumbs.clear();
     // The chosen character, ball or style may have been in a pack that was removed.
     // When packs are only left out for now, the choices stay saved.
     if (!mods.incomplete) {
@@ -862,12 +885,27 @@ async function bootstrap(): Promise<void> {
     customize: mustEl('screen-customize'),
   };
   const isModScreen = (id: ScreenId): id is ModScreenId => id in modScreenEls;
-  const playFromMenu = async (levelId: string) => {
+  /** Starts a level behind the Roll. The mission clock waits until the Roll has left. */
+  const playFromMenu = async (levelId: string, ghost: KatamariGhostReplay | null = null) => {
+    if (isStarting) return;
+    isStarting = true;
+    isCovered = true;
     game.sound.unlock();
+    game.sound.playUi('confirm');
+    const level = game.registry.getLevel(levelId);
     try {
-      await startMission(levelId, selectedCharacterId);
+      await roll.cover(level?.name ?? '', ghost ? `Race ${ghost.nickname}: ${ghost.finalDiameterCm.toFixed(1)} cm` : level ? `Grow to ${level.targetDiameterCm} cm` : '');
+      game.held = true;
+      await startMission(levelId, selectedCharacterId, ghost);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'This level did not start.', 'knockoff');
+      showToast(err instanceof Error ? err.message : 'This level did not start. Try again.', 'knockoff');
+    } finally {
+      isCovered = false;
+      // Not awaited: the level is there, and the caller may have something to add to it, such as the way back to the editor.
+      void roll.reveal().then(() => {
+        game.held = false;
+        isStarting = false;
+      });
     }
   };
   const screenContext: ScreenContext = {
@@ -943,13 +981,12 @@ async function bootstrap(): Promise<void> {
 
   const setModal = (modal: ModalId) => {
     const leftLibrary = activeModal === 'library' && modal !== 'library';
+    const wasOpen = activeModal !== 'none';
+    if (!wasOpen && modal !== 'none') modalOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     activeModal = modal;
     appEl.dataset.modal = modal;
     modalLibrary.classList.toggle('active', modal === 'library');
-    if (leftLibrary) {
-      libraryScreen?.close();
-      mustEl(currentScreen === 'paused' ? 'btn-pause-library' : 'btn-library').focus();
-    }
+    if (leftLibrary) libraryScreen?.close();
     modalOptions.classList.toggle('active', modal === 'options');
     modalCredits.classList.toggle('active', modal === 'credits');
     modalLeaderboard.classList.toggle('active', modal === 'leaderboard');
@@ -960,14 +997,26 @@ async function bootstrap(): Promise<void> {
     } else if (modal === 'library') {
       libraryScreen?.open();
     }
+    // The screen below a dialog can be seen, but not used.
+    for (const el of [screenSplash, screenPause, screenResults, hudGameplay]) el.inert = modal !== 'none';
+    if (modal !== 'none' && modal !== 'library' && lastInput !== 'pointer') mainControl(currentRoot()!)?.focus();
+    if (modal === 'none' && wasOpen) {
+      modalOpener?.focus();
+      modalOpener = null;
+    }
     syncTouchOverlayVisibility();
   };
 
   const setScreen = (next: ScreenId) => {
+    let hasLeftMission = false;
     navigation += 1;
     // An online match can end or start while the collection is open.
     if (activeModal === 'library' && next !== currentScreen) setModal('none');
-    if (next === 'splash' || next === 'select' || next === 'multiplayer' || isModScreen(next)) setTestPlay(null);
+    if (next === 'splash' || next === 'select' || next === 'multiplayer' || isModScreen(next)) {
+      setTestPlay(null);
+      // Behind the menus the ball stands at the start again, where there is room around it.
+      if (currentScreen === 'playing' || currentScreen === 'paused' || currentScreen === 'results') hasLeftMission = true;
+    }
     if (isModScreen(currentScreen) && currentScreen !== next) openModScreens.get(currentScreen)?.close();
     if (currentScreen === 'playing' && next !== 'playing') {
       pickupCard.clear();
@@ -984,6 +1033,8 @@ async function bootstrap(): Promise<void> {
     screenResults.classList.toggle('active', next === 'results');
     for (const [id, el] of Object.entries(modScreenEls)) el.classList.toggle('active', id === next);
 
+    // In a match that still runs for the others, the size this player reached has to stay.
+    if (hasLeftMission && !online.isInLiveMultiplayerMatch()) game.reset();
     if (isModScreen(next)) {
       vfx.clear();
       if (next !== 'customize') game.setMode('attract');
@@ -1012,6 +1063,10 @@ async function bootstrap(): Promise<void> {
       vfx.setSpeedLinesActive(false);
       game.setMode('ended');
     }
+    // On the pause screen the arrow keys turn the map until Tab goes to a button, so the keyboard gets no focus there.
+    const root = currentRoot();
+    if (root && lastInput !== 'pointer' && !(next === 'paused' && lastInput === 'keyboard')) mainControl(root)?.focus({ preventScroll: true });
+    else if (document.activeElement instanceof HTMLElement && !root?.contains(document.activeElement)) document.activeElement.blur();
     syncTouchOverlayVisibility();
   };
 
@@ -1052,12 +1107,7 @@ async function bootstrap(): Promise<void> {
     online.tickGhost(snap, true);
     setScreen('playing');
     updateHud(snap, []);
-    showToast(
-      ghostToRace
-        ? `Racing Ghost ${ghostToRace.nickname} (${ghostToRace.finalDiameterCm.toFixed(1)} cm)!`
-        : `${snap.levelName} — Goal: ${snap.targetDiameterCm} cm!`,
-      'pickup',
-    );
+    if (ghostToRace) showToast(`Race the ghost of ${ghostToRace.nickname}!`);
     return snap;
   };
 
@@ -1089,38 +1139,45 @@ async function bootstrap(): Promise<void> {
     online.tickGhost(snap, true);
     setScreen('playing');
     updateHud(snap, []);
-    showToast(`Multiplayer Match Live — Room ${online.getMultiplayerState().roomCode}!`, 'goal');
+    showToast('Go! The biggest ball wins.', 'goal');
   };
 
+  let mpPictureId = '';
+  const showMpLevel = () => {
+    const level = onlineMissions.find((m) => m.id === mpLevelSelect.value);
+    if (!level || level.id === mpPictureId) return;
+    mpPictureId = level.id;
+    mpLevelPictureEl.replaceChildren(levelPicture(level, mods.lookup));
+  };
   renderMultiplayerLobby = (st: MultiplayerViewState) => {
+    screenMultiplayer.classList.toggle('in-room', st.connected);
     mpActiveCodeEl.textContent = st.connected ? st.roomCode : '—';
+    showMpLevel();
     mpCopyLinkBtn.disabled = !st.connected;
     mpLeaveBtn.disabled = !st.connected;
     mpStartBtn.disabled = !st.connected || !st.isHost;
+    // One main action at a time: first a room, then the match.
+    for (const [btn, isMain] of [[mpCreateBtn, !st.connected], [mpStartBtn, st.connected]] as const) {
+      btn.classList.toggle('menu-btn-primary', isMain);
+      btn.toggleAttribute('data-main', isMain);
+    }
     mpStartBtn.textContent = !st.connected
-      ? 'Start Match'
+      ? 'Start'
       : st.isHost
         ? st.matchState === 'ended'
-          ? 'Rematch!'
-          : `Start Match (${st.players.length} ${st.players.length === 1 ? 'Player' : 'Players'})`
-        : 'Waiting for Host...';
+          ? 'Play again'
+          : `Start (${st.players.length})`
+        : 'Waiting for the host';
 
     if (st.connected) {
       mpLevelSelect.value = st.levelId;
       mpLevelSelect.disabled = !st.isHost;
-      const modeName =
-        st.activeTransport === 'edge-do'
-          ? st.fallbackReason
-            ? 'P2P → Edge Fallback'
-            : 'Cloudflare Edge DO'
-          : st.activeTransport === 'webrtc-p2p-tracker'
-            ? 'WebRTC P2P (Torrent)'
-            : 'WebRTC P2P (Worker Signal)';
+      const modeName = st.activeTransport === 'edge-do' ? 'Server' : 'Direct';
       mpTransportBadgeEl.textContent =
         st.rttMs !== null ? `${modeName} · ${st.rttMs} ms` : modeName;
       mpStatusNoteEl.textContent = st.isHost
-        ? `You are the Room Host. Share code ${st.roomCode} or click Start Match!`
-        : `Connected to room ${st.roomCode}. Host will start the match.`;
+        ? `You are the host. Give the code ${st.roomCode} to your friends, then start.`
+        : `You are in room ${st.roomCode}. The host starts the match.`;
       mpPlayerListEl.innerHTML = st.players
         .map((p) => {
           const isHost = p.peerId === st.hostId;
@@ -1129,16 +1186,16 @@ async function bootstrap(): Promise<void> {
             <span class="mp-player-left">
               <span class="mp-dot" style="background:${safeColorHex(p.colorHex)}"></span>
               <span>${escapeHtml(String(p.nickname))}${isMe ? ' (You)' : ''}</span>
-              ${isHost ? '<span class="mp-host-badge">👑 HOST</span>' : ''}
+              ${isHost ? '<span class="mp-host-badge">Host</span>' : ''}
             </span>
-            <span class="mp-hud-size">Slot #${safeInt(p.spawnSlot, 0) + 1}</span>
+            <span class="mp-hud-size">No. ${safeInt(p.spawnSlot, 0) + 1}</span>
           </li>`;
         })
         .join('');
     } else {
       mpLevelSelect.disabled = false;
-      mpTransportBadgeEl.textContent = 'Disconnected';
-      mpPlayerListEl.innerHTML = '<li class="mp-empty-row">Not connected to a room yet.</li>';
+      mpTransportBadgeEl.textContent = 'Not connected';
+      mpPlayerListEl.innerHTML = '<li class="mp-empty-row">Nobody here yet.</li>';
     }
   };
 
@@ -1147,13 +1204,16 @@ async function bootstrap(): Promise<void> {
     lbLevelTabsEl.innerHTML = onlineMissions
       .map(
         (m) =>
-          `<button type="button" class="icon-btn ${m.id === lbSelectedLevelId ? 'icon-btn-cyan' : ''}" data-lb-level="${escapeHtml(m.id)}" data-testid="lb-level-${escapeHtml(m.id)}">${escapeHtml(m.name)}</button>`,
+          `<button type="button" class="chip ${m.id === lbSelectedLevelId ? 'active' : ''}" aria-pressed="${m.id === lbSelectedLevelId}" data-lb-level="${escapeHtml(m.id)}" data-testid="lb-level-${escapeHtml(m.id)}">${escapeHtml(m.name)}</button>`,
       )
       .join('');
     for (const btn of lbLevelTabsEl.querySelectorAll<HTMLButtonElement>('[data-lb-level]')) {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
         lbSelectedLevelId = btn.dataset.lbLevel ?? selectedLevelId;
+        // The tabs are drawn again; a key press (detail 0) must not lose its place.
+        const byKey = e.detail === 0;
         void renderLeaderboardModal();
+        if (byKey) lbLevelTabsEl.querySelector<HTMLButtonElement>('.active')?.focus();
       });
     }
 
@@ -1162,20 +1222,22 @@ async function bootstrap(): Promise<void> {
     const cachedIds = new Set(allOfflineGhosts.map((g) => g.id));
     lbOfflineCountEl.textContent = String(allOfflineGhosts.length);
 
-    lbTabGlobalBtn.classList.toggle('icon-btn-cyan', lbActiveTab === 'global');
-    lbTabOfflineBtn.classList.toggle('icon-btn-cyan', lbActiveTab === 'offline');
+    for (const [btn, tab] of [[lbTabGlobalBtn, 'global'], [lbTabOfflineBtn, 'offline']] as const) {
+      btn.classList.toggle('active', lbActiveTab === tab);
+      btn.setAttribute('aria-pressed', String(lbActiveTab === tab));
+    }
 
     const renderOfflineTable = (ghosts: KatamariGhostReplay[], bannerMsg?: string) => {
       lbBannerEl.textContent =
-        bannerMsg ?? 'Saved runs & downloaded top-score ghosts work 100% offline in your browser.';
+        bannerMsg ?? 'Your runs and saved ghosts. They also work without a connection.';
       if (ghosts.length === 0) {
         lbTableWrapEl.innerHTML =
-          '<div class="lb-empty">No saved offline ghosts for this level yet. Finish a run or save a top leaderboard ghost!</div>';
+          '<div class="lb-empty">No ghosts for this level yet. Finish a run, or save one from the list of all players.</div>';
         return;
       }
       lbTableWrapEl.innerHTML = `
         <table class="lb-table">
-          <thead><tr><th>#</th><th>Nickname</th><th>Size</th><th>Points</th><th>Grade</th><th>Source</th><th>Action</th></tr></thead>
+          <thead><tr><th>#</th><th>Name</th><th>Size</th><th>Points</th><th>Grade</th><th>From</th><th>Ghost</th></tr></thead>
           <tbody>
             ${ghosts
               .map(
@@ -1184,10 +1246,10 @@ async function bootstrap(): Promise<void> {
                   <td>${escapeHtml(g.nickname)}</td>
                   <td><strong>${g.finalDiameterCm.toFixed(1)} cm</strong></td>
                   <td>${g.points}</td>
-                  <td>${escapeHtml(g.grade)}</td>
-                  <td>${escapeHtml(g.source === 'global' ? 'Saved Online' : 'Local Run')}</td>
+                  <td>${gradeName(g.grade)}</td>
+                  <td>${escapeHtml(g.source === 'global' ? 'The list' : 'You')}</td>
                   <td class="lb-actions-cell">
-                    <button type="button" class="icon-btn icon-btn-cyan" data-race-offline-ghost="${escapeHtml(g.id)}" data-testid="btn-race-offline-${i}">Race Ghost</button>
+                    <button type="button" class="icon-btn icon-btn-cyan" data-race-offline-ghost="${escapeHtml(g.id)}" data-testid="btn-race-offline-${i}">Race</button>
                   </td>
                 </tr>`,
               )
@@ -1200,9 +1262,7 @@ async function bootstrap(): Promise<void> {
           const id = btn.dataset.raceOfflineGhost;
           if (!id) return;
           const replay = await online.ghostStore.get(id);
-          if (replay) {
-            await startMission(replay.levelId, selectedCharacterId, replay);
-          }
+          if (replay) await playFromMenu(replay.levelId, replay);
         });
       }
     };
@@ -1212,38 +1272,38 @@ async function bootstrap(): Promise<void> {
       return;
     }
 
-    lbBannerEl.textContent = 'Loading global high scores...';
-    lbTableWrapEl.innerHTML = '<div class="lb-empty">Fetching verified global leaderboard...</div>';
+    lbBannerEl.textContent = 'Loading';
+    lbTableWrapEl.innerHTML = '<div class="lb-empty">Loading the score list.</div>';
     const res = await online.fetchGlobalScores(lbSelectedLevelId, 25);
     if (!res.ok) {
       renderOfflineTable(offlineGhosts, res.error);
       return;
     }
 
-    lbBannerEl.textContent = `Global Top ${res.scores.length} verified by server-side anti-cheat (nickname only, zero PII).`;
+    lbBannerEl.textContent = res.scores.length === 0 ? '' : 'The best runs of all players.';
     if (res.scores.length === 0) {
       lbTableWrapEl.innerHTML =
-        '<div class="lb-empty">No global scores submitted for this level yet. Finish a run to claim #1!</div>';
+        '<div class="lb-empty">No scores yet. Finish a run to be the first.</div>';
       return;
     }
 
     lbTableWrapEl.innerHTML = `
       <table class="lb-table" data-testid="lb-global-table">
-        <thead><tr><th>Rank</th><th>Nickname</th><th>Size</th><th>Points</th><th>Grade</th><th>Time</th><th>Ghost</th></tr></thead>
+        <thead><tr><th>Rank</th><th>Name</th><th>Size</th><th>Points</th><th>Grade</th><th>Time</th><th>Ghost</th></tr></thead>
         <tbody>
           ${res.scores
             .map((row) => {
               const isCached = cachedIds.has(row.id);
               const ghostBtns = row.hasGhost
-                ? `<button type="button" class="icon-btn icon-btn-cyan" data-race-global-ghost="${escapeHtml(row.id)}" data-testid="btn-race-global-${row.rank}">Race Ghost</button>
-                   <button type="button" class="icon-btn" data-save-global-ghost="${escapeHtml(row.id)}">${isCached ? 'Saved ✓' : 'Save Offline'}</button>`
+                ? `<button type="button" class="icon-btn icon-btn-cyan" data-race-global-ghost="${escapeHtml(row.id)}" data-testid="btn-race-global-${row.rank}">Race</button>
+                   <button type="button" class="icon-btn" data-save-global-ghost="${escapeHtml(row.id)}">${isCached ? 'Saved ✓' : 'Save'}</button>`
                 : '<span>—</span>';
               return `<tr>
                 <td class="lb-rank">#${row.rank}</td>
                 <td>${escapeHtml(row.nickname)}</td>
                 <td><strong>${row.finalDiameterCm.toFixed(1)} cm</strong></td>
                 <td>${row.points}</td>
-                <td>${escapeHtml(row.grade)}</td>
+                <td>${gradeName(row.grade)}</td>
                 <td>${formatClock(row.elapsedSec)}</td>
                 <td class="lb-actions-cell">${ghostBtns}</td>
               </tr>`;
@@ -1260,11 +1320,11 @@ async function bootstrap(): Promise<void> {
         btn.textContent = 'Loading...';
         try {
           const replay = await online.downloadAndCacheGhost(id);
-          await startMission(replay.levelId, selectedCharacterId, replay);
+          await playFromMenu(replay.levelId, replay);
         } catch (err) {
           showToast(err instanceof Error ? err.message : 'Failed to load ghost', 'knockoff');
           btn.disabled = false;
-          btn.textContent = 'Race Ghost';
+          btn.textContent = 'Race';
         }
       });
     }
@@ -1279,13 +1339,31 @@ async function bootstrap(): Promise<void> {
           btn.textContent = 'Saved ✓';
           const count = (await online.ghostStore.list()).length;
           lbOfflineCountEl.textContent = String(count);
-          showToast('Ghost saved for offline racing!', 'goal');
+          showToast('Saved. You can race it without a connection.', 'goal');
         } catch (err) {
           showToast(err instanceof Error ? err.message : 'Could not save ghost', 'knockoff');
           btn.disabled = false;
         }
       });
     }
+  };
+
+  /** The size of the bundle grows on the screen once more, then the stamp lands. */
+  const countUp = (from: number, to: number, hasWon: boolean) => {
+    const mine = resultsShownAt;
+    const show = (cm: number) => resultsSizeEl.replaceChildren(cm.toFixed(1), h('small', {}, ' cm'));
+    const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    show(isStill ? to : from);
+    const tick = () => {
+      if (currentScreen !== 'results' || mine !== resultsShownAt) return show(to);
+      const t = Math.min(1, (performance.now() - mine) / COUNT_UP_MS);
+      show(from + (to - from) * (1 - (1 - t) ** 3));
+      if (t < 1) return void requestAnimationFrame(tick);
+      // The stamp lands, and then the buttons rain.
+      game.sound.playUi('confirm');
+      if (hasWon) vfx.spawnConfettiBurst(40);
+    };
+    if (!isStill) requestAnimationFrame(tick);
   };
 
   handleResultsDisplay = (summary: MissionResultSummary) => {
@@ -1296,20 +1374,21 @@ async function bootstrap(): Promise<void> {
     resultsNickInput.value = currentNickname;
     const ranked = isOnlineLevel(summary.levelId);
     resultsSubmitStatusEl.textContent = ranked
-      ? 'Run auto-saved locally as an offline ghost. Submit to post globally!'
-      : `Run saved on this device. The global leaderboard has these levels: ${onlineMissions.map((m) => m.name).join(', ')}.`;
+      ? 'Saved on this device. Send it to the score list to show it to everyone.'
+      : `Saved on this device. The score list has these levels: ${onlineMissions.map((m) => m.name).join(', ')}.`;
+    scoreFormEl.hidden = !ranked;
     resultsSubmitStatusEl.className = 'results-submit-status';
     submitScoreBtn.disabled = !ranked;
 
     if (lastMpStandings && lastMpStandings.length > 0) {
       resultsMpPodiumEl.classList.add('visible');
       resultsMpPodiumEl.innerHTML = `
-        <h3 class="section-label">Multiplayer Room Standings</h3>
+        <h3 class="section-label">Who was biggest?</h3>
         <ul class="results-list">
           ${lastMpStandings
             .map(
               (s) =>
-                `<li><strong>#${safeInt(s.rank, 1)} ${escapeHtml(String(s.nickname))}</strong> · ${(Number.isFinite(Number(s.diameterCm)) ? Number(s.diameterCm) : 12).toFixed(1)} cm · ${safeInt(s.points, 0)} pts (${safeInt(s.collectedCount, 0)} items)</li>`,
+                `<li><strong>#${safeInt(s.rank, 1)} ${escapeHtml(String(s.nickname))}</strong> · ${(Number.isFinite(Number(s.diameterCm)) ? Number(s.diameterCm) : 12).toFixed(1)} cm · ${safeInt(s.points, 0)} pts (${safeInt(s.collectedCount, 0)} things)</li>`,
             )
             .join('')}
         </ul>`;
@@ -1335,126 +1414,129 @@ async function bootstrap(): Promise<void> {
     saveStoryProgress(progress);
 
     const lvl = game.registry.getLevel(summary.levelId);
-    resultsGradeEl.textContent = summary.grade === 'TRY_AGAIN' ? 'TRY AGAIN' : summary.grade;
+    resultsGradeEl.textContent = gradeName(summary.grade);
     resultsGradeEl.classList.toggle('retry', !summary.success);
-    resultsKickerEl.textContent = summary.success ? 'BUNDLE DELIVERED!' : 'TIME UP — ROLL AGAIN!';
+    resultsKickerEl.textContent = summary.success ? 'Bundle delivered!' : `The goal was ${summary.targetDiameterCm} cm`;
+    resultsCard.classList.toggle('cloth-marigold', summary.success);
+    resultsCard.classList.toggle('cloth-plum', !summary.success);
     resultsLevelNameEl.textContent = summary.levelName;
     resultsNovaLineEl.textContent = summary.success
       ? (lvl?.story?.successLine ?? 'Selvedge: "Good bundle. The workshop can work with this."')
       : (lvl?.story?.retryLine ?? 'Selvedge: "Loose stitching. Roll it again."');
 
     resultsStatsGridEl.innerHTML = [
-      ['Final Size', `${summary.finalDiameterCm.toFixed(1)} cm`],
       ['Goal', `${summary.targetDiameterCm} cm`],
-      ['Score', `${summary.points} pts`],
-      ['Items Rolled', `${summary.collectedCount} / ${summary.totalItems}`],
-      ['Map Explored', `${Math.round(summary.exploredRatio * 100)}%`],
-      ['Power-Ups', `${summary.powerUpsUsed}`],
+      ['Points', `${summary.points}`],
+      ['Things', `${summary.collectedCount} of ${summary.totalItems}`],
+      ['Time', formatClock(summary.elapsedSec)],
+      ['Explored', `${Math.round(summary.exploredRatio * 100)}%`],
+      ['Power-ups', `${summary.powerUpsUsed}`],
     ]
       .map(([k, v]) => `<div class="result-stat-box"><span>${k}</span><strong>${v}</strong></div>`)
       .join('');
 
-    resultsTopItemsEl.innerHTML =
-      summary.topItems.length > 0
-        ? summary.topItems
-            .map(
-              (it) =>
-                `<li><strong>${escapeHtml(it.name)}</strong> · ${it.sizeCm.toFixed(1)} cm (+${it.points})</li>`,
-            )
-            .join('')
-        : '<li>No items rolled yet!</li>';
+    resultsTopItemsEl.replaceChildren(
+      ...(summary.topItems.length > 0
+        ? summary.topItems.map((it) => h('li', {}, findThumbs.thumb('object', it.objectId), h('strong', {}, it.name), `${it.sizeCm.toFixed(1)} cm`))
+        : [h('li', { class: 'empty' }, 'Nothing stuck this time.')]),
+    );
 
     resultsEasterEggsEl.innerHTML =
       summary.easterEggsFound.length > 0
         ? summary.easterEggsFound
-            .map((e) => `<li>★ <strong>${escapeHtml(e.name)}</strong> — ${escapeHtml(e.nod)}</li>`)
+            .map((e) => `<li><strong>${escapeHtml(e.name)}</strong>: ${escapeHtml(e.nod)}</li>`)
             .join('')
-        : '<li>None found this run — check ramps &amp; corners!</li>';
+        : '<li>None this time. Look on roofs and in corners.</li>';
 
     const curIdx = builtInMissions.findIndex((m) => m.id === summary.levelId);
     const nextMission = curIdx >= 0 ? builtInMissions[curIdx + 1] : undefined;
-    nextMissionBtn.style.display = nextMission ? 'inline-flex' : 'none';
+    nextMissionBtn.hidden = !nextMission;
     nextMissionBtn.dataset.nextLevelId = nextMission?.id ?? '';
-
-    if (summary.success) {
-      vfx.spawnConfettiBurst(34);
+    const main = testPlayLevelId !== null ? resultsEditorBtn : summary.success && nextMission ? nextMissionBtn : replayBtn;
+    for (const btn of [nextMissionBtn, replayBtn, resultsEditorBtn]) {
+      btn.classList.toggle('menu-btn-primary', btn === main);
+      btn.toggleAttribute('data-main', btn === main);
     }
+    resultsShownAt = performance.now();
+    countUp(finalSnap.startDiameterCm, summary.finalDiameterCm, summary.success);
+
     setScreen('results');
   };
 
-  // Render Story / Mission & Character Select panel
+  // The mission screen: the cards are drawn when it opens, a choice only changes what is there, so keys keep their place.
+  let shownPictureId = '';
+  const showChoice = () => {
+    for (const [list, chosen] of [[missionListEl, selectedLevelId], [characterListEl, selectedCharacterId]] as const) {
+      for (const card of list.querySelectorAll<HTMLElement>('button[data-id]')) {
+        card.classList.toggle('selected', card.dataset.id === chosen);
+        card.setAttribute('aria-pressed', String(card.dataset.id === chosen));
+      }
+    }
+    const { level } = allMissions().find((m) => m.level.id === selectedLevelId) ?? allMissions()[0]!;
+    if (shownPictureId !== level.id) briefingPictureEl.replaceChildren(levelPicture(level, mods.lookup));
+    shownPictureId = level.id;
+    briefingTitleEl.textContent = level.name;
+    launchLineEl.textContent = level.name;
+    briefingMetaEl.replaceChildren(
+      ...[`Grow to ${level.targetDiameterCm} cm`, `${formatClock(level.timeLimitSec)} minutes`, `${progress.discoveredEasterEggs.length} of 5 secrets`].map((fact) =>
+        h('span', { class: 'tag' }, fact),
+      ),
+    );
+    briefingLinesEl.replaceChildren(...(level.story?.briefing ?? [level.description]).map((line) => h('p', {}, line)));
+    characterBioEl.textContent = game.registry.getCharacter(selectedCharacterId)?.bio ?? '';
+  };
+
   const renderSelectScreen = () => {
-    const missions = allMissions();
-    missionListEl.innerHTML = missions
-      .map(({ level: lvl, tag: chapterLabel }) => {
-        const rawGrade = progress.bestGradeByLevel[lvl.id];
-        const bestGrade =
-          typeof rawGrade === 'string' && Object.hasOwn(GRADE_RANK, rawGrade)
-            ? (rawGrade as MissionGrade)
-            : undefined;
-        const gradeHtml = bestGrade
-          ? `<span class="mission-grade-badge">Best: ${escapeHtml(bestGrade === 'TRY_AGAIN' ? 'Try' : bestGrade)}</span>`
-          : '';
-        const safeId = escapeHtml(lvl.id);
-        return `
-          <button type="button" class="mission-card ${lvl.id === selectedLevelId ? 'selected' : ''}" aria-pressed="${lvl.id === selectedLevelId}" data-level-id="${safeId}" data-testid="mission-card-${safeId}">
-            <div class="mission-card-top">
-              <span class="mission-chapter-tag">${escapeHtml(chapterLabel)}</span>
-              ${gradeHtml}
-            </div>
-            <div class="mission-card-name">${escapeHtml(lvl.name)}</div>
-            <div class="mission-card-meta">Start ${lvl.startDiameterCm} cm → Goal ${lvl.targetDiameterCm} cm · ${formatClock(lvl.timeLimitSec)}</div>
-          </button>`;
-      })
-      .join('');
-
-    for (const btn of missionListEl.querySelectorAll<HTMLButtonElement>('.mission-card')) {
-      btn.addEventListener('click', (e) => {
-        const id = btn.dataset.levelId;
-        if (!id) return;
-        selectedLevelId = id;
-        game.sound.playUi('click');
-        renderSelectScreen();
-        // The cards are new now. A key press (detail 0) must not lose its place in the list.
-        if (e.detail === 0) missionListEl.querySelector<HTMLButtonElement>('.selected')?.focus();
-      });
-    }
-
-    const { level: activeLvl, tag: activeTag } =
-      missions.find((m) => m.level.id === selectedLevelId) ?? missions[0]!;
-    briefingTitleEl.textContent = `${activeTag}: ${activeLvl.name}`;
-    const lines = activeLvl.story?.briefing ?? [activeLvl.description];
-    briefingLinesEl.innerHTML = lines.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
-    briefingMetaEl.textContent = `Goal: ${activeLvl.targetDiameterCm} cm · Time Limit: ${formatClock(activeLvl.timeLimitSec)} · Found Relics: ${progress.discoveredEasterEggs.length}/5`;
-
-    const chars = game.registry.getAllCharacters();
-    characterListEl.innerHTML = chars
-      .map((ch) => {
-        const safeId = escapeHtml(ch.id);
-        const safeColor = /^#[0-9a-fA-F]{6}$/.test(ch.accentColor ?? '') ? ch.accentColor : '#10b981';
-        return `
-        <button type="button" class="char-card ${ch.id === selectedCharacterId ? 'selected' : ''}" aria-pressed="${ch.id === selectedCharacterId}" data-char-id="${safeId}" data-testid="char-card-${safeId}">
-          <div class="char-card-head">
-            <span class="char-swatch" style="background:${safeColor}"></span>
-            <span>${escapeHtml(ch.name)}</span>
-            <span class="char-rig-tag">${escapeHtml(ch.rigStyle)}</span>
-          </div>
-          <p class="char-bio">${escapeHtml(ch.bio ?? 'Original CC0 low-poly roller.')}</p>
-        </button>`;
-      })
-      .join('');
-
-    for (const btn of characterListEl.querySelectorAll<HTMLButtonElement>('.char-card')) {
-      btn.addEventListener('click', (e) => {
-        const id = btn.dataset.charId;
-        if (!id) return;
-        game.sound.playUi('click');
-        void chooseCharacter(id);
-        renderSelectScreen();
-        // The cards are new now. A key press (detail 0) must not lose its place in the list.
-        if (e.detail === 0) characterListEl.querySelector<HTMLButtonElement>('.selected')?.focus();
-      });
-    }
+    // A level of the player may have changed under the same ID.
+    shownPictureId = '';
+    missionListEl.replaceChildren(
+      ...allMissions().map(({ level, tag }) => {
+        const grade = progress.bestGradeByLevel[level.id];
+        const hasGrade = typeof grade === 'string' && Object.hasOwn(GRADE_RANK, grade) && grade !== 'TRY_AGAIN';
+        return h(
+          'button',
+          {
+            type: 'button',
+            class: 'mission-card',
+            'data-id': level.id,
+            'data-testid': `mission-card-${level.id}`,
+            onclick: () => {
+              selectedLevelId = level.id;
+              game.sound.playUi('click');
+              showChoice();
+            },
+          },
+          levelPicture(level, mods.lookup),
+          h('span', { class: 'mission-chapter-tag' }, tag),
+          hasGrade ? h('span', { class: 'mission-grade-badge', 'aria-label': `Best grade ${grade}` }, grade) : null,
+          h('span', { class: 'mission-card-name' }, level.name),
+          h('span', { class: 'mission-card-meta' }, `${level.targetDiameterCm} cm`),
+          h('span', { class: 'chosen-mark' }, icon('check')),
+        );
+      }),
+    );
+    characterListEl.replaceChildren(
+      ...game.registry.getAllCharacters().map((ch) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'char-card',
+            'data-id': ch.id,
+            'data-testid': `char-card-${ch.id}`,
+            onclick: () => {
+              game.sound.playUi('click');
+              void chooseCharacter(ch.id).then(showChoice);
+              showChoice();
+            },
+          },
+          crewThumbs.thumb('character', ch.id),
+          h('span', { class: 'char-card-name' }, ch.name),
+          h('span', { class: 'chosen-mark' }, icon('check')),
+        ),
+      ),
+    );
+    showChoice();
   };
 
   // Populate Credits Modal dynamically from registered packs & tracks
@@ -1465,20 +1547,27 @@ async function bootstrap(): Promise<void> {
     const packTracks = game.music.getPlaylist().filter((t) => t.source === 'pack');
     creditsContentEl.innerHTML = `
       <div>
-        <h4>IP &amp; Originality Guarantee</h4>
-        <p>Original low-poly GLTF 2.0 models, hierarchical rigs, story cast (Selvedge &amp; the Mending Crew), levels and sound effects under <strong>CC0-1.0 Universal</strong>. The music is by other artists, named below. The photos of the realistic style are CC0 textures from <strong>ambientCG.com</strong>. No assets of other games.</p>
-        <p>Packs you install name their own license and author in the gallery.</p>
+        <h3 class="section-label">Made for this game</h3>
+        <p>Models, crew, levels, sounds and pictures are original and free for everyone (CC0 1.0). No assets of other games.</p>
       </div>
       <div>
-        <h4>Installed Modular Content Packs (${packs.length})</h4>
-        <p>${packs.map((p) => `<code>${escapeHtml(p.id)}</code> v${escapeHtml(p.version)} (${escapeHtml(p.license)}, ${escapeHtml(p.creditsFile)})`).join(' · ')}</p>
+        <h3 class="section-label">Letters</h3>
+        <p>Mochiy Pop One by FONTDASU, and M PLUS Rounded 1c by Coji Morishita and the M+ Fonts Project. Both under the SIL Open Font License 1.1.</p>
       </div>
       <div>
-        <h4>Playable Rigged Characters (${chars.length})</h4>
-        <p>${chars.map((c) => `${escapeHtml(c.name)} (${escapeHtml(c.rigStyle)}, ${escapeHtml(c.license)})`).join(' · ')}</p>
+        <h3 class="section-label">Photos</h3>
+        <p>The realistic style uses CC0 textures from ambientCG.com.</p>
       </div>
       <div>
-        <h4>Music (${tracks.length + packTracks.length})</h4>
+        <h3 class="section-label">Packs</h3>
+        <p>${packs.map((p) => `${escapeHtml(p.name)} ${escapeHtml(p.version)} (${escapeHtml(p.license)})`).join(', ')}. The gallery names the author of every pack you add.</p>
+      </div>
+      <div>
+        <h3 class="section-label">Crew</h3>
+        <p>${chars.map((c) => `${escapeHtml(c.name)} (${escapeHtml(c.license)})`).join(', ')}</p>
+      </div>
+      <div>
+        <h3 class="section-label">Music</h3>
         <ul data-testid="music-credits">
           ${tracks
             .map(
@@ -1496,10 +1585,8 @@ async function bootstrap(): Promise<void> {
   // Sync Options & Music UI
   const refreshAudioUi = () => {
     const settings = game.sound.getSettings();
-    const muteText = settings.muted ? 'Audio Off' : 'Audio On';
-    muteBtn.textContent = muteText;
-    muteBtn.setAttribute('aria-pressed', String(settings.muted));
-    optMuteBtn.textContent = muteText;
+    setIcon(muteBtn, settings.muted ? 'silent' : 'sound', settings.muted ? 'Turn sound on' : 'Turn sound off');
+    optMuteBtn.setAttribute('aria-checked', String(!settings.muted));
     optSfxSlider.value = String(Math.round(settings.sfxVolume * 100));
     optSfxVal.textContent = `${Math.round(settings.sfxVolume * 100)}%`;
     optMusicSlider.value = String(Math.round(settings.musicVolume * 100));
@@ -1511,12 +1598,13 @@ async function bootstrap(): Promise<void> {
       const opt = document.createElement('option');
       opt.value = t.id;
       opt.selected = t.id === cur?.id;
-      opt.textContent = `${t.source === 'local' ? '🎵 ' : ''}${t.title}`;
+      opt.textContent = `${t.title}${t.source === 'local' ? ' (yours)' : ''}`;
       return opt;
     });
     trackSelectEl.replaceChildren(...options);
-    musicPlayBtn.textContent = game.music.isPlaybackDesired() ? 'Pause' : 'Play';
-    optMinimapRotateBtn.textContent = minimapRotateWithCamera ? 'Rotate w/ Camera' : 'North Up';
+    const isPlaying = game.music.isPlaybackDesired();
+    setIcon(musicPlayBtn, isPlaying ? 'pause' : 'play', isPlaying ? 'Pause music' : 'Play music');
+    optMinimapRotateBtn.textContent = minimapRotateWithCamera ? 'Turns with you' : 'North is up';
   };
 
   // Bind Dual Touch Controls
@@ -1533,12 +1621,8 @@ async function bootstrap(): Promise<void> {
   mustEl('btn-start-story').addEventListener('click', () => {
     game.sound.unlock();
     game.sound.playUi('confirm');
-    selectedLevelId = builtInMissions[0]!.id;
-    setScreen('select');
-  });
-  mustEl('btn-single-player').addEventListener('click', () => {
-    game.sound.unlock();
-    game.sound.playUi('confirm');
+    // The next level without a grade; after the last one the first again.
+    selectedLevelId = (builtInMissions.find((m) => (progress.bestGradeByLevel[m.id] ?? 'TRY_AGAIN') === 'TRY_AGAIN') ?? builtInMissions[0]!).id;
     setScreen('select');
   });
   mustEl('btn-multiplayer').addEventListener('click', () => {
@@ -1597,8 +1681,6 @@ async function bootstrap(): Promise<void> {
     setScreen('splash');
   });
   mustEl('btn-launch-mission').addEventListener('click', () => {
-    game.sound.unlock();
-    game.sound.playUi('confirm');
     void playFromMenu(selectedLevelId);
   });
 
@@ -1620,13 +1702,13 @@ async function bootstrap(): Promise<void> {
   });
   resetBtn.addEventListener('click', () => {
     if (online.isInLiveMultiplayerMatch()) {
-      showToast('Local reset is disabled during a live multiplayer match.', 'knockoff');
+      showToast('A match with others cannot start again.', 'knockoff');
       return;
     }
     game.sound.playUi('click');
     vfx.clear();
     game.reset();
-    showToast('Mission reset — roll again!', 'pickup');
+    showToast('From the start!', 'pickup');
   });
 
   // Pause buttons
@@ -1637,7 +1719,7 @@ async function bootstrap(): Promise<void> {
   });
   mustEl('btn-pause-restart').addEventListener('click', () => {
     if (online.isInLiveMultiplayerMatch()) {
-      showToast('Restart is disabled during a live multiplayer match.', 'knockoff');
+      showToast('A match with others cannot start again.', 'knockoff');
       return;
     }
     game.sound.playUi('confirm');
@@ -1706,8 +1788,7 @@ async function bootstrap(): Promise<void> {
     selectedLevelId = nextId;
     setScreen('select');
   });
-  mustEl('btn-replay-mission').addEventListener('click', () => {
-    game.sound.playUi('confirm');
+  replayBtn.addEventListener('click', () => {
     void playFromMenu(selectedLevelId);
   });
   mustEl('btn-results-select').addEventListener('click', () => {
@@ -1736,6 +1817,7 @@ async function bootstrap(): Promise<void> {
   });
   mpLevelSelect.addEventListener('change', () => {
     selectedLevelId = mpLevelSelect.value;
+    showMpLevel();
     if (online.isInMultiplayerRoom() && online.getMultiplayerState().isHost) {
       online.setRoomLevel(selectedLevelId);
     }
@@ -1745,7 +1827,7 @@ async function bootstrap(): Promise<void> {
     mpNicknameInput.value = currentNickname;
     resultsNickInput.value = currentNickname;
     const mode = (mpTransportSelect.value as RoomTransportMode) || 'auto';
-    mpStatusNoteEl.textContent = 'Connecting to room...';
+    mpStatusNoteEl.textContent = 'Connecting';
     try {
       const st = await online.joinRoom({
         roomCode,
@@ -1757,10 +1839,10 @@ async function bootstrap(): Promise<void> {
       mpRoomCodeInput.value = st.roomCode;
       renderMultiplayerLobby(st);
     } catch (err) {
-      mpStatusNoteEl.textContent = err instanceof Error ? err.message : 'Failed to join room.';
+      mpStatusNoteEl.textContent = err instanceof Error ? err.message : 'That did not work. Check the code and try again.';
     }
   };
-  mustEl('btn-mp-create').addEventListener('click', () => {
+  mpCreateBtn.addEventListener('click', () => {
     game.sound.unlock();
     game.sound.playUi('confirm');
     void doJoinRoom();
@@ -1770,7 +1852,7 @@ async function bootstrap(): Promise<void> {
     game.sound.playUi('confirm');
     const code = normalizeRoomCode(mpRoomCodeInput.value);
     if (!code) {
-      mpStatusNoteEl.textContent = 'Enter a valid 4–10 character alphanumeric room code.';
+      mpStatusNoteEl.textContent = 'A room code has 4 to 10 letters or numbers.';
       return;
     }
     void doJoinRoom(code);
@@ -1781,9 +1863,9 @@ async function bootstrap(): Promise<void> {
     const invite = `${window.location.origin}/?room=${encodeURIComponent(code)}`;
     try {
       await navigator.clipboard.writeText(invite);
-      showToast(`Invite link copied for room ${code}!`, 'goal');
+      showToast('Invite copied. Send it to a friend.', 'goal');
     } catch {
-      mpStatusNoteEl.textContent = `Invite URL: ${invite}`;
+      mpStatusNoteEl.textContent = `Send this link: ${invite}`;
     }
   });
   mpStartBtn.addEventListener('click', () => {
@@ -1824,10 +1906,10 @@ async function bootstrap(): Promise<void> {
   raceOwnGhostBtn.addEventListener('click', async () => {
     const ghost = online.getLastCompletedGhost();
     if (!ghost) {
-      showToast('No recorded ghost available yet.', 'knockoff');
+      showToast('There is no ghost yet. Finish a run first.', 'knockoff');
       return;
     }
-    await startMission(ghost.levelId, selectedCharacterId, ghost);
+    await playFromMenu(ghost.levelId, ghost);
   });
   submitScoreBtn.addEventListener('click', async () => {
     if (!lastFinishedSummary) return;
@@ -1835,7 +1917,7 @@ async function bootstrap(): Promise<void> {
     resultsNickInput.value = currentNickname;
     mpNicknameInput.value = currentNickname;
     submitScoreBtn.disabled = true;
-    resultsSubmitStatusEl.textContent = 'Verifying & submitting score...';
+    resultsSubmitStatusEl.textContent = 'Sending';
     resultsSubmitStatusEl.className = 'results-submit-status';
 
     const ghost = online.getLastCompletedGhost();
@@ -1856,11 +1938,11 @@ async function bootstrap(): Promise<void> {
       ghost,
     });
     if (res.ok) {
-      resultsSubmitStatusEl.textContent = `✓ Verified! Ranked #${res.rank} globally as ${res.score.nickname} (${res.score.finalDiameterCm.toFixed(1)} cm).`;
+      resultsSubmitStatusEl.textContent = `Sent! ${res.score.nickname} is number ${res.rank} with ${res.score.finalDiameterCm.toFixed(1)} cm.`;
       resultsSubmitStatusEl.className = 'results-submit-status success';
-      showToast(`Global Leaderboard #${res.rank}!`, 'goal');
+      showToast(`Number ${res.rank} on the score list!`, 'goal');
     } else {
-      resultsSubmitStatusEl.textContent = `Rejected: ${res.error}`;
+      resultsSubmitStatusEl.textContent = `Not sent: ${res.error}`;
       resultsSubmitStatusEl.className = 'results-submit-status error';
       submitScoreBtn.disabled = false;
     }
@@ -1905,7 +1987,7 @@ async function bootstrap(): Promise<void> {
     const added = game.music.addLocalFiles(localMusicInput.files);
     refreshAudioUi();
     // When a file was left out, that message stays on the screen.
-    if (added.length === chosen) showToast(chosen > 1 ? `Added your ${chosen} tracks, on this device only` : 'Added your track, on this device only', 'goal');
+    if (added.length === chosen) showToast(chosen > 1 ? `${chosen} of your tracks added.` : 'Your track is added.', 'goal');
     localMusicInput.value = '';
   });
   mustEl('btn-clear-local-music').addEventListener('click', () => {
@@ -1922,47 +2004,53 @@ async function bootstrap(): Promise<void> {
     syncTouchOverlayVisibility();
   });
 
-  // Global keyboard shortcuts (Pause Esc/P, Automap arrows, Deliver Bundle Enter)
+  window.addEventListener('pointerdown', () => useInput('pointer'), true);
+  window.addEventListener('keydown', () => useInput('keyboard'), true);
+  const ARROWS: Partial<Record<string, MoveDirection>> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
   window.addEventListener('keydown', (e) => {
-    const target = e.target as HTMLElement | null;
-    const inInput =
-      target !== null &&
-      (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA');
-    if (inInput) return;
+    // The collection and the editor take some keys for themselves.
+    if (e.defaultPrevented) return;
+    if (isCovered) return e.preventDefault();
+    const focused = document.activeElement;
+    const inField = focused?.matches('input, select, textarea') ?? false;
 
     if (e.code === 'Escape') {
-      if (activeModal !== 'none') {
-        game.sound.playUi('back');
-        setModal('none');
-      } else if (currentScreen === 'playing' || currentScreen === 'paused') {
-        togglePause();
-      } else if (currentScreen === 'select' || isModScreen(currentScreen)) {
-        game.sound.playUi('back');
-        setScreen('splash');
+      if (e.repeat) return;
+      // The first Escape leaves a text field, the next one the screen.
+      if (focused instanceof HTMLInputElement && fieldKeeps(focused, 'left') && focused.type !== 'range') focused.blur();
+      else goBack();
+      return;
+    }
+
+    if ((e.code === 'Enter' || e.code === 'Space') && !inField && (e.repeat || isResultFresh())) {
+      e.preventDefault();
+      return;
+    }
+
+    const dir = ARROWS[e.code];
+    if (dir && currentRoot()) {
+      if (currentScreen === 'paused' && activeModal === 'none' && !reachable(screenPause).includes(focused as HTMLElement)) {
+        game.orbitAutomap({ left: -0.18, right: 0.18, up: 0, down: 0 }[dir], { left: 0, right: 0, up: 0.12, down: -0.12 }[dir], 0);
+        return;
       }
+      if (fieldKeeps(focused, dir)) return;
+      e.preventDefault();
+      step(dir);
       return;
     }
+    if (inField || activeModal !== 'none') return;
 
-    if (e.code === 'KeyP' && activeModal === 'none' && (currentScreen === 'playing' || currentScreen === 'paused')) {
-      togglePause();
-      return;
-    }
-
-    if (currentScreen === 'playing' && activeModal === 'none' && e.code === 'Enter') {
+    if (e.code === 'KeyP' && (currentScreen === 'playing' || currentScreen === 'paused')) togglePause();
+    else if (currentScreen === 'playing' && e.code === 'Enter') {
       const snap = game.getSnapshot();
       if (snap.goalReached && !snap.missionEnded) {
+        // Without this the same key press would use the button that gets the focus on the result screen.
+        e.preventDefault();
         game.sound.playUi('confirm');
         game.finishMissionNow(false);
       }
-      return;
-    }
-
-    if (currentScreen === 'paused' && activeModal === 'none') {
-      if (e.code === 'ArrowLeft') game.orbitAutomap(-0.18, 0, 0);
-      else if (e.code === 'ArrowRight') game.orbitAutomap(0.18, 0, 0);
-      else if (e.code === 'ArrowUp') game.orbitAutomap(0, 0.12, 0);
-      else if (e.code === 'ArrowDown') game.orbitAutomap(0, -0.12, 0);
-      else if (e.code === 'Equal' || e.code === 'NumpadAdd') game.orbitAutomap(0, 0, 0.16);
+    } else if (currentScreen === 'paused') {
+      if (e.code === 'Equal' || e.code === 'NumpadAdd') game.orbitAutomap(0, 0, 0.16);
       else if (e.code === 'Minus' || e.code === 'NumpadSubtract') game.orbitAutomap(0, 0, -0.16);
     }
   });
@@ -1993,7 +2081,7 @@ async function bootstrap(): Promise<void> {
     showToast(
       mods.safeMode
         ? 'The last start did not finish, so your packs are off this time. See Gallery, My packs.'
-        : 'A part of the game did not load. See Gallery, Modules.',
+        : 'A part of the game did not load. See Gallery, Packs.',
       'knockoff',
     );
   }
@@ -2016,7 +2104,7 @@ async function bootstrap(): Promise<void> {
   if (inviteCode) {
     mpRoomCodeInput.value = inviteCode;
     setScreen('multiplayer');
-    mpStatusNoteEl.textContent = `Invite code ${inviteCode} ready — click Join Room!`;
+    mpStatusNoteEl.textContent = `A friend invites you to room ${inviteCode}. Press Join.`;
   }
   // Without an invite nothing happens here: the menu already works while mods load, and the player may be in it.
 

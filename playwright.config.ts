@@ -35,8 +35,8 @@ export default defineConfig({
         '--enable-webgl',
         '--ignore-gpu-blocklist',
         '--use-gl=angle',
-        '--use-angle=swiftshader',
-        '--enable-unsafe-swiftshader',
+        // GPU=1 draws on the graphics card of this computer, which is many times faster.
+        ...(process.env.GPU ? ['--use-angle=gl-egl'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
       ],
     },
     trace: 'retain-on-failure',

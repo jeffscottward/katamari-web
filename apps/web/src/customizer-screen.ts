@@ -1,9 +1,10 @@
 import { characterPackFiles, mayShare, newLocalId, writeTgz } from '@jeffscottward/katamari-mods';
 import type { CharacterCustomization, CharacterRegion } from '@jeffscottward/katamari-schema';
 import { CHARACTER_ACCESSORIES } from '@jeffscottward/katamari-schema';
-import { h, keepFocus, saveFile } from './dom.js';
+import { backButton, h, keepFocus, saveFile } from './dom.js';
 import { DEFAULT_CHARACTER_ID } from './prefs.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
+import { createThumbs } from './thumbs.js';
 
 const REGIONS: ReadonlyArray<readonly [CharacterRegion, string, string]> = [
   ['torso', 'Body', '#10b981'],
@@ -38,17 +39,19 @@ export function createCustomizerScreen(root: HTMLElement, ctx: ScreenContext): A
   const nameInput = h('input', { type: 'text', class: 'mod-input', maxlength: 40, 'aria-label': 'Character name', 'data-testid': 'custom-name' });
   const status = h('p', { class: 'mod-note', 'aria-live': 'polite', 'data-testid': 'custom-status' });
   const stage = h('div', { class: 'custom-stage', 'aria-label': 'Character preview. Drag to turn.' });
-  const panel = h('div', { class: 'mod-body custom-controls' });
+  const panel = h('div', { class: 'sheet-body mod-body custom-controls' });
+  const { thumb, clear: clearThumbs } = createThumbs(game, panel);
+  mods.onChange(clearThumbs);
   root.replaceChildren(
     stage,
     h(
       'div',
-      { class: 'custom-panel' },
+      { class: 'sheet custom-panel cloth-plum' },
       h(
         'header',
-        { class: 'mod-header' },
-        h('h2', { class: 'panel-title' }, 'Customize'),
-        h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-custom-back', onclick: () => ctx.back() }, 'Back'),
+        { class: 'sheet-head mod-header' },
+        backButton('btn-custom-back', () => ctx.back()),
+        h('h2', { class: 'panel-title' }, 'Dress up'),
       ),
       panel,
     ),
@@ -105,11 +108,11 @@ export function createCustomizerScreen(root: HTMLElement, ctx: ScreenContext): A
     void show();
   };
 
-  const chip = (label: string, active: boolean, testid: string, run: () => void, color?: string, disabled = false) =>
+  const chip = (label: string, active: boolean, testid: string, run: () => void, sign?: HTMLElement, disabled = false) =>
     h(
       'button',
       { type: 'button', class: `mod-chip${active ? ' active' : ''}`, 'aria-pressed': String(active), 'data-testid': testid, disabled, onclick: run },
-      color ? h('span', { class: 'char-swatch', style: `background:${color}` }) : null,
+      sign,
       label,
     );
   const group = (title: string, ...children: HTMLElement[]) =>
@@ -151,7 +154,7 @@ export function createCustomizerScreen(root: HTMLElement, ctx: ScreenContext): A
           'div',
           { class: 'mod-chips' },
           ...game.registry.getAllCharacters().map((c) =>
-            chip(c.name, c.id === baseId, `custom-base-${c.id}`, () => load(c.id), /^#[0-9a-f]{6}$/i.test(c.accentColor ?? '') ? c.accentColor : undefined),
+            chip(c.name, c.id === baseId, `custom-base-${c.id}`, () => load(c.id), thumb('character', c.id)),
           ),
         ),
       ),
@@ -227,7 +230,7 @@ export function createCustomizerScreen(root: HTMLElement, ctx: ScreenContext): A
           'div',
           { class: 'mod-chips' },
           ...game.registry.getAllBallSkins().map((s) =>
-            chip(s.name, s.id === prefs.skinId, `custom-ball-${s.id}`, () => void ctx.chooseSkin(s.id).then(() => (render(), show())), s.primaryColor),
+            chip(s.name, s.id === prefs.skinId, `custom-ball-${s.id}`, () => void ctx.chooseSkin(s.id).then(() => (render(), show())), thumb('ballSkin', s.id)),
           ),
         ),
       ),
@@ -235,9 +238,9 @@ export function createCustomizerScreen(root: HTMLElement, ctx: ScreenContext): A
         'div',
         { class: 'custom-save' },
         nameInput,
-        h('button', { type: 'button', class: 'menu-btn menu-btn-primary menu-btn-compact', 'data-testid': 'btn-custom-save', onclick: () => void save() }, isOwn(baseId) ? 'Save and use' : 'Save as new'),
+        h('button', { type: 'button', class: 'menu-btn menu-btn-primary', 'data-testid': 'btn-custom-save', onclick: () => void save() }, isOwn(baseId) ? 'Save and use' : 'Save as new'),
         h('button', { type: 'button', class: 'icon-btn', onclick: () => { look = {}; render(); void show(); } }, 'Reset look'),
-        editingId && mayShare(game.registry.getCharacter(editingId)?.license ?? '') ? h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-custom-export', onclick: () => void exportPack() }, 'Export pack (.tgz)') : null,
+        editingId && mayShare(game.registry.getCharacter(editingId)?.license ?? '') ? h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-custom-export', onclick: () => void exportPack() }, 'Save as pack') : null,
         editingId
           ? h(
               'button',

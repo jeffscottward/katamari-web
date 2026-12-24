@@ -89,24 +89,25 @@ export class KatamariCameraController {
     this.camera.updateProjectionMatrix();
   }
 
-  /** Gentle scenic orbit around the room center used on the Splash/Select backdrop. */
-  updateAttractOrbit(bounds: LevelBoundsDef, timeSec: number, aboveRoofs = false): void {
-    const cx = (bounds.minX + bounds.maxX) * 0.5;
-    const cz = (bounds.minZ + bounds.maxZ) * 0.5;
-    const span = Math.min(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ);
-    const radius = Math.max(4.5, span * 0.34);
-    const angle = timeSec * (aboveRoofs ? 0.1 : 0.24);
-    if (aboveRoofs) {
-      this.camera.position.set(cx + Math.sin(angle) * span * 0.46, span * 0.26, cz + Math.cos(angle) * span * 0.46);
-      this.camera.lookAt(cx, 0, cz);
-      return;
-    }
-    this.camera.position.set(
-      cx + Math.sin(angle) * radius,
-      3.4 + Math.sin(timeSec * 0.5) * 0.35,
-      cz + Math.cos(angle) * radius,
+  /** Behind the menus: close to the ball, swinging slowly behind it, so that the stage ahead is in the picture. */
+  updateMenuView(snapshot: KatamariSnapshot, bounds: LevelBoundsDef, timeSec: number): void {
+    const r = Math.max(snapshot.compositeRadiusM, 0.06);
+    const { x, y, z } = snapshot.position;
+    // Upright phones have the buttons in the lower half, so the ball has to be higher and further away.
+    const upright = this.camera.aspect < 0.8;
+    const dist = (0.55 + r * 6) * (upright ? 1.35 : 1);
+    const angle = snapshot.facingYaw + 0.5 * Math.sin(timeSec * 0.22) + 0.25;
+    const inside = (v: number, min: number, max: number) => Math.max(min + 0.55, Math.min(max - 0.55, v));
+    const wanted = new THREE.Vector3(
+      inside(x + Math.sin(angle) * dist, bounds.minX, bounds.maxX),
+      y + 0.1 + r * 0.9,
+      inside(z + Math.cos(angle) * dist, bounds.minZ, bounds.maxZ),
     );
-    this.camera.lookAt(cx, 0.45, cz);
+    const ball = new THREE.Vector3(x, y + r * 0.6, z);
+    this.camera.position.copy(ball).lerp(wanted, this.freeShare(ball, wanted) * 0.96);
+    // On a wide window the menu stands on the left, so the ball goes to the right.
+    const aside = upright ? 0 : dist * 0.24;
+    this.camera.lookAt(x - Math.cos(angle) * aside, y + r * (upright ? -0.2 - Math.max(0, this.camera.aspect - 0.47) * 12 : 0.9), z + Math.sin(angle) * aside);
   }
 
   update(snapshot: KatamariSnapshot, bounds: LevelBoundsDef, dtSec: number): void {

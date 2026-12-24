@@ -21,15 +21,15 @@ export class Showroom {
   constructor(aspect: number) {
     this.aspect = aspect;
     this.camera = new THREE.PerspectiveCamera(32, aspect, 0.01, 50);
-    this.scene.background = new THREE.Color('#101a30');
-    this.scene.add(new THREE.HemisphereLight('#e0f2fe', '#475569', 1.5));
+    this.scene.background = new THREE.Color('#432352');
+    this.scene.add(new THREE.HemisphereLight('#ffffff', '#7a6a80', 1.5));
     const key = new THREE.DirectionalLight('#fff7ed', 2.4);
     key.position.set(2, 3, 3);
-    const rim = new THREE.DirectionalLight('#38bdf8', 1.4);
+    const rim = new THREE.DirectionalLight('#f58fb0', 1.4);
     rim.position.set(-3, 2, -3);
     this.floor = new THREE.Mesh(
       new THREE.CylinderGeometry(1.5, 1.6, 0.08, 40),
-      new THREE.MeshStandardMaterial({ color: '#1e3a5f', roughness: 0.7 }),
+      new THREE.MeshStandardMaterial({ color: '#f3e2bf', roughness: 0.7 }),
     );
     this.floor.position.y = -0.04;
     this.scene.add(key, rim, this.floor, this.turntable);
