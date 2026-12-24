@@ -33,7 +33,6 @@
   --blue-edge: #1b4270;
   --plum: #6d3f80;
   --plum-edge: #432352;
-  --pink: #f58fb0;
   --sky: #bfe3ee;
 
   --name-font: 'Mochiy Pop One', 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif;
@@ -213,6 +212,10 @@ img:not([src]) {
   pointer-events: none;
 }
 
+.menu-btn-primary {
+  min-height: 60px;
+}
+
 .menu-btn-huge {
   min-height: 68px;
   font-size: 1.6rem;
@@ -264,6 +267,13 @@ img:not([src]) {
     var(--ring);
 }
 
+.chip.active,
+.mod-tab.active,
+.mod-chip.active {
+  text-decoration: underline 3px;
+  text-underline-offset: 5px;
+}
+
 .icon-btn-accent {
   --cloth-text: #96230f;
 }
@@ -284,7 +294,7 @@ img:not([src]) {
   color: var(--cloth-text);
   box-shadow:
     inset 0 0 0 4px var(--cloth),
-    inset 0 0 0 6px color-mix(in srgb, var(--cloth-edge) 55%, transparent),
+    inset 0 0 0 6px var(--cloth-edge),
     0 4px 0 var(--cloth-edge),
     var(--ring);
   transition: transform 0.08s ease-out;
@@ -309,6 +319,7 @@ img:not([src]) {
 }
 
 .named-btn .round-btn {
+  --ring: inherit;
   width: 52px;
   height: 52px;
 }
@@ -338,19 +349,20 @@ img:not([src]) {
 
 /* Focus: an ink ring with a white ring outside of it, so it shows on every cloth and on the world.
    data-nav is set while keys or a gamepad are used: browsers do not count a gamepad for :focus-visible. */
-:is(button, a, select, input, .mod-file-label, .sheet-body):is(:focus-visible, #app[data-nav='keys'] :focus),
-.mod-file-label:has(:focus-visible),
-#app[data-nav='keys'] .mod-file-label:has(:focus) {
+:is(button, a, select, input):is(:focus-visible, #app[data-nav='keys'] :focus) {
   --ring: 0 5px 0 4px var(--ink), 0 0 0 4px var(--ink);
   outline: 3px solid #ffffff;
   outline-offset: 4px;
   z-index: 2;
 }
 
-.sheet-body:focus-visible,
-#app[data-nav='keys'] .sheet-body:focus {
-  outline: 4px solid var(--ink);
-  outline-offset: -6px;
+/* A rule of its own: browsers without :has() drop the whole rule. */
+.mod-file-label:has(:focus-visible),
+#app[data-nav='keys'] .mod-file-label:has(:focus) {
+  --ring: 0 5px 0 4px var(--ink), 0 0 0 4px var(--ink);
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+  z-index: 2;
 }
 
 /* ================================================================
@@ -430,6 +442,10 @@ img:not([src]) {
 
 .sheet-foot .menu-btn {
   flex: 1;
+}
+
+.sheet-foot .menu-btn:not(.menu-btn-primary, .cloth-plum) {
+  --cloth: var(--cream);
 }
 
 .section-label {
@@ -780,6 +796,11 @@ img:not([src]) {
 
 :is(.mission-card, .char-card):active {
   transform: translateY(3px);
+}
+
+.char-card .chosen-mark {
+  top: -8px;
+  bottom: auto;
 }
 
 .mission-card {
@@ -1658,7 +1679,8 @@ img:not([src]) {
 }
 
 .pause-head .panel-title {
-  font-size: clamp(2rem, 8vw, 2.8rem);
+  font-size: 1.9rem;
+  overflow-wrap: normal;
 }
 
 .pause-foot {
@@ -1681,16 +1703,26 @@ img:not([src]) {
   display: inline-block;
   width: 12px;
   height: 12px;
-  margin-right: 6px;
-  border-radius: 50%;
+  margin-right: 8px;
+  box-shadow: 0 0 0 2px var(--cream);
 }
 
-.dot-ramp { background: #fbbf24; }
-.dot-launcher { background: #f472b6; }
-.dot-pick { background: #4ade80; }
-.dot-big { background: #f43f5e; }
-.dot-power { background: #22d3ee; }
-.dot-egg { background: #facc15; }
+/* Things are diamonds, floors are squares, as on the map. */
+.dot:is(.dot-ramp, .dot-launcher) {
+  border-radius: 2px;
+}
+
+.dot:is(.dot-pick, .dot-big, .dot-power, .dot-egg) {
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.85);
+}
+
+.dot-ramp { background: #f4b32e; }
+.dot-launcher { background: #f58fb0; }
+.dot-pick { background: #0c6b52; }
+.dot-big { background: #c93820; }
+.dot-power { background: #2358a0; }
+.dot-egg { background: #6d3f80; }
 
 .pause-dock {
   display: grid;
@@ -2035,6 +2067,7 @@ input[type='range'] {
   height: 48px;
   border-radius: 12px;
   background: linear-gradient(var(--linen-edge), var(--linen-edge)) center / 100% 8px no-repeat;
+  box-shadow: var(--ring, 0 0 #0000);
   cursor: pointer;
 }
 
@@ -2192,6 +2225,10 @@ input[type='range']::-moz-range-thumb {
   overflow-wrap: anywhere;
 }
 
+.lb-rank {
+  white-space: nowrap;
+}
+
 .lb-rank,
 .lb-table td strong {
   font-family: var(--name-font);
@@ -2202,8 +2239,8 @@ input[type='range']::-moz-range-thumb {
   white-space: nowrap;
 }
 
-.lb-actions-cell .icon-btn + .icon-btn {
-  margin-left: 6px;
+.lb-actions-cell .icon-btn {
+  margin-right: 6px;
 }
 
 .lb-empty {
@@ -2249,6 +2286,10 @@ input[type='range']::-moz-range-thumb {
   flex: 1;
   width: 100%;
   text-transform: uppercase;
+}
+
+.mp-join-row .mod-input::placeholder {
+  text-transform: none;
 }
 
 .mp-status-note {
@@ -2341,7 +2382,25 @@ input[type='range']::-moz-range-thumb {
   flex: 1;
 }
 
+.mp-level-picture .level-picture {
+  aspect-ratio: 3 / 1;
+  border-radius: 18px;
+}
+
+/* In a room the making and joining is done; the room itself comes first. */
+.in-room .mp-join-controls {
+  display: none;
+}
+
+.in-room .mp-roster-card {
+  order: -1;
+}
+
 @media (min-width: 761px) {
+  .in-room .mp-roster-card {
+    order: 0;
+  }
+
   .mp-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   }
@@ -2363,6 +2422,10 @@ input[type='range']::-moz-range-thumb {
   display: block;
 }
 
+.roll[data-roll='in'] {
+  pointer-events: auto;
+}
+
 .roll-cloth {
   position: absolute;
   inset: 0;
@@ -2373,10 +2436,9 @@ input[type='range']::-moz-range-thumb {
   gap: 10px;
   padding: 24px;
   background:
-    linear-gradient(var(--cream), var(--cream)) 0 26px / 100% 0,
     repeating-linear-gradient(90deg, rgba(255, 244, 220, 0.5) 0 14px, transparent 14px 24px) 0 18px / 100% 3px no-repeat,
     repeating-linear-gradient(90deg, rgba(255, 244, 220, 0.5) 0 14px, transparent 14px 24px) 0 calc(100% - 18px) / 100% 3px no-repeat,
-    var(--teal);
+    var(--plum);
   color: var(--cream);
   text-align: center;
   animation: cloth-in 0.42s linear both;
@@ -2487,6 +2549,7 @@ input[type='range']::-moz-range-thumb {
 
   .hud-substrip {
     top: 64px;
+    left: 53%;
     width: 156px;
   }
 
@@ -2560,9 +2623,43 @@ input[type='range']::-moz-range-thumb {
   }
 
   /* Three facts fit on a phone: rank, name and size, with the points below */
+  .lb-table td:nth-child(2) {
+    width: 100%;
+  }
+
   .lb-table thead,
   .lb-table td:is(:nth-child(4), :nth-child(5), :nth-child(6)) {
     display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .menu-btn {
+    padding-inline: 13px;
+    font-size: 0.95rem;
+  }
+
+  .pause-head .panel-title {
+    font-size: 1.45rem;
+  }
+
+  .menu-btn-huge {
+    font-size: 1.5rem;
+  }
+
+  .menu-btn-tall {
+    font-size: 0.8rem;
+  }
+
+  .pause-dock {
+    gap: 7px;
+  }
+
+  .pause-dock .menu-btn {
+    min-height: 48px;
+    padding-inline: 6px;
+    gap: 5px;
+    font-size: 0.875rem;
   }
 }
 
@@ -2631,16 +2728,40 @@ input[type='range']::-moz-range-thumb {
 
   .pause-dock .menu-btn,
   .pause-dock .menu-btn-primary {
-    min-height: 48px;
-    font-size: 0.95rem;
+    min-height: 50px;
+    font-size: 1rem;
+  }
+
+  .screen-results {
+    padding: 0;
+  }
+
+  /* One line at the top, so that the ball below stays in view */
+  .results-star {
+    flex-flow: row wrap;
+    align-content: flex-start;
+    align-items: center;
+    justify-content: center;
+    gap: 0 16px;
+    padding-top: calc(14px + var(--safe-top));
+  }
+
+  .results-size {
+    order: -1;
+    font-size: 2.7rem;
+  }
+
+  .results-kicker {
+    flex-basis: 100%;
   }
 
   .results-grade {
-    min-width: 88px;
-    height: 88px;
-    border-width: 7px;
-    border-radius: 22px;
-    font-size: 3.2rem;
+    margin: 0;
+    min-width: 66px;
+    height: 66px;
+    border-width: 6px;
+    border-radius: 18px;
+    font-size: 2.4rem;
   }
 
   .hud-top {

@@ -107,7 +107,7 @@ export class KatamariCameraController {
     this.camera.position.copy(ball).lerp(wanted, this.freeShare(ball, wanted) * 0.96);
     // On a wide window the menu stands on the left, so the ball goes to the right.
     const aside = upright ? 0 : dist * 0.24;
-    this.camera.lookAt(x - Math.cos(angle) * aside, y + r * (upright ? -0.2 : 0.9), z + Math.sin(angle) * aside);
+    this.camera.lookAt(x - Math.cos(angle) * aside, y + r * (upright ? -0.2 - Math.max(0, this.camera.aspect - 0.47) * 12 : 0.9), z + Math.sin(angle) * aside);
   }
 
   update(snapshot: KatamariSnapshot, bounds: LevelBoundsDef, dtSec: number): void {

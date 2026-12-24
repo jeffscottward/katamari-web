@@ -27,8 +27,8 @@ The bar tells you what is missing. A draft can be saved at any time, also when i
 
 **Files** has two exports:
 
-- **Export JSON**: one file. Others open it with **Import JSON**.
-- **Export as pack**: a `.tgz` that others open under Gallery, **My packs**. It is also the quickest way to put your level
+- **Save as file**: one file. Others open it with **Open a file**.
+- **Save as pack**: a `.tgz` that others open under Gallery, **My packs**. It is also the quickest way to put your level
   [into the game for everyone](../CONTRIBUTING.md#from-the-level-editor-or-the-customizer).
 
 Own levels have no online rooms and no global leaderboard, because the server can only check scores of levels it knows. Ghosts of your own runs work.

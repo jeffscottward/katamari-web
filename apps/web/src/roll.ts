@@ -27,6 +27,7 @@ export class Roll {
   private play(way: 'in' | 'out'): Promise<void> {
     this.root.dataset.roll = way;
     // A timer, not `animationend`: a tab in the background draws nothing and would wait for ever.
-    return new Promise((done) => setTimeout(done, CLOTH_MS));
+    const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return new Promise((done) => setTimeout(done, isStill ? 0 : CLOTH_MS));
   }
 }

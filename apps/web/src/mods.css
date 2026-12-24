@@ -291,12 +291,10 @@ input[type='color']::-webkit-color-swatch {
   width: 100%;
 }
 
-.char-swatch {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--cream);
+.mod-chip .mod-thumb {
+  width: 44px;
+  height: 44px;
+  margin: -4px 0 -4px -8px;
 }
 
 /* Customizer: the character stands on the game canvas beside the sheet */
@@ -570,9 +568,17 @@ input[type='color']::-webkit-color-swatch {
 
   .editor-main {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr);
     gap: 4px;
     padding: 16px 12px 0;
+  }
+
+  /* Beside the room, which is higher than it is wide here */
+  .editor-zoom {
+    right: 6px;
+    bottom: 6px;
+    flex-direction: column;
+    gap: 5px;
   }
 
   .editor-left {
@@ -592,6 +598,23 @@ input[type='color']::-webkit-color-swatch {
 
   .library-detail h3 {
     font-size: 1.3rem;
+  }
+}
+
+/* A small phone has no room for map and controls together, so they lie below each other and scroll. */
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 700px) {
+  .editor-main {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .editor-map {
+    flex: none;
+    height: 230px;
+  }
+
+  .editor-side .mod-body {
+    overflow: visible;
   }
 }
 

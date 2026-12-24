@@ -21,7 +21,7 @@ export class Showroom {
   constructor(aspect: number) {
     this.aspect = aspect;
     this.camera = new THREE.PerspectiveCamera(32, aspect, 0.01, 50);
-    this.scene.background = new THREE.Color('#6d3f80');
+    this.scene.background = new THREE.Color('#432352');
     this.scene.add(new THREE.HemisphereLight('#ffffff', '#7a6a80', 1.5));
     const key = new THREE.DirectionalLight('#fff7ed', 2.4);
     key.position.set(2, 3, 3);

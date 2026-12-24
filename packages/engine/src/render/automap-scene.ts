@@ -127,13 +127,12 @@ export class PauseAutomapScene {
   }
 
   private updateCameraProjection(): void {
-    // On narrow portrait viewports (aspect < 1), keep horizontal span wide enough to frame explored area
-    const portraitBoost = this.aspect < 1 ? 1 / Math.max(0.55, this.aspect) : 1;
-    const frustumHalf = (this.levelSpan * 0.52 * portraitBoost) / this.zoom;
+    // The buttons are at the bottom, so the map stands above the middle.
+    const lift = this.aspect < 0.8 ? 0.42 : 0.3;
+    // The map turns, so its diagonal has to fit across; seen from above at an angle it is flatter than wide.
+    const frustumHalf = (this.levelSpan * Math.max(0.53 / this.aspect, 0.5 / (1 - lift))) / this.zoom;
     this.camera.left = -frustumHalf * this.aspect;
     this.camera.right = frustumHalf * this.aspect;
-    // The buttons are at the bottom, so the map stands above the middle.
-    const lift = this.aspect < 0.8 ? 0.42 : 0.14;
     this.camera.top = frustumHalf * (1 - lift);
     this.camera.bottom = -frustumHalf * (1 + lift);
     this.camera.updateProjectionMatrix();
@@ -156,7 +155,7 @@ export class PauseAutomapScene {
     if (seen.isEmpty()) seen.set(new THREE.Vector2(level.bounds.minX, level.bounds.minZ), new THREE.Vector2(level.bounds.maxX, level.bounds.maxZ));
     this.centerX = (seen.min.x + seen.max.x) / 2;
     this.centerZ = (seen.min.y + seen.max.y) / 2;
-    this.levelSpan = Math.max((seen.max.x - seen.min.x) * 1.45, (seen.max.y - seen.min.y) * 1.45, 14);
+    this.levelSpan = Math.max(seen.getSize(new THREE.Vector2()).length(), 16);
     this.totalCells = exploration.totalCells;
     this.updateCameraProjection();
 
@@ -185,17 +184,17 @@ export class PauseAutomapScene {
         inst.setMatrixAt(writeIdx, dummy.matrix);
 
         if (meta?.kind === 'platform') {
-          color.set('#34d399');
+          color.set('#cfa86c');
         } else if (meta?.kind === 'ramp') {
-          color.set('#fbbf24');
+          color.set('#f4b32e');
         } else if (meta?.kind === 'launcher') {
-          color.set('#f472b6');
+          color.set('#f58fb0');
         } else if (meta?.kind === 'rug') {
           color.set('#7fb2e0');
         } else if (meta?.kind === 'hill') {
-          color.set('#84cc16');
+          color.set('#a9cc84');
         } else if (meta?.kind === 'pond') {
-          color.set('#2563eb');
+          color.set('#4aa8d8');
         } else {
           color.set('#ecd6a6');
         }
@@ -227,9 +226,9 @@ export class PauseAutomapScene {
       if (!exploration.isPointExplored(item.position.x, item.position.z)) continue;
 
       if (item.def.powerUp) {
-        eligible.push({ item, hex: '#22d3ee', scale: 1.55 });
+        eligible.push({ item, hex: '#2358a0', scale: 1.8 });
       } else if (item.def.easterEgg) {
-        eligible.push({ item, hex: '#facc15', scale: 1.7 });
+        eligible.push({ item, hex: '#6d3f80', scale: 2 });
       } else {
         const baseRatio = item.def.pickupRatioOverride ?? DEFAULT_PICKUP_RATIO;
         const effRatio = surge
@@ -238,8 +237,8 @@ export class PauseAutomapScene {
         const pickable = item.sizeCm <= snapshot.diameterCm * effRatio;
         eligible.push({
           item,
-          hex: pickable ? '#4ade80' : '#f43f5e',
-          scale: pickable ? 0.85 : 1.05,
+          hex: pickable ? '#0c6b52' : '#c93820',
+          scale: pickable ? 0.95 : 1.3,
         });
       }
     }
@@ -296,8 +295,8 @@ export class PauseAutomapScene {
     this.beaconRing.scale.setScalar(pulse);
     this.beaconDot.position.y = Math.sin(this.pulseTime * 3.5) * 0.12;
 
-    const targetX = this.centerX * 0.7 + snapshot.position.x * 0.3;
-    const targetZ = this.centerZ * 0.7 + snapshot.position.z * 0.3;
+    const targetX = this.centerX;
+    const targetZ = this.centerZ;
     const orbitRadius = 38;
     const horiz = Math.cos(this.elevationRad) * orbitRadius;
     const camX = targetX + Math.sin(this.azimuthRad) * horiz;

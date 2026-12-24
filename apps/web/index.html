@@ -203,7 +203,7 @@
             <div class="dash-meter-card" aria-label="Spin Charge Dash Meter">
               <div class="dash-meter-label">
                 <span>Dash</span>
-                <span id="hud-dash-state" class="dash-state-tag">Ready</span>
+                <span id="hud-dash-state" class="dash-state-tag"></span>
               </div>
               <div class="dash-bar-track">
                 <div id="hud-dash-fill" class="dash-bar-fill" style="width: 0%"></div>
@@ -214,7 +214,7 @@
               <span id="hud-input-pill" class="input-pill desktop-only" data-testid="hud-input-source">Keyboard</span>
               <button id="btn-reset" class="icon-btn hud-btn desktop-only" type="button" aria-label="Start again" title="Start again" data-testid="btn-reset"><svg class="icon" aria-hidden="true"><use href="#i-again" /></svg></button>
               <button id="btn-touch-toggle" class="icon-btn hud-btn desktop-only" type="button" aria-label="Touch sticks" title="Touch sticks" aria-pressed="false" data-testid="btn-touch-toggle"><svg class="icon" aria-hidden="true"><use href="#i-sticks" /></svg></button>
-              <button id="btn-mute" class="icon-btn hud-btn" type="button" aria-label="Sound" title="Sound" aria-pressed="false" data-testid="btn-mute"><svg class="icon" aria-hidden="true"><use href="#i-sound" /></svg></button>
+              <button id="btn-mute" class="icon-btn hud-btn" type="button" aria-label="Sound" title="Sound" data-testid="btn-mute"><svg class="icon" aria-hidden="true"><use href="#i-sound" /></svg></button>
               <button id="btn-pause" class="icon-btn hud-btn" type="button" aria-label="Pause and map (Esc)" title="Pause and map (Esc)" data-testid="btn-pause"><svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg></button>
             </div>
           </section>
@@ -261,8 +261,8 @@
           id="minimap-wrap"
           class="minimap-wrap"
           type="button"
-          title="Explored Radar (Click for 3D Pause Map)"
-          aria-label="Circular Explored Radar Minimap"
+          title="Pause and open the map"
+          aria-label="Pause and open the map"
           data-testid="hud-minimap"
         >
           <canvas id="minimap-canvas" width="144" height="144"></canvas>
@@ -514,7 +514,7 @@
             <h2 class="panel-title">Credits</h2>
             <button id="btn-credits-close" class="round-btn" type="button" aria-label="Close" title="Close" data-main data-testid="btn-credits-close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
           </header>
-          <div id="credits-content" class="sheet-body credits-content" tabindex="0" data-testid="credits-content"></div>
+          <div id="credits-content" class="sheet-body credits-content" data-testid="credits-content"></div>
         </div>
       </section>
 
@@ -550,6 +550,7 @@
                   />
                 </label>
 
+                <div id="mp-level-picture" class="mp-level-picture"></div>
                 <label class="mp-field">
                   <span>Level</span>
                   <select class="mod-input" id="mp-level-select" data-testid="mp-level-select"></select>

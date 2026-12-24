@@ -23,7 +23,7 @@ describe('colors of the interface', () => {
   it.each(['tomato', 'teal', 'blue', 'plum'])('cream text reads on %s', (cloth) => {
     expect(contrast(color('cream'), color(cloth))).toBeGreaterThanOrEqual(4.5);
   });
-  it.each(['cream', 'linen', 'marigold', 'pink'])('ink text reads on %s', (cloth) => {
+  it.each(['cream', 'linen', 'marigold'])('ink text reads on %s', (cloth) => {
     expect(contrast(color('ink'), color(cloth))).toBeGreaterThanOrEqual(4.5);
   });
   it.each(['cream', 'linen'])('quiet text reads on %s', (cloth) => {

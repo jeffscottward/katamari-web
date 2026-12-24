@@ -188,12 +188,24 @@ test('keyboard only: from the title into a level, to the result, and back', asyn
   await expect(page.getByTestId('btn-replay-mission')).toBeFocused();
   // A key still held from play presses nothing while the size counts up.
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('screen-results')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#roll')).not.toHaveAttribute('data-roll');
+  expect(await page.evaluate(() => window.__KATAMARI__!.getScreen())).toBe('results');
   await page.waitForTimeout(1000);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('screen-select')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('screen-splash')).toBeVisible();
+});
+
+test('keys pressed while the Roll covers the menu change nothing', async ({ page }) => {
+  await open(page);
+  await click(page, 'btn-start-story');
+  await click(page, 'btn-launch-mission');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('hud-gameplay')).toBeVisible({ timeout: 15_000 * CI_SLOW });
+  await expect(page.locator('#roll')).toBeHidden();
+  expect(await page.evaluate(() => window.__KATAMARI__!.getScreen())).toBe('playing');
 });
 
 test('a dialog gives the focus back and locks the screen below', async ({ page }) => {
@@ -215,5 +227,11 @@ test('reduce motion: no ball rolls, and the result stands still at once', async 
   await open(page);
   await finish(page, true);
   await expect(page.getByTestId('results-size')).toHaveText(/^2[3-9]\d\.\d cm$/, { timeout: 300 });
-  await expect(page.locator('.roll-ball')).toBeHidden();
+
+  // Looked at in the same moment as the click, because the plain cloth is gone after it.
+  const roll = await page.locator('#roll').evaluate((el) => {
+    document.getElementById('btn-replay-mission')!.click();
+    return { covers: el.dataset.roll, ball: getComputedStyle(el.querySelector('.roll-ball')!).display };
+  });
+  expect(roll).toEqual({ covers: 'in', ball: 'none' });
 });

@@ -9,7 +9,7 @@ import { createThumbs } from './thumbs.js';
 
 type Tab = 'modules' | 'characters' | 'balls' | 'objects' | 'levels' | 'textures' | 'music' | 'installed';
 const TABS: ReadonlyArray<readonly [Tab, string]> = [
-  ['modules', 'Modules'],
+  ['modules', 'Packs'],
   ['characters', 'Characters'],
   ['balls', 'Balls'],
   ['objects', 'Objects'],
@@ -187,12 +187,12 @@ export function createGalleryScreen(root: HTMLElement, ctx: ScreenContext): AppS
     levels.slice(0, 3).map((l) => ({ label: `Play ${l.name}`, main: true, run: () => void ctx.playLevel(l.id) }));
 
   const renderModules = (): Node[] => [
-    h('p', { class: 'mod-note' }, 'Every pack of the game is a folder in one open repository. Add yours with a pull request.'),
+    h('p', { class: 'mod-note' }, 'The game is made of these packs. Everyone can add one.'),
     h(
       'div',
       { class: 'mod-forms' },
       link('Add your own pack', `${REPO}/blob/main/CONTRIBUTING.md`, true),
-      link('Code on GitHub', REPO),
+      link('Look inside the game', REPO),
     ),
     grid(
       [

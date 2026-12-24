@@ -68,7 +68,7 @@ The world is a toy made in a sewing workshop, so the interface is what lies on t
 | **Sheet** | A large cream patch with a colored, scalloped cloth header | The panel of a screen or dialog |
 | **Round button** | A sewing button with a rim | Back, close and other icon controls, the knob of a slider and a switch |
 | **Tag** | A small woven label | Short facts: size, time, count |
-| **Thread** | A dashed line | Joins levels into a route, fills the size gauge, parts groups |
+| **Thread** | A dashed line | Joins the levels of a row, fills the size gauge, parts groups |
 | **Stamp** | An ink stamp, slightly turned | The grade |
 | **Roll** | The quilt ball rolls over the screen and pulls cloth behind it | The change from menu to play |
 
@@ -79,25 +79,25 @@ teal to choose and set, blue to play together, plum to make and collect, marigol
 
 | Name | Value | Use |
 |---|---|---|
-| ink | `#2b2a3d` | Text on cream, linen, marigold and pink; outline of everything that lies on the world |
+| ink | `#2b2a3d` | Text on cream, linen and marigold; outline of everything that lies on the world |
 | cream | `#fff4dc` | Sheets, text on tomato, teal, blue and plum |
 | linen | `#f3e2bf` | Second surface on a sheet: rows, fields, unselected cards, quiet buttons |
 | tomato | `#c93820` | The one main action of a screen. No other button is tomato |
-| marigold | `#f4b32e` | Selected, goal reached, cloth of results |
+| marigold | `#f4b32e` | Selected, goal reached, cloth of results, knobs, the button that plays music or tries a level |
 | teal | `#127a74` | Cloth |
 | blue | `#2f6aa8` | Cloth, second actions |
-| plum | `#6d3f80` | Cloth, room behind the customizer and the collection |
-| pink | `#f58fb0` | Small accents |
+| plum | `#6d3f80` | Cloth. The room behind the customizer, the collection and the pause map is its shadow, `#432352` |
 
 Tomato, teal, blue and plum are darker here than on items, so that cream text has a contrast of at least 4.5 to 1. A unit test measures every pair.
 Quiet text is ink at 78% and only on cream and linen. Letters on the world are white or a light tint with an ink outline of 2 px or more.
-Color is never the only sign: the chosen level and crew member also carry a check mark.
+Letters on the world also use light tints of these colors.
+Color is never the only sign: the chosen level and crew member also carry a check mark, a chosen tab is underlined, and on the pause map things are diamonds and floors are squares.
 
 ## Letters
 
 | Role | Font | Size |
 |---|---|---|
-| Names, numbers, large buttons | Mochiy Pop One | 16 px and up; screen title 23 to 30 px; result size 48 to 88 px. Under an icon or a picture from 13 px |
+| Names, numbers, large buttons | Mochiy Pop One | 16 px and up; screen title 23 to 30 px, the name of a level in the editor from 19 px; result size 43 to 88 px. On a phone from 14 px during play and on small buttons, from 13 px under an icon |
 | Sentences and small labels | M PLUS Rounded 1c, weight 700 and 800 | 14 px and up. The version number is 12 px |
 
 Both fonts are licensed under the SIL Open Font License 1.1. The files and licenses are in `apps/web/src/fonts/`, and the credits screen names them.
@@ -114,7 +114,7 @@ Letters outside of Latin fall back to the system font. No text is written in cap
 ## Words
 
 - A button says what happens: "Roll out!", "Play again", "Back to title".
-- No technical words. "Over the server" and "Direct between players" instead of the names of protocols.
+- No technical words. The text a pack brings along is its author's. "Over the server" and "Direct between players" instead of the names of protocols.
 - An error says what is wrong and what to do.
 
 ## Controls
@@ -132,7 +132,7 @@ Letters outside of Latin fall back to the system font. No text is written in cap
 - Pause opened with the keyboard focuses nothing: the arrow keys turn the map until Tab goes to a button. Opened with a gamepad, Resume has the focus and the right stick turns the map.
 - While a dialog is open the screen below cannot be used. Closed, the dialog gives the focus back to the button that opened it.
 - Back closes a dialog, resumes from pause, goes from the results to the missions, and from every other screen to the title. In a text field the first Escape leaves the field.
-- On the result screen Enter, Space and A do nothing while the size counts up, so a key held from play presses nothing.
+- On the result screen Enter, Space, Escape, A and B do nothing while the size counts up, so a key held from play skips nothing. While the Roll covers a menu, that menu takes no input.
 - The focus is a 4 px ink ring with a white ring outside of it. It is visible on every cloth color and on the world.
 - Typing, picking a color and picking a file need a keyboard, a mouse or a finger. Everything else works with the gamepad alone.
 - Every icon button has a name for screen readers, and switches and chosen cards report their state.
@@ -146,7 +146,7 @@ Letters outside of Latin fall back to the system font. No text is written in cap
 | Dialog opens | Pops from 92% size | 240 ms |
 | Press | Patch sinks | 80 ms |
 | Menu to play | The Roll covers the screen with the name and the goal of the level, waits for the level, and rolls away | 420 ms in, 420 ms out |
-| Result | Size counts up, stamp lands, sewing buttons fall after a reached goal | 900 ms, then 300 ms |
+| Result | Size counts up, stamp lands, then sewing buttons fall after a reached goal | 900 ms, 300 ms, 2 s |
 | Goal reached in play | Gauge turns marigold and hops | 400 ms |
 
 Large parts move only by position, size and opacity.
@@ -175,7 +175,7 @@ The art bible allows no panels during play: outlined letters, outlined icons and
 
 - Top left: the size gauge, a ring of thread on an ink ring, that fills up to the goal. The size is in the middle, the goal below or beside it. Below: the pickup card, see [pickup-library.md](./pickup-library.md).
 - Top middle: the clock. In the last 30 seconds it turns yellow, in the last 10 it pulses. Below: "Deliver bundle", power-ups, the ghost to race, short messages.
-- Top right: sound and pause, the dash thread below, then the players of an online match.
+- Top right: sound and pause, the dash thread below (it fills while Dash is held), then the players of an online match.
 - Items, points, the name of the level, restart and the switch for the touch sticks show on a wide screen only.
 - Bottom: the sticks and the round map as before.
 
@@ -184,11 +184,11 @@ The art bible allows no panels during play: outlined letters, outlined icons and
 | Screen | Cloth | Layout on a phone | On a wide screen | Main action |
 |---|---|---|---|---|
 | Title | none | World in full view, name on top; at the bottom "Play", then Multiplayer, Scores and Collection, then five round buttons: Dress up, Gallery, Editor, Options, Credits | Same parts on the left, the ball on the right | Play |
-| Missions | teal | Picture, facts and briefing of the chosen level, cards in two columns joined by thread, crew; start bar always at the bottom | Cards on the left, chosen level and crew on the right | Roll out! |
-| Multiplayer | blue | Name, level, make or join a room, then the room | Two columns | Make a room; in a room the host has Start |
+| Missions | teal | Picture, facts and briefing of the chosen level, cards in two columns, crew; start bar always at the bottom | Cards on the left, chosen level and crew on the right | Roll out! |
+| Multiplayer | blue | Name, picture of the level, make or join a room; in a room the players and Start come first | Two columns | Make a room; in a room the host has Start |
 | Pause | plum | Map of what was seen above, buttons at the bottom | Buttons in a row | Resume |
 | Results | marigold, plum after a miss | Ball, size and stamp above; sheet with facts, finds and score list; action bar always at the bottom | Ball on the left, sheet on the right | Next level; Play again after a miss or without a next level; Back to editor after a test play |
-| Options | teal | Sound, music, picture and controls | Same | Done |
+| Options | teal | Sound, music, picture and controls | Same | Close, a check mark |
 | Scores | marigold | Levels, then rows | Same | Close |
 | Credits | teal | Text | Same | Close |
 | Collection | plum | Turning item above, cards below | Side by side | none, focus on the item |
@@ -206,7 +206,7 @@ Levels made by players and levels of new packs have no photo. They show their ma
 |---|---|
 | Scores load, are empty, or there is no connection | "Loading the score list.", "No scores yet. Finish a run to be the first.", or the reason and his own ghosts |
 | A level has no online scores | The form for sending is hidden and the text names the levels that have them |
-| Not the host of a room | Start is disabled and says "Waiting for the host" |
+| In a room, but not its host | Start is disabled and says "Waiting for the host" |
 | A picture is not drawn yet | An empty place of the same size |
 | A button cannot be used now | Half as strong; the focus skips it |
 

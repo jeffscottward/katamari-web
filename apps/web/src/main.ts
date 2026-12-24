@@ -151,6 +151,9 @@ function mustEl<T extends HTMLElement>(id: string): T {
   return el as T;
 }
 
+/** The server sends grades as text, so only the known ones are shown. */
+const gradeName = (grade: string) => (Object.hasOwn(GRADE_RANK, grade) && grade !== 'TRY_AGAIN' ? grade : 'Try again');
+
 function formatClock(sec: number): string {
   const clamped = Math.max(0, Math.ceil(sec));
   const mins = Math.floor(clamped / 60);
@@ -288,6 +291,7 @@ async function bootstrap(): Promise<void> {
   // Multiplayer Lobby elements
   const mpNicknameInput = mustEl<HTMLInputElement>('mp-nickname');
   const mpLevelSelect = mustEl<HTMLSelectElement>('mp-level-select');
+  const mpLevelPictureEl = mustEl<HTMLDivElement>('mp-level-picture');
   const mpTransportSelect = mustEl<HTMLSelectElement>('mp-transport-select');
   const mpRoomCodeInput = mustEl<HTMLInputElement>('mp-room-code-input');
   const mpStatusNoteEl = mustEl<HTMLParagraphElement>('mp-status-note');
@@ -349,6 +353,9 @@ async function bootstrap(): Promise<void> {
   const roll = new Roll(mustEl('roll'), mustEl('roll-title'), mustEl('roll-line'));
   /** What moved the focus last. Only keys and gamepads get a focus when a screen opens. */
   let lastInput: 'pointer' | 'keyboard' | 'gamepad' = 'pointer';
+  let isStarting = false;
+  /** The Roll covers the menu below it, which must not be used any more. */
+  let isCovered = false;
   /** The control that opened the dialog; it gets the focus back. */
   let modalOpener: HTMLElement | null = null;
   let resultsShownAt = 0;
@@ -479,7 +486,7 @@ async function bootstrap(): Promise<void> {
       .slice(0, 6)
       .map((row) => {
         const isSelf = row.peerId === st.peerId;
-                const safeDia = Number.isFinite(Number(row.diameterCm)) ? Number(row.diameterCm).toFixed(1) : '12.0';
+        const safeDia = Number.isFinite(Number(row.diameterCm)) ? Number(row.diameterCm).toFixed(1) : '12.0';
         return `<li class="mp-hud-row ${isSelf ? 'is-self' : ''}">
           <span class="mp-dot" style="background:${safeColorHex(row.colorHex)}"></span>
           <span class="mp-hud-name">${safeInt(row.rank, 1)}. ${escapeHtml(String(row.nickname))}</span>
@@ -575,7 +582,7 @@ async function bootstrap(): Promise<void> {
       dashStateEl.textContent = `${Math.round(snap.dashCharge * 100)}%`;
       dashStateEl.className = 'dash-state-tag charging';
     } else {
-      dashStateEl.textContent = 'Ready';
+      dashStateEl.textContent = '';
       dashStateEl.className = 'dash-state-tag';
     }
 
@@ -641,7 +648,6 @@ async function bootstrap(): Promise<void> {
         online.sendItemClaim(ev.instanceId, ev.type === 'powerUpStart');
       }
       if (ev.type === 'goalReached') {
-        showToast(`${snap.targetDiameterCm} cm! Deliver the bundle or keep rolling.`, 'goal');
         vfx.spawnFloatingText('Goal!', 'milestone');
         vfx.spawnConfettiBurst(24);
       } else if (ev.type === 'easterEgg' && ev.objectName) {
@@ -698,6 +704,7 @@ async function bootstrap(): Promise<void> {
 
   /** Escape and the B button. */
   const goBack = (): void => {
+    if (isResultFresh()) return;
     if (activeModal === 'none' && (currentScreen === 'playing' || currentScreen === 'paused')) return togglePause();
     if (activeModal === 'none' && currentScreen === 'splash') return;
     game.sound.playUi('back');
@@ -709,6 +716,7 @@ async function bootstrap(): Promise<void> {
   const isResultFresh = () => currentScreen === 'results' && activeModal === 'none' && performance.now() - resultsShownAt < COUNT_UP_MS;
 
   const handleUiActions = (ui: UiActionFrame) => {
+    if (isCovered) return;
     if (ui.pause || ui.confirm || ui.back || ui.up || ui.down || ui.left || ui.right) useInput('gamepad');
     if (ui.pause) {
       if (activeModal !== 'none') setModal('none');
@@ -794,6 +802,8 @@ async function bootstrap(): Promise<void> {
   });
 
   const mods = new ModsService(game, corePacks, REPO_MODULES);
+  const findThumbs = createThumbs(game, resultsTopItemsEl);
+  const crewThumbs = createThumbs(game, characterListEl);
 
   /** The server only knows characters of the core packs. A customized one plays the same, so its original is reported. */
   const onlineCharacterId = (id: string): string => {
@@ -856,6 +866,8 @@ async function bootstrap(): Promise<void> {
     optStyleSelect.value = game.sceneRenderer.getVisualStyle();
   };
   mods.onChange(() => {
+    crewThumbs.clear();
+    findThumbs.clear();
     // The chosen character, ball or style may have been in a pack that was removed.
     // When packs are only left out for now, the choices stay saved.
     if (!mods.incomplete) {
@@ -873,11 +885,11 @@ async function bootstrap(): Promise<void> {
     customize: mustEl('screen-customize'),
   };
   const isModScreen = (id: ScreenId): id is ModScreenId => id in modScreenEls;
-  let isStarting = false;
   /** Starts a level behind the Roll. The mission clock waits until the Roll has left. */
   const playFromMenu = async (levelId: string, ghost: KatamariGhostReplay | null = null) => {
     if (isStarting) return;
     isStarting = true;
+    isCovered = true;
     game.sound.unlock();
     game.sound.playUi('confirm');
     const level = game.registry.getLevel(levelId);
@@ -888,6 +900,7 @@ async function bootstrap(): Promise<void> {
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'This level did not start. Try again.', 'knockoff');
     } finally {
+      isCovered = false;
       // Not awaited: the level is there, and the caller may have something to add to it, such as the way back to the editor.
       void roll.reveal().then(() => {
         game.held = false;
@@ -995,10 +1008,15 @@ async function bootstrap(): Promise<void> {
   };
 
   const setScreen = (next: ScreenId) => {
+    let hasLeftMission = false;
     navigation += 1;
     // An online match can end or start while the collection is open.
     if (activeModal === 'library' && next !== currentScreen) setModal('none');
-    if (next === 'splash' || next === 'select' || next === 'multiplayer' || isModScreen(next)) setTestPlay(null);
+    if (next === 'splash' || next === 'select' || next === 'multiplayer' || isModScreen(next)) {
+      setTestPlay(null);
+      // Behind the menus the ball stands at the start again, where there is room around it.
+      if (currentScreen === 'playing' || currentScreen === 'paused' || currentScreen === 'results') hasLeftMission = true;
+    }
     if (isModScreen(currentScreen) && currentScreen !== next) openModScreens.get(currentScreen)?.close();
     if (currentScreen === 'playing' && next !== 'playing') {
       pickupCard.clear();
@@ -1015,6 +1033,7 @@ async function bootstrap(): Promise<void> {
     screenResults.classList.toggle('active', next === 'results');
     for (const [id, el] of Object.entries(modScreenEls)) el.classList.toggle('active', id === next);
 
+    if (hasLeftMission) game.reset();
     if (isModScreen(next)) {
       vfx.clear();
       if (next !== 'customize') game.setMode('attract');
@@ -1122,8 +1141,17 @@ async function bootstrap(): Promise<void> {
     showToast('Go! The biggest ball wins.', 'goal');
   };
 
+  let mpPictureId = '';
+  const showMpLevel = () => {
+    const level = onlineMissions.find((m) => m.id === mpLevelSelect.value);
+    if (!level || level.id === mpPictureId) return;
+    mpPictureId = level.id;
+    mpLevelPictureEl.replaceChildren(levelPicture(level, mods.lookup));
+  };
   renderMultiplayerLobby = (st: MultiplayerViewState) => {
+    screenMultiplayer.classList.toggle('in-room', st.connected);
     mpActiveCodeEl.textContent = st.connected ? st.roomCode : '—';
+    showMpLevel();
     mpCopyLinkBtn.disabled = !st.connected;
     mpLeaveBtn.disabled = !st.connected;
     mpStartBtn.disabled = !st.connected || !st.isHost;
@@ -1217,7 +1245,7 @@ async function bootstrap(): Promise<void> {
                   <td>${escapeHtml(g.nickname)}</td>
                   <td><strong>${g.finalDiameterCm.toFixed(1)} cm</strong></td>
                   <td>${g.points}</td>
-                  <td>${escapeHtml(g.grade)}</td>
+                  <td>${gradeName(g.grade)}</td>
                   <td>${escapeHtml(g.source === 'global' ? 'The list' : 'You')}</td>
                   <td class="lb-actions-cell">
                     <button type="button" class="icon-btn icon-btn-cyan" data-race-offline-ghost="${escapeHtml(g.id)}" data-testid="btn-race-offline-${i}">Race</button>
@@ -1274,7 +1302,7 @@ async function bootstrap(): Promise<void> {
                 <td>${escapeHtml(row.nickname)}</td>
                 <td><strong>${row.finalDiameterCm.toFixed(1)} cm</strong></td>
                 <td>${row.points}</td>
-                <td>${escapeHtml(row.grade)}</td>
+                <td>${gradeName(row.grade)}</td>
                 <td>${formatClock(row.elapsedSec)}</td>
                 <td class="lb-actions-cell">${ghostBtns}</td>
               </tr>`;
@@ -1319,9 +1347,8 @@ async function bootstrap(): Promise<void> {
     }
   };
 
-  const findThumbs = createThumbs(game, resultsTopItemsEl);
   /** The size of the bundle grows on the screen once more, then the stamp lands. */
-  const countUp = (from: number, to: number) => {
+  const countUp = (from: number, to: number, hasWon: boolean) => {
     const mine = resultsShownAt;
     const show = (cm: number) => resultsSizeEl.replaceChildren(cm.toFixed(1), h('small', {}, ' cm'));
     const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1330,8 +1357,10 @@ async function bootstrap(): Promise<void> {
       if (currentScreen !== 'results' || mine !== resultsShownAt) return show(to);
       const t = Math.min(1, (performance.now() - mine) / COUNT_UP_MS);
       show(from + (to - from) * (1 - (1 - t) ** 3));
-      if (t < 1) requestAnimationFrame(tick);
-      else game.sound.playUi('confirm');
+      if (t < 1) return void requestAnimationFrame(tick);
+      // The stamp lands, and then the buttons rain.
+      game.sound.playUi('confirm');
+      if (hasWon) vfx.spawnConfettiBurst(40);
     };
     if (!isStill) requestAnimationFrame(tick);
   };
@@ -1384,7 +1413,7 @@ async function bootstrap(): Promise<void> {
     saveStoryProgress(progress);
 
     const lvl = game.registry.getLevel(summary.levelId);
-    resultsGradeEl.textContent = summary.grade === 'TRY_AGAIN' ? 'Try again' : summary.grade;
+    resultsGradeEl.textContent = gradeName(summary.grade);
     resultsGradeEl.classList.toggle('retry', !summary.success);
     resultsKickerEl.textContent = summary.success ? 'Bundle delivered!' : `The goal was ${summary.targetDiameterCm} cm`;
     resultsCard.classList.toggle('cloth-marigold', summary.success);
@@ -1428,16 +1457,12 @@ async function bootstrap(): Promise<void> {
       btn.toggleAttribute('data-main', btn === main);
     }
     resultsShownAt = performance.now();
-    countUp(finalSnap.startDiameterCm, summary.finalDiameterCm);
+    countUp(finalSnap.startDiameterCm, summary.finalDiameterCm, summary.success);
 
-    if (summary.success) {
-      vfx.spawnConfettiBurst(40);
-    }
     setScreen('results');
   };
 
   // The mission screen: the cards are drawn when it opens, a choice only changes what is there, so keys keep their place.
-  const crewThumbs = createThumbs(game, characterListEl);
   let shownPictureId = '';
   const showChoice = () => {
     for (const [list, chosen] of [[missionListEl, selectedLevelId], [characterListEl, selectedCharacterId]] as const) {
@@ -1791,6 +1816,7 @@ async function bootstrap(): Promise<void> {
   });
   mpLevelSelect.addEventListener('change', () => {
     selectedLevelId = mpLevelSelect.value;
+    showMpLevel();
     if (online.isInMultiplayerRoom() && online.getMultiplayerState().isHost) {
       online.setRoomLevel(selectedLevelId);
     }
@@ -1983,10 +2009,12 @@ async function bootstrap(): Promise<void> {
   window.addEventListener('keydown', (e) => {
     // The collection and the editor take some keys for themselves.
     if (e.defaultPrevented) return;
+    if (isCovered) return e.preventDefault();
     const focused = document.activeElement;
     const inField = focused?.matches('input, select, textarea') ?? false;
 
     if (e.code === 'Escape') {
+      if (e.repeat) return;
       // The first Escape leaves a text field, the next one the screen.
       if (focused instanceof HTMLInputElement && fieldKeeps(focused, 'left') && focused.type !== 'range') focused.blur();
       else goBack();
@@ -2052,7 +2080,7 @@ async function bootstrap(): Promise<void> {
     showToast(
       mods.safeMode
         ? 'The last start did not finish, so your packs are off this time. See Gallery, My packs.'
-        : 'A part of the game did not load. See Gallery, Modules.',
+        : 'A part of the game did not load. See Gallery, Packs.',
       'knockoff',
     );
   }

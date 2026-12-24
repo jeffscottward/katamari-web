@@ -471,7 +471,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
       const open = findProblems().length;
       ctx.toast(
         !mods.persistent
-          ? 'Kept until you close the page: this browser blocks storage. Use Export to keep it.'
+          ? 'Kept until you close the page: this browser blocks storage. Use Files, Save as file.'
           : open > 0
             ? `Saved as a draft. ${open} thing${open > 1 ? 's' : ''} to fix before you can play it.`
             : `"${level.name}" is saved.`,
@@ -488,7 +488,7 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
         ctx.toast(`${err.message} Yours is not saved.`, 'knockoff');
         return;
       }
-      ctx.toast(`${err instanceof Error ? err.message : 'Not saved.'} Use Export JSON to keep your level.`, 'knockoff');
+      ctx.toast(`${err instanceof Error ? err.message : 'Not saved.'} Use Files, Save as file to keep your level.`, 'knockoff');
     }
     render();
   };
@@ -774,9 +774,9 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
         'div',
         { class: 'mod-actions' },
         button('New level', () => mayReplace() && use(createBlankLevel('My level', prefs.author || 'player'), false), 'btn-editor-new'),
-        button('Export JSON', () => saveFile(`${slug()}.json`, JSON.stringify(level, null, 2), 'application/json'), 'btn-editor-export-json'),
-        h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-editor-export-pack', disabled: findProblems().length > 0 || !mayShare(level.license), onclick: () => void exportPack() }, 'Export as pack (.tgz)'),
-        h('label', { class: 'icon-btn mod-file-label' }, 'Import JSON', file),
+        button('Save as file', () => saveFile(`${slug()}.json`, JSON.stringify(level, null, 2), 'application/json'), 'btn-editor-export-json'),
+        h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-editor-export-pack', disabled: findProblems().length > 0 || !mayShare(level.license), onclick: () => void exportPack() }, 'Save as pack'),
+        h('label', { class: 'icon-btn mod-file-label' }, 'Open a file', file),
       ),
       h('label', { class: 'mod-field mod-field-wide' }, 'Author', author),
       h('h3', { class: 'section-label' }, 'Your levels'),

@@ -46,7 +46,7 @@ The collection is saved on this device. An item that falls off and is rolled up 
 
 **Gallery** on the title screen shows every character, ball, object, level, texture set and music track you have.
 
-**Modules** lists the packs the game is made of. All of them are always there; you never install one. Each is a folder in the
+**Packs** lists the packs the game is made of. All of them are always there; you never install one. Each is a folder in the
 [open repository](https://github.com/jeffscottward/katamari-web), and [anyone can add one](../CONTRIBUTING.md).
 
 **My packs** is for `.tgz` files, for example a level a friend exported from the level editor. They stay on your device. Packs contain only data. The game
@@ -68,18 +68,18 @@ also during a mission.
 ## Music
 
 **Options** has the playlist. With **Add my own music** you play your own audio files: they stay on this device, are never uploaded, and play first on your
-next visit too. **Clear Local** forgets them. Who made the music of the game is under **Credits**.
+next visit too. **Remove my files** forgets them. Who made the music of the game is under **Credits**.
 
 ## What is saved, and where
 
 Progress, packs, levels, characters, ghosts and your music files are saved in this browser on this device. Clearing the browser data deletes them. To keep a level or
-move it to another device, use **Files**, **Export JSON** in the level editor.
+move it to another device, use **Files**, **Save as file** in the level editor.
 
 ## When something is wrong
 
 | You see | Do this |
 |---|---|
 | "The last start did not finish, so your packs are off this time" | A pack may be too heavy for this device. In Gallery, My packs, choose "Turn them on again". If it happens again, remove the pack. |
-| "This browser blocks storage" | You are in a private window or storage is off. Export what you want to keep. |
-| "A part of the game did not load" | The connection was lost for a moment. Reload the page. Gallery, Modules shows what is missing. |
+| "This browser blocks storage" | You are in a private window or storage is off. Save what you want to keep as a file. |
+| "A part of the game did not load" | The connection was lost for a moment. Reload the page. Gallery, Packs shows what is missing. |
 | The realistic style is slow | Choose Low-poly under Options, Style. |
