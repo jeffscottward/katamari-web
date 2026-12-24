@@ -74,6 +74,6 @@ The five core packs in `packages/` are different only in one point: `main.ts` im
 |---|---|
 | `pnpm test` | schemas, every rule of the gate, pack files, the rules for `packs/`, simulation, looks, pickup card, saved collection, network protocol, score checks |
 | `pnpm test:e2e` | the site in Chromium: controls, story, rooms with four clients, ghosts, modules, bad packs, editor, customizer, styles, pickup card, collection, four screen sizes |
-| `E2E_BASE_URL=https://katamari.jeffscott.world pnpm test:e2e phase4` | the live site |
+| `E2E_BASE_URL=https://katamari.jeffscott.world pnpm test:e2e phase4` | the live site; tests never send a score there |
 
 `window.__KATAMARI__` is the handle the browser tests use.
