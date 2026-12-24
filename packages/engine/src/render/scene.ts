@@ -112,6 +112,7 @@ interface BurstEffect {
 export class KatamariSceneRenderer {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene: THREE.Scene;
+  private readonly stillView = window.matchMedia('(prefers-reduced-motion: reduce)');
   readonly cameraController: KatamariCameraController;
   readonly automapScene: PauseAutomapScene;
   readonly characterAnimator = new CharacterAnimator();
@@ -1436,7 +1437,7 @@ export class KatamariSceneRenderer {
     this.itemStage.render(this.renderer, dtSec);
   }
 
-  /** Renders a gentle orbiting scenic backdrop for Splash & Select screens (no simulation tick). */
+  /** Draws the stage behind the menus (no simulation tick). */
   renderAttract(
     snapshot: KatamariSnapshot,
     items: readonly WorldItemState[],
@@ -1456,8 +1457,8 @@ export class KatamariSceneRenderer {
       }
     }
     this.stage?.update(this.visualTimeSec);
-    this.followSun((level.bounds.minX + level.bounds.maxX) / 2, 0, (level.bounds.minZ + level.bounds.maxZ) / 2, 1.2);
-    this.cameraController.updateAttractOrbit(level.bounds, this.visualTimeSec, this.stage !== null);
+    this.followSun(snapshot.position.x, snapshot.position.y - snapshot.coreRadiusM, snapshot.position.z, snapshot.compositeRadiusM);
+    this.cameraController.updateMenuView(snapshot, level.bounds, this.stillView.matches ? 0 : this.visualTimeSec);
     this.renderer.render(this.scene, this.cameraController.camera);
   }
 

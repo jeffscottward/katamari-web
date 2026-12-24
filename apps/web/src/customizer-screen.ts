@@ -1,7 +1,7 @@
 import { characterPackFiles, mayShare, newLocalId, writeTgz } from '@jeffscottward/katamari-mods';
 import type { CharacterCustomization, CharacterRegion } from '@jeffscottward/katamari-schema';
 import { CHARACTER_ACCESSORIES } from '@jeffscottward/katamari-schema';
-import { h, keepFocus, saveFile } from './dom.js';
+import { backButton, h, keepFocus, saveFile } from './dom.js';
 import { DEFAULT_CHARACTER_ID } from './prefs.js';
 import type { AppScreen, ScreenContext } from './screen-context.js';
 
@@ -38,17 +38,17 @@ export function createCustomizerScreen(root: HTMLElement, ctx: ScreenContext): A
   const nameInput = h('input', { type: 'text', class: 'mod-input', maxlength: 40, 'aria-label': 'Character name', 'data-testid': 'custom-name' });
   const status = h('p', { class: 'mod-note', 'aria-live': 'polite', 'data-testid': 'custom-status' });
   const stage = h('div', { class: 'custom-stage', 'aria-label': 'Character preview. Drag to turn.' });
-  const panel = h('div', { class: 'mod-body custom-controls' });
+  const panel = h('div', { class: 'sheet-body mod-body custom-controls' });
   root.replaceChildren(
     stage,
     h(
       'div',
-      { class: 'custom-panel' },
+      { class: 'sheet custom-panel cloth-plum' },
       h(
         'header',
-        { class: 'mod-header' },
-        h('h2', { class: 'panel-title' }, 'Customize'),
-        h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-custom-back', onclick: () => ctx.back() }, 'Back'),
+        { class: 'sheet-head mod-header' },
+        backButton('btn-custom-back', () => ctx.back()),
+        h('h2', { class: 'panel-title' }, 'Dress up'),
       ),
       panel,
     ),

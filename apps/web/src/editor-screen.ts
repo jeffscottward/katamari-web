@@ -18,7 +18,7 @@ import {
 import type { RoomStyle, StoredLevel } from '@jeffscottward/katamari-mods';
 import type { KatamariLevelDef, LevelSurfaceDef, RampDirection } from '@jeffscottward/katamari-schema';
 import { PACK_LIMITS, validateLevel } from '@jeffscottward/katamari-schema';
-import { h, keepFocus, saveFile } from './dom.js';
+import { backButton, h, keepFocus, saveFile } from './dom.js';
 import type { MapSelection, MapView } from './level-map.js';
 import { drawLevelMap, fitLevel, isOnMap } from './level-map.js';
 import { SaveConflictError } from './mods-service.js';
@@ -96,19 +96,20 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
   const map = h('div', { class: 'editor-map' }, canvas, zoom);
   const problems = h('div', { class: 'editor-problems', 'aria-live': 'polite', 'data-testid': 'editor-problems' });
   const tabBar = h('div', { class: 'mod-tabs' });
-  const body = h('div', { class: 'mod-body' });
+  const body = h('div', { class: 'sheet-body mod-body' });
   const title = h('h2', { class: 'panel-title', 'data-testid': 'editor-title' });
   const undoBtn = h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-editor-undo', onclick: () => travel(undo, redo) }, 'Undo');
   const redoBtn = h('button', { type: 'button', class: 'icon-btn', onclick: () => travel(redo, undo) }, 'Redo');
-  const playBtn = h('button', { type: 'button', class: 'icon-btn icon-btn-cyan', 'data-testid': 'btn-editor-play', onclick: () => void testPlay() }, 'Test play');
+  const playBtn = h('button', { type: 'button', class: 'icon-btn cloth-marigold', 'data-testid': 'btn-editor-play', onclick: () => void testPlay() }, 'Try it');
   const saveBtn = h('button', { type: 'button', class: 'icon-btn icon-btn-cyan', 'data-testid': 'btn-editor-save', onclick: () => void save() }, 'Save');
   root.replaceChildren(
     h(
       'div',
-      { class: 'mod-shell editor-shell' },
+      { class: 'sheet mod-shell editor-shell cloth-plum' },
       h(
         'header',
-        { class: 'mod-header' },
+        { class: 'sheet-head mod-header' },
+        backButton('btn-editor-back', () => ctx.back()),
         title,
         h(
           'div',
@@ -117,7 +118,6 @@ export function createEditorScreen(root: HTMLElement, ctx: ScreenContext): AppSc
           redoBtn,
           playBtn,
           saveBtn,
-          h('button', { type: 'button', class: 'icon-btn', 'data-testid': 'btn-editor-back', onclick: () => ctx.back() }, 'Back'),
         ),
       ),
       h(

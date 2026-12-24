@@ -73,7 +73,7 @@ test.describe('packs', () => {
     await page.reload();
     await ready(page);
     expect(await mods(page)).toMatchObject({ characterId: 'carnival:ringmaster-rolo', skinId: 'carnival:gumball-machine' });
-    await page.getByTestId('btn-single-player').click();
+    await page.getByTestId('btn-start-story').click();
     await page.getByTestId('mission-card-carnival:midway').click();
     await expect(page.locator('#briefing-title')).toContainText('Moonlit Midway');
     await page.getByTestId('btn-launch-mission').click();
@@ -83,7 +83,7 @@ test.describe('packs', () => {
     await page.keyboard.up('KeyW');
     await finish(page);
     await expect(page.getByTestId('btn-submit-score')).toBeDisabled();
-    await expect(page.locator('#results-submit-status')).toContainText('The global leaderboard has these levels: ');
+    await expect(page.locator('#results-submit-status')).toContainText('The score list has these levels: ');
     expect(outside.filter((url) => !url.includes('cloudflareinsights.com'))).toEqual([]);
     expect(problems).toEqual([]);
   });
@@ -193,7 +193,7 @@ test.describe('packs', () => {
     await expect(page.getByTestId('gallery-message')).toContainText('is added');
     for (const tab of ['installed', 'levels', 'objects']) await page.getByTestId(`gallery-tab-${tab}`).click();
     await page.getByTestId('btn-gallery-back').click();
-    await page.getByTestId('btn-single-player').click();
+    await page.getByTestId('btn-start-story').click();
     await page.getByTestId('mission-card-demo:l').click();
     await page.getByTestId('btn-launch-mission').click();
     await expect.poll(() => screen(page), { timeout: 60_000 }).toBe('playing');
@@ -242,7 +242,7 @@ test('editor: build, undo, save, reload, play and return', async ({ page }) => {
   await ready(page);
   const [levelId] = (await mods(page)).levels;
   expect(levelId).toMatch(/^local:level-/);
-  await page.getByTestId('btn-single-player').click();
+  await page.getByTestId('btn-start-story').click();
   await page.getByTestId(`mission-card-${levelId}`).click();
   await page.getByTestId('btn-launch-mission').click();
   await expect.poll(() => screen(page), { timeout: 60_000 }).toBe('playing');
@@ -318,7 +318,7 @@ test('customizer: look and ball survive a reload, and scores still count', async
   const body = (await sent).postDataJSON() as { characterId: string; ghost?: { characterId: string } };
   expect(body.characterId).toBe('story:nebula-knight');
   expect(body.ghost?.characterId).toBe('story:nebula-knight');
-  if (!process.env.E2E_BASE_URL) await expect(page.locator('#results-submit-status')).toContainText('Verified');
+  if (!process.env.E2E_BASE_URL) await expect(page.locator('#results-submit-status')).toContainText('Sent!');
   expect(problems).toEqual([]);
 });
 
@@ -505,15 +505,14 @@ for (const size of [...SIZES, { width: 320, height: 568 }]) {
   test(`mission select fits ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     const problems = await openGame(page);
-    // The best grade is the widest part of a mission card's top line.
-    await page.evaluate(() => window.__KATAMARI__!.startMission());
-    await finish(page);
+    // The grade is a stamp on the corner of a card.
+    await page.evaluate(() => localStorage.setItem('katamari:story:v1', JSON.stringify({ bestGradeByLevel: { 'bundlebop:buttonhook-city': 'A' } })));
     await page.reload();
     await ready(page);
     await page.getByTestId('btn-start-story').click();
     await expect(page.locator('.mission-grade-badge')).toHaveCount(1);
 
-    const { cut, sides, gapToBadge } = await page.locator('.select-shell').evaluate((shell) => {
+    const { cut, sides, badge } = await page.locator('.select-shell').evaluate((shell) => {
       const box = shell.getBoundingClientRect();
       const style = getComputedStyle(shell);
       const left = box.left + shell.clientLeft + parseFloat(style.paddingLeft);
@@ -524,22 +523,22 @@ for (const size of [...SIZES, { width: 320, height: 568 }]) {
           .filter(({ r }) => r.width > 0 && (r.left < left - 1 || r.right > right + 1))
           .map(({ el }) => el),
         sides: [box.left, window.innerWidth - box.right],
-        gapToBadge: document.querySelector('.version-badge')!.getBoundingClientRect().top - box.bottom,
+        badge: getComputedStyle(document.querySelector('.version-badge')!).display,
       };
     });
     expect(cut, 'cut off by the panel').toEqual([]);
     expect(Math.abs(sides[0]! - sides[1]!)).toBeLessThanOrEqual(1);
-    expect(gapToBadge, 'the version badge lies on the panel').toBeGreaterThanOrEqual(0);
+    expect(badge, 'the version shows on the title only').toBe('none');
     // Players name their own levels and characters: one long word breaks and stays in its card.
     const spilled = await page.locator('.select-shell').evaluate((shell) => {
-      for (const name of ['.mission-card-name', '.briefing-title', '.char-card-head > span:nth-child(2)'])
+      for (const name of ['.mission-card-name', '.briefing-title', '.char-card-name'])
         shell.querySelector(name)!.textContent = 'W'.repeat(40);
-      return [shell, ...shell.querySelectorAll('.mission-card, .nova-briefing-card, .char-card')]
-        .filter((el) => el.scrollWidth > el.clientWidth)
+      // The thread and the check mark lie over the edge of a card on purpose, so the names themselves are measured.
+      return [shell.querySelector('.sheet-body')!, ...shell.querySelectorAll('.mission-card-name, .briefing-title, .char-card-name')]
+        .filter((el) => el.scrollWidth > el.clientWidth || el.getBoundingClientRect().right > el.parentElement!.getBoundingClientRect().right)
         .map((el) => el.className);
     });
     expect(spilled, 'text sticks out').toEqual([]);
-    await page.getByTestId('btn-launch-mission').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('btn-launch-mission')).toBeInViewport({ ratio: 1 });
     expect(problems).toEqual([]);
   });
@@ -571,7 +570,7 @@ test.describe('mission select on a touch screen', () => {
       await cards.nth(2).hover();
       await page.waitForTimeout(300);
       const [plain, selected, touched, ...rest] = await borders();
-      expect(selected).toBe('rgb(250, 204, 21)');
+      expect(selected).toBe('rgb(244, 179, 46)');
       expect(new Set([plain, touched, ...rest])).toEqual(new Set([plain]));
       expect(plain).not.toBe(selected);
       expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('aria-pressed')).indexOf('true'))).toBe(1);

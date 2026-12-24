@@ -9,7 +9,7 @@ Open **Level Editor** on the title screen. It works with a mouse and with one fi
 3. Choose **Start** and tap where the ball begins.
 4. Under **Level** set the name, the goal size and the time.
 5. When the bar under the map says **Ready to play**, tap **Test play**. Pause has **Back to editor**.
-6. **Save**. The level is now in Single Player & Missions.
+6. **Save**. The level is now in the list behind **Play**.
 
 The bar tells you what is missing. A draft can be saved at any time, also when it is not ready.
 

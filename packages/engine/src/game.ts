@@ -70,6 +70,8 @@ export class KatamariGame {
   private disposed = false;
   private loadToken = 0;
   private isLoadingMission = false;
+  /** Draws the level, but the clock and the ball wait: something still covers the start. */
+  held = false;
 
   constructor(options: KatamariGameOptions) {
     this.container = options.container;
@@ -154,7 +156,7 @@ export class KatamariGame {
       if (itemAlone) this.spinItem(uiActions.orbitX * 2.6 * dtSec);
 
       if (!this.isLoadingMission) {
-        if (this.mode === 'playing') {
+        if (this.mode === 'playing' && !this.held) {
           const frame = this.controls.poll(dtSec);
           const events = this.simulation.update(dtSec, frame);
           const snap = this.simulation.getSnapshot();
@@ -210,7 +212,7 @@ export class KatamariGame {
           this.sceneRenderer.renderAttract(snap, this.simulation.items, this.simulation.level, dtSec);
         } else if (this.mode === 'showroom') {
           this.sceneRenderer.renderShowroom(dtSec);
-        } else if (this.mode === 'ended') {
+        } else if (this.mode === 'ended' || this.mode === 'playing') {
           const snap = this.simulation.getSnapshot();
           this.sceneRenderer.sync(snap, this.simulation.items, [], this.simulation.level, dtSec);
         }

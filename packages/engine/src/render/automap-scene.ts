@@ -69,10 +69,10 @@ export class PauseAutomapScene {
   constructor(aspect: number) {
     this.aspect = Math.max(0.4, aspect);
     this.camera = new THREE.OrthographicCamera(-12 * this.aspect, 12 * this.aspect, 12, -12, 0.1, 160);
-    this.scene.background = new THREE.Color('#06101c');
+    this.scene.background = new THREE.Color('#432352');
 
-    const hemi = new THREE.HemisphereLight(0x7dd3fc, 0x0f172a, 1.15);
-    const dir = new THREE.DirectionalLight(0xe0f2fe, 1.1);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x6d3f80, 1.7);
+    const dir = new THREE.DirectionalLight(0xfff7ed, 1.5);
     dir.position.set(14, 24, 16);
     this.scene.add(hemi, dir);
 
@@ -132,8 +132,10 @@ export class PauseAutomapScene {
     const frustumHalf = (this.levelSpan * 0.52 * portraitBoost) / this.zoom;
     this.camera.left = -frustumHalf * this.aspect;
     this.camera.right = frustumHalf * this.aspect;
-    this.camera.top = frustumHalf;
-    this.camera.bottom = -frustumHalf;
+    // The buttons are at the bottom, so the map stands above the middle.
+    const lift = this.aspect < 0.8 ? 0.42 : 0.14;
+    this.camera.top = frustumHalf * (1 - lift);
+    this.camera.bottom = -frustumHalf * (1 + lift);
     this.camera.updateProjectionMatrix();
   }
 
@@ -144,13 +146,17 @@ export class PauseAutomapScene {
       this.floorInstanced = null;
     }
 
-    this.centerX = (level.bounds.minX + level.bounds.maxX) * 0.5;
-    this.centerZ = (level.bounds.minZ + level.bounds.maxZ) * 0.5;
-    this.levelSpan = Math.max(
-      level.bounds.maxX - level.bounds.minX,
-      level.bounds.maxZ - level.bounds.minZ,
-      14,
-    );
+    // The map shows what the player has seen, as large as it fits, and grows with it.
+    const seen = new THREE.Box2();
+    exploration.cells.forEach((cell, i) => {
+      if (cell !== 1) return;
+      const { x, z } = exploration.getCellWorldCenter(i % exploration.cols, Math.floor(i / exploration.cols));
+      seen.expandByPoint(new THREE.Vector2(x, z));
+    });
+    if (seen.isEmpty()) seen.set(new THREE.Vector2(level.bounds.minX, level.bounds.minZ), new THREE.Vector2(level.bounds.maxX, level.bounds.maxZ));
+    this.centerX = (seen.min.x + seen.max.x) / 2;
+    this.centerZ = (seen.min.y + seen.max.y) / 2;
+    this.levelSpan = Math.max((seen.max.x - seen.min.x) * 1.45, (seen.max.y - seen.min.y) * 1.45, 14);
     this.totalCells = exploration.totalCells;
     this.updateCameraProjection();
 
@@ -185,13 +191,13 @@ export class PauseAutomapScene {
         } else if (meta?.kind === 'launcher') {
           color.set('#f472b6');
         } else if (meta?.kind === 'rug') {
-          color.set('#38bdf8');
+          color.set('#7fb2e0');
         } else if (meta?.kind === 'hill') {
           color.set('#84cc16');
         } else if (meta?.kind === 'pond') {
           color.set('#2563eb');
         } else {
-          color.set('#0e7490');
+          color.set('#ecd6a6');
         }
         inst.setColorAt(writeIdx, color);
         writeIdx += 1;
@@ -290,8 +296,8 @@ export class PauseAutomapScene {
     this.beaconRing.scale.setScalar(pulse);
     this.beaconDot.position.y = Math.sin(this.pulseTime * 3.5) * 0.12;
 
-    const targetX = this.centerX * 0.25 + snapshot.position.x * 0.75;
-    const targetZ = this.centerZ * 0.25 + snapshot.position.z * 0.75;
+    const targetX = this.centerX * 0.7 + snapshot.position.x * 0.3;
+    const targetZ = this.centerZ * 0.7 + snapshot.position.z * 0.3;
     const orbitRadius = 38;
     const horiz = Math.cos(this.elevationRad) * orbitRadius;
     const camX = targetX + Math.sin(this.azimuthRad) * horiz;

@@ -328,13 +328,13 @@ describe('stages', () => {
     const l = stage();
     drawLevelMap(ctx as unknown as CanvasRenderingContext2D, 200, 200, l, fitLevel(l, 200, 200), () => undefined);
     expect(drawn).toEqual([
-      'rect #0b1220',
+      'rect #e4cf9f',
       'rect #111111',
       'lineTo #00ff00',
       'ellipse #4aa8d8',
       'ellipse #111111',
       'rect rgba(15, 23, 42, 0.7)',
-      'lineTo #22c55e',
+      'lineTo #c93820',
     ]);
   });
 });

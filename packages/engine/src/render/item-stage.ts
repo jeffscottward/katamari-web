@@ -29,8 +29,8 @@ export class ItemStage {
   private readonly camera = new THREE.PerspectiveCamera(28, 1, 0.1, 10);
   private readonly turntable = new THREE.Group();
   private readonly glow: THREE.Mesh;
-  private readonly backdrop = new THREE.Color('#101a30');
-  private readonly shadowMaterial = new THREE.MeshBasicMaterial({ color: '#33456b' });
+  private readonly backdrop = new THREE.Color('#6d3f80');
+  private readonly shadowMaterial = new THREE.MeshBasicMaterial({ color: '#432352' });
   /** Models by object ID: geometry of the shared template, own materials (three.js caches light setups per material). */
   private readonly models = new Map<string, THREE.Object3D>();
   private view: ItemView | null = null;

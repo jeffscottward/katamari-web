@@ -6,18 +6,51 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0b1120" />
+    <meta name="theme-color" content="#bfe3ee" />
     <title>Bundlebop</title>
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%2322c55e' stroke='%230f172a' stroke-width='4'/%3E%3Ccircle cx='22' cy='20' r='7' fill='%23facc15'/%3E%3Ccircle cx='44' cy='26' r='6' fill='%23f43f5e'/%3E%3Ccircle cx='30' cy='46' r='6' fill='%2338bdf8'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23fff4dc' stroke='%232b2a3d' stroke-width='4'/%3E%3Ccircle cx='22' cy='20' r='7' fill='%23f4b32e'/%3E%3Ccircle cx='44' cy='26' r='6' fill='%23e8553d'/%3E%3Ccircle cx='30' cy='46' r='6' fill='%231f9e96'/%3E%3C/svg%3E"
     />
   </head>
   <body>
+    <svg class="icon-sprite" aria-hidden="true" width="0" height="0">
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6v12l-9-6z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M6 6v12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6v12l9-6z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M18 6v12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-again" viewBox="0 0 24 24"><path d="M18.5 9A7.5 7.5 0 1 0 19.5 13.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M19 4v5.4h-5.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.3a8 8 0 0 1 0 11.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-silent" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-people" viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3.6" fill="currentColor" /><circle cx="16.5" cy="9.5" r="2.9" fill="currentColor" /><path d="M2 19.5c0-4.2 2.8-6.5 6.5-6.5s6.5 2.3 6.5 6.5z" fill="currentColor" /><path d="M16.7 19.5h5.3c0-3.7-2-5.8-5.2-5.8-.7 0-1.3.1-1.9.3 1.3 1.4 1.9 3.3 1.8 5.5z" fill="currentColor" /></symbol>
+      <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7.5 4.5h9V10a4.5 4.5 0 0 1-9 0z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M7 6H4c0 3 1.2 4.8 3.7 5.2M17 6h3c0 3-1.2 4.8-3.7 5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M12 15v3M8.5 20h7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M3.5 11.5h17M3.5 20h17" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /><path d="M6 8V5h3v3zM15 8.5l1.5-3.5L18 8.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="8" cy="16.2" r="2" fill="currentColor" /><path d="M14 17.8v-3h3.5v3z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-hat" viewBox="0 0 24 24"><path d="M8 14l1.3-9h5.4L16 14z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M3.5 16.5c5 2.3 12 2.3 17 0" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4.8 4.8h5v5h-5zM14.2 4.8h5v5h-5zM4.8 14.2h5v5h-5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="16.7" cy="16.7" r="3.4" fill="currentColor" /></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M5 19l1-4L15.5 5.5l3 3L9 18z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M4 21.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z" fill="none" stroke="currentColor" stroke-width="3.6" /><path d="M12 2.8v2.5M12 18.7v2.5M2.8 12h2.5M18.7 12h2.5M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5C5.5 14.8 4 12 4 9.2A4 4 0 0 1 12 8a4 4 0 0 1 8 1.2c0 2.8-1.5 5.6-8 10.3z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M6.5 5h11l-2.5 3.7L17.5 12.5h-11z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7V20h-5.5v-5h-5v5H4z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-sticks" viewBox="0 0 24 24"><circle cx="7" cy="8.5" r="4" fill="currentColor" /><circle cx="17" cy="8.5" r="4" fill="currentColor" /><path d="M7 12v7M17 12v7M3.5 19.5h17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14l4-4M8.5 11l-2.7 2.7a3.4 3.4 0 0 0 4.8 4.8L13 16M11 8l2.5-2.5a3.4 3.4 0 0 1 4.8 4.8L15.5 13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M5 20V11a7 7 0 0 1 14 0v9l-2.3-1.7L14.3 20 12 18.3 9.7 20l-2.4-1.7zM9.3 9.3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5.4 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" fill="currentColor" /></symbol>
+      <symbol id="i-ball" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="38" fill="#fff4dc" />
+        <path d="M40 2a38 38 0 0 1 38 38H40zM40 78A38 38 0 0 1 2 40h38z" fill="#e8553d" />
+        <path d="M40 3v74M3 40h74" stroke="#2b2a3d" stroke-width="2.5" stroke-dasharray="5 4" />
+        <g fill="#1f9e96"><circle cx="23" cy="23" r="7.5" /><circle cx="57" cy="57" r="7.5" /></g>
+        <g fill="#f4b32e"><circle cx="57" cy="23" r="7.5" /><circle cx="23" cy="57" r="7.5" /></g>
+        <g fill="#2b2a3d"><circle cx="21" cy="23" r="1.3" /><circle cx="25" cy="23" r="1.3" /><circle cx="55" cy="23" r="1.3" /><circle cx="59" cy="23" r="1.3" /><circle cx="21" cy="57" r="1.3" /><circle cx="25" cy="57" r="1.3" /><circle cx="55" cy="57" r="1.3" /><circle cx="59" cy="57" r="1.3" /></g>
+      </symbol>
+    </svg>
     <div id="app" data-screen="splash">
       <!-- Single Full-Bleed WebGL Canvas (Attract Backdrop / Gameplay / Pause 3D Explored Automap) -->
-      <div id="viewport" aria-label="Bundlebop game view"></div>
+      <div id="viewport" aria-label="Game"></div>
 
       <!-- Kinetic Arcade VFX Layers (Speed lines, Floating Text Popups, Confetti) -->
       <div id="vfx-speed-lines" class="vfx-speed-lines" aria-hidden="true"></div>
@@ -25,89 +58,34 @@
       <div id="vfx-confetti-layer" class="vfx-confetti-layer" aria-hidden="true"></div>
 
       <!-- ================================================================
-           SCREEN 1: SPLASH SCREEN
+           SCREEN 1: TITLE. The world is the picture; nothing covers it.
            ================================================================ -->
       <section
         id="screen-splash"
         class="screen-overlay screen-splash active"
-        aria-label="Splash Screen"
+        aria-label="Title"
         data-testid="screen-splash"
       >
-        <div class="splash-card">
-          <div class="splash-emblem" aria-hidden="true">
-            <svg viewBox="0 0 80 80" width="72" height="72">
-              <circle cx="40" cy="40" r="30" fill="#fff4dc" />
-              <path d="M40 10a30 30 0 0 1 30 30H40z M40 70a30 30 0 0 1-30-30h30z" fill="#e8553d" />
-              <path d="M40 12v56M12 40h56" stroke="#2b2a3d" stroke-width="2" stroke-dasharray="4 4" />
-              <g fill="#1f9e96"><circle cx="27" cy="27" r="6" /><circle cx="54" cy="54" r="6" /></g>
-              <g fill="#f4b32e"><circle cx="54" cy="27" r="6" /><circle cx="27" cy="54" r="6" /></g>
-            </svg>
-          </div>
-          <p class="splash-kicker">THE MENDING CREW PRESENTS</p>
-          <h1 class="splash-title">BUNDLEBOP</h1>
-          <p class="splash-subtitle">
-            Roll up loose things. Bring the workshop one enormous bundle.
-          </p>
-
-          <nav class="splash-menu" aria-label="Main Menu">
-            <button
-              id="btn-start-story"
-              class="menu-btn menu-btn-primary"
-              type="button"
-              data-testid="btn-start-story"
-            >
-              Start Story Mode
-            </button>
-            <button
-              id="btn-single-player"
-              class="menu-btn"
-              type="button"
-              data-testid="btn-single-player"
-            >
-              Single Player &amp; Missions
-            </button>
-            <button
-              id="btn-multiplayer"
-              class="menu-btn menu-btn-cyan"
-              type="button"
-              data-testid="btn-multiplayer"
-            >
-              Multiplayer Arena <span class="pill-tag pill-tag-live">ONLINE</span>
-            </button>
-            <button
-              id="btn-leaderboard"
-              class="menu-btn"
-              type="button"
-              data-testid="btn-leaderboard"
-            >
-              Global Scores &amp; Ghosts
-            </button>
-            <div class="splash-menu-row splash-menu-create">
-              <button id="btn-gallery" class="menu-btn menu-btn-compact" type="button" data-testid="btn-gallery">
-                Gallery
-              </button>
-              <button id="btn-editor" class="menu-btn menu-btn-compact" type="button" data-testid="btn-editor">
-                Level Editor
-              </button>
-              <button id="btn-customize" class="menu-btn menu-btn-compact" type="button" data-testid="btn-customize">
-                Customize
-              </button>
-            </div>
-            <div class="splash-menu-row splash-menu-last">
-              <button id="btn-library" class="menu-btn menu-btn-compact" type="button" data-testid="btn-library">
-                Collection
-              </button>
-              <button id="btn-options" class="menu-btn menu-btn-compact" type="button" data-testid="btn-options">
-                Options &amp; Music
-              </button>
-              <button id="btn-credits" class="menu-btn menu-btn-compact" type="button" data-testid="btn-credits">
-                Credits
-              </button>
-            </div>
-          </nav>
-
-          <p class="splash-hint">Keyboard · Twin-Stick Gamepad · Dual Touch Sticks</p>
+        <div class="title-name">
+          <h1 class="logo" aria-label="Bundlebop"><span aria-hidden="true"><span class="logo-letter tomato" data-letter="B">B</span><span class="logo-letter marigold" data-letter="u">u</span><span class="logo-letter teal" data-letter="n">n</span><span class="logo-letter plum" data-letter="d">d</span><span class="logo-letter blue" data-letter="l">l</span><span class="logo-letter tomato" data-letter="e">e</span><span class="logo-letter marigold" data-letter="b">b</span><span class="logo-ball"><svg viewBox="0 0 80 80"><use href="#i-ball" /></svg></span><span class="logo-letter teal" data-letter="p">p</span></span></h1>
+          <p class="title-line">Roll up everything. Make it huge.</p>
         </div>
+
+        <nav class="title-menu" aria-label="Main menu">
+          <button id="btn-start-story" class="menu-btn menu-btn-primary menu-btn-huge" type="button" data-main data-testid="btn-start-story"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg><span>Play</span></button>
+          <div class="title-row follow">
+            <button id="btn-multiplayer" class="menu-btn cloth-blue menu-btn-tall" type="button" data-testid="btn-multiplayer"><svg class="icon" aria-hidden="true"><use href="#i-people" /></svg><span>Multiplayer</span></button>
+            <button id="btn-leaderboard" class="menu-btn cloth-marigold menu-btn-tall" type="button" data-testid="btn-leaderboard"><svg class="icon" aria-hidden="true"><use href="#i-cup" /></svg><span>Scores</span></button>
+            <button id="btn-library" class="menu-btn cloth-plum menu-btn-tall" type="button" data-testid="btn-library"><svg class="icon" aria-hidden="true"><use href="#i-shelf" /></svg><span>Collection</span></button>
+          </div>
+          <div class="title-round follow">
+            <button id="btn-customize" class="named-btn" type="button" data-testid="btn-customize"><span class="round-btn"><svg class="icon" aria-hidden="true"><use href="#i-hat" /></svg></span><span>Dress up</span></button>
+            <button id="btn-gallery" class="named-btn" type="button" data-testid="btn-gallery"><span class="round-btn"><svg class="icon" aria-hidden="true"><use href="#i-grid" /></svg></span><span>Gallery</span></button>
+            <button id="btn-editor" class="named-btn" type="button" data-testid="btn-editor"><span class="round-btn"><svg class="icon" aria-hidden="true"><use href="#i-pencil" /></svg></span><span>Editor</span></button>
+            <button id="btn-options" class="named-btn" type="button" data-testid="btn-options"><span class="round-btn"><svg class="icon" aria-hidden="true"><use href="#i-gear" /></svg></span><span>Options</span></button>
+            <button id="btn-credits" class="named-btn" type="button" data-testid="btn-credits"><span class="round-btn"><svg class="icon" aria-hidden="true"><use href="#i-heart" /></svg></span><span>Credits</span></button>
+          </div>
+        </nav>
       </section>
 
       <!-- ================================================================
@@ -116,66 +94,48 @@
       <section
         id="screen-select"
         class="screen-overlay screen-select"
-        aria-label="Story Mission and Character Select"
+        aria-label="Missions"
         data-testid="screen-select"
       >
-        <div class="select-shell">
-          <div class="select-header">
-            <div>
-              <p class="panel-kicker">THE MENDING WORKSHOP</p>
-              <h2 class="panel-title">Story Mode &amp; Missions</h2>
-            </div>
-            <button id="btn-select-back" class="icon-btn" type="button" data-testid="btn-select-back">
-              Back
-            </button>
-          </div>
-
-          <div class="select-grid">
-            <!-- Left column: Mission Cards -->
-            <div class="select-col">
-              <h3 class="section-label">1. Choose Mission</h3>
-              <div id="mission-list" class="mission-list" data-testid="mission-list"></div>
-            </div>
-
-            <!-- Right column: Selvedge briefing + Character Picker -->
-            <div class="select-col select-col-right">
-              <div class="nova-briefing-card" data-testid="nova-briefing">
-                <div class="nova-avatar" aria-hidden="true">
-                  <svg viewBox="0 0 64 64" width="54" height="54">
-                    <path d="M8 44a22 20 0 0 1 40 0z" fill="#e8553d" />
-                    <path d="M28 25v19M17 30l4 14M39 30l-4 14" stroke="#fff4dc" stroke-width="2" stroke-dasharray="3 3" />
-                    <path d="M20 28l-5-12M30 24l1-14M39 29l7-11" stroke="#f0dfbf" stroke-width="2" />
-                    <g fill="#f4b32e"><circle cx="15" cy="15" r="3.5" /><circle cx="46" cy="17" r="3.5" /></g>
-                    <circle cx="31" cy="9" r="3.5" fill="#1f9e96" />
-                    <path d="M46 34h8a6 6 0 0 1 6 6v4H46z M13 44h9v8h-9z M35 44h9v8h-9z" fill="#5fae57" />
-                    <circle cx="54" cy="39" r="1.8" fill="#2b2a3d" />
-                  </svg>
-                </div>
-                <div class="nova-copy">
-                  <div id="briefing-title" class="briefing-title">Sunbeam Study</div>
-                  <div id="briefing-lines" class="briefing-lines"></div>
-                  <div id="briefing-meta" class="briefing-meta"></div>
-                </div>
-              </div>
-
-              <h3 class="section-label">2. Choose Your Crew Member</h3>
-              <button id="btn-select-customize" class="icon-btn" type="button" data-testid="btn-select-customize">
-                Customize character and ball
-              </button>
-              <div id="character-list" class="character-list" data-testid="character-list"></div>
-
-              <div class="select-actions">
-                <button
-                  id="btn-launch-mission"
-                  class="menu-btn menu-btn-primary"
-                  type="button"
-                  data-testid="btn-launch-mission"
-                >
-                  Roll Out!
-                </button>
+        <div class="sheet select-shell cloth-teal">
+          <header class="sheet-head">
+            <button id="btn-select-back" class="round-btn" type="button" aria-label="Back" title="Back" data-testid="btn-select-back"><svg class="icon" aria-hidden="true"><use href="#i-back" /></svg></button>
+            <h2 class="panel-title">Where to?</h2>
+          </header>
+          <div class="sheet-body select-grid">
+            <!-- The level that is chosen: picture, briefing, facts -->
+            <div class="chosen" data-testid="nova-briefing">
+              <div id="briefing-picture" class="chosen-picture"></div>
+              <h3 id="briefing-title" class="briefing-title"></h3>
+              <div id="briefing-meta" class="briefing-meta"></div>
+              <div class="briefing">
+                <svg class="selvedge" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+                  <path d="M8 44a22 20 0 0 1 40 0z" fill="#e8553d" />
+                  <path d="M28 25v19M17 30l4 14M39 30l-4 14" stroke="#fff4dc" stroke-width="2" stroke-dasharray="3 3" />
+                  <path d="M20 28l-5-12M30 24l1-14M39 29l7-11" stroke="#8a7048" stroke-width="2" />
+                  <g fill="#f4b32e"><circle cx="15" cy="15" r="3.5" /><circle cx="46" cy="17" r="3.5" /></g>
+                  <circle cx="31" cy="9" r="3.5" fill="#1f9e96" />
+                  <path d="M46 34h8a6 6 0 0 1 6 6v4H46z M13 44h9v8h-9z M35 44h9v8h-9z" fill="#5fae57" />
+                  <circle cx="54" cy="39" r="1.8" fill="#2b2a3d" />
+                </svg>
+                <div id="briefing-lines" class="briefing-lines"></div>
               </div>
             </div>
+
+            <div id="mission-list" class="mission-list follow" role="group" aria-label="Levels" data-testid="mission-list"></div>
+
+            <div class="crew">
+              <div class="crew-head">
+                <h3 class="section-label">Who rolls?</h3>
+                <button id="btn-select-customize" class="icon-btn" type="button" data-testid="btn-select-customize"><svg class="icon" aria-hidden="true"><use href="#i-hat" /></svg><span>Dress up</span></button>
+              </div>
+              <div id="character-list" class="character-list follow" role="group" aria-label="Crew" data-testid="character-list"></div>
+              <p id="character-bio" class="char-bio"></p>
+            </div>
           </div>
+          <footer class="sheet-foot">
+            <button id="btn-launch-mission" class="menu-btn menu-btn-primary menu-btn-huge" type="button" data-main data-testid="btn-launch-mission"><span class="launch-words"><span>Roll out!</span><small id="launch-line"></small></span></button>
+          </footer>
         </div>
       </section>
 
@@ -196,16 +156,21 @@
           <section class="size-card" aria-label="Bundle size" data-testid="hud-size-card">
             <div class="gauge-ring-wrap">
               <svg class="gauge-svg" viewBox="0 0 88 88" aria-hidden="true">
+                <circle class="gauge-back" cx="44" cy="44" r="36" />
                 <circle class="gauge-track" cx="44" cy="44" r="36" />
-                <circle
-                  id="gauge-arc"
-                  class="gauge-progress"
-                  cx="44"
-                  cy="44"
-                  r="36"
-                  stroke-dasharray="226.19"
-                  stroke-dashoffset="226.19"
-                />
+                <!-- The mask uncovers the thread, so the thread itself keeps its stitches. -->
+                <mask id="gauge-mask">
+                  <circle
+                    id="gauge-arc"
+                    class="gauge-progress"
+                    cx="44"
+                    cy="44"
+                    r="36"
+                    stroke-dasharray="226.19"
+                    stroke-dashoffset="226.19"
+                  />
+                </mask>
+                <circle class="gauge-thread" cx="44" cy="44" r="36" mask="url(#gauge-mask)" />
               </svg>
               <div class="gauge-center">
                 <span id="hud-diameter" class="diameter-value" data-testid="hud-diameter">24.0</span>
@@ -215,7 +180,7 @@
             <div class="size-meta">
               <div class="level-title" id="hud-level-name">Sunbeam Study</div>
               <div class="goal-row">
-                <span class="goal-pill" id="hud-goal-pill" data-testid="hud-goal-pill">Goal: 70 cm</span>
+                <span class="goal-pill" id="hud-goal-pill" data-testid="hud-goal-pill">Goal 70 cm</span>
               </div>
               <div class="stats-row">
                 <span class="stat-chip" data-testid="hud-collected">
@@ -230,7 +195,6 @@
 
           <!-- Center Countdown Timer -->
           <div class="timer-pill" id="hud-timer-wrap" aria-label="Mission Timer" data-testid="hud-timer-wrap">
-            <span class="timer-label">TIME</span>
             <span id="hud-timer" class="timer-value" data-testid="hud-timer">03:00</span>
           </div>
 
@@ -238,8 +202,8 @@
           <section class="utility-dock" aria-label="Controls and Actions">
             <div class="dash-meter-card" aria-label="Spin Charge Dash Meter">
               <div class="dash-meter-label">
-                <span>DASH</span>
-                <span id="hud-dash-state" class="dash-state-tag">READY</span>
+                <span>Dash</span>
+                <span id="hud-dash-state" class="dash-state-tag">Ready</span>
               </div>
               <div class="dash-bar-track">
                 <div id="hud-dash-fill" class="dash-bar-fill" style="width: 0%"></div>
@@ -248,44 +212,10 @@
 
             <div class="dock-buttons">
               <span id="hud-input-pill" class="input-pill desktop-only" data-testid="hud-input-source">Keyboard</span>
-              <button
-                id="btn-pause"
-                class="icon-btn icon-btn-cyan"
-                type="button"
-                title="Pause &amp; 3D Map (Esc / P)"
-                data-testid="btn-pause"
-              >
-                Pause
-              </button>
-              <button
-                id="btn-mute"
-                class="icon-btn"
-                type="button"
-                title="Toggle Audio"
-                aria-pressed="false"
-                data-testid="btn-mute"
-              >
-                Audio On
-              </button>
-              <button
-                id="btn-touch-toggle"
-                class="icon-btn desktop-only"
-                type="button"
-                title="Toggle Touch Controls"
-                aria-pressed="false"
-                data-testid="btn-touch-toggle"
-              >
-                Sticks
-              </button>
-              <button
-                id="btn-reset"
-                class="icon-btn icon-btn-accent desktop-only"
-                type="button"
-                title="Reset Mission"
-                data-testid="btn-reset"
-              >
-                Reset
-              </button>
+              <button id="btn-reset" class="icon-btn hud-btn desktop-only" type="button" aria-label="Start again" title="Start again" data-testid="btn-reset"><svg class="icon" aria-hidden="true"><use href="#i-again" /></svg></button>
+              <button id="btn-touch-toggle" class="icon-btn hud-btn desktop-only" type="button" aria-label="Touch sticks" title="Touch sticks" aria-pressed="false" data-testid="btn-touch-toggle"><svg class="icon" aria-hidden="true"><use href="#i-sticks" /></svg></button>
+              <button id="btn-mute" class="icon-btn hud-btn" type="button" aria-label="Sound" title="Sound" aria-pressed="false" data-testid="btn-mute"><svg class="icon" aria-hidden="true"><use href="#i-sound" /></svg></button>
+              <button id="btn-pause" class="icon-btn hud-btn" type="button" aria-label="Pause and map (Esc)" title="Pause and map (Esc)" data-testid="btn-pause"><svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg></button>
             </div>
           </section>
         </header>
@@ -300,7 +230,7 @@
             type="button"
             data-testid="btn-launch-star"
           >
-            Deliver Bundle
+            Deliver bundle
           </button>
         </div>
 
@@ -367,7 +297,7 @@
               type="button"
               data-testid="touch-dash-btn"
             >
-              DASH
+              Dash
             </button>
             <div
               id="touch-stick-right"
@@ -398,60 +328,30 @@
           data-testid="pause-automap-surface"
         ></div>
 
-        <div class="pause-header">
-          <div>
-            <p class="panel-kicker">EXPLORED AREAS ONLY · ISOMETRIC 3D AUTOMAP</p>
-            <h2 class="panel-title">PAUSED</h2>
-          </div>
-          <div class="pause-header-meta">
-            <span id="pause-explored-pct" class="stat-pill-cyan" data-testid="pause-explored-pct">
-              Explored: 0%
-            </span>
-            <button
-              id="btn-automap-reset"
-              class="icon-btn"
-              type="button"
-              data-testid="btn-automap-reset"
-            >
-              Reset View
-            </button>
-          </div>
-        </div>
+        <header class="pause-head">
+          <h2 class="panel-title">Paused</h2>
+          <span id="pause-explored-pct" class="tag" data-testid="pause-explored-pct">Explored: 0%</span>
+          <button id="btn-automap-reset" class="round-btn" type="button" aria-label="Turn the map back" title="Turn the map back" data-testid="btn-automap-reset"><svg class="icon" aria-hidden="true"><use href="#i-again" /></svg></button>
+        </header>
 
-        <div class="pause-legend">
-          <span><i class="dot dot-floor"></i>Explored Floor</span>
-          <span><i class="dot dot-platform"></i>Platform</span>
-          <span><i class="dot dot-ramp"></i>Ramp</span>
-          <span><i class="dot dot-launcher"></i>Launch Pad</span>
-          <span><i class="dot dot-pick"></i>Pickable</span>
-          <span><i class="dot dot-big"></i>Too Big</span>
-          <span><i class="dot dot-power"></i>Power-Up</span>
-          <span><i class="dot dot-egg"></i>Easter Egg</span>
-          <span class="legend-hint">Drag / Arrows / R-Stick to Rotate · Scroll to Zoom</span>
-        </div>
-
-        <div class="pause-dock">
-          <button id="btn-resume" class="menu-btn menu-btn-primary menu-btn-compact" type="button" data-testid="btn-resume">
-            Resume
-          </button>
-          <button id="btn-pause-restart" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-restart">
-            Restart
-          </button>
-          <button id="btn-pause-library" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-library">
-            Collection
-          </button>
-          <button id="btn-pause-options" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-options">
-            Options &amp; Music
-          </button>
-          <button id="btn-pause-editor" class="menu-btn menu-btn-compact menu-btn-cyan" type="button" hidden data-testid="btn-pause-editor">
-            Back to editor
-          </button>
-          <button id="btn-pause-select" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-select">
-            Missions
-          </button>
-          <button id="btn-pause-splash" class="menu-btn menu-btn-compact" type="button" data-testid="btn-pause-splash">
-            Splash
-          </button>
+        <div class="pause-foot">
+          <div class="pause-legend">
+            <span><i class="dot dot-pick"></i>Can roll up</span>
+            <span><i class="dot dot-big"></i>Too big</span>
+            <span><i class="dot dot-power"></i>Power-up</span>
+            <span><i class="dot dot-egg"></i>Secret</span>
+            <span><i class="dot dot-ramp"></i>Ramp</span>
+            <span><i class="dot dot-launcher"></i>Launcher</span>
+          </div>
+          <div class="pause-dock follow">
+            <button id="btn-resume" class="menu-btn menu-btn-primary" type="button" data-main data-testid="btn-resume"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg><span>Resume</span></button>
+            <button id="btn-pause-editor" class="menu-btn cloth-plum" type="button" hidden data-testid="btn-pause-editor"><svg class="icon" aria-hidden="true"><use href="#i-pencil" /></svg><span>Back to editor</span></button>
+            <button id="btn-pause-restart" class="menu-btn" type="button" data-testid="btn-pause-restart"><svg class="icon" aria-hidden="true"><use href="#i-again" /></svg><span>Start again</span></button>
+            <button id="btn-pause-library" class="menu-btn" type="button" data-testid="btn-pause-library"><svg class="icon" aria-hidden="true"><use href="#i-shelf" /></svg><span>Collection</span></button>
+            <button id="btn-pause-options" class="menu-btn" type="button" data-testid="btn-pause-options"><svg class="icon" aria-hidden="true"><use href="#i-gear" /></svg><span>Options</span></button>
+            <button id="btn-pause-select" class="menu-btn" type="button" data-testid="btn-pause-select"><svg class="icon" aria-hidden="true"><use href="#i-flag" /></svg><span>Missions</span></button>
+            <button id="btn-pause-splash" class="menu-btn" type="button" data-testid="btn-pause-splash"><svg class="icon" aria-hidden="true"><use href="#i-home" /></svg><span>Back to title</span></button>
+          </div>
         </div>
       </section>
 
@@ -464,93 +364,57 @@
         aria-label="Mission Results"
         data-testid="screen-results"
       >
-        <div class="results-card">
-          <div class="results-top">
-            <div id="results-grade" class="results-grade" data-testid="results-grade">S</div>
-            <div class="results-headline">
-              <p id="results-kicker" class="panel-kicker">BUNDLE DELIVERED!</p>
-              <h2 id="results-level-name" class="panel-title">Sunbeam Study</h2>
-              <p id="results-nova-line" class="results-nova-line"></p>
+        <div class="results-star">
+          <div id="results-grade" class="results-grade" data-testid="results-grade">S</div>
+          <p id="results-size" class="results-size" data-testid="results-size"></p>
+          <p id="results-kicker" class="results-kicker"></p>
+        </div>
+
+        <div class="sheet results-card">
+          <header class="sheet-head">
+            <h2 id="results-level-name" class="panel-title"></h2>
+          </header>
+          <div class="sheet-body">
+            <p id="results-nova-line" class="results-nova-line"></p>
+            <div class="results-stats-grid" id="results-stats-grid" data-testid="results-stats"></div>
+
+            <!-- Shown only after a match with others -->
+            <div id="results-mp-podium" class="results-mp-podium" data-testid="results-mp-podium"></div>
+
+            <h3 class="section-label">Biggest finds</h3>
+            <ul id="results-top-items" class="results-finds" data-testid="results-top-items"></ul>
+            <h3 class="section-label">Secrets</h3>
+            <ul id="results-easter-eggs" class="results-list" data-testid="results-easter-eggs"></ul>
+
+            <div class="results-online-bar" data-testid="results-online-bar">
+              <div id="results-score-form" class="results-online-row">
+                <label class="nick-input-wrap">
+                  <span>Your name on the score list</span>
+                  <input
+                    id="input-results-nickname"
+                    class="mod-input"
+                    type="text"
+                    maxlength="20"
+                    placeholder="StarRoller"
+                    autocomplete="off"
+                    data-testid="input-results-nickname"
+                  />
+                </label>
+                <button id="btn-submit-score" class="menu-btn menu-btn-cyan" type="button" data-testid="btn-submit-score"><svg class="icon" aria-hidden="true"><use href="#i-cup" /></svg><span>Send score</span></button>
+              </div>
+              <p id="results-submit-status" class="results-submit-status" aria-live="polite" data-testid="results-submit-status"></p>
+              <div class="results-online-row">
+                <button id="btn-race-own-ghost" class="icon-btn" type="button" data-testid="btn-race-own-ghost"><svg class="icon" aria-hidden="true"><use href="#i-ghost" /></svg><span>Race my ghost</span></button>
+                <button id="btn-results-leaderboard" class="icon-btn" type="button" data-testid="btn-results-leaderboard"><svg class="icon" aria-hidden="true"><use href="#i-cup" /></svg><span>Score list</span></button>
+              </div>
             </div>
           </div>
-
-          <div class="results-stats-grid" id="results-stats-grid" data-testid="results-stats"></div>
-
-          <!-- Multiplayer Match Podium (shown only after multiplayer matches) -->
-          <div id="results-mp-podium" class="results-mp-podium" data-testid="results-mp-podium"></div>
-
-          <!-- Global Leaderboard Submit & Instant Ghost Replay Bar -->
-          <div class="results-online-bar" data-testid="results-online-bar">
-            <div class="results-online-row">
-              <label class="nick-input-wrap">
-                <span>Nickname</span>
-                <input
-                  id="input-results-nickname"
-                  type="text"
-                  maxlength="20"
-                  placeholder="StarRoller"
-                  autocomplete="off"
-                  data-testid="input-results-nickname"
-                />
-              </label>
-              <button
-                id="btn-submit-score"
-                class="menu-btn menu-btn-cyan menu-btn-compact"
-                type="button"
-                data-testid="btn-submit-score"
-              >
-                Submit Global Score
-              </button>
-              <button
-                id="btn-race-own-ghost"
-                class="menu-btn menu-btn-compact"
-                type="button"
-                data-testid="btn-race-own-ghost"
-              >
-                Race My Ghost
-              </button>
-              <button
-                id="btn-results-leaderboard"
-                class="menu-btn menu-btn-compact"
-                type="button"
-                data-testid="btn-results-leaderboard"
-              >
-                Leaderboard
-              </button>
-            </div>
-            <p id="results-submit-status" class="results-submit-status" data-testid="results-submit-status"></p>
-          </div>
-
-          <div class="results-split">
-            <div>
-              <h3 class="section-label">Biggest Pickups</h3>
-              <ul id="results-top-items" class="results-list" data-testid="results-top-items"></ul>
-            </div>
-            <div>
-              <h3 class="section-label">Easter Eggs Discovered</h3>
-              <ul id="results-easter-eggs" class="results-list" data-testid="results-easter-eggs"></ul>
-            </div>
-          </div>
-
-          <div class="results-actions">
-            <button
-              id="btn-next-mission"
-              class="menu-btn menu-btn-primary"
-              type="button"
-              data-testid="btn-next-mission"
-            >
-              Next Mission
-            </button>
-            <button id="btn-replay-mission" class="menu-btn" type="button" data-testid="btn-replay-mission">
-              Replay
-            </button>
-            <button id="btn-results-editor" class="menu-btn menu-btn-cyan" type="button" hidden data-testid="btn-results-editor">
-              Back to editor
-            </button>
-            <button id="btn-results-select" class="menu-btn" type="button" data-testid="btn-results-select">
-              Mission Select
-            </button>
-          </div>
+          <footer class="sheet-foot results-actions">
+            <button id="btn-next-mission" class="menu-btn" type="button" data-testid="btn-next-mission"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg><span>Next level</span></button>
+            <button id="btn-replay-mission" class="menu-btn" type="button" data-testid="btn-replay-mission"><svg class="icon" aria-hidden="true"><use href="#i-again" /></svg><span>Play again</span></button>
+            <button id="btn-results-editor" class="menu-btn cloth-plum" type="button" hidden data-testid="btn-results-editor"><svg class="icon" aria-hidden="true"><use href="#i-pencil" /></svg><span>Back to editor</span></button>
+            <button id="btn-results-select" class="menu-btn" type="button" data-testid="btn-results-select"><svg class="icon" aria-hidden="true"><use href="#i-flag" /></svg><span>Missions</span></button>
+          </footer>
         </div>
       </section>
 
@@ -563,28 +427,24 @@
         aria-label="Options and Music"
         data-testid="modal-options"
       >
-        <div class="modal-card">
-          <div class="select-header">
-            <div>
-              <p class="panel-kicker">SETTINGS · SOUND, MUSIC, PICTURE</p>
-              <h2 class="panel-title">Options &amp; Music</h2>
-            </div>
-            <button id="btn-options-close" class="icon-btn" type="button" data-testid="btn-options-close">
-              Done
-            </button>
-          </div>
-
+        <div class="sheet modal-card cloth-teal">
+          <header class="sheet-head">
+            <h2 class="panel-title">Options</h2>
+            <button id="btn-options-close" class="round-btn" type="button" aria-label="Done" title="Done" data-main data-testid="btn-options-close"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></button>
+          </header>
+          <div class="sheet-body">
           <div class="options-group">
+            <h3 class="section-label">Sound</h3>
+            <div class="option-row">
+              <span id="opt-mute-label">Sound</span>
+              <button id="opt-mute-btn" class="switch" type="button" role="switch" aria-labelledby="opt-mute-label" data-testid="opt-mute-btn"></button>
+            </div>
             <label class="option-row">
-              <span>Master Audio</span>
-              <button id="opt-mute-btn" class="icon-btn" type="button" data-testid="opt-mute-btn">Audio On</button>
-            </label>
-            <label class="option-row">
-              <span>SFX Volume <strong id="opt-sfx-val">85%</strong></span>
+              <span>Effects <strong id="opt-sfx-val">85%</strong></span>
               <input id="opt-sfx-slider" type="range" min="0" max="100" value="85" data-testid="opt-sfx-slider" />
             </label>
             <label class="option-row">
-              <span>Music Volume <strong id="opt-music-val">55%</strong></span>
+              <span>Music <strong id="opt-music-val">55%</strong></span>
               <input id="opt-music-slider" type="range" min="0" max="100" value="55" data-testid="opt-music-slider" />
             </label>
           </div>
@@ -592,18 +452,17 @@
           <div class="options-group">
             <h3 class="section-label">Music</h3>
             <div class="music-controls-row">
-              <button id="btn-music-prev" class="icon-btn" type="button" data-testid="btn-music-prev">Prev</button>
-              <button id="btn-music-play" class="icon-btn icon-btn-cyan" type="button" data-testid="btn-music-play">
-                Play
-              </button>
-              <button id="btn-music-next" class="icon-btn" type="button" data-testid="btn-music-next">Next</button>
+              <button id="btn-music-prev" class="round-btn" type="button" aria-label="Previous track" title="Previous track" data-testid="btn-music-prev"><svg class="icon" aria-hidden="true"><use href="#i-prev" /></svg></button>
+              <button id="btn-music-play" class="round-btn cloth-marigold" type="button" aria-label="Play music" title="Play music" data-testid="btn-music-play"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg></button>
+              <button id="btn-music-next" class="round-btn" type="button" aria-label="Next track" title="Next track" data-testid="btn-music-next"><svg class="icon" aria-hidden="true"><use href="#i-next" /></svg></button>
               <select id="opt-track-select" class="track-select" aria-label="Select Music Track" data-testid="opt-track-select"></select>
             </div>
             <div class="local-music-row">
-              <label class="file-upload-btn">
+              <label class="icon-btn icon-btn-cyan mod-file-label">
                 Add my own music
                 <input
                   id="input-local-music"
+                  class="mod-file"
                   type="file"
                   accept="audio/*"
                   multiple
@@ -611,32 +470,29 @@
                 />
               </label>
               <button id="btn-clear-local-music" class="icon-btn" type="button" data-testid="btn-clear-local-music">
-                Clear Local
+                Remove my files
               </button>
             </div>
             <p class="privacy-note">
-              Your files stay on this device and are never uploaded. They play first, also on your next visit, until you
-              clear them.
+              Your files stay on this device. They play first, also on your next visit, until you remove them.
             </p>
           </div>
 
           <div class="options-group">
+            <h3 class="section-label">Picture and controls</h3>
             <label class="option-row">
-              <span>Visual style</span>
+              <span>Style</span>
               <select id="opt-visual-style" class="opt-select" data-testid="opt-visual-style"></select>
             </label>
-            <label class="option-row">
-              <span>Circular Minimap Rotation</span>
-              <button id="opt-minimap-rotate" class="icon-btn" type="button" data-testid="opt-minimap-rotate">
-                Rotate w/ Camera
-              </button>
-            </label>
-            <label class="option-row">
-              <span>Virtual Dual Touch Sticks</span>
-              <button id="opt-touch-toggle" class="icon-btn" type="button" data-testid="opt-touch-toggle">
-                Auto
-              </button>
-            </label>
+            <div class="option-row">
+              <span id="opt-rotate-label">Small map</span>
+              <button id="opt-minimap-rotate" class="icon-btn" type="button" aria-describedby="opt-rotate-label" data-testid="opt-minimap-rotate"></button>
+            </div>
+            <div class="option-row">
+              <span id="opt-touch-label">Touch sticks</span>
+              <button id="opt-touch-toggle" class="icon-btn" type="button" aria-describedby="opt-touch-label" data-testid="opt-touch-toggle"></button>
+            </div>
+          </div>
           </div>
         </div>
       </section>
@@ -653,17 +509,12 @@
         aria-label="Credits and Licenses"
         data-testid="modal-credits"
       >
-        <div class="modal-card modal-card-wide">
-          <div class="select-header">
-            <div>
-              <p class="panel-kicker">WHO MADE WHAT</p>
-              <h2 class="panel-title">Credits &amp; Licenses</h2>
-            </div>
-            <button id="btn-credits-close" class="icon-btn" type="button" data-testid="btn-credits-close">
-              Close
-            </button>
-          </div>
-          <div id="credits-content" class="credits-content" data-testid="credits-content"></div>
+        <div class="sheet modal-card modal-card-wide cloth-teal">
+          <header class="sheet-head">
+            <h2 class="panel-title">Credits</h2>
+            <button id="btn-credits-close" class="round-btn" type="button" aria-label="Close" title="Close" data-main data-testid="btn-credits-close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+          </header>
+          <div id="credits-content" class="sheet-body credits-content" tabindex="0" data-testid="credits-content"></div>
         </div>
       </section>
 
@@ -676,25 +527,21 @@
         aria-label="Multiplayer Arena Lobby"
         data-testid="screen-multiplayer"
       >
-        <div class="mp-shell">
-          <div class="select-header">
-            <div>
-              <p class="panel-kicker">MULTI-BALL ONLINE ARENA · SHARED COLLECTIBLES · AUTO HOST MIGRATION</p>
-              <h2 class="panel-title">Multiplayer Lobby</h2>
-            </div>
-            <button id="btn-mp-back" class="icon-btn" type="button" data-testid="btn-mp-back">
-              Back
-            </button>
-          </div>
+        <div class="sheet mp-shell cloth-blue">
+          <header class="sheet-head">
+            <button id="btn-mp-back" class="round-btn" type="button" aria-label="Back" title="Back" data-testid="btn-mp-back"><svg class="icon" aria-hidden="true"><use href="#i-back" /></svg></button>
+            <h2 class="panel-title">Multiplayer</h2>
+          </header>
 
-          <div class="mp-grid">
-            <!-- Left column: Room Setup & Transport Mode -->
+          <div class="sheet-body mp-grid">
+            <!-- Left column: Room Setup & Connection -->
             <div class="mp-col">
               <div class="mp-form-group">
                 <label class="mp-field">
-                  <span>Nickname (public, no PII)</span>
+                  <span>Your name (others see it)</span>
                   <input
                     id="mp-nickname"
+                  class="mod-input"
                     type="text"
                     maxlength="20"
                     placeholder="StarRoller"
@@ -704,50 +551,37 @@
                 </label>
 
                 <label class="mp-field">
-                  <span>Arena Level</span>
-                  <select id="mp-level-select" data-testid="mp-level-select"></select>
+                  <span>Level</span>
+                  <select class="mod-input" id="mp-level-select" data-testid="mp-level-select"></select>
                 </label>
 
                 <label class="mp-field">
-                  <span>Transport Mode</span>
-                  <select id="mp-transport-select" data-testid="mp-transport-select">
-                    <option value="auto">Auto (Edge DO + P2P Fallback)</option>
-                    <option value="edge-do">Cloudflare Edge (Durable Object)</option>
-                    <option value="webrtc-p2p">WebRTC P2P (Browser-as-Server + Edge Fallback)</option>
+                  <span>Connection</span>
+                  <select class="mod-input" id="mp-transport-select" data-testid="mp-transport-select">
+                    <option value="auto">Automatic</option>
+                    <option value="edge-do">Over the server</option>
+                    <option value="webrtc-p2p">Direct between players</option>
                   </select>
                 </label>
               </div>
 
               <div class="mp-join-controls">
-                <button
-                  id="btn-mp-create"
-                  class="menu-btn menu-btn-primary"
-                  type="button"
-                  data-testid="btn-mp-create"
-                >
-                  Create New Room
-                </button>
+                <button id="btn-mp-create" class="menu-btn menu-btn-primary" type="button" data-main data-testid="btn-mp-create"><svg class="icon" aria-hidden="true"><use href="#i-people" /></svg><span>Make a room</span></button>
                 <div class="mp-join-row">
                   <input
                     id="mp-room-code-input"
+                  class="mod-input"
                     type="text"
                     maxlength="10"
-                    placeholder="ROOM CODE (e.g. NOVA42)"
+                    placeholder="Room code"
                     autocomplete="off"
                     data-testid="mp-room-code-input"
                   />
-                  <button
-                    id="btn-mp-join"
-                    class="menu-btn menu-btn-cyan menu-btn-compact"
-                    type="button"
-                    data-testid="btn-mp-join"
-                  >
-                    Join Room
-                  </button>
+                  <button id="btn-mp-join" class="menu-btn cloth-blue" type="button" data-testid="btn-mp-join"><span>Join</span></button>
                 </div>
               </div>
               <p id="mp-status-note" class="mp-status-note" data-testid="mp-status-note">
-                Create a room or enter a 4–10 character code to roll with up to 8 players.
+                Make a room, or enter the code of a friend. Up to 8 players.
               </p>
             </div>
 
@@ -755,48 +589,24 @@
             <div class="mp-col mp-roster-card" data-testid="mp-roster-card">
               <div class="mp-roster-head">
                 <div>
-                  <span class="section-label">Active Room</span>
+                  <span class="section-label">Room code</span>
                   <div class="mp-room-code-row">
                     <strong id="mp-active-code" class="mp-active-code" data-testid="mp-active-code">—</strong>
-                    <button
-                      id="btn-mp-copy-link"
-                      class="icon-btn"
-                      type="button"
-                      disabled
-                      data-testid="btn-mp-copy-link"
-                    >
-                      Copy Invite
-                    </button>
+                    <button id="btn-mp-copy-link" class="icon-btn" type="button" disabled data-testid="btn-mp-copy-link"><svg class="icon" aria-hidden="true"><use href="#i-link" /></svg><span>Copy invite</span></button>
                   </div>
                 </div>
-                <span id="mp-transport-badge" class="stat-pill-cyan" data-testid="mp-transport-badge">
+                <span id="mp-transport-badge" class="tag" data-testid="mp-transport-badge">
                   Disconnected
                 </span>
               </div>
 
               <ul id="mp-player-list" class="mp-player-list" data-testid="mp-player-list">
-                <li class="mp-empty-row">Not connected to a room yet.</li>
+                <li class="mp-empty-row">Nobody here yet.</li>
               </ul>
 
               <div class="mp-roster-actions">
-                <button
-                  id="btn-mp-start"
-                  class="menu-btn menu-btn-primary"
-                  type="button"
-                  disabled
-                  data-testid="btn-mp-start"
-                >
-                  Start Match
-                </button>
-                <button
-                  id="btn-mp-leave"
-                  class="menu-btn menu-btn-compact"
-                  type="button"
-                  disabled
-                  data-testid="btn-mp-leave"
-                >
-                  Leave Room
-                </button>
+                <button id="btn-mp-start" class="menu-btn menu-btn-primary" type="button" disabled data-testid="btn-mp-start"><span>Start</span></button>
+                <button id="btn-mp-leave" class="menu-btn" type="button" disabled data-testid="btn-mp-leave"><span>Leave</span></button>
               </div>
             </div>
           </div>
@@ -812,46 +622,51 @@
         aria-label="Global High Scores and Offline Ghosts"
         data-testid="modal-leaderboard"
       >
-        <div class="modal-card modal-card-wide">
-          <div class="select-header">
-            <div>
-              <p class="panel-kicker">VERIFIED ANTI-CHEAT SCORES · OFFLINE-READY GHOSTS</p>
-              <h2 class="panel-title">Global Leaderboard &amp; Ghosts</h2>
-            </div>
-            <button id="btn-lb-close" class="icon-btn" type="button" data-testid="btn-lb-close">
-              Close
-            </button>
-          </div>
-
+        <div class="sheet modal-card modal-card-wide cloth-marigold">
+          <header class="sheet-head">
+            <h2 class="panel-title">Scores</h2>
+            <button id="btn-lb-close" class="round-btn" type="button" aria-label="Close" title="Close" data-main data-testid="btn-lb-close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+          </header>
+          <div class="sheet-body">
           <div class="lb-toolbar">
             <div id="lb-level-tabs" class="lb-level-tabs" data-testid="lb-level-tabs"></div>
             <div class="lb-mode-tabs">
               <button
                 id="btn-lb-tab-global"
-                class="icon-btn icon-btn-cyan"
+                class="chip"
                 type="button"
                 data-testid="btn-lb-tab-global"
               >
-                Global Top 25
+                All players
               </button>
               <button
                 id="btn-lb-tab-offline"
-                class="icon-btn"
+                class="chip"
                 type="button"
                 data-testid="btn-lb-tab-offline"
               >
-                Offline Ghosts (<span id="lb-offline-count">0</span>)
+                <span>My ghosts (<span id="lb-offline-count">0</span>)</span>
               </button>
             </div>
           </div>
 
           <p id="lb-banner" class="lb-banner" data-testid="lb-banner"></p>
           <div id="lb-table-wrap" class="lb-table-wrap" data-testid="lb-table-wrap"></div>
+          </div>
         </div>
       </section>
 
+      <!-- From a menu to play: the ball rolls over the screen and pulls a cloth behind it -->
+      <div id="roll" class="roll" aria-hidden="true">
+        <div class="roll-cloth">
+          <p id="roll-title" class="roll-title"></p>
+          <p id="roll-line" class="roll-line"></p>
+        </div>
+        <svg class="roll-ball" viewBox="0 0 80 80"><use href="#i-ball" /></svg>
+      </div>
+
       <!-- Version label: menus only, hidden during play -->
-      <div id="version-badge" class="version-badge" data-testid="version-badge">v0.9.0</div>
+      <div id="version-badge" class="version-badge" data-testid="version-badge">v0.10.0</div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

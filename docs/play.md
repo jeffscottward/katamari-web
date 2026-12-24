@@ -12,19 +12,22 @@ Ramps lead to roofs, beds and treehouses. Launch pads throw the ball up, and tra
 | Roll forward / back | `W` `S` or `Up` `Down` | both sticks up / down | both sticks up / down |
 | Turn | `A` `D` or `Left` `Right` | sticks in opposite directions | sticks in opposite directions |
 | Roll sideways | `A`+`Left`, `D`+`Right` | both sticks to one side | both sticks to one side |
-| Charge dash | hold `Shift`, release | alternate the sticks fast, or hold `RT` / `LT` / `A` | hold `DASH`, release |
-| Hop over the ball and face back | `Q`, `Space` or `F` | press both sticks, or `Y` | `180` button |
-| Pause and 3D map | `Esc` or `P` | `Start` | `Pause`, or tap the minimap |
-| Finish early once the goal is met | `Enter` | see the button on screen | `Deliver Bundle` |
+| Charge dash | hold `Shift`, release | alternate the sticks fast, or hold `RT` / `LT` / `A` | hold **Dash**, release |
+| Hop over the ball and face back | `Q`, `Space` or `F` | press both sticks, or `Y` | **180°** |
+| Pause and 3D map | `Esc` or `P` | `Start` | the pause icon, or tap the small map |
+| Finish early once the goal is met | `Enter` | see the button on screen | **Deliver bundle** |
 
 Touch sticks appear by themselves on phones and tablets; **Options** can force them on or off.
 
+In the menus the arrow keys or the D-pad go to the next button, `Enter` or `A` presses it, and `Esc` or `B` goes back. On the pause screen the arrow
+keys turn the map until `Tab` goes to a button; with a gamepad the right stick turns it.
+
 ## Modes
 
-- **Start Story Mode**: six chapters with a briefing and a grade (S, A, B, C).
-- **Single Player & Missions**: any level, also your own and those from packs.
-- **Multiplayer Arena**: up to 8 players in one room; share the code or the link. The largest ball wins. Chapters four to six and Sunny Living Room only.
-- **Global Scores & Ghosts**: top runs for chapters four to six and Sunny Living Room. **Save Offline** keeps a ghost so you can race it without a connection.
+- **Play**: every level with its picture: six chapters with a briefing and a grade (S, A, B, C), a free roll, your own levels and those from packs.
+  The next chapter is already chosen.
+- **Multiplayer**: up to 8 players in one room; share the code or the link. The largest ball wins. Chapters four to six and Sunny Living Room only.
+- **Scores**: top runs for chapters four to six and Sunny Living Room. **Save** keeps a ghost so you can race it without a connection.
 
 Power-ups: Star Magnet pulls small things in, Hyper Bolt makes you faster, Mega Bloom lets you pick up larger things for a short time.
 
@@ -50,7 +53,7 @@ The collection is saved on this device. An item that falls off and is rolled up 
 checks every file, and when something is wrong it says which file and why, and adds nothing. It checks that a pack is safe to load, not whether it is good.
 A newer file replaces the old one. A pack cannot be removed while one of your levels uses it.
 
-## Customize
+## Dress up
 
 Choose a character, change its colors, head, body, arms and legs, and give it a hat. Choose a ball. **Save and use** keeps it. Every ball rolls the
 same way; only the look differs. Drag the character to turn it.
@@ -59,7 +62,7 @@ A run with a customized character still counts for the leaderboard. It is listed
 
 ## Realistic style
 
-**Options**, **Visual style**, **Realistic** replaces the flat colors with photo textures. It downloads about 1.4 MB the first time. Switch back at any time,
+**Options**, **Style**, **Realistic** replaces the flat colors with photo textures. It downloads about 1.4 MB the first time. Switch back at any time,
 also during a mission.
 
 ## Music
@@ -79,4 +82,4 @@ move it to another device, use **Files**, **Export JSON** in the level editor.
 | "The last start did not finish, so your packs are off this time" | A pack may be too heavy for this device. In Gallery, My packs, choose "Turn them on again". If it happens again, remove the pack. |
 | "This browser blocks storage" | You are in a private window or storage is off. Export what you want to keep. |
 | "A part of the game did not load" | The connection was lost for a moment. Reload the page. Gallery, Modules shows what is missing. |
-| The realistic style is slow | Choose Low-poly under Options, Visual style. |
+| The realistic style is slow | Choose Low-poly under Options, Style. |
