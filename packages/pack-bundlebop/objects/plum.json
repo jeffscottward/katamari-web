@@ -9,7 +9,7 @@
   "model": {
     "gltf": "models/plum.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.076,
       0.09,

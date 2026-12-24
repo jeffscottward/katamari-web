@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/town-tree.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       2.422,
       4.2,

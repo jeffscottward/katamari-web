@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/prize-bear.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.284,
+      0.38,
+      0.213
+    ]
   },
   "sounds": {
     "pickup": "pickup_toy",

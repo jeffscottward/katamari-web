@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/potato.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.12,
       0.088,

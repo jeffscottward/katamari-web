@@ -19,6 +19,7 @@ a data file in this repository. Play it at **[katamari.jeffscott.world](https://
 ## What is in the game
 
 - Six story chapters, a free-roll level, with people, animals and vehicles that move, ramps, launch pads and platforms that carry the ball.
+- A ball that rolls on the shape of its items: a long one makes it bump, more items make it round again ([how](./docs/design/ball.md)).
 - Power-ups, hidden relics, grades, a circular minimap and a 3D map of explored areas on the pause screen.
 - Online rooms for up to 8 players, a global leaderboard that checks scores, and ghost races that also work offline.
 - A gallery of all packs, a level editor for mouse and touch, a character and ball customizer, and a realistic

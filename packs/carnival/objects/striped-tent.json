@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/striped-tent.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      1.753,
+      1.8,
+      1.753
+    ]
   },
   "sounds": {
     "pickup": "pickup_soft",

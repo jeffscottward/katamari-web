@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/duckling.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.095,
       0.126,

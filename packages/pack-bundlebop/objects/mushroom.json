@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/mushroom.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.128,
       0.13,

@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/soccer-ball.gltf",
     "scale": 1,
-    "collider": "sphere"
+    "collider": "sphere",
+    "colliderExtents": [
+      0.26,
+      0.26,
+      0.226
+    ]
   },
   "sounds": {
     "pickup": "pickup_ball",

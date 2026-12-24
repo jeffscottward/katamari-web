@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/apple.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "sphere",
+    "colliderExtents": [
+      0.08,
+      0.092,
+      0.076
+    ]
   },
   "sounds": {
     "pickup": "pickup_food",

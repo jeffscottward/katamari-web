@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/ballerina.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.193,
       0.42,

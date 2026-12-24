@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/coin.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.034,
+      0.005,
+      0.034
+    ]
   },
   "sounds": {
     "pickup": "pickup_metal",

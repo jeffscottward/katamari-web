@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/cotton-candy.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.146,
+      0.24,
+      0.114
+    ]
   },
   "sounds": {
     "pickup": "pickup_food",

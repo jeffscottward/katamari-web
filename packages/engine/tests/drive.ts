@@ -22,7 +22,7 @@ export function driveRoute(sim: KatamariSimulation, level: KatamariLevelDef, opt
     let reached = false;
     let best = Infinity;
     let bestAt = begin;
-    while (!sim.missionEnded && sim.elapsedSec - begin < (opts.patience ?? 9)) {
+    while (!sim.missionEnded && sim.elapsedSec - begin < (opts.patience ?? 12)) {
       const dx = point[0] - sim.position.x;
       const dz = point[1] - sim.position.z;
       const distance = Math.hypot(dx, dz);
@@ -38,7 +38,8 @@ export function driveRoute(sim: KatamariSimulation, level: KatamariLevelDef, opt
       sim.stepFixed({
         ...EMPTY_CONTROL_FRAME,
         turn: Math.max(-1, Math.min(1, -turn * 3)),
-        throttle: backing ? -0.7 : Math.abs(turn) > 1 ? 0.15 : 1,
+        // Slower in a tight turn, or a fast ball circles around the point for ever.
+        throttle: backing ? -0.7 : Math.abs(turn) > 1 ? 0.15 : Math.abs(turn) > 0.5 && distance < 3 ? 0.4 : 1,
         strafe: backing ? (stuck % 4.8 > 2.4 ? 0.8 : -0.8) : 0,
       });
     }

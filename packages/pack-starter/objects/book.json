@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/book.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.166,
+      0.044,
+      0.215
+    ]
   },
   "sounds": {
     "pickup": "pickup_paper",

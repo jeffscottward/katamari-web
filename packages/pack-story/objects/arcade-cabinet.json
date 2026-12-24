@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/arcade-cabinet.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.653,
+      1.18,
+      0.829
+    ]
   },
   "sounds": {
     "pickup": "pickup_electronic",

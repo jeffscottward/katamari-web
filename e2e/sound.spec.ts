@@ -83,8 +83,10 @@ test('a file of the player is kept on the device, plays after a reload, is never
   const tone = toneFile();
   const sent: string[] = [];
   page.on('request', (r) => {
-    // Everything that leaves the page; the tone would be the only large body.
-    if (r.method() !== 'GET' || (r.postDataBuffer()?.length ?? 0) > 0) sent.push(`${r.method()} ${r.url()} ${r.postDataBuffer()?.length ?? 0}`);
+    const bytes = r.postDataBuffer()?.length ?? 0;
+    // The host of the live site counts page views with a note of less than 2 kB; the tone has 16 kB.
+    if (new URL(r.url()).pathname === '/cdn-cgi/rum' && bytes < 2000) return;
+    if (r.method() !== 'GET' || bytes > 0) sent.push(`${r.method()} ${r.url()} ${bytes}`);
   });
 
   await open(page);
@@ -94,10 +96,6 @@ test('a file of the player is kept on the device, plays after a reload, is never
   await expect(currentTrack(page)).toHaveText(/My tone/);
   await heard(page);
 
-  const reloadedMusic: string[] = [];
-  page.on('response', (r) => {
-    if (r.url().includes('.mp3')) reloadedMusic.push(r.url());
-  });
   // The file is written in the background; wait for it, as a player does before he leaves.
   const kept = () =>
     page.evaluate(
@@ -115,6 +113,10 @@ test('a file of the player is kept on the device, plays after a reload, is never
     );
   await expect.poll(kept).toBe(1);
 
+  const reloadedMusic: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('.mp3')) reloadedMusic.push(r.url());
+  });
   await open(page);
   await firstTap(page);
   await heard(page);
@@ -125,7 +127,7 @@ test('a file of the player is kept on the device, plays after a reload, is never
   await page.evaluate(() => window.__KATAMARI__!.startMission('story:sunbeam-study'));
   await heard(page);
   expect(reloadedMusic).toEqual([]);
-  expect(sent.filter((s) => !s.includes('cloudflareinsights'))).toEqual([]);
+  expect(sent).toEqual([]);
 
   await open(page);
   await page.getByTestId('btn-options').click();

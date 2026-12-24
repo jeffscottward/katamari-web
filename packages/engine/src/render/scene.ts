@@ -1255,7 +1255,7 @@ export class KatamariSceneRenderer {
   ): void {
     this.visualTimeSec += Math.min(0.05, Math.max(0.001, dtSec));
 
-    // 1. Update katamari transform (including lumpy vertical rolling bounce!)
+    // 1. Update katamari transform; the lift is the lump that the ball stands on
     this.katamariGroup.position.set(
       snapshot.position.x,
       snapshot.position.y + snapshot.lumpyLiftM,
@@ -1303,6 +1303,9 @@ export class KatamariSceneRenderer {
           this.katamariGroup.add(obj);
           this.attachedIds.add(item.instanceId);
         }
+        // A very large item shrinks a little while it settles into the ball.
+        const size = (item.def.model.scale ?? 1) * item.scaleMultiplier * (item.lump?.fit ?? 1);
+        obj.scale.setScalar(obj.scale.x + (size - obj.scale.x) * Math.min(1, dtSec * 14));
         obj.position.set(item.localPos.x, item.localPos.y, item.localPos.z);
         obj.quaternion.set(
           item.localQuat.x,
@@ -1315,6 +1318,7 @@ export class KatamariSceneRenderer {
           this.katamariGroup.remove(obj);
           this.itemsGroup.add(obj);
           this.attachedIds.delete(item.instanceId);
+          obj.scale.setScalar((item.def.model.scale ?? 1) * item.scaleMultiplier);
         }
         const isPowerUp = Boolean(item.def.powerUp);
         const isEasterEgg = Boolean(item.def.easterEgg);

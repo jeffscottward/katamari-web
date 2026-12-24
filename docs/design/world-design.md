@@ -240,7 +240,7 @@ Surface kinds `hill` and `pond` are ellipses inside their box. With `d` from 0 i
 
 ### Simulation
 
-- `model.colliderExtents` is the full width, height and depth in metres before `scaleMultiplier`. The box turns with the object. Blocking and picking up use the same box. Objects without it stay spheres, so objects of other packs behave as before.
+- `model.colliderExtents` is the full width, height and depth in metres before `scaleMultiplier`. The box turns with the object. Blocking and picking up use the same box. Objects without it stay spheres, so objects of other packs behave as before. While an object is on the ball, the same box is a lump that the ball rolls on ([ball.md](./ball.md)).
 - An object with the tag `flees` runs when it could be picked up and the ball is closer than 3 m, and stops at 6 m. It runs straight away at 1.9 m/s, tries 40 and 80 degrees to each side when something is in the way, and stands still when nothing is free. It never changes its height by more than 6 cm, never enters water or a wall, and does not go back to its old path.
 
 ### Rendering

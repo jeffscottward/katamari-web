@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/potted-plant.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.331,
+      0.38,
+      0.269
+    ]
   },
   "sounds": {
     "pickup": "pickup_plant",

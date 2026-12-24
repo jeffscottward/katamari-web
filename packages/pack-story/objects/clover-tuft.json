@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/clover-tuft.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.065,
+      0.05,
+      0.065
+    ]
   },
   "sounds": {
     "pickup": "pickup_plant",

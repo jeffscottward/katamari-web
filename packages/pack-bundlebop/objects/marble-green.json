@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/marble-green.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.05,
       0.05,

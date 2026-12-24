@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/marble.gltf",
     "scale": 1,
-    "collider": "sphere"
+    "collider": "sphere",
+    "colliderExtents": [
+      0.036,
+      0.036,
+      0.034
+    ]
   },
   "sounds": {
     "pickup": "pickup_glass",

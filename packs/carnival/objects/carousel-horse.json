@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/carousel-horse.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.994,
+      1.1,
+      0.57
+    ]
   },
   "sounds": {
     "pickup": "pickup_horse",

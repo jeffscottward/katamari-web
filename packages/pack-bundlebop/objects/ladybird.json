@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/ladybird.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.066,
       0.053,

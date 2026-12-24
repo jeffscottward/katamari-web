@@ -10,7 +10,7 @@
   "model": {
     "gltf": "models/tomato.gltf",
     "scale": 1,
-    "collider": "box",
+    "collider": "sphere",
     "colliderExtents": [
       0.11,
       0.107,

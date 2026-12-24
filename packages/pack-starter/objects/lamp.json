@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/lamp.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "sphere",
+    "colliderExtents": [
+      0.385,
+      0.48,
+      0.385
+    ]
   },
   "sounds": {
     "pickup": "pickup_wood",

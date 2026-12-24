@@ -9,7 +9,12 @@
   "model": {
     "gltf": "models/bento-box.gltf",
     "scale": 1,
-    "collider": "box"
+    "collider": "box",
+    "colliderExtents": [
+      0.22,
+      0.108,
+      0.164
+    ]
   },
   "sounds": {
     "pickup": "pickup_food",
