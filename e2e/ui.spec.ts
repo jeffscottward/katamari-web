@@ -201,8 +201,13 @@ test('keyboard only: from the title into a level, to the result, and back', asyn
 test('keys pressed while the Roll covers the menu change nothing', async ({ page }) => {
   await open(page);
   await click(page, 'btn-start-story');
-  await click(page, 'btn-launch-mission');
-  await page.keyboard.press('Escape');
+  // In one step, because a level can load faster than the test can ask.
+  const after = await page.evaluate(() => {
+    document.getElementById('btn-launch-mission')!.click();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
+    return { covered: document.getElementById('roll')!.dataset.roll, screen: window.__KATAMARI__!.getScreen() };
+  });
+  expect(after).toEqual({ covered: 'in', screen: 'select' });
   await expect(page.getByTestId('hud-gameplay')).toBeVisible({ timeout: 15_000 * CI_SLOW });
   await expect(page.locator('#roll')).toBeHidden();
   expect(await page.evaluate(() => window.__KATAMARI__!.getScreen())).toBe('playing');

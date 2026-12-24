@@ -48,7 +48,8 @@ export class PauseAutomapScene {
     metalness: 0.15,
     flatShading: true,
   });
-  private readonly pinGeo = new THREE.OctahedronGeometry(0.22, 0);
+  /** Turned, so that it looks like a diamond from the first view of the map. */
+  private readonly pinGeo = new THREE.OctahedronGeometry(0.22, 0).rotateY(Math.PI / 4);
   private readonly pinMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
   private lastBuiltLevelId = '';

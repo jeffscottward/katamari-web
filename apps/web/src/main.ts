@@ -1033,7 +1033,8 @@ async function bootstrap(): Promise<void> {
     screenResults.classList.toggle('active', next === 'results');
     for (const [id, el] of Object.entries(modScreenEls)) el.classList.toggle('active', id === next);
 
-    if (hasLeftMission) game.reset();
+    // In a match that still runs for the others, the size this player reached has to stay.
+    if (hasLeftMission && !online.isInLiveMultiplayerMatch()) game.reset();
     if (isModScreen(next)) {
       vfx.clear();
       if (next !== 'customize') game.setMode('attract');

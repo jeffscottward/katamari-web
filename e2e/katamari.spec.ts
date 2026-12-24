@@ -608,6 +608,16 @@ test.describe('Katamari Web Phase 2 E2E — Story, Menus, Maps, Controls, Audio 
       const afterMove = await getSnap(pages[1]!);
       expect(Math.hypot(afterMove.position.x - beforeMove.position.x, afterMove.position.z - beforeMove.position.z)).toBeGreaterThan(0.25);
 
+      // A player who has finished and looks at the menu keeps the size he reached until the match is over.
+      const reached = await pages[3]!.evaluate(() => {
+        window.__KATAMARI__!.finishMissionNow(true);
+        const { diameterCm } = window.__KATAMARI__!.getSnapshot();
+        document.getElementById('btn-results-select')!.click();
+        return { diameterCm, now: window.__KATAMARI__!.getSnapshot().diameterCm, elapsedSec: window.__KATAMARI__!.getSnapshot().elapsedSec };
+      });
+      expect(reached.now).toBe(reached.diameterCm);
+      expect(reached.elapsedSec).toBeGreaterThan(0);
+
       // Verify automatic fallback when WebRTC P2P ICE fails
       const fbCode = `FBK${Math.floor(100 + Math.random() * 899)}`;
       await pages[2]!.evaluate(

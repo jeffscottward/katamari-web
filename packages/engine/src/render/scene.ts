@@ -987,29 +987,26 @@ export class KatamariSceneRenderer {
     const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = isGhost ? 'rgba(8, 47, 73, 0.86)' : 'rgba(15, 23, 42, 0.86)';
-      ctx.strokeStyle = accentHex;
-      ctx.lineWidth = 4;
-      const r = 18;
-      ctx.beginPath();
-      ctx.moveTo(r + 6, 8);
-      ctx.lineTo(canvas.width - r - 6, 8);
-      ctx.quadraticCurveTo(canvas.width - 6, 8, canvas.width - 6, r + 8);
-      ctx.lineTo(canvas.width - 6, canvas.height - r - 8);
-      ctx.quadraticCurveTo(canvas.width - 6, canvas.height - 8, canvas.width - r - 6, canvas.height - 8);
-      ctx.lineTo(r + 6, canvas.height - 8);
-      ctx.quadraticCurveTo(6, canvas.height - 8, 6, canvas.height - r - 8);
-      ctx.lineTo(6, r + 8);
-      ctx.quadraticCurveTo(6, 8, r + 6, 8);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = isGhost ? '#a5f3fc' : '#f8fafc';
-      ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+      // No box over the game: white letters with an ink edge, and a line in the player's color.
+      const middle = canvas.width / 2;
+      ctx.font = "800 27px 'M PLUS Rounded 1c', system-ui, sans-serif";
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text.slice(0, 26), canvas.width / 2, canvas.height / 2 + 1);
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#2b2a3d';
+      ctx.strokeText(text, middle, 28, canvas.width - 12);
+      ctx.fillStyle = isGhost ? '#d5f0ff' : '#ffffff';
+      ctx.fillText(text, middle, 28, canvas.width - 12);
+      ctx.lineCap = 'round';
+      for (const [color, width] of [['#2b2a3d', 14], [accentHex, 7]] as const) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(middle - 34, 58);
+        ctx.lineTo(middle + 34, 58);
+        ctx.stroke();
+      }
     }
     if (existingTex) {
       existingTex.needsUpdate = true;
